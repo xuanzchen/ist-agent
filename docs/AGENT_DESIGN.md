@@ -1,6 +1,6 @@
 # Adaptive iST Agent: Long-Term Product and Architecture Design
 
-> **Status:** Current workspace-level design baseline
+> **Status:** Current repository-level design baseline
 >
 > **Recorded:** 2026-08-14
 >
@@ -10,18 +10,19 @@
 > **Implementation status:** Design only. Capabilities described here must not
 > be presented as implemented until supported by executable evidence.
 
-This document is the durable design memory for the imaging-based spatial
-transcriptomics (iST) agent. It supersedes the workspace-level architecture
-decision recorded on 2026-08-12 wherever that decision treated StarLoom or a
-fixed deterministic workflow engine as the center of the final product.
-StarLoom documentation remains authoritative for the current StarLoom
-implementation, but not for the final product architecture described here.
+This document is the canonical durable design memory for the imaging-based
+spatial transcriptomics (iST) agent. It supersedes the earlier workspace-level
+architecture decision wherever that decision treated StarLoom or a fixed
+deterministic workflow engine as the center of the final product. Legacy
+subsystem documentation remains authoritative for those implementations, but
+not for the final product architecture described here.
 
-The domain survey and literature inventory in
-[deep-research-report.md](deep-research-report.md) remain important inputs.
-This document revises that report's agent boundary to support controlled code
-generation, environment construction, metric development, algorithm
-replacement, and independent result review.
+The earlier workspace domain survey and literature inventory remain important
+research inputs. This document revises their agent boundary to support
+controlled code generation, environment construction, metric development,
+algorithm replacement, and independent result review. Primary resource links
+are retained in Section 19 so this repository does not depend on an external
+workspace document for its design authority.
 
 ## 1. North Star
 
