@@ -1,0 +1,44 @@
+# iST Agent
+
+A clean implementation repository for an adaptive scientific coding agent for
+upstream imaging-based spatial transcriptomics (iST).
+
+## Status
+
+The repository begins from a product and scientific design baseline. It does
+not yet claim an implemented end-to-end agent or a completed STATES result.
+
+The authoritative design is
+[docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md).
+
+## Product Direction
+
+The agent will:
+
+- represent raw cyclic acquisition with an immutable AcquisitionBundle;
+- represent derived spatial results with SpatialData, with AnnData count tables;
+- call traditional pipelines as coarse method adapters;
+- create isolated parameter, algorithm, code, and environment trials;
+- generate deterministic quantitative and visual evidence;
+- use independent, preferably blinded review before promotion; and
+- export accepted results with complete executable provenance.
+
+STATES is the first vertical slice. A public MERFISH or ISS route will be the
+second-assay pressure test.
+
+## Repository Boundary
+
+This repository owns the new agent contracts, runtime, Magenta package,
+adapters, evidence builders, tests, and publication-facing documentation.
+
+The surrounding workspace contains legacy prototypes, laboratory pipelines,
+reference repositories, large environments, and run artifacts. Those assets
+are inputs and evidence, not implicit dependencies. Code is imported only
+through an explicit, reviewed decision with provenance and tests.
+
+Raw data and large generated artifacts do not belong in Git.
+
+## Language Policy
+
+English is required for source code, documentation, configuration, schemas,
+tests, logs, figures, reports, issues, pull requests, and commit messages.
