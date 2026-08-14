@@ -24,7 +24,7 @@ Every data asset used by iST Agent receives one of the following roles:
 |---|---|---|---|
 | S0 remote record | Publisher or archive identifiers, URLs, versions, sizes, and checksums where available | Append-only inventory | Establish origin and support reacquisition |
 | S1 source mirror | Byte-preserving local mirror of native acquisition files and original metadata | Read-only | Ingest, semantics reconstruction, conversion, and raw-to-result execution |
-| S2 publisher-derived release | Results and configuration released by the data producer | Read-only | Frozen traditional baseline and comparison reference |
+| S2 producer/expert reference | Results, configuration, codebook, or provenance released by a publisher or laboratory expert | Read-only | Frozen traditional baseline and comparison reference |
 | S3 normalized silver reference | Locally normalized labels, indexes, coordinates, and splits derived from S1/S2 | Immutable per version | Controlled development and quantitative evaluation |
 | S4 physical benchmark package | Physical copy of a declared subset of S1 and S3, with a copy manifest | Read-only | Production-scale benchmark execution on the target storage system |
 | S5 tiny fixture | Content-addressed subset derived only from development units | Immutable and versioned | Unit tests, standards probes, and scheduler-safe continuous integration |
@@ -232,9 +232,10 @@ The MERFISH asset contributes concrete questions to the standards phase:
 2. Can `dataorganization.csv` map losslessly to SpaceTx FOV, round, channel,
    z-plane, auxiliary-image, and codebook semantics?
 3. The acquisition declares 24 bit channels, while the run codebook contains
-   22 readout columns and omits `V0020T8B1` and `V0024T8B1`. Is this an
-   intentional unused-bit design or a metadata inconsistency? The importer
-   must report the state rather than guess.
+   22 readout columns and omits `V0020T8B1` and `V0024T8B1`. The available
+   frame map identifies these as measured non-codebook cells at round 6/638 and
+   round 7/749. The importer must retain their explicit background-control role
+   rather than treating them as missing data.
 4. Can decreasing frame order for selected colors be preserved while exposing
    canonical physical z order?
 5. Can raw-to-mosaic, local-to-global, crop, and registration transforms be

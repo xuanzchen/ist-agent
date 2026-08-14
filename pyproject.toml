@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ist-agent"
+version = "0.1.0.dev0"
+description = "Evidence-gated upstream processing for imaging-based spatial transcriptomics"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "iST Agent contributors" },
+]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]

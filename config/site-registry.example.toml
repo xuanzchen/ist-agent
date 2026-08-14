@@ -1,0 +1,23 @@
+registry_version = 1
+
+# Copy this file outside version control, replace the placeholder roots, and
+# point IST_AGENT_SITE_REGISTRY at it. Site bindings may contain absolute paths;
+# the portable dataset catalog may not.
+
+[bindings.states_raw_20250114]
+root = "/path/to/STATES_raw_20250114"
+
+[bindings.states_lab_reference_20250114]
+root = "/path/to/STATES_source_snapshot"
+
+[bindings.merfish_mouse_liver_raw_mirror]
+root = "/path/to/MERFISH-data"
+
+[bindings.merfish_mouse_liver_publisher_results]
+root = "/path/to/figshare_processed"
+
+[bindings.merfish_mouse_liver_silver_v1_source]
+root = "/path/to/merfish_mouse_liver_gt/v1"
+
+[bindings.merfish_mouse_liver_benchmark_v1]
+root = "/path/to/MERFISH_liver"

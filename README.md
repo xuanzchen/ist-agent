@@ -14,6 +14,8 @@ Its standards and interoperability decisions are specified in
 [docs/STANDARDS_AND_ADAPTERS.md](docs/STANDARDS_AND_ADAPTERS.md).
 Dataset identity, lineage, and benchmark roles are specified in
 [docs/DATASET_STRATEGY.md](docs/DATASET_STRATEGY.md).
+The first evidence-backed assay-to-standard mapping is recorded in
+[docs/FIELD_CROSSWALK.md](docs/FIELD_CROSSWALK.md).
 
 ## Product Direction
 
