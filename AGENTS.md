@@ -15,6 +15,10 @@ and commit messages.
 
 ## Design Discipline
 
+- Read [docs/STANDARDS_AND_ADAPTERS.md](docs/STANDARDS_AND_ADAPTERS.md) before
+  defining a persisted schema or scientific tool contract. Prefer official
+  standards, profiles, validators, and adapters; add custom fields only for a
+  demonstrated gap.
 - Treat traditional pipelines as callable adapters, not as the product
   architecture.
 - Keep raw acquisitions immutable and outside Git.

@@ -111,7 +111,10 @@ with spatially grounded molecular and cell artifacts:
 
 No single existing format adequately represents raw cyclic acquisition,
 derived spatial elements, adaptive trials, and execution provenance. The
-system therefore uses three related persistent objects.
+system therefore composes existing standards into three related logical
+objects. These names do not introduce three new file formats. The normative
+standard mapping, dispositions, and compatibility gates are defined in
+[Standards-First Architecture and Adapter Policy](STANDARDS_AND_ADAPTERS.md).
 
 ### 4.1 AcquisitionBundle
 
@@ -121,28 +124,32 @@ AcquisitionBundle preserves the semantics and identity of the measurement:
 AcquisitionBundle
 |-- immutable raw TIFF / OME-TIFF sources
 |-- canonical OME-Zarr image assets
-|-- ExperimentManifest
-|   |-- assay and assay variant
-|   |-- samples and FOVs
-|   |-- rounds, channels, z planes, and auxiliary-image roles
-|   |-- codebook and control definitions
-|   |-- pixel and z spacing with physical units
-|   |-- acquisition metadata
-|   |-- coordinate systems and transform semantics
-|   +-- measured, declared, inferred, and unresolved facts
+|-- standards-backed semantic views
+|   |-- OME-XML microscopy and acquisition metadata
+|   |-- SpaceTx experiment, FOV, tile, round, channel, z, and codebook view
+|   |-- REMBI / MITI / EMBL-EBI reporting profile
+|   +-- MIFA source-to-annotation relationships where applicable
+|-- import receipt
+|   +-- measured, declared, inferred, unresolved, and incompatible facts
 |-- source checksums
-+-- import and validation report
++-- RO-Crate-compatible dataset and artifact relationships
 ~~~
 
-The manifest reuses the useful SpaceTx concepts of experiment, manifest, FOV,
-round, channel, z plane, and codebook, while adding explicit units, fact
-provenance, resources, artifact identity, and QC contracts.
+AcquisitionBundle is a composition profile, not a monolithic custom manifest.
+OME carries microscopy metadata; SpaceTx carries cyclic experiment and
+codebook semantics when they can be represented losslessly; REMBI, MITI, and
+the EMBL-EBI spatial-transcriptomics recommendations define metadata
+completeness; MIFA links reusable annotations to their source images; and the
+import receipt records inference, unresolved ambiguity, and compatibility
+gaps. Agent state, resources, artifact identity, and QC policy are not hidden
+inside a fork of any of those standards.
 
 Raw iST acquisition must not be forced into one SpatialData image. Current
 SpatialData image models use c/y/x or c/z/y/x axes and do not natively encode
 an imaging-round axis. A safe representation is an explicit collection of
-acquisition images, organized by FOV and round, plus the typed manifest. Round
-identity must never be silently flattened into channel names.
+acquisition images, organized by FOV and round, plus the standards-backed
+semantic views and import receipt. Round identity must never be silently
+flattened into channel names.
 
 ### 4.2 SpatialDataSnapshot
 
@@ -201,7 +208,10 @@ profile where practical.
 |---|---|---|
 | Immutable source images | TIFF or OME-TIFF plus checksums | Never modified |
 | Chunked acquisition images | Pinned, tested OME-Zarr version | Organized by manifest; do not adopt a release candidate format silently |
-| Experiment semantics | Versioned JSON/YAML plus JSON Schema | Includes SpaceTx-compatible concepts and explicit units |
+| Microscopy metadata | OME-XML plus REMBI/LiMi completeness profile | Preserve source metadata and report missing fields without invention |
+| Cyclic assay and codebook semantics | Valid SpaceTx view where lossless | Use official schemas and validators; report incompatibilities rather than forking the format |
+| Study and multiplexed-tissue reporting | EMBL-EBI ST recommendations plus REMBI/MITI profile | Reporting requirements are not confused with array serialization |
+| Annotation relationships | MIFA profile plus standard artifact identifiers | Links masks, shapes, points, and truth data to source images and methods |
 | Decoded molecules | SpatialData Points backed by Parquet | Retain observed barcode, confidence, correction state, controls, and producer stage |
 | Raster masks | SpatialData Labels / OME-Zarr labels | Integer instance labels |
 | Cell and ROI geometry | SpatialData Shapes | Preserve source mask and algorithm identity in ledger |
@@ -299,15 +309,17 @@ The registry contains four product classes:
 3. metrics and QC policies; and
 4. deterministic renderers and evidence samplers.
 
-A MethodSpec declares at minimum:
+A MethodRecord links existing discovery, execution, artifact, environment, and
+qualification contracts. It does not duplicate a native CWL or Fractal
+argument schema. It declares at minimum:
 
 ~~~text
 identity and version
 scientific stage
 supported assays and dimensionality
-input and output artifact schemas
+input and output standard artifact profiles
 coordinate-system and unit requirements
-parameter JSON Schema and safe bounds
+native executable contract and parameter schema, plus scientific safe bounds
 environment and model-weight identity
 resource estimator
 determinism and seed behavior
@@ -441,6 +453,12 @@ package that adds domain knowledge, typed scientific tools, permission
 profiles, and package-local launchers without copying HCP or creating a second
 agent framework.
 
+HCP is the Magenta assembly and product-exposure architecture. It is not an
+iST data model, workflow language, or provenance schema. HCP products consume
+and return references to the standard artifacts and profiles defined in the
+standards policy rather than translating them into an HCP-specific scientific
+format.
+
 ### 9.1 Proposed package layout
 
 ~~~text
@@ -547,9 +565,11 @@ earned by a concrete use case; not every resource becomes a hard dependency.
 
 | Layer | Candidate resources | Intended use |
 |---|---|---|
+| Reporting and metadata | EMBL-EBI ST guidance, REMBI, MITI, MIFA, OME-XML, QUAREP-LiMi | Study, sample, acquisition, annotation, calibration, and deposition profiles |
 | Acquisition and raw decoding | SpaceTx/starfish, PIPEFISH, STARfinder, laboratory STATES pipeline | Manifest concepts, coarse adapters, official/reference baselines, and raw-to-transcript methods |
 | Spatial representation and import | SpatialData, spatialdata-io | Primary derived-data model and technology readers |
 | Generic OME-Zarr image tasks | Fractal, Big-FISH | Conversion, preprocessing, registration, spot-detection primitives, and task-contract examples |
+| Portable bioimage models | BioImage.IO specification and Model Zoo | Model and weight identity, axes, preprocessing/postprocessing, test tensors, and portable inference contracts |
 | Segmentation and assignment | Sopa, SPArrOW, Cellpose, StarDist, Baysor, ComSeg, Proseg | Candidate adapters, patching/merging, transcript aggregation, and algorithm replacement |
 | Experiment-level QC | PIPEFISH QC, MerQuaCo, SpatialQM, SpatialQC, MultiQC | Metric implementations, failure signatures, reference distributions, and reports |
 | Visualization | napari-spatialdata, spatialdata-plot, Vitessce, Sopa exporters | Interactive exploration, deterministic renders, and shareable review artifacts |
@@ -558,13 +578,18 @@ earned by a concrete use case; not every resource becomes a hard dependency.
 Important resource boundaries:
 
 - SpaceTx is an acquisition-semantics and compatibility source; it is not the
-  sole internal data store.
+  sole internal data store and its official schemas must not be silently
+  forked.
+- REMBI and MITI are reporting requirements rather than pixel-storage formats;
+  MIFA describes annotations and their source relationships.
 - SpatialData is the primary derived spatial object; it is not by itself the
   trial or provenance database.
 - Sopa and SPArrOW start primarily from images plus decoded transcripts; they
   complement rather than replace raw cyclic decoding pipelines.
 - Fractal offers useful OME-Zarr tasks and task-design patterns; adopting the
   entire Fractal platform is optional.
+- BioImage.IO can describe a model and its executable tensor contract; it does
+  not establish assay suitability or replace iST qualification evidence.
 - SpatialQM and MerQuaCo metrics are evidence sources, not universal fixed
   thresholds for every assay and tissue.
 
@@ -716,23 +741,31 @@ be inferred from the system author's experience.
 
 ## 15. Implementation Sequence
 
-1. Freeze ExperimentManifest, MethodSpec, TrialSpec, MetricSpec, ReviewBundle,
-   EnvironmentReceipt, and PromotionDecision schemas.
-2. Define eight to twelve STATES adaptation scenarios with acceptance criteria
+1. Complete the standards matrix and a field-level crosswalk for a small STATES
+   acquisition; classify every mapping as adopt, profile, adapt, extend, or
+   defer.
+2. Pin candidate versions and implement compatibility probes for OME-XML,
+   SpaceTx, OME-Zarr, SpatialData, AnnData, metadata completeness, tool
+   invocation, and Provenance Run RO-Crate.
+3. Define only the profile constraints and agent-specific Trial, Metric,
+   Review, EnvironmentReceipt, and PromotionDecision fields that remain
+   uncovered by those standards.
+4. Define eight to twelve STATES adaptation scenarios with acceptance criteria
    and held-out units.
-3. Implement minimal AcquisitionBundle and SpatialDataSnapshot validation.
-4. Create a minimal loadable Magenta iST package with operator, developer, and
+5. Implement minimal AcquisitionBundle composition and SpatialDataSnapshot
+   profile validation.
+6. Create a minimal loadable Magenta iST package with operator, developer, and
    reviewer profiles.
-5. Wrap the traditional STATES route as the first coarse adapter.
-6. Implement deterministic evidence generation for the first required stages.
-7. Close baseline execution and accepted SpatialData export.
-8. Add isolated code/environment trials and independent review.
-9. Convert cellseg-benchmark into the SegmentationTrialSuite interface.
-10. Run parameter, code, algorithm, environment, and abstention tasks through
+7. Wrap the traditional STATES route as the first coarse adapter.
+8. Implement deterministic evidence generation for the first required stages.
+9. Close baseline execution and accepted SpatialData export.
+10. Add isolated code/environment trials and independent review.
+11. Convert cellseg-benchmark into the SegmentationTrialSuite interface.
+12. Run parameter, code, algorithm, environment, and abstention tasks through
     the complete loop.
-11. Add a second public assay adapter and pressure-test shared abstractions.
-12. Evaluate the frozen agent through MagentaBenchmark.
-13. Only then decide which StarLoom components should be retained, rewritten,
+13. Add a second public assay adapter and pressure-test shared abstractions.
+14. Evaluate the frozen agent through MagentaBenchmark.
+15. Only then decide which StarLoom components should be retained, rewritten,
     split into a public runtime, or retired.
 
 ## 16. Non-Negotiable Promotion Guards
@@ -775,6 +808,9 @@ provides evidence:
    each assay and tissue.
 7. Which actions may be automatically promoted in an operator profile and
    which always require a human scientific gate.
+8. Which exact standard and library versions pass the required cross-reader
+   probes, and which fields remain genuinely unrepresentable without an iST
+   profile extension.
 
 These are open decisions, not invitations to hide assumptions. Each should be
 closed by an explicit design record backed by a fixture, experiment, or
@@ -783,27 +819,40 @@ compatibility test.
 ## 18. Durable Summary
 
 The product center is an **ISTStudy governed by an evidence-gated trial loop**.
-OME-Zarr plus a typed acquisition manifest preserve cyclic imaging semantics;
-SpatialData is the primary derived spatial object with AnnData as its count
-table; traditional pipelines are callable baselines; Magenta and restricted
-coding workers may create parameter, algorithm, code, and environment
-candidates; deterministic evidence builders and independent blinded reviewers
-decide whether a held-out trial is promoted; and every accepted result is
-released with complete executable provenance.
+An AcquisitionBundle composes OME, SpaceTx, REMBI/MITI/MIFA, and archive
+profiles instead of inventing a monolithic experiment format; SpatialData is
+the primary derived spatial object with AnnData as its count table;
+traditional pipelines are callable baselines; Magenta and restricted coding
+workers may create parameter, algorithm, code, and environment candidates;
+deterministic evidence builders and independent blinded reviewers decide
+whether a held-out trial is promoted; and every accepted result is released
+with Workflow Run RO-Crate-compatible executable provenance plus the minimal
+iST trial extension.
 
 ## 19. Primary Resource Links
 
+- [Standards-first architecture and adapter policy](STANDARDS_AND_ADAPTERS.md)
+- [EMBL-EBI spatial transcriptomics metadata](https://www.ebi.ac.uk/spatial-transcriptomics/metadata)
+- [BioImage Archive ST submission guidance](https://www.ebi.ac.uk/bioimage-archive/help-submit-ST/)
+- [REMBI](https://www.nature.com/articles/s41592-021-01166-8)
+- [MITI](https://www.miti-consortium.org/)
+- [MIFA model reference](https://www.ebi.ac.uk/bioimage-archive/mifa-model-reference/)
+- [OME Data Model and OME-XML](https://ome-model.readthedocs.io/en/latest/)
 - [SpatialData documentation](https://spatialdata.scverse.org/)
 - [SpatialData design document](https://spatialdata.scverse.org/en/stable/design_doc.html)
 - [spatialdata-io](https://spatialdata.scverse.org/projects/io/en/stable/)
 - [napari-spatialdata](https://spatialdata.scverse.org/projects/napari/en/stable/)
 - [OME-NGFF specification](https://ngff-spec.readthedocs.io/en/latest/)
 - [SpaceTx format](https://spacetx-starfish.readthedocs.io/en/latest/help_and_reference/spacetx-format/SpaceTxFormat/index.html)
+- [SpaceTx JSON Schema validation](https://spacetx-starfish.readthedocs.io/en/latest/help_and_reference/spacetx-format/Validation/index.html)
 - [starfish](https://github.com/spacetx/starfish)
 - [PIPEFISH paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC10504669/)
 - [Sopa paper](https://www.nature.com/articles/s41467-024-48981-z)
 - [SPArrOW documentation](https://sparrow-pipeline.readthedocs.io/en/latest/)
 - [Fractal Analytics Platform](https://fractal-analytics-platform.github.io/)
+- [BioImage.IO specification](https://bioimage-io.github.io/spec-bioimage-io/latest/)
+- [CWL specification](https://www.commonwl.org/specification/)
+- [Bioschemas profiles](https://bioschemas.org/profiles/)
 - [MerQuaCo](https://merquaco.readthedocs.io/en/latest/)
 - [SpatialQM study](https://pmc.ncbi.nlm.nih.gov/articles/PMC13368583/)
 - [Workflow Run RO-Crate](https://www.researchobject.org/workflow-run-crate/)

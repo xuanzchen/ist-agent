@@ -10,12 +10,16 @@ not yet claim an implemented end-to-end agent or a completed STATES result.
 
 The authoritative design is
 [docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md).
+Its standards and interoperability decisions are specified in
+[docs/STANDARDS_AND_ADAPTERS.md](docs/STANDARDS_AND_ADAPTERS.md).
 
 ## Product Direction
 
 The agent will:
 
 - represent raw cyclic acquisition with an immutable AcquisitionBundle;
+- compose OME, SpaceTx, REMBI/MITI/MIFA, and archive profiles instead of
+  inventing a monolithic experiment format;
 - represent derived spatial results with SpatialData, with AnnData count tables;
 - call traditional pipelines as coarse method adapters;
 - create isolated parameter, algorithm, code, and environment trials;
