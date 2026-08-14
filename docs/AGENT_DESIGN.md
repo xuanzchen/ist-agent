@@ -122,10 +122,11 @@ AcquisitionBundle preserves the semantics and identity of the measurement:
 
 ~~~text
 AcquisitionBundle
-|-- immutable raw TIFF / OME-TIFF sources
+|-- immutable native acquisition assets
+|   +-- DAX plus companions, TIFF, OME-TIFF, or other qualified source formats
 |-- canonical OME-Zarr image assets
 |-- standards-backed semantic views
-|   |-- OME-XML microscopy and acquisition metadata
+|   |-- source OME-XML or a validated OME metadata projection
 |   |-- SpaceTx experiment, FOV, tile, round, channel, z, and codebook view
 |   |-- REMBI / MITI / EMBL-EBI reporting profile
 |   +-- MIFA source-to-annotation relationships where applicable
@@ -136,13 +137,15 @@ AcquisitionBundle
 ~~~
 
 AcquisitionBundle is a composition profile, not a monolithic custom manifest.
-OME carries microscopy metadata; SpaceTx carries cyclic experiment and
-codebook semantics when they can be represented losslessly; REMBI, MITI, and
-the EMBL-EBI spatial-transcriptomics recommendations define metadata
-completeness; MIFA links reusable annotations to their source images; and the
-import receipt records inference, unresolved ambiguity, and compatibility
-gaps. Agent state, resources, artifact identity, and QC policy are not hidden
-inside a fork of any of those standards.
+OME carries a normalized microscopy-metadata view; immutable native metadata
+remains authoritative for source facts that were not originally OME. SpaceTx
+carries cyclic experiment and codebook semantics when they can be represented
+losslessly; REMBI, MITI, and the EMBL-EBI spatial-transcriptomics
+recommendations define metadata completeness; MIFA links reusable annotations
+to their source images; and the import receipt records source fields,
+projection, inference, unresolved ambiguity, and compatibility gaps. Agent
+state, resources, artifact identity, and QC policy are not hidden inside a
+fork of any of those standards.
 
 Raw iST acquisition must not be forced into one SpatialData image. Current
 SpatialData image models use c/y/x or c/z/y/x axes and do not natively encode
@@ -206,9 +209,9 @@ profile where practical.
 
 | Object | Canonical representation | Notes |
 |---|---|---|
-| Immutable source images | TIFF or OME-TIFF plus checksums | Never modified |
+| Immutable source acquisition | Native image files and required companions plus checksums | Never modified; source format and reader are explicit |
 | Chunked acquisition images | Pinned, tested OME-Zarr version | Organized by manifest; do not adopt a release candidate format silently |
-| Microscopy metadata | OME-XML plus REMBI/LiMi completeness profile | Preserve source metadata and report missing fields without invention |
+| Microscopy metadata | Immutable native metadata plus a validated OME-XML projection and REMBI/LiMi completeness profile | Preserve field-level origin and report missing fields without invention |
 | Cyclic assay and codebook semantics | Valid SpaceTx view where lossless | Use official schemas and validators; report incompatibilities rather than forking the format |
 | Study and multiplexed-tissue reporting | EMBL-EBI ST recommendations plus REMBI/MITI profile | Reporting requirements are not confused with array serialization |
 | Annotation relationships | MIFA profile plus standard artifact identifiers | Links masks, shapes, points, and truth data to source images and methods |
@@ -643,7 +646,29 @@ They do not prove completion or quality of a newer formal route. Every claimed
 result must be tied to its actual acquisition, algorithm, configuration,
 environment, and artifact identity.
 
-### 12.5 Magenta references
+### 12.5 MERFISH mouse-liver data asset
+
+The public MERFISH mouse-liver study is the selected second-assay asset. Its
+native raw mirror, publisher-derived MERlin outputs, normalized silver
+reference, and physical benchmark package are separate data layers with one
+declared lineage. They must not be conflated or counted as independent
+cohorts.
+
+It contributes three distinct forms of evidence:
+
+- unorganized DAX acquisitions and native metadata for inventory,
+  semantics-reconstruction, OME projection, and SpaceTx adapter tests;
+- a published MERlin configuration as the frozen traditional baseline; and
+- 526 labeled FOVs with buffered spatial splits for silver-reference
+  evaluation, subject to the documented label and single-specimen limits.
+
+The normalized package contains automated 2D cell boundaries and
+MERlin-derived transcripts and assignments. It is not manual or true 3D cell
+ground truth. The authoritative layer definitions, current site resolutions,
+lineage confidence, and leakage policy are recorded in
+[Dataset Roles and MERFISH Liver Lineage](DATASET_STRATEGY.md).
+
+### 12.6 Magenta references
 
 - Cardiomni provides useful patterns for locked environments, read-only visual
   inspection, structured evidence, and gold-blind evaluation.
@@ -673,13 +698,22 @@ a narrow scientific scope, not merely expose many tools.
 9. Export accepted SpatialData, raw AnnData counts, QC, Methods, and provenance.
 10. Demonstrate explicit abstention on at least one underdetermined case.
 
-### 13.2 Second-assay pressure test
+### 13.2 MERFISH pressure test
 
-After the STATES loop closes, add one public MERFISH or ISS route using a
-SpaceTx/starfish, PIPEFISH, or another justified reference adapter. Its purpose
-is to reveal which contracts are genuinely shared and which were STATES-only
-assumptions. Cross-assay claims require this evidence; the first MVP alone does
-not support them.
+Use a development-only MERFISH raw FOV during the initial standards crosswalk
+so acquisition contracts are not silently specialized to STATES. After the
+STATES loop closes, execute the selected mouse-liver run through a justified
+MERlin, SpaceTx/starfish, or other reference adapter and produce the same
+accepted output and evidence classes as the STATES route.
+
+The full route must test native DAX ingest, semantics reconstruction,
+registration, preprocessing, decoding, segmentation, assignment, SpatialData
+export, and independent review. It must compare against the frozen MERlin
+baseline and use the buffered spatial split without exposing protected test
+labels to the builder. Its purpose is to reveal which contracts are genuinely
+shared and which were STATES-only assumptions. Cross-assay claims require both
+complete routes; broad assay-independence claims require later evidence beyond
+this one MERFISH lineage.
 
 ## 14. Evaluation and Publication Design
 
@@ -741,12 +775,12 @@ be inferred from the system author's experience.
 
 ## 15. Implementation Sequence
 
-1. Complete the standards matrix and a field-level crosswalk for a small STATES
-   acquisition; classify every mapping as adopt, profile, adapt, extend, or
-   defer.
-2. Pin candidate versions and implement compatibility probes for OME-XML,
-   SpaceTx, OME-Zarr, SpatialData, AnnData, metadata completeness, tool
-   invocation, and Provenance Run RO-Crate.
+1. Complete the standards matrix and field-level crosswalks for one small
+   STATES acquisition and one development-only MERFISH raw acquisition;
+   classify every mapping as adopt, profile, adapt, extend, or defer.
+2. Pin candidate versions and implement compatibility probes for native-source
+   ingest, OME projection, SpaceTx, OME-Zarr, SpatialData, AnnData, metadata
+   completeness, tool invocation, and Provenance Run RO-Crate.
 3. Define only the profile constraints and agent-specific Trial, Metric,
    Review, EnvironmentReceipt, and PromotionDecision fields that remain
    uncovered by those standards.
@@ -763,7 +797,8 @@ be inferred from the system author's experience.
 11. Convert cellseg-benchmark into the SegmentationTrialSuite interface.
 12. Run parameter, code, algorithm, environment, and abstention tasks through
     the complete loop.
-13. Add a second public assay adapter and pressure-test shared abstractions.
+13. Close the MERFISH raw-to-SpatialData route and pressure-test shared
+    abstractions against its frozen MERlin baseline and silver reference.
 14. Evaluate the frozen agent through MagentaBenchmark.
 15. Only then decide which StarLoom components should be retained, rewritten,
     split into a public runtime, or retired.
@@ -802,8 +837,8 @@ provides evidence:
    per immutable stage for the first production-scale dataset.
 4. Which SpatialData and OME-NGFF versions provide the required independent
    reader compatibility on the target cluster.
-5. Which initial public assay and dataset provide the most informative
-   second-adapter test.
+5. Which content-addressed subset of the MERFISH buffered training FOVs should
+   become the public standards and continuous-integration fixture.
 6. Which metrics can be promoted from exploratory to acceptance status for
    each assay and tissue.
 7. Which actions may be automatically promoted in an operator profile and
@@ -832,6 +867,7 @@ iST trial extension.
 ## 19. Primary Resource Links
 
 - [Standards-first architecture and adapter policy](STANDARDS_AND_ADAPTERS.md)
+- [Dataset roles and MERFISH liver lineage](DATASET_STRATEGY.md)
 - [EMBL-EBI spatial transcriptomics metadata](https://www.ebi.ac.uk/spatial-transcriptomics/metadata)
 - [BioImage Archive ST submission guidance](https://www.ebi.ac.uk/bioimage-archive/help-submit-ST/)
 - [REMBI](https://www.nature.com/articles/s41592-021-01166-8)

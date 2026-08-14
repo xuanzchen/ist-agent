@@ -12,6 +12,8 @@ The authoritative design is
 [docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md).
 Its standards and interoperability decisions are specified in
 [docs/STANDARDS_AND_ADAPTERS.md](docs/STANDARDS_AND_ADAPTERS.md).
+Dataset identity, lineage, and benchmark roles are specified in
+[docs/DATASET_STRATEGY.md](docs/DATASET_STRATEGY.md).
 
 ## Product Direction
 
@@ -27,8 +29,9 @@ The agent will:
 - use independent, preferably blinded review before promotion; and
 - export accepted results with complete executable provenance.
 
-STATES is the first vertical slice. A public MERFISH or ISS route will be the
-second-assay pressure test.
+STATES is the first complete vertical slice. The public MERFISH mouse-liver
+source and its separately identified silver-reference package are the
+second-assay standards fixture and full-route pressure test.
 
 ## Repository Boundary
 

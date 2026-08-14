@@ -76,7 +76,7 @@ Every candidate standard receives one of these dispositions:
 | Biological-image reporting | REMBI | Profile | Study, biological material, specimen, image acquisition, image data, and analyzed-data completeness | REMBI specifies information content and explicitly distinguishes it from a serialization model |
 | Highly multiplexed tissue imaging | MITI | Profile | Multiplexed-image, specimen, channel, antibody/probe, processing, and derived-data reporting requirements where applicable | It complements cyclic transcript assay semantics; it does not replace SpaceTx or OME |
 | Bioimage annotations | MIFA | Adopt/profile | Annotation type, method, criteria, coverage, confidence, source image, transforms, authorship, and versioning for masks, polygons, points, and benchmark truth | It describes reusable annotations, not the pixel encoding itself |
-| Microscope and image-acquisition metadata | OME Data Model, OME-XML, and OME-TIFF | Adopt and preserve | Parse source metadata, retain original OME-TIFF, record dimensions, physical sizes, channels, instruments, acquisition settings, and ROIs | Never rewrite the only raw copy; do not invent missing instrument metadata |
+| Microscope and image-acquisition metadata | OME Data Model, OME-XML, and OME-TIFF | Adopt for native OME input; adapt as a validated projection for other native formats | Parse native metadata, retain the original acquisition and companions, and expose dimensions, physical sizes, channels, instruments, settings, and ROIs through OME where representable | OME projection does not replace DAX, vendor metadata, or other native sources; never rewrite the only raw copy or invent missing instrument metadata |
 | Light-microscopy calibration and QC metadata | QUAREP-LiMi / LiMi-Model | Profile when available | Instrument-performance and calibration facts relevant to registration, focus, illumination, and resolution | Not all laboratory acquisitions will contain these measurements; absence remains explicit |
 | Cyclic iST experiment and codebook semantics | SpaceTx JSON schemas and starfish validation | Adopt for native SpaceTx input; adapt as a lossless interoperability view otherwise | Experiment, FOV, round, channel, z-plane, tile coordinates, auxiliary images, codebook, and control semantics | Do not fork the SpaceTx schemas or hide unrelated agent state in `extras`; semantics that cannot round-trip are reported as a capability gap |
 | Chunked image and label storage | Pinned stable OME-NGFF/OME-Zarr | Adopt | Multiscale arrays, named axes, physical units, coordinate transforms, and integer label images | Version support is tested; release candidates are not silently promoted; raw cyclic rounds are not flattened into channels merely to fit a reader |
@@ -102,8 +102,8 @@ second independent value.
 |---|---|---|
 | Investigation, study, people, publications, and assay grouping | REMBI/BioImage Archive profile; ISA-JSON import/export when needed | Stable identifiers and explicit links between repository records |
 | Biosample, specimen, tissue section, slide, treatment, and preparation | REMBI/MITI/EMBL-EBI profile | Required/conditional fields for imaging-based ST and controlled-vocabulary policy |
-| Microscope, objective, detector, illumination, acquisition settings, and original channel metadata | OME-XML; LiMi-Model where available | Completeness status and evidence source for missing or inferred facts |
-| Source pixels and planes | Immutable TIFF/OME-TIFF | Checksum, media type, source URI, and read-only policy |
+| Microscope, objective, detector, illumination, acquisition settings, and original channel metadata | Immutable native metadata; OME-XML is the normalized projection; LiMi-Model applies where available | Field-level source pointer, projection status, and completeness state for missing or inferred facts |
+| Source pixels and planes | Immutable native acquisition assets, including required companions | Checksum, media type, source URI, reader identity, grouping rule, and read-only policy |
 | FOV, imaging round, assay channel, z-plane, tile index, and codebook | SpaceTx view | Lossless-conversion status and links to OME image assets |
 | Probe panel, barcode, targets, blanks, and controls | SpaceTx codebook plus EMBL-EBI panel requirements | Probe sequence and control-role constraints only where the upstream standard lacks them |
 | Pixel/voxel size, physical units, multiscales, and array-to-physical transform | OME-XML and OME-NGFF | Cross-source agreement checks and an explicit conflict state |
@@ -127,9 +127,9 @@ An AcquisitionBundle is a logical profile with independently valid parts:
 ~~~text
 AcquisitionBundle
 |-- immutable source files and checksums
-|   +-- vendor TIFF and/or OME-TIFF
+|   +-- DAX plus companions, TIFF, OME-TIFF, or another qualified native format
 |-- source microscopy metadata
-|   +-- OME-XML plus REMBI/MITI/LiMi completeness mapping
+|   +-- native metadata plus a validated OME-XML projection and completeness mapping
 |-- cyclic-assay view
 |   +-- valid SpaceTx experiment, manifests, FOVs, tiles, and codebook when lossless
 |-- working image assets
@@ -234,9 +234,10 @@ program into a new HCP-specific data representation.
 Architecture claims become implementation facts only after the following
 small, scheduler-safe probes pass:
 
-1. **OME source probe:** extract OME-XML and pixel metadata from a tiny
-   OME-TIFF; preserve source checksum and report missing fields without
-   invention.
+1. **Native-source and OME projection probe:** read one tiny DAX acquisition
+   with its required companions and one tiny OME-TIFF; preserve source
+   checksums, create or retain an OME metadata view with field provenance, and
+   report missing fields without invention.
 2. **SpaceTx probe:** validate a synthetic cyclic acquisition with the
    official SpaceTx JSON schemas and load it through starfish.
 3. **OME-Zarr probe:** write a pinned-version multiscale image, transforms,
@@ -283,14 +284,15 @@ full pipeline execution are not prerequisites for settling the contracts.
 No broad schema package should be implemented before this sequence is
 complete:
 
-1. create a field-level crosswalk for the first STATES fixture;
+1. create a field-level crosswalk for one small STATES acquisition and one
+   development-only MERFISH raw acquisition;
 2. select and pin candidate standard versions;
 3. implement the nine compatibility probes;
 4. record conflicts, lossy mappings, and genuinely missing semantics;
 5. define only the minimum iST profiles and trial extensions needed to close
    those gaps; and
-6. repeat the probes against a second public imaging-based assay before
-   claiming assay independence.
+6. close the full probe set on both fixtures and later repeat it on another
+   independent imaging-based assay before claiming broad assay independence.
 
 The expected custom surface is therefore small: profile constraints,
 compatibility receipts, adaptive trial and review records, and promotion
