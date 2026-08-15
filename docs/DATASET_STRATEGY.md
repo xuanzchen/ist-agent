@@ -51,6 +51,14 @@ The directory `/scratch/users/xzchen/CycLENS-model/data` is therefore the
 broader original project data area, but only its `external/.../aws_raw` branch
 is the native raw mirror. Its `processed/...` branch is already derived data.
 
+The phase-one representative source selection is registered separately in
+[`config/source-audit.toml`](../config/source-audit.toml) and frozen by content
+identity in
+[`evidence/phase-1/source-selection-manifest.json`](../evidence/phase-1/source-selection-manifest.json).
+That read-only audit selection is not an S5 fixture: no source bytes were copied,
+no redistribution decision was made, and it must not be used as evaluation
+evidence.
+
 ### 2.1 Remote records and native mirror
 
 The source-study manifests retain Amazon S3 object and Figshare file records

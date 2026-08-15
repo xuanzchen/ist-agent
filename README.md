@@ -5,8 +5,11 @@ upstream imaging-based spatial transcriptomics (iST).
 
 ## Status
 
-The repository begins from a product and scientific design baseline. It does
-not yet claim an implemented end-to-end agent or a completed STATES result.
+The repository has an implemented phase-one standards layer: a relocatable
+dataset registry, a field-level STATES/MERFISH crosswalk, nine executable
+interoperability probes, and a read-only audit of representative source bytes.
+It does not yet claim an implemented end-to-end agent, a completed STATES
+processing result, or cross-assay scientific accuracy.
 
 The authoritative design is
 [docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md).
@@ -16,6 +19,10 @@ Dataset identity, lineage, and benchmark roles are specified in
 [docs/DATASET_STRATEGY.md](docs/DATASET_STRATEGY.md).
 The first evidence-backed assay-to-standard mapping is recorded in
 [docs/FIELD_CROSSWALK.md](docs/FIELD_CROSSWALK.md).
+Executable probe results and limitations are recorded in
+[docs/COMPATIBILITY_REPORT.md](docs/COMPATIBILITY_REPORT.md), and the actual
+source-byte checks are recorded in
+[docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md).
 
 ## Product Direction
 
@@ -46,6 +53,35 @@ are inputs and evidence, not implicit dependencies. Code is imported only
 through an explicit, reviewed decision with provenance and tests.
 
 Raw data and large generated artifacts do not belong in Git.
+
+## Phase-One Execution
+
+Portable dataset declarations live in `config/datasets.toml`; absolute site
+bindings live only in ignored `.local/site-registry.toml`. On the current
+cluster, submit the independent gates with:
+
+```bash
+sbatch slurm/test-core.sbatch
+sbatch slurm/test-formats.sbatch
+sbatch slurm/test-spacetx.sbatch
+sbatch slurm/test-model.sbatch
+sbatch slurm/test-source-audit.sbatch
+```
+
+All phase-one gates select the `xiaojie` CPU partition. The accepted BioImage.IO
+interoperability candidate uses a TorchScript projection and does not require a GPU;
+later scientific methods may select `owners` only when their declared runtime
+actually requires one. Every script builds a hash-addressed micromamba
+environment with job-local caches and writes receipts and explicit environment
+identities below ignored `.artifacts/`.
+
+After all three probe jobs pass, build the nine-gate aggregate on `xiaojie`
+with the exact receipt-producing job IDs:
+
+```bash
+sbatch --export=ALL,IST_AGENT_FORMATS_JOB_ID=<job>,IST_AGENT_SPACETX_JOB_ID=<job>,IST_AGENT_MODEL_JOB_ID=<job> \
+  slurm/build-compatibility-report.sbatch
+```
 
 ## Language Policy
 

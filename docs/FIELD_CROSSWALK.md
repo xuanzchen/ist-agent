@@ -1,7 +1,8 @@
 # Field-Level Standards Crosswalk: STATES and MERFISH
 
-> **Status:** Evidence-backed input crosswalk; executable conformance remains
-> gated by the compatibility probes
+> **Status:** Evidence-backed input crosswalk with bounded executable
+> compatibility evidence; unresolved scientific and publication metadata gaps
+> remain explicit
 >
 > **Recorded:** 2026-08-14
 >
@@ -100,7 +101,7 @@ mislabelled as instrument-measured OME.
 Both assays naturally map to the `(round, channel, z, y, x)` vocabulary and a
 codebook. Neither source is natively SpaceTx.
 
-Two limitations require executable probes:
+Executable probes confirmed two limitations:
 
 1. the documented SpaceTx FOV schema limits x and y to at most 3000 pixels,
    while a STATES frame is 3072 x 3072; a full-FOV view may require a tiled
@@ -109,8 +110,10 @@ Two limitations require executable probes:
    itself preserve the distinction between an explicit forbidden zero and an
    unspecified round/channel cell.
 
-The project will use official schemas and report these gaps rather than forking
-SpaceTx or hiding them in unrelated `extras` fields.
+The pinned starfish 0.4.0 probe validates and loads a smaller official-schema
+fixture, but it does not resolve either limitation. The project will report
+these gaps rather than forking SpaceTx or hiding them in unrelated `extras`
+fields.
 
 ### 4.3 OME-NGFF and SpatialData
 
@@ -120,6 +123,15 @@ remain a named collection of round-aware image assets. SpatialData is used for
 derived images, labels, points, shapes, tables, coordinate systems, and
 transformations, not as the only raw-acquisition or provenance container.
 
+The pinned OME-NGFF 0.5/Zarr 3 probe preserves multiscale images, label arrays,
+and transforms through zarr, ome-zarr 0.15.0, and tensorstore 0.1.84. The pinned
+SpatialData 0.7.3 snapshot preserves images, labels, points, shapes, tables, and
+coordinate transformations and is independently inspected with zarr and
+PyArrow. During SpatialData reload, ome-zarr emits a known unresolved
+label-parent association warning even though the arrays and element inventory
+reload correctly. This warning is classified in the receipt and prevents a
+stronger claim of warning-free label-link interoperability.
+
 ### 4.4 AnnData
 
 AnnData is the count-table representation inside SpatialData. The compatibility
@@ -127,6 +139,10 @@ probe must demonstrate preservation of integer counts, stable observation and
 feature identifiers, and explicit normalization state through H5AD and Zarr
 round trips. Library round-trip alone is insufficient; the stored encodings are
 also inspected independently.
+
+The pinned AnnData 0.12.19 probe passes H5AD and Zarr round trips and independent
+h5py/Zarr inspection for raw integer counts, stable identifiers, and explicit
+normalization state.
 
 ### 4.5 REMBI, MIFA, and EMBL-EBI deposition metadata
 
@@ -156,6 +172,12 @@ design.
 - Duplicated normalized MERFISH packages belong to one evidence lineage and
   cannot be treated as independent cohorts.
 - Site paths are deployment bindings, not scientific identities.
+- One pinned candidate stack passed the bounded OME, OME-NGFF, SpatialData,
+  AnnData, SpaceTx, metadata-profile, CWL, BioImage.IO, and RO-Crate gates. Exact
+  versions and limitations are recorded in
+  [`COMPATIBILITY_REPORT.md`](COMPATIBILITY_REPORT.md).
+- A representative read-only source audit tied the crosswalk to frozen STATES
+  and MERFISH content identities; see [`SOURCE_AUDIT.md`](SOURCE_AUDIT.md).
 
 ### Still open or probe-gated
 
@@ -164,8 +186,8 @@ design.
 - Source-to-silver lineage for every MERFISH transcript, polygon, assignment,
   and count artifact is incomplete.
 - The exact lossless SpaceTx strategy for 3072-pixel STATES frames is unproven.
-- Candidate SpatialData, OME-NGFF, AnnData, starfish, and Zarr library versions
-  require one compatible isolated environment and cross-reader results.
+- Full transitive multi-platform environment locking remains separate from the
+  pinned direct dependencies and per-run explicit Linux package exports.
 - Complete REMBI/MIFA/EMBL-EBI metadata needs scientific and study-level input
   not recoverable from filenames alone.
 

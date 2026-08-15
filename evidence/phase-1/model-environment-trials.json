@@ -1,0 +1,95 @@
+{
+  "decision_policy": {
+    "scientific_qualification_is_separate": true,
+    "test_tensor_tolerance_may_be_relaxed": false,
+    "unsupported_weight_projection_may_be_invented": false
+  },
+  "purpose": "Preserve the negative and positive environment evidence behind the phase-one BioImage.IO interoperability candidate.",
+  "record_version": 1,
+  "trials": [
+    {
+      "candidate": "efficient-raccoon/0.1.0",
+      "compute": "cpu",
+      "job_id": "39057653",
+      "outcome": "rejected",
+      "reason": "The model environment attempted to build h5py from source and failed because HDF5 development files were unavailable."
+    },
+    {
+      "candidate": "efficient-raccoon/0.1.0",
+      "compute": "cpu",
+      "job_id": "39058840",
+      "outcome": "rejected",
+      "reason": "BioImage.IO Core 0.7 could not import with xarray 2025.6 because xarray.core.ops had been removed."
+    },
+    {
+      "candidate": "efficient-raccoon/0.1.0",
+      "compute": "cpu",
+      "job_id": "39059537",
+      "outcome": "rejected",
+      "reason": "The declared Python architecture could not load because pytorch_msssim was missing."
+    },
+    {
+      "candidate": "efficient-raccoon/0.1.0",
+      "compute": "cpu",
+      "job_id": "39060247",
+      "outcome": "rejected",
+      "reason": "The declared Python architecture reached an OpenCV import that required libGL.so.1."
+    },
+    {
+      "candidate": "efficient-raccoon/0.1.0",
+      "compute": "cpu",
+      "job_id": "39061417",
+      "outcome": "rejected",
+      "reason": "The official output disagreed at the declared tolerance: 3360 of 131072 elements mismatched and the maximum absolute difference was 0.00099379."
+    },
+    {
+      "candidate": "efficient-raccoon/0.1.0",
+      "compute": "gpu",
+      "job_id": "39062934",
+      "outcome": "rejected",
+      "reason": "An unlabelled NVIDIA package resolution selected libcurand requiring glibc 2.27 on a glibc 2.17 compute node."
+    },
+    {
+      "candidate": "efficient-raccoon/0.1.0",
+      "compute": "gpu",
+      "job_id": "39065531",
+      "outcome": "rejected",
+      "reason": "After selecting the CUDA 11.8 label, the official output still disagreed at the declared tolerance on an NVIDIA TITAN Xp: 3362 of 131072 elements mismatched and the maximum absolute difference was 0.00099435."
+    },
+    {
+      "candidate": "affable-shark/1.2",
+      "compute": "cpu",
+      "job_id": "39067347",
+      "outcome": "rejected",
+      "reason": "The trial used an unsupported version query and the remote artifact service returned HTTP 500."
+    },
+    {
+      "candidate": "affable-shark/1.2",
+      "compute": "cpu",
+      "job_id": "39067879",
+      "outcome": "rejected",
+      "reason": "The versioned descriptor did not declare the proposed ONNX weight projection."
+    },
+    {
+      "candidate": "affable-shark/1.2",
+      "compute": "cpu",
+      "job_id": "39068253",
+      "outcome": "rejected",
+      "reason": "PyTorch 1.13 was initially paired with MKL 2026 and failed to import because the required iJIT_NotifyEvent symbol was absent."
+    },
+    {
+      "candidate": "affable-shark/1.2",
+      "compute": "cpu",
+      "job_id": "39068787",
+      "outcome": "accepted_for_interoperability",
+      "reason": "The declared TorchScript projection, exact resource digests, PyTorch 1.13.1 with MKL 2024.0, and official BioImage.IO test tensors all passed."
+    }
+  ],
+  "qualification": {
+    "accepted_model": "affable-shark/1.2",
+    "interoperability": "passed",
+    "ist_scientific_suitability": "unqualified",
+    "weight_format": "torchscript",
+    "weight_sha256": "8410950508655a300793b389c815dc30b1334062fc1dadb1e15e55a93cbb99a0"
+  }
+}

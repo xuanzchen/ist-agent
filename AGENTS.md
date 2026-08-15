@@ -46,3 +46,11 @@ explicit reason to enter this repository.
 Follow the organization-level cluster policy. Do not run Python, package
 installation, tests, or heavy computation on a login node. Use the appropriate
 scheduler-backed development or test workflow.
+
+- Build isolated environments with micromamba on compute nodes.
+- Submit CPU jobs to the `xiaojie` partition.
+- Submit a job to the `owners` GPU partition only when its declared method
+  actually requires a GPU; standards and CPU model probes remain on `xiaojie`.
+- Prefer job-local package caches to avoid shared micromamba cache locks. Persist
+  environment specifications and explicit package identities, not mutable node
+  paths.

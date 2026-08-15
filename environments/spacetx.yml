@@ -1,0 +1,18 @@
+name: ist-agent-spacetx-candidate
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11.15
+  - pip
+  - h5py=3.16.0
+  - hdf5=2.1
+  - matplotlib-base=3.10.9
+  - numpy=2.4.6
+  - scikit-image=0.26.0
+  - scikit-learn=1.9.0
+  - scipy=1.17.1
+  - seaborn=0.13.2
+  - sympy=1.14.0
+  - xarray=2026.7.0
+  - pip:
+      - starfish==0.4.0

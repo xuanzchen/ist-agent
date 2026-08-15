@@ -1,0 +1,27 @@
+fixture_version = 1
+fixture_id = "synthetic-partial-ist-assay"
+
+[study]
+title = "Synthetic cyclic imaging assay for compatibility testing"
+
+[biosample]
+organism = "NCBITaxon:10090"
+tissue = "UBERON:0002107"
+
+[specimen]
+section_thickness_um = 10.0
+
+[assay]
+name = "synthetic cyclic RNA imaging"
+
+[acquisition]
+source_format = "DAX with INF and XML companions"
+pixel_size_um = 0.108
+
+[analysis]
+transcript_method = "synthetic-decoder 1.0 with frozen parameters"
+
+[annotation]
+source_image_id = "urn:sha256:synthetic-image-placeholder"
+coordinate_system = "global_xy_micrometer"
+version = "synthetic-annotation-v1"

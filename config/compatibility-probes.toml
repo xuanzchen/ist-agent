@@ -1,0 +1,68 @@
+catalog_version = 1
+
+# This is an execution inventory, not a scientific data schema. Each probe
+# writes evidence under an ignored run directory and uses the native standard
+# validator or an independent reader wherever one exists.
+
+[[probes]]
+id = "native-ome"
+module = "ist_agent.compat.native_ome"
+environment = "formats"
+standards = ["OME Data Model 2016-06", "OME-TIFF"]
+claim = "Native DAX companions and OME-TIFF can be read without mutating the source, with validated OME metadata and field-level provenance."
+
+[[probes]]
+id = "spacetx"
+module = "ist_agent.compat.spacetx"
+environment = "spacetx"
+standards = ["SpaceTx"]
+claim = "A synthetic cyclic acquisition validates against the official SpaceTx schemas and loads through starfish."
+
+[[probes]]
+id = "ome-zarr"
+module = "ist_agent.compat.ome_zarr"
+environment = "formats"
+standards = ["OME-NGFF 0.5", "Zarr 3"]
+claim = "A pinned OME-Zarr 0.5 multiscale image and label image preserve arrays and transforms across independent consumers."
+
+[[probes]]
+id = "spatialdata"
+module = "ist_agent.compat.spatialdata_snapshot"
+environment = "formats"
+standards = ["SpatialData", "AnnData"]
+claim = "Images, labels, points, shapes, tables, coordinate systems, and transformations survive a SpatialData write and reload."
+
+[[probes]]
+id = "count-integrity"
+module = "ist_agent.compat.count_integrity"
+environment = "formats"
+standards = ["AnnData on-disk format 0.1.0"]
+claim = "Raw integer counts, stable identifiers, and explicit normalization state survive H5AD and Zarr round trips and independent storage inspection."
+
+[[probes]]
+id = "metadata-crosswalk"
+module = "ist_agent.compat.metadata_crosswalk"
+environment = "formats"
+standards = ["EMBL-EBI imaging-based ST guidance", "REMBI", "MITI", "MIFA"]
+claim = "A partial assay fixture maps to reporting profiles and produces an actionable missing-field report without invented values."
+
+[[probes]]
+id = "tool-contract"
+module = "ist_agent.compat.tool_contract"
+environment = "formats"
+standards = ["CWL CommandLineTool v1.2"]
+claim = "A deterministic method has identical inputs, outputs, parameters, and exit semantics through its native CLI and the iST CWL adapter."
+
+[[probes]]
+id = "bioimageio-model"
+module = "ist_agent.compat.bioimageio_model"
+environment = "model"
+standards = ["BioImage.IO model resource description 0.5"]
+claim = "A portable segmentation model validates, reproduces its test tensors, preserves its weight digest, and remains scientifically unqualified until separate iST evidence exists."
+
+[[probes]]
+id = "provenance"
+module = "ist_agent.compat.provenance"
+environment = "formats"
+standards = ["RO-Crate 1.1", "Provenance Run Crate 0.5"]
+claim = "A minimal baseline and child trial export validates as a crate and retains step, environment, review, and decision relationships."
