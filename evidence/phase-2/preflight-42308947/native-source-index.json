@@ -1,0 +1,1153 @@
+{
+  "axis_interpretation": {
+    "array": "zyx",
+    "evidence": "docs/FIELD_CROSSWALK.md",
+    "state": "inferred_from_source_ome_and_transfer_crosswalk"
+  },
+  "coordinate_policy": "fov_local_only",
+  "counts": {
+    "dapi_volumes": 11,
+    "historical_deconvolution_inputs": 34,
+    "native_volumes": 43,
+    "sequencing_volumes": 32
+  },
+  "files": [
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round1/Position1/20250115_T42_SeqD1_mousebrain_datacollection_D1_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 1,
+      "sha256": "60f284dfeb94e39fe4e69cadbc277650541b605c23f46a9247b45d6df2cc1b25",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round1/Position1/20250115_T42_SeqD1_mousebrain_datacollection_D1_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 1,
+      "sha256": "bfdaedfe5919573ce22e12cbe120b759aa547633adc3fd0eb14999b62facdffa",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round1/Position1/20250115_T42_SeqD1_mousebrain_datacollection_D1_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 1,
+      "sha256": "6dc7b5b57c408bcfc62473b9d92ef4e69ed88b4eaa8ce9e2fc6a910b706b8622",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round1/Position1/20250115_T42_SeqD1_mousebrain_datacollection_D1_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 1,
+      "sha256": "8dad959dec8feb96b6887d8cb2d89466ffc3da5d2e9065e56fb970ce9331b89b",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": false,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round2dapi/20250116_T42_SeqD2_mousebrain_datacollection_D2_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 2,
+      "sha256": "792304c82feb6fa58b943f7a60503f0ac77d79fd1b33a3fb60abbcb780d6996b",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round2/Position1/20250116_T42_SeqD2_mousebrain_datacollection_D2_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 2,
+      "sha256": "5902acbeab64dd405c1779d9737d63cef60e842248444e0009d2d38077453601",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round2/Position1/20250116_T42_SeqD2_mousebrain_datacollection_D2_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 2,
+      "sha256": "fbe1b0e0e4fffd9f05204b968ff7a25583aad489e71005774a9b4ea55b3cd1c2",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round2/Position1/20250116_T42_SeqD2_mousebrain_datacollection_D2_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 2,
+      "sha256": "3476baf77e6f19faadd5d38cf42798ada83e59566f83f6b9fe930de4f88f04b0",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": false,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round3dapi/20250117_T42_SeqD3_mousebrain_datacollection_D3_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 3,
+      "sha256": "97d0e79a00393c3060e97769323cd4d702134870610422b4449d79e52fbf0349",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round3/Position1/20250117_T42_SeqD3_mousebrain_datacollection_D3_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 3,
+      "sha256": "caa9d16be6f7903b2c0c7792ac49fdc13614e75bdb3d1d8ba11562be0db23f4a",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round3/Position1/20250117_T42_SeqD3_mousebrain_datacollection_D3_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 3,
+      "sha256": "5d7d966c9ddf55ea86109d2a159d4abbc151d77ff01170095d82760387273dd0",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round3/Position1/20250117_T42_SeqD3_mousebrain_datacollection_D3_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 3,
+      "sha256": "a559672ebe573ce927091f955e6cb45c14b1606d2cae3b03d36133b35a637b9f",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": false,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round4dapi/20250118_T42_SeqD4_1_216_mousebrain_datacollection_D4_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 4,
+      "sha256": "0d00736926de486d143990f0e033fdb002741597787634286e2d946c05ef3e2b",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round4/Position1/20250118_T42_SeqD4_1_216_mousebrain_datacollection_D4_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 4,
+      "sha256": "43a7706f0ff8a21934655c41efe4608f57adff912360976d41aaa1f4e80b29d7",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round4/Position1/20250118_T42_SeqD4_1_216_mousebrain_datacollection_D4_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 4,
+      "sha256": "c749e8b2808dfc111b216f9ef8bf70c94ab63fc07e5f0ed7c123b6e72fd41ea4",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round4/Position1/20250118_T42_SeqD4_1_216_mousebrain_datacollection_D4_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 4,
+      "sha256": "e83dc4c4325818a42bcdba3be20cfee26f9467f9a5447fc481b7b84d1da4233d",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": false,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round5dapi/20250120_T42_SeqD5_mousebrain_datacollection_D5_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 5,
+      "sha256": "1caab54b4fa82bb7da406d08e858277b759a3c4bac685b98d5a514913b4d4990",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round5/Position1/20250120_T42_SeqD5_mousebrain_datacollection_D5_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 5,
+      "sha256": "4874d1211fd87bede8cc8b2e5f03306042beca431d946859d7ad5a2e14959287",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round5/Position1/20250120_T42_SeqD5_mousebrain_datacollection_D5_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 5,
+      "sha256": "65877d0b4c1f2ae213cf0424845b8870b8feee07f922647190308b18f44e02b0",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round5/Position1/20250120_T42_SeqD5_mousebrain_datacollection_D5_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 5,
+      "sha256": "470d4548b5b48c27ba20ad77844877bf405bd73d1a3fb6e750dbc8bb74b3304a",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": false,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round6dapi/20250121_T42_SeqF1_mousebrain_datacollection_F1_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 6,
+      "sha256": "0d908ac00703fd545dab7cae2c8a4187614ad2fb30f626ffb7468b51227d3c14",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round6/Position1/20250121_T42_SeqF1_mousebrain_datacollection_F1_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 6,
+      "sha256": "f249e2a8a818ccd8d405156935721cbbd922d14dfd14ef13b7a19e3909f91924",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round6/Position1/20250121_T42_SeqF1_mousebrain_datacollection_F1_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 6,
+      "sha256": "ef29522c7367568a256a8fd0f714cd2d8f412f93aaa8cfb60baf0382165b3fe8",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round6/Position1/20250121_T42_SeqF1_mousebrain_datacollection_F1_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 6,
+      "sha256": "b346742f9dc2a3f3861caa5b2c68f3ce52e9983d01452d891570e273a0917553",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": false,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round7dapi/20250122_T42_SeqF2_mousebrain_datacollection_F2_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 7,
+      "sha256": "5e68fa2079d88e91a6ab1b05897920d9172485957ef9ce62e40a1c00a36429a4",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round7/Position1/20250122_T42_SeqF2_mousebrain_datacollection_F2_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 7,
+      "sha256": "9b46b374750efed063e6d83582795dbb1901da25fd51645668dc850dbd25a5c9",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round7/Position1/20250122_T42_SeqF2_mousebrain_datacollection_F2_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 7,
+      "sha256": "e77725bd4d7ef5e048465b8232caec53508908c44341ed8c606ad15723bba725",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round7/Position1/20250122_T42_SeqF2_mousebrain_datacollection_F2_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 7,
+      "sha256": "8406f5b0b739c7f9305fa143d8f978709b9059d4ccbd8b39e361578df85d0d9f",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": false,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round8dapi/20250123_T42_SeqF3_mousebrain_datacollection_F3_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 8,
+      "sha256": "80c63018d15052c2641067580cbfd99508f592441ed4437ac08ee7750a1ac821",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round8/Position1/20250123_T42_SeqF3_mousebrain_datacollection_F3_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 8,
+      "sha256": "4f22431131cd91984e9f84a9824eceb293af3b264a7dea442f155c8136944977",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round8/Position1/20250123_T42_SeqF3_mousebrain_datacollection_F3_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 8,
+      "sha256": "51686457051869e4742958d1e9d80147096899b3e5a9bbaef6089996f1cf5db4",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round8/Position1/20250123_T42_SeqF3_mousebrain_datacollection_F3_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 8,
+      "sha256": "2b17272f21a2918a9d972d9af205bc112b09861e29438e175dafe3951bd364d1",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": false,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round9dapi/20250124_T42_SeqF4_mousebrain_datacollection_F4_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 9,
+      "sha256": "24fda0f2109e84c750bc5121dfdfffaf476627c6f78955eb3b898aa5b3b320db",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round9/Position1/20250124_T42_SeqF4_mousebrain_datacollection_F4_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 9,
+      "sha256": "b702f52ac5f2f45b5eb07ca96a3a227e007aeb83c731d6b0c37433daedfb08fb",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round9/Position1/20250124_T42_SeqF4_mousebrain_datacollection_F4_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 9,
+      "sha256": "4b3fae42423a9680e5f35f63ada6f2018e00efe7abbe93dc79cfde31eea5c7b6",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round9/Position1/20250124_T42_SeqF4_mousebrain_datacollection_F4_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 9,
+      "sha256": "41af55483521b32478287767a21a98ad9e3e375a030927341c616ad7da5ceda6",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": false,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round10dapi/20250125_T42_SeqF5_mousebrain_datacollection_F5_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 10,
+      "sha256": "f658c5fb73551b1041fdee979e4dcc0302e9bf0bb371c05dc261c2962b1b5a3f",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round10/Position1/20250125_T42_SeqF5_mousebrain_datacollection_F5_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 10,
+      "sha256": "13f6e16acb8e4e51bb846223e98134ff60988420b09e9059afbefe3494fc3e26",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round10/Position1/20250125_T42_SeqF5_mousebrain_datacollection_F5_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 10,
+      "sha256": "be311a90f14e9f781de713c0d860b20bae8efcf5c4c06e0dd0796d7186ee9c29",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 3,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round10/Position1/20250125_T42_SeqF5_mousebrain_datacollection_F5_Position1_ch03.tif",
+      "role": "sequencing",
+      "round": 10,
+      "sha256": "b8c199018f6913493012f14dd17f80c61c84313289fb24a8c64353292f2ac2a3",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 0,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round11/Position1/20250114_T42_SeqE1_mousebrain_datacollection_E1_Position1_ch00.tif",
+      "role": "dapi",
+      "round": 11,
+      "sha256": "21ff10b0cb7ab5572b545cfd5a321513239ea0a893653860931d41646cd4dbf6",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 1,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round11/Position1/20250114_T42_SeqE1_mousebrain_datacollection_E1_Position1_ch01.tif",
+      "role": "sequencing",
+      "round": 11,
+      "sha256": "48f6ed1e7e597e69cfa9fa7d9d9c202657405a8b9675ce8ccd712702b3ee7b1d",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 396368790,
+      "channel": 2,
+      "dtype": "uint8",
+      "fov": 1,
+      "historical_deconvolution_input": true,
+      "native_axes": "QYX",
+      "pages": 42,
+      "relative_path": "round11/Position1/20250114_T42_SeqE1_mousebrain_datacollection_E1_Position1_ch02.tif",
+      "role": "sequencing",
+      "round": 11,
+      "sha256": "8de58bdeb633eb569722195039a06b5893a96f23b01d68433282166432674b8d",
+      "shape": [
+        42,
+        3072,
+        3072
+      ]
+    }
+  ],
+  "index_version": 1,
+  "ome_metadata": [
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 158333949,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round1/metadata.xml",
+      "round": 1,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "ae70e2115fa7830fa76d6c63f58b4b6b528896a9f1b9e464cf94774612065e7e",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 158334393,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round2/metadata.xml",
+      "round": 2,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "a782354eb48a3927cb922cdac144ef13aff645a1e481cf85cb9856d8e2e63073",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 158333801,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round3/metadata.xml",
+      "round": 3,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "6ec59d17c2a7448a1cc8ea6b3babfd8ca9f777fd64a9aba6fc706eb73f046389",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 135699972,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round4/metadata.xml",
+      "round": 4,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "d3cabb720514c94f5d8728ea620e3b94d13322cd0386e13af6ed01de01775341",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 158449939,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round5/metadata.xml",
+      "round": 5,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "2f33d8f6c066d21df91ae196f61db4a841df4d40b8316964dc8144556d64fba1",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 158447237,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round6/metadata.xml",
+      "round": 6,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "ef8a5b89cf94bfbe95bfe4b3cd651f89134e2fd105069b6e36a5e890c0ab4bc1",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 158428363,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round7/metadata.xml",
+      "round": 7,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "ea1b141c23e343c6299cba29a1b9c88482080fbc00df93c052a256cd9e9716a4",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 158430403,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round8/metadata.xml",
+      "round": 8,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "323c95fafe75b0d3652ab078a1e25f8249c5815ed6517c68d381973bebd10106",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 158429512,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round9/metadata.xml",
+      "round": 9,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "10191aeaf233d053b38a3f131aa70d68e2a711c8ad2b2f51809b6ad294d47d44",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 158430633,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round10/metadata.xml",
+      "round": 10,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "fe58ca84e987f96eb9207eb71b311555aa36f2c21c17c354e8d346d33bc09447",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/raw-source",
+      "bytes": 155438493,
+      "fact_state": "declared_in_source_ome",
+      "global_position_status": "unresolved_not_exported",
+      "ome_image_id": "Image:0",
+      "ome_image_name": "Lightning 001/Mark_and_Find 001/Position001",
+      "physical_sizes": {
+        "x": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "y": {
+          "unit": "micrometer",
+          "value": 0.09463529794855095
+        },
+        "z": {
+          "unit": "micrometer",
+          "value": 0.37289
+        }
+      },
+      "relative_path": "round11/metadata.xml",
+      "round": 11,
+      "schema_sha256": "12b8e52b9ca7e74b5704e8bb4de70bb830e53a4e31cb6635f3b09b6f039c95be",
+      "sha256": "b6feab5c493d69a63082a527a749e4aa0f473798afb77e9a8d991d92beda2f0e",
+      "validation_scope": "complete_source_xml_against_bundled_ome_2016_06_xsd"
+    }
+  ],
+  "reference_files": [
+    {
+      "asset_id": "states-mouse-brain-20250114/lab-reference",
+      "bytes": 145377,
+      "relative_path": "codebook/genes.csv",
+      "sha256": "d1f3c646be5cff6fe8a59ee7419bb6ffa7aaab0eefe42e9161d8c4f06503d6a5"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/lab-reference",
+      "bytes": 17387,
+      "relative_path": "provenance/deconvolution/decon_mod.py",
+      "sha256": "d4176309dc0b06cbd259aade5694c5b8e842f4c8ddc9c5864c3d907564b2ad99"
+    },
+    {
+      "asset_id": "states-mouse-brain-20250114/lab-reference",
+      "bytes": 324,
+      "relative_path": "provenance/deconvolution/config_level2.ini",
+      "sha256": "069ee84a2fb7e48cc59ed5283a5b9600893d59329ff8c1d93af85335bf11e5fe"
+    }
+  ]
+}

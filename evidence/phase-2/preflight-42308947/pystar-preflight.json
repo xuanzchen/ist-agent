@@ -1,0 +1,36 @@
+{
+  "absent_readout": {
+    "channel": 3,
+    "interpretation": "not_an_acquired_channel",
+    "representation": "upstream_virtual_zero_volume_with_valid_channels_map",
+    "round": 11
+  },
+  "axes": [
+    "round",
+    "channel",
+    "z",
+    "y",
+    "x"
+  ],
+  "config_adaptations": [
+    "dataset.*",
+    "codebook.gene_list",
+    "pipeline.registration.source.mip_channels",
+    "pipeline.output.directory"
+  ],
+  "fov": 1,
+  "scientific_stages_executed": [],
+  "scope": "schema_and_lazy_input_only",
+  "shape": [
+    11,
+    3,
+    42,
+    3072,
+    3072
+  ],
+  "source_volume_count": 32,
+  "status": "passed",
+  "task_id": 1,
+  "upstream_config_sha256": "8756c79ac6884e7dd01991e76f4f2f616b157d712b67207a2489adc8800079b2",
+  "warning": "Raw acquisition is used only to inspect the loader. This config is not approved for the sparse-deconvolution numerical route."
+}

@@ -24,6 +24,16 @@ Executable probe results and limitations are recorded in
 source-byte checks are recorded in
 [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md).
 
+Phase two has started with a development-only STATES source/method preflight.
+The scope, acceptance checkpoints, and execution commands are recorded in
+[docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md); the baseline identity and historical
+evidence issues are recorded in
+[docs/STATES_BASELINE_AUDIT.md](docs/STATES_BASELINE_AUDIT.md).
+Preflight is not a numerical baseline or an implemented Magenta loop.
+
+For GitHub-based transfer and pinned external pipeline restoration, see
+[docs/GITHUB_MIGRATION.md](docs/GITHUB_MIGRATION.md).
+
 ## Product Direction
 
 The agent will:

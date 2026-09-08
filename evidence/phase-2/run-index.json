@@ -1,0 +1,24 @@
+{
+  "index_version": 1,
+  "scope": "states-development-source-and-method-preflight",
+  "scientific_status": "not_evaluated",
+  "successful_job": "42308947",
+  "receipt": {
+    "path": "preflight-42308947/receipt.json",
+    "sha256": "470ea0c0015e68cc8e7a3c1ff2958507e9c3695a31b34585fcd13c02b2505918"
+  },
+  "tests": {
+    "executed": 38,
+    "passed": 38,
+    "skipped": 0,
+    "log": ".artifacts/slurm/ist-states-preflight-42308947.err",
+    "log_sha256": "9f41eb33b65aa73477f2f6a9f8ec4d29565191e8eeb551cf88af42ff21cdcf1a"
+  },
+  "attempts": [
+    {"job_id": "42307751", "state": "FAILED", "elapsed": "00:00:31", "reason": "Incorrect companion DAPI path contract; preserved failure receipt"},
+    {"job_id": "42308069", "state": "CANCELLED", "elapsed": "00:03:14", "batch_max_rss_kib": 16759412, "reason": "Operator stopped near-memory-limit full OME object construction; no terminal application receipt"},
+    {"job_id": "42308771", "state": "FAILED", "elapsed": "00:00:26", "reason": "Native validator exception normalization; 36/37 tests passed", "log_sha256": "ee5f0b0fd2329788cdb5a740aed10d228f6a411cd4a618ec12f5673cb5ef9e22"},
+    {"job_id": "42308947", "state": "COMPLETED", "elapsed": "00:03:09", "batch_max_rss_kib": 2661884, "exit_code": "0:0"}
+  ],
+  "next_gate": "Choose and freeze an explicitly identified numerical baseline implementation and its preprocessing chain"
+}
