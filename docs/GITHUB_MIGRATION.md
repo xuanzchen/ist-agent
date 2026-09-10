@@ -67,7 +67,22 @@ passed and 2 skipped on the source site's CPU allocation. This does not qualify
 the numerical pipeline or destination environment. Generated outputs and
 installed environments were excluded. No local project was deleted.
 
-The local cellseg-benchmark repository has no configured remote. Access to the
-candidate `git@github.com:xuanzchen/cellseg-benchmark.git` returned repository
-not found or inaccessible on 2026-09-09. Its uncommitted changes remain local;
-upload is pending confirmation of the correct accessible repository URL.
+After the user created the remote, cellseg-benchmark's complete local commit
+history and current development snapshot were pushed on 2026-09-09 to
+`git@github.com:xuanzchen/cellseg-benchmark.git`, preserving its `master` branch.
+Restore it separately:
+
+```bash
+mkdir -p /your/workspace/iSTAgent/cellseg-benchmark
+git clone git@github.com:xuanzchen/cellseg-benchmark.git /your/workspace/iSTAgent/cellseg-benchmark/repo
+git -C /your/workspace/iSTAgent/cellseg-benchmark/repo checkout --detach 8303108d7a03440c3bb9447354be640f8c6217f6
+```
+
+This snapshot includes code, configs, tests, synthetic fixtures, workflow rules,
+environment recipes, project memory, and design documentation, but no raw data,
+generated benchmark results, model weights, or installed environments. The
+offline tests reported 159 passed and 3 skipped, and CLI help succeeded on the
+source CPU allocation with `LC_ALL=C LANG=C`. The initial test run had two
+failures caused by the unavailable inherited `C.UTF-8` locale emitting stderr
+warnings; rerunning with the valid locale required no source changes. These
+checks do not validate external numerical methods or the destination runtime.
