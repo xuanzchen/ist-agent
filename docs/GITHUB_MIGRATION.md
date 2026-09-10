@@ -50,7 +50,24 @@ No raw acquisition transfer is requested for this migration.
 
 ## Legacy work is not merged or deleted
 
-StarLoom and cellseg-benchmark remain independent legacy projects, not contents
-of this repository. In particular, StarLoom has substantial uncommitted local
-work. Neither pushing `ist-agent` nor restoring upstream references backs up
-those local changes. Preserve them before any later archive or deletion.
+StarLoom and cellseg-benchmark remain independent projects, not contents of this
+repository. The external restore script does not restore either project.
+
+StarLoom's local development snapshot was committed and pushed to its existing
+repository on 2026-09-09. Restore it separately:
+
+```bash
+git clone git@github.com:xuanzchen/starloom.git /your/workspace/iSTAgent/starloom
+git -C /your/workspace/iSTAgent/starloom checkout --detach f116cdb7f903485324250538980e01ec2111498f
+```
+
+This snapshot includes the English conversion, documentation reorganization,
+and existing local development changes. Its offline core tests reported 193
+passed and 2 skipped on the source site's CPU allocation. This does not qualify
+the numerical pipeline or destination environment. Generated outputs and
+installed environments were excluded. No local project was deleted.
+
+The local cellseg-benchmark repository has no configured remote. Access to the
+candidate `git@github.com:xuanzchen/cellseg-benchmark.git` returned repository
+not found or inaccessible on 2026-09-09. Its uncommitted changes remain local;
+upload is pending confirmation of the correct accessible repository URL.
