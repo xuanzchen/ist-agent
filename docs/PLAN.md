@@ -49,9 +49,14 @@ Keep the native repository, including its original subdirectories and entry poin
 Add `pipeline.yaml` describing algorithms and local parameters per step, named native
 workflows and file flow, environment, source revision, authorship and validation history.
 Add `execution.yaml` for native config/argument bindings, entry points, job mapping
-and lifecycle. Preserve the original INI, notebooks and controllers.
+and lifecycle. Preserve original configuration, notebooks and controllers.
 See the [contract format](../packages/iST/skills/ist-analysis/iST/pipeline-contract.md).
 Human origin, publication and optimizer changes are independent facts.
+
+The [v3 annotation plan](PROCESSING.md#next-general-source-annotation-v3) keeps these
+entry files and allows referenced `contracts/*.yaml` modules for larger pipelines.
+Module names follow the inspected pipeline; no fixed algorithm categories, config
+format, task registry or scheduler is required. This is planned, not implemented.
 
 Building completes new or existing pipelines and establishes a baseline. Optimizing
 compares changes against that baseline. Processing configures complete flows for
@@ -63,14 +68,15 @@ the workspace; successful tasks keep both YAMLs and prune intermediate traces.
 
 ## Next implementation
 
-Follow [the processing design memory](PROCESSING.md): apply an existing native pipeline
-to new samples, or adopt/resume its runs, without requiring a builder-produced
-release.json. Start with Auto_starFinder input/config/task reconciliation and run
-review, then native execution/recovery, then QC gates and verified delivery.
-Use prepare → run → review as an observation/action loop. Optional integration tiers describe
-native execution, missing launchers or missing I/O connections and route the work.
-Auto_starFinder task inspection and resource discovery are connected; the example
-submit tool retains its frozen-release restriction while native execution is built.
+First implement general source annotation: separate repository-specific assumptions,
+support compact contracts and selective reads, then isolated module sessions with
+code-controlled checks and targeted repair. Evaluate different repository styles;
+Auto_starFinder is one case, not the definition of the annotator.
+
+Then continue native preparation, execution/recovery, QC and verified delivery as
+described in [the processing design memory](PROCESSING.md). Existing pipelines need
+no builder-produced release.json. Auto_starFinder remains the first real processing
+case; that execution priority does not impose its conventions on source annotation.
 
 Keep additions tied to this usable path: no empty modules or mandatory wrapper.
 See [operations](OPERATIONS.md), [scientific limits](KNOWLEDGE.md) and the

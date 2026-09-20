@@ -10,6 +10,8 @@ the user's language in conversation. Finish the usable agent before memory resea
   Load roles through `scripts/ist`; preserve native pipeline layouts and require
   `pipeline.yaml` for science/provenance and `execution.yaml` for native configuration
   and scheduling. Contract inspection is not native execution.
+- Keep source annotation independent of repository-specific configuration and task
+  conventions. Generic contracts describe them; optional native checks stay local.
 - Use structured observations to drive agent modifications and verify their effects.
   Ground decisions in sources and computed evidence. Preserve assay, codebook,
   coordinates, molecule identities and cell/group semantics.
@@ -23,5 +25,5 @@ the user's language in conversation. Finish the usable agent before memory resea
 - Use Slurm and existing interpreters for execution; no required environment manager.
   Keep local workspaces in `.local/workspaces/`, check logs in `.local/checks/`,
   and credentials, settings, dependencies and runs outside the public source tree.
-  Successful source annotation retains native code and the two contract YAMLs by
+  Successful source annotation retains native code and the final contracts by
   default; keep unfinished checkpoints for resume and traces only when requested.
