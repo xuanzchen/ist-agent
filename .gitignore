@@ -17,6 +17,7 @@ venv/
 environments/mamba*
 
 # Build and packaging
+node_modules/
 build/
 dist/
 *.egg-info/
@@ -29,12 +30,14 @@ dist/
 
 # Local data and generated artifacts
 /data/
-/work/
 /runs/
 /artifacts/
 /scratch/
 .local/
-.artifacts/
+/.artifacts
+/.ist/
+/results/
+/.test-logs/
 *.sif
 *.log
 

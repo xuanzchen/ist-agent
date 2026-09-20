@@ -2,8 +2,8 @@
 
 ## PyStar native configuration projection
 
-The STATES preflight reads the external PyStar example configuration and
-projects its values through PyStar's own schema. No PyStar numerical
+The STARmap adapter constructs configuration against PyStar's native schema,
+with the upstream example as a reference. No PyStar numerical
 implementation is vendored. The reference is
 <https://github.com/1508324011/Pystar>, commit
 `6c4681e0af87771f6e4fa10d31715308fc813044`.

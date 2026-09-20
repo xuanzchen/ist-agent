@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "dataset": "starfinder-starmap-plus-tissue",
+  "assay": "STARmap PLUS",
+  "record_url": "https://zenodo.org/records/11176779",
+  "archive_url": "https://zenodo.org/records/11176779/files/sample-dataset.zip?download=1",
+  "archive_bytes": 56230789464,
+  "archive_md5": "a501b9eb7cf2e79d12d744f29aa21334",
+  "member_root": "sample-dataset/tissue-2D/",
+  "source_fov": 1,
+  "rounds": [1, 2, 3, 4],
+  "sequencing_channels": [0, 1, 2, 3],
+  "nuclei": {"round": 1, "channel": 4, "stain": "PI"},
+  "crop": {"z": [0, 30], "y": [1280, 1792], "x": [1280, 1792]},
+  "download_budget_bytes": 1073741824,
+  "processing_history": "Author-provided CMLE-deconvolved images; preserve native TIFF orientation and all four rounds.",
+  "reference_repository": "https://github.com/wanglab-broad/starfinder",
+  "reference_commit": "d6a1e2e0d88a04676d26ad17bf5d20a4ff895161",
+  "encoding_sources": ["code-base/src/EncodeBases.m", "code-base/src/LoadCodebook.m", "code-base/src/STARMapDataset.m"],
+  "sequence_orientation": "reverse",
+  "channel_base_index": 1,
+  "encoding_table": {
+    "AA": 1, "CC": 1, "GG": 1, "TT": 1,
+    "AC": 2, "CA": 2, "GT": 2, "TG": 2,
+    "AG": 3, "CT": 3, "GA": 3, "TC": 3,
+    "AT": 4, "CG": 4, "GC": 4, "TA": 4
+  }
+}

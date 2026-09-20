@@ -1,0 +1,23 @@
+kind = "tool"
+name = "ist_collect"
+description = "Return completed outputs, quantitative QC and unresolved limitations."
+runtime = "ist_runtime"
+module = "ist_runtime"
+python_bin = "python3"
+operation = "read"
+read_only = true
+destructive = false
+timeout_ms = 60000
+
+[parameters]
+type = "object"
+additionalProperties = false
+required = ["subcommand"]
+
+[parameters.properties.subcommand]
+type = "string"
+enum = ["collect"]
+
+[parameters.properties.run_id]
+type = "string"
+description = "Run identifier; omit to use the current workspace sample. Creation assigns workspace IDs automatically."

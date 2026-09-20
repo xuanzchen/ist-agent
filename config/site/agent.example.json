@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "dataset_root": "/absolute/path/to/ist-agent/data/examples/merfish-u2os",
+  "pipeline_root": "/absolute/path/to/PIPEFISH",
+  "pipeline_commit": "2e31b8ddd4d509c7bbcb983ad41e401687623ddb",
+  "numerical_python": "/absolute/path/to/pipefish-env/bin/python",
+  "partition": "C64M256G",
+  "slurm_cpus": 4,
+  "slurm_memory_gb": 12,
+  "agent": {
+    "provider": "openai-codex",
+    "model": "gpt-5.6-sol",
+    "thinking": "high",
+    "context_window": 272000
+  },
+  "methods": {
+    "clustermap": {
+      "pipeline_root": "/absolute/path/to/ClusterMap",
+      "pipeline_commit": "be43a8a29b926b52095e274f43dea4f908c21137",
+      "numerical_python": "/absolute/path/to/clustermap-env/bin/python"
+    }
+  },
+  "routes": {
+    "starmap-pystar": {
+      "dataset_root": "/absolute/path/to/ist-agent/data/examples/starmap-plus",
+      "pipeline_root": "/absolute/path/to/Pystar",
+      "pipeline_commit": "6c4681e0af87771f6e4fa10d31715308fc813044",
+      "numerical_python": "/absolute/path/to/pystar-env/bin/python"
+    }
+  }
+}

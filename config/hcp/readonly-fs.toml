@@ -1,0 +1,10 @@
+kind = "sandbox"
+name = "readonly-fs"
+description = "Local iST inspection in an existing Slurm allocation."
+fs_read = ["."]
+fs_write = []
+network = "deny"
+max_memory_mb = 2048
+max_wall_seconds = 60
+env_allowlist = ["PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "PYTHONPATH", "PYTHONNOUSERSITE", "PYTHONDONTWRITEBYTECODE", "SLURM_JOB_ID", "SLURM_CPUS_PER_TASK", "SLURM_MEM_PER_NODE", "SLURM_MEM_PER_CPU", "SLURM_JOB_GPUS", "CUDA_VISIBLE_DEVICES", "IST_AGENT_SITE_FILE", "IST_WORKSPACE", "IST_AGENT_ROLE"]
+backend = "auto"

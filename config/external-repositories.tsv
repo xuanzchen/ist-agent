@@ -1,9 +1,20 @@
 # Relative workspace path<TAB>source URL<TAB>pinned commit
 references/STATES_analysis	https://github.com/ZenghuPKU/STATES_analysis.git	80fdac6e3e78bffea7b6e073c9f9c8eb533cf52b
 references/Pystar	https://github.com/1508324011/Pystar.git	6c4681e0af87771f6e4fa10d31715308fc813044
+references/starfinder-wanglab	https://github.com/wanglab-broad/starfinder.git	d6a1e2e0d88a04676d26ad17bf5d20a4ff895161
 references/Auto_starFinder	https://github.com/SunWenhao98/Auto_starFinder.git	4b6ce9b2b9e9f2fed57ad3197dd0e734f918c099
+references/Auto_starFinder-54a2da3	https://github.com/SunWenhao98/Auto_starFinder.git	54a2da3cfce8893e29cd2f730846bdf4699a687f
+references/Auto_starFinder-514ce35	https://github.com/SunWenhao98/Auto_starFinder.git	514ce35ed1f4e461deee40989e8266a27893d5e7
+references/PIPEFISH	https://github.com/hubmapconsortium/spatial-transcriptomics-pipeline.git	2e31b8ddd4d509c7bbcb983ad41e401687623ddb
+references/starfish-pipefish	https://github.com/ctcisar/starfish.git	307fa29c81140010875596814542c5bd40a96517
 references/sparse-deconv-py	https://github.com/WeisongZhao/sparse-deconv-py.git	0d108393b771da5926eb19b6fe17ce4a9b366c9a
 references/merlin	https://github.com/emanuega/merlin.git	be3c994ef8fa97fbd3afb85705d8ddbed12118cf
-magenta/Magenta	git@github.com:Minions-Land/Magenta.git	9faa643874c04123e90f38ea8cb5ef9d5585a540
-magenta/MagentaPackages	git@github.com:Minions-Land/MagentaPackages.git	96190b2ddd6812ca5bea351b40aa0eaad3c8b4a4
-magenta/MagentaBenchmark	git@github.com:Minions-Land/MagentaBenchmark.git	9666126eea4948adf5dc67f9eed9d03c59e9309c
+references/Bio-Babel-toolkit	https://github.com/Bio-Babel/bio-babel-toolkit.git	755339bcf41e612ae93b8364ec013164d2ddbc90
+references/Bio-Babel-annotator	https://github.com/Bio-Babel/bio-babel-annotator.git	131f3501ae39ce460a89701d694af1a567fc8b89
+references/ClusterMap	https://github.com/wanglab-broad/ClusterMap.git	be43a8a29b926b52095e274f43dea4f908c21137
+references/SpatialAgent	https://github.com/Genentech/SpatialAgent.git	e51ec0f6b1e5c8ddbc52dae846031fbc04d3c9d6
+references/Biomni	https://github.com/snap-stanford/Biomni.git	400c1f366b96a35ca253e13c9b06c5076af41d65
+references/Orion	https://github.com/Genentech/Orion.git	e7b0a190de2b69649701186541707d2413efb04c
+references/Magenta	git@github.com:Minions-Land/Magenta.git	e00f693d409042ff807f1b4c3f8858ef4d21e9ad
+references/MagentaPackages	git@github.com:Minions-Land/MagentaPackages.git	46d2e31426bd59d12ebd5e6ac07d1d24724ff769
+references/MagentaBenchmark	git@github.com:Minions-Land/MagentaBenchmark.git	9666126eea4948adf5dc67f9eed9d03c59e9309c

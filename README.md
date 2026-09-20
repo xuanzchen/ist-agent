@@ -1,99 +1,47 @@
 # iST Agent
 
-A clean implementation repository for an adaptive scientific coding agent for
-upstream imaging-based spatial transcriptomics (iST).
+Three specialist agents on Magenta for developing and operating imaging-based
+spatial transcriptomics pipelines, initially for STARmap, STATES and MERFISH.
 
-## Status
+| Agent | Responsibility |
+|---|---|
+| **Building** | Reuse native methods, write missing integration and establish a validated baseline |
+| **Optimizing** | Diagnose a measured problem and evaluate justified changes against that baseline |
+| **Processing** | Continue a selected fixed pipeline, monitor QC and deliver verified results |
 
-The repository has an implemented phase-one standards layer: a relocatable
-dataset registry, a field-level STATES/MERFISH crosswalk, nine executable
-interoperability probes, and a read-only audit of representative source bytes.
-It does not yet claim an implemented end-to-end agent, a completed STATES
-processing result, or cross-assay scientific accuracy.
+Each agent has its own instructions, skills and resumable session. Magenta supplies
+the model loop and development tools; iST shares scientific tools, numerical code,
+Slurm execution and recovery. Processing can edit run-local configuration/launch
+code and inspect native tasks/resources; scientific tuning belongs in optimizing.
 
-The authoritative design is
-[docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md).
-Its standards and interoperability decisions are specified in
-[docs/STANDARDS_AND_ADAPTERS.md](docs/STANDARDS_AND_ADAPTERS.md).
-Dataset identity, lineage, and benchmark roles are specified in
-[docs/DATASET_STRATEGY.md](docs/DATASET_STRATEGY.md).
-The first evidence-backed assay-to-standard mapping is recorded in
-[docs/FIELD_CROSSWALK.md](docs/FIELD_CROSSWALK.md).
-Executable probe results and limitations are recorded in
-[docs/COMPATIBILITY_REPORT.md](docs/COMPATIBILITY_REPORT.md), and the actual
-source-byte checks are recorded in
-[docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md).
+A pipeline deliverable keeps its native repository layout and entry points, with
+`pipeline.yaml` describing science/provenance and `execution.yaml` describing native
+configuration, entry points and scheduling. No mandatory `run.py` or MCP server.
+Closed schemas link step-local parameters and workflows to execution tasks;
+source inventory reads Python/notebooks, with extra checks for Auto_starFinder.
+Checked round handoffs support interruption/resume; successful tasks retain the
+two contracts with native code unless `--keep-trace` is requested.
 
-Phase two has started with a development-only STATES source/method preflight.
-The scope, acceptance checkpoints, and execution commands are recorded in
-[docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md); the baseline identity and historical
-evidence issues are recorded in
-[docs/STATES_BASELINE_AUDIT.md](docs/STATES_BASELINE_AUDIT.md).
-Preflight is not a numerical baseline or an implemented Magenta loop.
-
-For GitHub-based transfer and pinned external pipeline restoration, see
-[docs/GITHUB_MIGRATION.md](docs/GITHUB_MIGRATION.md).
-
-## Product Direction
-
-The agent will:
-
-- represent raw cyclic acquisition with an immutable AcquisitionBundle;
-- compose OME, SpaceTx, REMBI/MITI/MIFA, and archive profiles instead of
-  inventing a monolithic experiment format;
-- represent derived spatial results with SpatialData, with AnnData count tables;
-- call traditional pipelines as coarse method adapters;
-- create isolated parameter, algorithm, code, and environment trials;
-- generate deterministic quantitative and visual evidence;
-- use independent, preferably blinded review before promotion; and
-- export accepted results with complete executable provenance.
-
-STATES is the first complete vertical slice. The public MERFISH mouse-liver
-source and its separately identified silver-reference package are the
-second-assay standards fixture and full-route pressure test.
-
-## Repository Boundary
-
-This repository owns the new agent contracts, runtime, Magenta package,
-adapters, evidence builders, tests, and publication-facing documentation.
-
-The surrounding workspace contains legacy prototypes, laboratory pipelines,
-reference repositories, large environments, and run artifacts. Those assets
-are inputs and evidence, not implicit dependencies. Code is imported only
-through an explicit, reviewed decision with provenance and tests.
-
-Raw data and large generated artifacts do not belong in Git.
-
-## Phase-One Execution
-
-Portable dataset declarations live in `config/datasets.toml`; absolute site
-bindings live only in ignored `.local/site-registry.toml`. On the current
-cluster, submit the independent gates with:
+After [setup](docs/OPERATIONS.md), enter a workspace:
 
 ```bash
-sbatch slurm/test-core.sbatch
-sbatch slurm/test-formats.sbatch
-sbatch slurm/test-spacetx.sbatch
-sbatch slurm/test-model.sbatch
-sbatch slurm/test-source-audit.sbatch
+ist building "Inspect these images and build a pipeline"
+ist optimizing "Review this pipeline and diagnose its registration errors"
+ist processing                  # open/resume this role's session
+ist processing annotate ./Auto_starFinder  # source -> checked contract, no scientific execution
+ist status
+ist report
 ```
 
-All phase-one gates select the `xiaojie` CPU partition. The accepted BioImage.IO
-interoperability candidate uses a TorchScript projection and does not require a GPU;
-later scientific methods may select `owners` only when their declared runtime
-actually requires one. Every script builds a hash-addressed micromamba
-environment with job-local caches and writes receipts and explicit environment
-identities below ignored `.artifacts/`.
+Implemented: role loading and tool boundaries; native contract inspection; bounded
+PIPEFISH MERFISH and PyStar STARmap PLUS analysis with optional ClusterMap, QC,
+diagnostics and reports. Processing can advance a frozen MERFISH example release
+and publish existing example results. Auto_starFinder contract inspection is
+supported; its complete Slurm graph execution/monitoring is still to be integrated.
+These examples do not establish general assay or biological validation.
 
-After all three probe jobs pass, build the nine-gate aggregate on `xiaojie`
-with the exact receipt-producing job IDs:
+Local workspaces: `.local/workspaces/`; current check logs: `.local/checks/`.
+See [workspace layout](docs/OPERATIONS.md#development-and-data).
 
-```bash
-sbatch --export=ALL,IST_AGENT_FORMATS_JOB_ID=<job>,IST_AGENT_SPACETX_JOB_ID=<job>,IST_AGENT_MODEL_JOB_ID=<job> \
-  slurm/build-compatibility-report.sbatch
-```
-
-## Language Policy
-
-English is required for source code, documentation, configuration, schemas,
-tests, logs, figures, reports, issues, pull requests, and commit messages.
+[Design](docs/PLAN.md) · [Operations](docs/OPERATIONS.md) ·
+[Scientific knowledge](docs/KNOWLEDGE.md) · [Validation evidence](evidence/README.md)

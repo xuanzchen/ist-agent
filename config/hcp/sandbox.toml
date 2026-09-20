@@ -1,0 +1,4 @@
+kind = "sandbox"
+name = "sandbox"
+source = "magenta"
+profiles = ["readonly-fs.toml", "workspace-write.toml"]

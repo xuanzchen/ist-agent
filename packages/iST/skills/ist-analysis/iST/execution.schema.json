@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "iST native execution contract v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["version", "pipeline", "backend", "origin", "entrypoints", "bindings", "tasks", "lifecycle", "evidence", "unknowns", "validation"],
+  "properties": {
+    "version": {"const": 1}, "pipeline": {"const": "pipeline.yaml"},
+    "backend": {"enum": ["local", "slurm"]}, "origin": {"enum": ["native", "agent", "mixed"]},
+    "entrypoints": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false, "required": ["id", "path", "kind", "invocation", "workflows"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "path": {"$ref": "#/$defs/text"}, "kind": {"enum": ["cli", "function", "notebook"]},
+        "symbol": {"$ref": "#/$defs/text"}, "invocation": {"$ref": "#/$defs/text"}, "workflows": {"$ref": "#/$defs/names"},
+        "working_directory": {"$ref": "#/$defs/text"}, "environment": {"$ref": "#/$defs/text"}
+      },
+      "allOf": [{"if": {"properties": {"kind": {"const": "function"}}}, "then": {"required": ["symbol"]}}]
+    }},
+    "bindings": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["target", "source"],
+      "properties": {
+        "target": {"$ref": "#/$defs/target"}, "source": {"$ref": "#/$defs/location"},
+        "task": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"},
+        "argument": {"oneOf": [{"$ref": "#/$defs/text"}, {"$ref": "#/$defs/names"}]}
+      }
+    }},
+    "tasks": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false, "required": ["id", "steps", "code", "scope", "mapping", "completion"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "steps": {"$ref": "#/$defs/names"}, "code": {"$ref": "#/$defs/names"},
+        "scope": {"$ref": "#/$defs/text"}, "mapping": {"$ref": "#/$defs/text"}, "completion": {"$ref": "#/$defs/names"},
+        "enabled_by": {"$ref": "#/$defs/location"}, "invocation": {"$ref": "#/$defs/text"},
+        "depends_on": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "resources": {"$ref": "#/$defs/text"}, "cache": {"$ref": "#/$defs/text"}, "retry": {"$ref": "#/$defs/text"}
+      }
+    }},
+    "lifecycle": {
+      "type": "object", "additionalProperties": false, "required": ["submit", "discover", "status", "completion", "resume", "cancel"],
+      "properties": {
+        "submit": {"$ref": "#/$defs/text"}, "discover": {"$ref": "#/$defs/text"}, "status": {"$ref": "#/$defs/text"},
+        "completion": {"$ref": "#/$defs/text"}, "resume": {"$ref": "#/$defs/text"}, "cancel": {"$ref": "#/$defs/text"}
+      }
+    },
+    "slurm": {
+      "type": "object", "additionalProperties": false, "required": ["job_ids", "arrays", "dependencies"],
+      "properties": {"job_ids": {"$ref": "#/$defs/text"}, "arrays": {"$ref": "#/$defs/text"}, "dependencies": {"$ref": "#/$defs/text"}}
+    },
+    "integration": {
+      "type": "object", "additionalProperties": false, "required": ["tier", "entrypoint", "gaps"],
+      "properties": {"tier": {"enum": ["native", "launch", "connect"]}, "entrypoint": {"$ref": "#/$defs/text"}, "gaps": {"$ref": "#/$defs/texts"}}
+    },
+    "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/anchor"}},
+    "unknowns": {"$ref": "#/$defs/texts"},
+    "validation": {
+      "type": "object", "additionalProperties": false, "required": ["status", "scope", "evidence"],
+      "properties": {"status": {"enum": ["unvalidated", "validated"]}, "scope": {"$ref": "#/$defs/text"}, "evidence": {"$ref": "#/$defs/texts"}}
+    }
+  },
+  "allOf": [{"if": {"properties": {"backend": {"const": "slurm"}}}, "then": {"required": ["slurm"]}, "else": {"not": {"required": ["slurm"]}}}],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "texts": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "names": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"step": {"$ref": "#/$defs/text"}, "parameter": {"$ref": "#/$defs/text"}, "input": {"$ref": "#/$defs/text"}, "output": {"$ref": "#/$defs/text"}, "setting": {"$ref": "#/$defs/text"}},
+      "oneOf": [{"required": ["parameter"]}, {"required": ["input"]}, {"required": ["output"]}, {"required": ["setting"]}],
+      "dependentRequired": {"parameter": ["step"]},
+      "allOf": [{"if": {"required": ["setting"]}, "then": {"not": {"required": ["step"]}}}]
+    },
+    "location": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "file"],
+      "properties": {
+        "kind": {"enum": ["config", "cli", "python", "notebook", "constant"]}, "file": {"$ref": "#/$defs/text"},
+        "key": {"$ref": "#/$defs/text"}, "section": {"$ref": "#/$defs/text"}, "symbol": {"$ref": "#/$defs/text"},
+        "cell": {"type": "integer", "minimum": 0}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"enum": ["config", "cli", "python", "notebook"]}}}, "then": {"required": ["key"]}},
+        {"if": {"properties": {"kind": {"const": "python"}}}, "then": {"required": ["symbol"]}},
+        {"if": {"properties": {"kind": {"const": "notebook"}}}, "then": {"required": ["cell"]}}
+      ]
+    },
+    "anchor": {
+      "type": "object", "additionalProperties": false, "required": ["path", "lines", "supports"],
+      "properties": {
+        "path": {"$ref": "#/$defs/text"}, "cell": {"type": "integer", "minimum": 0},
+        "lines": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}},
+        "supports": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["entrypoints", "bindings", "tasks", "lifecycle", "slurm", "unknowns"]}}
+      }
+    }
+  }
+}

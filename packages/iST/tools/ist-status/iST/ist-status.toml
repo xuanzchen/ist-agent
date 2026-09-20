@@ -1,0 +1,30 @@
+kind = "tool"
+name = "ist_status"
+description = "Recover a persisted run; wait up to 20 seconds for completion before querying Slurm. Queued/running jobs must not be resubmitted."
+runtime = "ist_runtime"
+module = "ist_runtime"
+python_bin = "python3"
+operation = "read"
+read_only = true
+destructive = false
+timeout_ms = 60000
+
+[parameters]
+type = "object"
+additionalProperties = false
+required = ["subcommand"]
+
+[parameters.properties.subcommand]
+type = "string"
+enum = ["status"]
+
+[parameters.properties.run_id]
+type = "string"
+description = "Run identifier; omit to use the current workspace sample. Creation assigns workspace IDs automatically."
+
+[parameters.properties.wait_seconds]
+type = "integer"
+minimum = 0
+maximum = 20
+default = 20
+description = "Bounded wait before querying. Use 20 while work is pending, 0 for an immediate check."

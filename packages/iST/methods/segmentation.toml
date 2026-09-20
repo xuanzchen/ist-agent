@@ -1,0 +1,63 @@
+# Algorithm contract read by the host with Python's standard-library tomllib.
+# The baseline is the existing PI watershed + 2 micrometer estimated territories.
+id = "clustermap"
+stage = "segmentation"
+provider = "https://github.com/wanglab-broad/ClusterMap"
+commit = "be43a8a29b926b52095e274f43dea4f908c21137"
+license = "GPL-3.0 (repository LICENSE; legacy setup.py metadata disagrees)"
+input = "Verified STARmap PLUS transcripts and round-1 PI, zero-based ZYX pixels"
+output = "Molecule-to-cell groups; no inferred membrane mask"
+coordinates = "Preserve source coordinates; nearest half-up voxel, then one-based XYZ for native stain indexing"
+limitations = [
+  "Exploratory 3D ROI; no reference cell boundaries",
+  "Native stain lookup subtracts one while sampled stain points remain zero-based",
+  "Native z-neighbor filtering is asymmetric; retain the unmodified implementation",
+  "Assignment agreement is descriptive, not biological accuracy"
+]
+
+[parameters.xy_radius]
+type = "integer"
+default = 50
+min = 1
+max = 100
+unit = "pixels"
+
+[parameters.z_radius]
+type = "integer"
+default = 10
+min = 1
+max = 30
+unit = "planes"
+
+[parameters.cell_num_threshold]
+type = "number"
+default = 0.02
+min = 0.001
+max = 1.0
+
+[parameters.dapi_grid_interval]
+type = "integer"
+default = 5
+min = 3
+max = 20
+
+[parameters.pct_filter]
+type = "number"
+default = 0.1
+min = 0.0
+max = 0.9
+
+[parameters.min_spot_per_cell]
+type = "integer"
+default = 5
+min = 1
+max = 100
+
+[fixed]
+num_dims = 3
+fast_preprocess = true
+gauss_blur = true
+sigma = 3
+add_dapi = true
+use_genedis = true
+random_seed = 0

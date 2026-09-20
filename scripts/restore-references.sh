@@ -1,10 +1,20 @@
 #!/bin/bash
 # Restore clean upstream checkouts, never overwrite an existing checkout.
-# Usage: bash scripts/restore-references.sh /absolute/path/to/workspace
+# Usage: bash scripts/restore-references.sh WORKSPACE [references/Pystar ...]
 set -euo pipefail
 script_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 manifest="$script_root/../config/external-repositories.tsv"
 workspace_root="${1:?Supply a destination workspace directory}"
+shift
+declare -A selected=()
+for relative in "$@"; do
+    if [[ ! "$relative" =~ ^(references|magenta)/[A-Za-z0-9_-]+$ ]] ||
+       ! awk -F '\t' -v wanted="$relative" '$1 == wanted { found = 1 } END { exit !found }' "$manifest"; then
+        echo "Unknown external repository selection: $relative" >&2
+        exit 2
+    fi
+    selected["$relative"]=1
+done
 mkdir -p -- "$workspace_root"
 workspace_root="$(cd -- "$workspace_root" && pwd)"
 while IFS=$'\t' read -r relative source_url revision extra; do
@@ -13,6 +23,9 @@ while IFS=$'\t' read -r relative source_url revision extra; do
           ! "$revision" =~ ^[0-9a-f]{40}$ || -n "${extra:-}" ]]; then
         echo "Invalid external repository record" >&2
         exit 2
+    fi
+    if (( $# > 0 )) && [[ -z "${selected[$relative]+present}" ]]; then
+        continue
     fi
     destination="$workspace_root/$relative"
     if [[ -e "$destination" || -L "$destination" ]]; then

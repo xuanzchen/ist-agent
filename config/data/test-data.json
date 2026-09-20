@@ -1,0 +1,214 @@
+{
+  "manifest_version": 1,
+  "recorded": "2026-09-08",
+  "purpose": "Small public image inputs and native microscopy reader fixtures; collection is not scientific qualification.",
+  "max_download_bytes": 2147483648,
+  "collections": [
+    {
+      "id": "pipefish-iss",
+      "assay": "ISS",
+      "role": "assay_image_inputs",
+      "source": "https://zenodo.org/records/7647746",
+      "license": "CC-BY-4.0",
+      "note": "Author-reformatted image inputs with codebook and pipeline/segmentation settings, not reference masks. Inspected: 3 FOVs, 4 rounds, 4 primary channels, 72 2D TIFFs including nuclei/anchor views. Unit voxel sizes and regularly spaced FOV positions are pipeline settings, not verified native geometry."
+    },
+    {
+      "id": "pipefish-merfish",
+      "assay": "MERFISH",
+      "role": "assay_image_inputs",
+      "source": "https://zenodo.org/records/7647746",
+      "license": "CC-BY-4.0",
+      "note": "Author-reformatted human U2-OS inputs: 3 FOVs, 8 rounds, 2 primary channels, 48 readout TIFFs and 3 nuclei TIFFs, codebook and pipeline settings. No reference segmentation masks; physical geometry and prior image processing are not qualified."
+    },
+    {
+      "id": "leica-lif",
+      "instrument": "Leica",
+      "role": "native_reader_fixture",
+      "source": "https://downloads.openmicroscopy.org/images/Leica-LIF/michael/",
+      "license": "CC-BY-4.0; see bundled COPYING and readme.txt",
+      "note": "Frame-order fixture, not an iST experiment."
+    },
+    {
+      "id": "olympus-oir",
+      "instrument": "Olympus",
+      "role": "native_reader_fixture",
+      "source": "https://downloads.openmicroscopy.org/images/Olympus-OIR/etienne/",
+      "license": "CC-BY-4.0; see bundled COPYING and readme.txt",
+      "note": "Native OIR plus provider OME-TIFF conversion for comparison; not an iST experiment."
+    },
+    {
+      "id": "olympus-oib",
+      "instrument": "Olympus FluoView",
+      "role": "native_reader_fixture",
+      "source": "https://downloads.openmicroscopy.org/images/Olympus-FluoView/imagesc-71616/",
+      "license": "CC-BY-4.0; stated in bundled readme.txt",
+      "note": "Native multichannel OIB; not an iST experiment."
+    },
+    {
+      "id": "nikon-nd2",
+      "instrument": "Nikon",
+      "role": "native_reader_fixture",
+      "source": "https://downloads.openmicroscopy.org/images/ND2/aryeh/",
+      "license": "CC-BY-4.0; see bundled COPYING and readme.txt",
+      "note": "Native ND2 fluorescence acquisition; not an iST experiment."
+    },
+    {
+      "id": "zeiss-czi",
+      "instrument": "Zeiss",
+      "role": "native_reader_fixture",
+      "source": "https://downloads.openmicroscopy.org/images/Zeiss-CZI/idr0011/",
+      "license": "CC-BY-4.0; see bundled COPYING and readme.txt",
+      "note": "One complete CZI file from IDR0011; not the entire plate or an iST experiment."
+    },
+    {
+      "id": "evident-vsi",
+      "instrument": "Olympus/Evident cellSens",
+      "role": "native_reader_fixture",
+      "source": "https://downloads.openmicroscopy.org/images/CellSens/evident/",
+      "license": "Not established in directory listing; no redistribution assertion",
+      "note": "VSI plus all files in its matching companion directory; fluorescence 3D example, not an iST experiment."
+    }
+  ],
+  "files": [
+    {
+      "collection": "pipefish-iss",
+      "path": "iss_mouse_brain.tar.gz",
+      "url": "https://zenodo.org/records/7647746/files/iss_mouse_brain.tar.gz",
+      "bytes": 68470859,
+      "md5": "d13d80f4dbccfdcd0c707447c6d69dd2"
+    },
+    {
+      "collection": "pipefish-merfish",
+      "path": "merfish_human_u2os.tar.gz",
+      "url": "https://zenodo.org/records/7647746/files/merfish_human_u2os.tar.gz",
+      "bytes": 341580976,
+      "md5": "5edfee14552c0a9526debbf17bbcfb0a"
+    },
+    {
+      "collection": "leica-lif",
+      "path": "PR2729_frameOrderCombinedScanTypes.lif",
+      "url": "https://downloads.openmicroscopy.org/images/Leica-LIF/michael/PR2729_frameOrderCombinedScanTypes.lif",
+      "bytes": 227429
+    },
+    {
+      "collection": "leica-lif",
+      "path": "COPYING",
+      "url": "https://downloads.openmicroscopy.org/images/Leica-LIF/michael/COPYING",
+      "bytes": 18652
+    },
+    {
+      "collection": "leica-lif",
+      "path": "readme.txt",
+      "url": "https://downloads.openmicroscopy.org/images/Leica-LIF/michael/readme.txt",
+      "bytes": 384
+    },
+    {
+      "collection": "olympus-oir",
+      "path": "amy slice z stack_0001.oir",
+      "url": "https://downloads.openmicroscopy.org/images/Olympus-OIR/etienne/amy%20slice%20z%20stack_0001.oir",
+      "bytes": 25957525
+    },
+    {
+      "collection": "olympus-oir",
+      "path": "amy slice z stack_0001.ome.tif",
+      "url": "https://downloads.openmicroscopy.org/images/Olympus-OIR/etienne/amy%20slice%20z%20stack_0001.ome.tif",
+      "bytes": 24734542
+    },
+    {
+      "collection": "olympus-oir",
+      "path": "COPYING",
+      "url": "https://downloads.openmicroscopy.org/images/Olympus-OIR/etienne/COPYING",
+      "bytes": 18652
+    },
+    {
+      "collection": "olympus-oir",
+      "path": "readme.txt",
+      "url": "https://downloads.openmicroscopy.org/images/Olympus-OIR/etienne/readme.txt",
+      "bytes": 311
+    },
+    {
+      "collection": "olympus-oib",
+      "path": "20220824_4492_cord_dapi__iba568_60x.oib",
+      "url": "https://downloads.openmicroscopy.org/images/Olympus-FluoView/imagesc-71616/20220824_4492_cord_dapi__iba568_60x.oib",
+      "bytes": 26001408
+    },
+    {
+      "collection": "olympus-oib",
+      "path": "readme.txt",
+      "url": "https://downloads.openmicroscopy.org/images/Olympus-FluoView/imagesc-71616/readme.txt",
+      "bytes": 269
+    },
+    {
+      "collection": "nikon-nd2",
+      "path": "MeOh_high_fluo_003.nd2",
+      "url": "https://downloads.openmicroscopy.org/images/ND2/aryeh/MeOh_high_fluo_003.nd2",
+      "bytes": 13131776
+    },
+    {
+      "collection": "nikon-nd2",
+      "path": "COPYING",
+      "url": "https://downloads.openmicroscopy.org/images/ND2/aryeh/COPYING",
+      "bytes": 18652
+    },
+    {
+      "collection": "nikon-nd2",
+      "path": "readme.txt",
+      "url": "https://downloads.openmicroscopy.org/images/ND2/aryeh/readme.txt",
+      "bytes": 360
+    },
+    {
+      "collection": "zeiss-czi",
+      "path": "Plate1-Blue-A_TS-Stinger/Plate1-Blue-A-02-Scene-1-P2-E1-01.czi",
+      "url": "https://downloads.openmicroscopy.org/images/Zeiss-CZI/idr0011/Plate1-Blue-A_TS-Stinger/Plate1-Blue-A-02-Scene-1-P2-E1-01.czi",
+      "bytes": 43560352
+    },
+    {
+      "collection": "zeiss-czi",
+      "path": "COPYING",
+      "url": "https://downloads.openmicroscopy.org/images/Zeiss-CZI/idr0011/COPYING",
+      "bytes": 18651
+    },
+    {
+      "collection": "zeiss-czi",
+      "path": "readme.txt",
+      "url": "https://downloads.openmicroscopy.org/images/Zeiss-CZI/idr0011/readme.txt",
+      "bytes": 482
+    },
+    {
+      "collection": "evident-vsi",
+      "path": "Image_V4.1_FL_3D.vsi",
+      "url": "https://downloads.openmicroscopy.org/images/CellSens/evident/Image_V4.1_FL_3D.vsi",
+      "bytes": 794360
+    },
+    {
+      "collection": "evident-vsi",
+      "path": "_Image_V4.1_FL_3D_/stack1/frame_t.ets",
+      "url": "https://downloads.openmicroscopy.org/images/CellSens/evident/_Image_V4.1_FL_3D_/stack1/frame_t.ets",
+      "bytes": 31165718
+    },
+    {
+      "collection": "evident-vsi",
+      "path": "_Image_V4.1_FL_3D_/stack10000/blob_21_f.meta",
+      "url": "https://downloads.openmicroscopy.org/images/CellSens/evident/_Image_V4.1_FL_3D_/stack10000/blob_21_f.meta",
+      "bytes": 11250
+    },
+    {
+      "collection": "evident-vsi",
+      "path": "_Image_V4.1_FL_3D_/stack10000/blob_21_f_Frame#0.ets",
+      "url": "https://downloads.openmicroscopy.org/images/CellSens/evident/_Image_V4.1_FL_3D_/stack10000/blob_21_f_Frame%230.ets",
+      "bytes": 2623172
+    },
+    {
+      "collection": "evident-vsi",
+      "path": "_Image_V4.1_FL_3D_/stack10000/frame_t.ets",
+      "url": "https://downloads.openmicroscopy.org/images/CellSens/evident/_Image_V4.1_FL_3D_/stack10000/frame_t.ets",
+      "bytes": 29483993
+    },
+    {
+      "collection": "evident-vsi",
+      "path": "_Image_V4.1_FL_3D_/stack10002/frame_t_0.ets",
+      "url": "https://downloads.openmicroscopy.org/images/CellSens/evident/_Image_V4.1_FL_3D_/stack10002/frame_t_0.ets",
+      "bytes": 355503856
+    }
+  ]
+}

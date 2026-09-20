@@ -1,56 +1,27 @@
-# Repository Instructions
+# iST Agent
 
-## Authority
+Build the three-agent product in [docs/PLAN.md](docs/PLAN.md): pipeline building,
+pipeline optimizing and pipeline processing. Use English in the repository and
+the user's language in conversation. Finish the usable agent before memory research.
 
-Read [docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md) before making architectural
-or product-level changes. It is the current design authority. If implementation
-evidence requires a change, record the decision explicitly instead of silently
-drifting from the design.
-
-## Language
-
-Use English for all repository content, including code, documentation,
-configuration, schemas, tests, logs, figures, reports, issues, pull requests,
-and commit messages.
-
-## Design Discipline
-
-- Read [docs/STANDARDS_AND_ADAPTERS.md](docs/STANDARDS_AND_ADAPTERS.md) before
-  defining a persisted schema or scientific tool contract. Prefer official
-  standards, profiles, validators, and adapters; add custom fields only for a
-  demonstrated gap.
-- Treat traditional pipelines as callable adapters, not as the product
-  architecture.
-- Keep raw acquisitions immutable and outside Git.
-- Do not flatten imaging-round semantics into channel names.
-- Use SpatialData as the primary derived spatial object and AnnData as its
-  count-table representation and compatibility export.
-- Model every parameter, algorithm, code, environment, manifest, or transform
-  change as an immutable child trial.
-- Separate development evidence from held-out acceptance evidence.
-- Keep method builders and reviewers as distinct permission roles.
-- Do not promote generated code merely because it executes successfully.
-- Preserve negative trials, abstentions, and inconclusive reviews.
-- Avoid absolute site-specific paths in relocatable package content.
-
-## Legacy Sources
-
-The parent workspace contains StarLoom, cellseg-benchmark, laboratory
-pipelines, Magenta reference clones, and exploratory outputs. Inspect them as
-evidence. Do not copy their architecture or code wholesale. Any reused
-implementation must have a clear source, license, contract, tests, and an
-explicit reason to enter this repository.
-
-## Cluster Execution
-
-Follow the organization-level cluster policy. Do not run Python, package
-installation, tests, or heavy computation on a login node. Use the appropriate
-scheduler-backed development or test workflow.
-
-- Build isolated environments with micromamba on compute nodes.
-- Submit CPU jobs to the `xiaojie` partition.
-- Submit a job to the `owners` GPU partition only when its declared method
-  actually requires a GPU; standards and CPU model probes remain on `xiaojie`.
-- Prefer job-local package caches to avoid shared micromamba cache locks. Persist
-  environment specifications and explicit package identities, not mutable node
-  paths.
+- Magenta owns the model/session loop; `packages/iST/` supplies scientific capabilities.
+- Give each agent its own instructions and skills; reuse existing shared tools.
+  Keep new role code local until actual reuse justifies extracting common code.
+  Load roles through `scripts/ist`; preserve native pipeline layouts and require
+  `pipeline.yaml` for science/provenance and `execution.yaml` for native configuration
+  and scheduling. Contract inspection is not native execution.
+- Use structured observations to drive agent modifications and verify their effects.
+  Ground decisions in sources and computed evidence. Preserve assay, codebook,
+  coordinates, molecule identities and cell/group semantics.
+- Building establishes a baseline; optimizing tests evidence-based changes against
+  it. Fix evaluation criteria and independent validation before selecting a release.
+- Follow [processing design memory](docs/PROCESSING.md) for processing work.
+  Execute the selected pipeline and monitor quality; measurement changes create
+  a separate pipeline copy. Preserve comparability across the study's samples.
+- Keep raw inputs and source provenance. Preserve uncommitted code and installed
+  dependencies. Changed inputs, parameters or code require a new run identity.
+- Use Slurm and existing interpreters for execution; no required environment manager.
+  Keep local workspaces in `.local/workspaces/`, check logs in `.local/checks/`,
+  and credentials, settings, dependencies and runs outside the public source tree.
+  Successful source annotation retains native code and the two contract YAMLs by
+  default; keep unfinished checkpoints for resume and traces only when requested.

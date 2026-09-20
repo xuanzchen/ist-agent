@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Thin workspace entry; Magenta owns the conversation and scientific tools own jobs.
+set -euo pipefail
+ist_entry=$(readlink -f "${BASH_SOURCE[0]}")
+ist_install=$(dirname "$(dirname "$ist_entry")")
+if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
+  printf '%s\n' 'Usage: ist [building | optimizing | processing] ["request" | status | report]' \
+    '       ist processing annotate NATIVE_PIPELINE_DIRECTORY [--resume TASK_DIRECTORY] [--keep-trace]' \
+    'Run in a workspace. Each role has its own resumable Magenta session.' \
+    'The default role is building. Native contracts are inspectable; numerical tools cover qualified examples.'
+  exit 0
+fi
+case "${1:-}" in
+  building|optimizing|processing) export IST_AGENT_ROLE="$1"; shift ;;
+esac
+export IST_AGENT_ROLE="${IST_AGENT_ROLE:-building}"
+case "$IST_AGENT_ROLE" in
+  building|optimizing|processing) ;;
+  *) printf '%s\n' 'Unknown iST agent role.' >&2; exit 1 ;;
+esac
+export IST_WORKSPACE="$(pwd -P)"
+cd "$IST_WORKSPACE"
+export IST_AGENT_SITE_FILE="${IST_AGENT_SITE_FILE:-$ist_install/.local/agent-site.json}"
+export MAGENTA_REPO_ROOT="${MAGENTA_REPO_ROOT:-$ist_install/.local/references/Magenta}"
+# Use the active environment, an explicit prefix, or this site's existing host.
+if [[ -n "${IST_MAGENTA_ENV:-}" ]]; then
+  export PATH="$IST_MAGENTA_ENV/bin:$PATH"
+elif ! command -v node >/dev/null 2>&1; then
+  export PATH="$ist_install/.local/envs/magenta/bin:$PATH"
+fi
+export PYTHONPATH="$ist_install/packages/iST/runtime${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+if [[ "${1:-}" == report ]]; then
+  [[ -f results/report.html ]] || { printf '%s\n' 'No published report yet.' >&2; exit 1; }
+  printf '%s\n' "$PWD/results/report.html"
+  exit 0
+fi
+[[ ! -L .ist ]] || { printf '%s\n' '.ist must not be a symlink.' >&2; exit 1; }
+readarray -t ist_settings < <(node --input-type=module -e '
+import {readFileSync} from "node:fs";
+const site = JSON.parse(readFileSync(process.env.IST_AGENT_SITE_FILE, "utf8")), agent = site.agent ?? {};
+for (const value of [site.partition, agent.provider ?? "openai-codex", agent.model ?? "gpt-5.6-sol",
+  agent.thinking ?? "high", agent.egress_wrapper ?? "", agent.egress_host ?? "", agent.egress_port ?? "",
+  agent.context_window ?? ""])
+  console.log(value);')
+[[ "${ist_settings[0]:-}" =~ ^[A-Za-z0-9_-]+$ ]] || { printf '%s\n' 'Invalid site partition.' >&2; exit 1; }
+if [[ -z "${SLURM_JOB_ID:-}" ]]; then
+  ist_walltime=00:50:00
+  if [[ "$IST_AGENT_ROLE" == processing && "${1:-}" == annotate ]]; then ist_walltime=01:20:00; fi
+  ist_allocation=(srun -p "${ist_settings[0]}" -c 2 --mem=6G -t "$ist_walltime" -J ist)
+  if [[ $# == 0 && -t 0 && -t 1 ]]; then ist_allocation+=(--pty); fi
+  exec "${ist_allocation[@]}" "$ist_entry" "$@"
+fi
+if [[ "${1:-}" == status ]]; then exec python3 -m ist_runtime inspect; fi
+mkdir -p .ist
+exec 9>.ist/session.lock
+flock -n 9 || { printf '%s\n' 'Another ist session is active in this workspace.' >&2; exit 1; }
+for ist_dir in sessions tasks cache runs releases; do
+  [[ ! -L ".ist/$ist_dir" ]] || { printf '%s\n' ".ist/$ist_dir must not be a symlink." >&2; exit 1; }
+done
+mkdir -p .ist/sessions .ist/cache
+ist_invocation="${IST_AGENT_ROLE}-${SLURM_JOB_ID}-$$"
+export TSX_TSCONFIG_PATH="$PWD/.ist/cache/$ist_invocation.json"
+node --input-type=module -e '
+import {readFileSync, writeFileSync} from "node:fs";
+const host = process.env.MAGENTA_REPO_ROOT;
+const paths = JSON.parse(readFileSync(host + "/tsconfig.json", "utf8")).compilerOptions.paths;
+writeFileSync(process.env.TSX_TSCONFIG_PATH, JSON.stringify({compilerOptions: {
+  target: "ES2022", module: "ESNext", baseUrl: host, paths
+}}), {flag: "wx"});'
+ist_output="$PWD/.ist/sessions/$ist_invocation"
+ist_command=("$MAGENTA_REPO_ROOT/node_modules/.bin/tsx" "$ist_install/scripts/run-agent-session.mts")
+if [[ "${1:-}" == --check ]]; then
+  [[ $# == 2 ]] || { printf '%s\n' 'Developer check requires one requests JSON file.' >&2; exit 1; }
+  exec "$MAGENTA_REPO_ROOT/node_modules/.bin/tsx" "$ist_install/scripts/run-local-magenta.mts" "$2" "$ist_output"
+elif [[ $# == 0 ]]; then
+  [[ -t 0 && -t 1 ]] || { printf '%s\n' 'Interactive ist requires a terminal; pass a quoted request for batch use.' >&2; exit 1; }
+  ist_command+=(--interactive "$ist_output")
+elif [[ "$IST_AGENT_ROLE" == processing && "$1" == annotate && $# -ge 2 ]]; then
+  export IST_ANNOTATION_ROOT="$(realpath -e -- "$2")"
+  [[ -d "$IST_ANNOTATION_ROOT" && "$IST_ANNOTATION_ROOT" == "$IST_WORKSPACE/"* ]] || {
+    printf '%s\n' 'Annotate a native pipeline working copy inside this workspace.' >&2; exit 1;
+  }
+  unset IST_ANNOTATION_RESUME
+  shift 2
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --keep-trace) export IST_ANNOTATION_KEEP_TRACE=1; shift ;;
+      --resume)
+        [[ $# -ge 2 ]] || { printf '%s\n' '--resume needs a task directory.' >&2; exit 1; }
+        export IST_ANNOTATION_RESUME="$(realpath -e -- "$2")"; shift 2 ;;
+      *) printf 'Unknown annotation option: %s\n' "$1" >&2; exit 1 ;;
+    esac
+  done
+  if [[ -n "${IST_ANNOTATION_RESUME:-}" ]]; then
+    [[ -d "$IST_ANNOTATION_RESUME" && "$IST_ANNOTATION_RESUME" == "$IST_WORKSPACE/.ist/tasks/"* ]] || {
+      printf '%s\n' 'Resume a task under .ist/tasks/ in this workspace.' >&2; exit 1;
+    }
+  fi
+  ist_task="$PWD/.ist/cache/$ist_invocation.task.txt"
+  printf 'Annotate the native pipeline at %s\n' "$IST_ANNOTATION_ROOT" > "$ist_task"
+  ist_command+=("$ist_task" "$ist_output")
+elif [[ $# == 1 && "$1" != -* ]]; then
+  ist_task="$PWD/.ist/cache/$ist_invocation.task.txt"
+  printf '%s\n' "$1" > "$ist_task"
+  ist_command+=("$ist_task" "$ist_output")
+else
+  printf '%s\n' 'Usage: ist [building | optimizing | processing] ["request" | status | report]' >&2; exit 1
+fi
+export IST_MODEL_PROVIDER="${IST_MODEL_PROVIDER:-${ist_settings[1]}}"
+export IST_MODEL_ID="${IST_MODEL_ID:-${ist_settings[2]}}"
+export IST_THINKING_LEVEL="${IST_THINKING_LEVEL:-${ist_settings[3]}}"
+export IST_CONTEXT_WINDOW="${IST_CONTEXT_WINDOW:-${ist_settings[7]}}"
+export IST_EGRESS_WRAPPER="${IST_EGRESS_WRAPPER:-${ist_settings[4]}}"
+export IST_EGRESS_HOST="${IST_EGRESS_HOST:-${ist_settings[5]}}"
+export IST_EGRESS_PORT="${IST_EGRESS_PORT:-${ist_settings[6]}}"
+if [[ -n "$IST_EGRESS_WRAPPER" ]]; then exec bash "$IST_EGRESS_WRAPPER" "${ist_command[@]}"; fi
+exec "${ist_command[@]}"

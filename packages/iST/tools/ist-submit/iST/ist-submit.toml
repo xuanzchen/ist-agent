@@ -1,0 +1,88 @@
+kind = "tool"
+name = "ist_submit"
+description = "Submit bounded example analysis and diagnostics through persistent Slurm jobs. Processing may only advance a frozen sample or publish delivery; native repository execution is not implemented."
+runtime = "ist_runtime"
+module = "ist_runtime"
+python_bin = "python3"
+operation = "write"
+read_only = false
+destructive = false
+timeout_ms = 60000
+
+[parameters]
+type = "object"
+additionalProperties = false
+required = ["subcommand"]
+
+[parameters.properties.subcommand]
+type = "string"
+enum = ["submit"]
+
+[parameters.properties.run_id]
+type = "string"
+description = "Run identifier; omit to use the current workspace sample. Creation assigns workspace IDs automatically."
+
+[parameters.properties.fov]
+type = "integer"
+description = "Required for analysis: MERFISH 0, 1 or 2; STARmap ROI 1. Segmentation inherits its parent's FOV."
+enum = [0, 1, 2]
+
+[parameters.properties.magnitude_threshold]
+type = "number"
+description = "Native PIPEFISH magnitude threshold; baseline 0.01. Also used for sample_action=candidate."
+exclusiveMinimum = 0
+exclusiveMaximum = 1
+
+[parameters.properties.parent_run_id]
+type = "string"
+description = "Diagnostics: completed MERFISH analysis parent. Segmentation: completed STARmap analysis parent. Analysis: optional MERFISH preprocessing parent."
+
+[parameters.properties.route]
+type = "string"
+enum = ["merfish-pipefish", "starmap-pystar"]
+description = "Choose starmap-pystar for first STARmap PLUS workspace creation. Subsequent workspace calls inherit their assay; development defaults to merfish-pipefish."
+
+[parameters.properties.spot_threshold]
+type = "number"
+exclusiveMinimum = 0
+maximum = 1
+description = "STARmap only: native Max3D threshold relative to uint8 dtype ceiling; baseline 0.1."
+
+[parameters.properties.stage]
+type = "string"
+enum = ["analysis", "segmentation", "diagnostics", "sample", "delivery"]
+description = "Default analysis. Diagnostics render verified MERFISH parent outputs without rerunning analysis. Segmentation reuses STARmap transcripts and PI. Sample orchestrates multi-FOV MERFISH or single-ROI STARmap PLUS. Delivery publishes verified workspace results without recomputation."
+
+[parameters.properties.method]
+type = "string"
+enum = ["clustermap"]
+description = "Required for stage=segmentation or a STARmap sample candidate (clustermap); inspect the method contract first."
+
+[parameters.properties.parameters]
+type = "string"
+description = "JSON object string: diagnostics decoder=true enables native decoder replay; segmentation overrides; MERFISH sample create options calibration_count/validation_count/max_candidates/max_parallel; STARmap allows max_candidates=1/max_parallel=1 and a candidate takes ClusterMap parameter overrides; or sample candidate assessment with objective, diagnostics (run IDs), evidence (run_id/metric/value), issue, hypothesis, expected_change, tradeoff, stop_condition. Zero candidates is valid."
+
+[parameters.properties.sample_action]
+type = "string"
+enum = ["create", "restart", "advance", "candidate", "select"]
+description = "For stage=sample: create binds workspace inputs and surveys data; restart explicitly creates another workspace attempt; advance schedules eligible jobs; candidate proposes a MERFISH magnitude_threshold or one STARmap method=clustermap comparison; select freezes b or cN before validation."
+
+[parameters.properties.selection]
+type = "string"
+description = "For sample_action=select: b retains baseline, c1/c2/c3 selects a completed eligible calibration candidate."
+
+[parameters.properties.reason]
+type = "string"
+description = "Required for sample candidate/select: concise rationale grounded in observed baseline QC (MERFISH calibration or STARmap ROI)."
+
+[parameters.properties.dataset_root]
+type = "string"
+description = "Workspace creation: path to the qualified MERFISH U2-OS or STARmap PLUS bundle (raw_images/images also accepted)."
+
+[parameters.properties.codebook_path]
+type = "string"
+description = "Workspace creation: codebook path; defaults to the bundle codebook and must match it."
+
+[parameters.properties.goal]
+type = "string"
+description = "Workspace creation: the user analysis objective, preserved in experiment.yaml."

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "iST native pipeline contract v2",
+  "type": "object", "additionalProperties": false,
+  "required": ["version", "name", "assays", "source", "authorship", "publications", "inputs", "outputs", "environment", "steps", "workflows", "execution", "history", "validation"],
+  "properties": {
+    "version": {"const": 2},
+    "name": {"$ref": "#/$defs/text"},
+    "assays": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "source": {"type": "object", "additionalProperties": false, "required": ["repository", "revision"], "properties": {"repository": {"type": ["string", "null"]}, "revision": {"type": ["string", "null"]}}},
+    "authorship": {"type": "object", "additionalProperties": false, "required": ["kind", "authors"], "properties": {"kind": {"enum": ["human", "builder", "mixed"]}, "authors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}}}},
+    "publications": {"$ref": "#/$defs/texts"},
+    "inputs": {"$ref": "#/$defs/artifacts"},
+    "outputs": {"$ref": "#/$defs/artifacts"},
+    "environment": {"type": "object", "additionalProperties": false, "required": ["requirements"], "properties": {"requirements": {"$ref": "#/$defs/texts"}, "configuration": {"$ref": "#/$defs/text"}, "notes": {"$ref": "#/$defs/text"}}},
+    "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}},
+    "workflows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/workflow"}},
+    "execution": {"const": "execution.yaml"},
+    "history": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["date", "actor", "action", "description", "code_revision", "evidence"], "properties": {"date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, "actor": {"$ref": "#/$defs/text"}, "action": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"}, "code_revision": {"type": ["string", "null"]}, "evidence": {"$ref": "#/$defs/texts"}}}},
+    "validation": {"type": "object", "additionalProperties": false, "required": ["status", "scope", "evidence"], "properties": {"status": {"enum": ["unvalidated", "validated"]}, "scope": {"$ref": "#/$defs/text"}, "evidence": {"$ref": "#/$defs/texts"}}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "texts": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "artifact": {
+      "type": "object", "additionalProperties": false, "required": ["format", "description"],
+      "properties": {
+        "format": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"},
+        "path": {"$ref": "#/$defs/text"}, "producer": {"$ref": "#/$defs/text"},
+        "contents": {"$ref": "#/$defs/texts"}, "axes": {"$ref": "#/$defs/text"},
+        "units": {"$ref": "#/$defs/text"}, "coordinates": {"$ref": "#/$defs/text"},
+        "condition": {"$ref": "#/$defs/text"}, "constraints": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "artifacts": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/artifact"}},
+    "parameter": {
+      "type": "object", "additionalProperties": false,
+      "required": ["description"],
+      "properties": {
+        "description": {"$ref": "#/$defs/text"}, "type": {"$ref": "#/$defs/text"},
+        "units": {"$ref": "#/$defs/text"}, "default": {},
+        "constraints": {"$ref": "#/$defs/texts"}, "role": {"enum": ["scientific", "operational", "calibration"]}
+      }
+    },
+    "parameters": {"type": "object", "additionalProperties": {"$ref": "#/$defs/parameter"}},
+    "anchor": {"type": "object", "additionalProperties": false, "required": ["path", "lines", "supports"], "properties": {"path": {"$ref": "#/$defs/text"}, "cell": {"type": "integer", "minimum": 0}, "lines": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}}, "supports": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["algorithms", "parameters", "inputs", "outputs", "checks", "unknowns", "steps"]}}}},
+    "reference": {"oneOf": [
+      {"type": "object", "additionalProperties": false, "required": ["input"], "properties": {"input": {"$ref": "#/$defs/text"}}},
+      {"type": "object", "additionalProperties": false, "required": ["step", "output"], "properties": {"step": {"$ref": "#/$defs/text"}, "output": {"$ref": "#/$defs/text"}}}
+    ]},
+    "bindings": {"type": "object", "additionalProperties": {"$ref": "#/$defs/reference"}},
+    "workflow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "description", "inputs", "steps", "outputs", "evidence"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"},
+        "condition": {"$ref": "#/$defs/text"},
+        "inputs": {"$ref": "#/$defs/artifacts"},
+        "steps": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "uses", "inputs"],
+          "properties": {
+            "id": {"$ref": "#/$defs/text"}, "uses": {"$ref": "#/$defs/text"},
+            "inputs": {"$ref": "#/$defs/bindings"}, "parameters": {"type": "object"}
+          }
+        }},
+        "outputs": {"$ref": "#/$defs/bindings", "minProperties": 1},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/anchor"}},
+        "unknowns": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "step": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "algorithms", "code", "parameters", "inputs", "outputs", "checks", "evidence", "unknowns"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "algorithms": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}},
+        "code": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "parameters": {"$ref": "#/$defs/parameters"},
+        "inputs": {"$ref": "#/$defs/artifacts"}, "outputs": {"$ref": "#/$defs/artifacts"},
+        "checks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["description", "effect"], "properties": {"description": {"$ref": "#/$defs/text"}, "effect": {"enum": ["block", "warn", "report"]}}}},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/anchor"}},
+        "unknowns": {"$ref": "#/$defs/texts"}
+      }
+    }
+  }
+}

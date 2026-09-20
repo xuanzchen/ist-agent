@@ -1,0 +1,8 @@
+name: ist-pystar
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+# On a compute node, install pystar-pip.txt, then the pinned
+# Pystar checkout with --no-deps. See docs/OPERATIONS.md for source identity.
