@@ -8,6 +8,7 @@ import { resolve, join, relative, isAbsolute } from "node:path";
 import { homedir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { installation, packagesRoot, hostRoot, sandboxDescriptor, agentProfile, loadAgentResources } from "./magenta-paths.mts";
+import { annotationBudget } from "./annotation-budget.mjs";
 
 if (!process.env.SLURM_JOB_ID) throw new Error("Run inside a Slurm allocation");
 const [taskFile, outputDirectory, explicitResume] = process.argv.slice(2);
@@ -16,6 +17,11 @@ const profile = await agentProfile();
 const annotationRoot = process.env.IST_ANNOTATION_ROOT;
 if (annotationRoot && (profile.role !== "processing" || interactive))
   throw new Error("Source annotation is a Processing batch task");
+const annotationLimits = annotationRoot ? annotationBudget({resume: process.env.IST_ANNOTATION_RESUME}) : undefined;
+// Long annotation jobs must tolerate short provider/network outages within the
+// same model turn, before falling back to the coordinator's checkpoint recovery.
+const modelRetry = {enabled: true, maxRetries: annotationRoot ? 6 : 1,
+  baseDelayMs: annotationRoot ? 5_000 : 2_000};
 const workspace = process.env.IST_WORKSPACE ? resolve(process.env.IST_WORKSPACE) : undefined;
 const inside = (base: string, path: string) => { const r = relative(base, resolve(path)); return !isAbsolute(r) && r !== ".." && !r.startsWith("../"); };
 // Annotation owns fresh task sessions; never consume or replace the user's
@@ -44,6 +50,8 @@ const receipt: Record<string, any> = {
   host_commit: execFileSync("git", ["-C", host, "rev-parse", "HEAD"], {encoding: "utf8"}).trim(),
   started_at: new Date().toISOString(), resumed_from: resumeFile ? resolve(resumeFile) : null,
   package_files: {}, calls: [], assistant_turns: 0, image_reads: [], model_errors: [],
+  annotation_limits: annotationLimits,
+  model_retry: modelRetry,
 };
 let session: any;
 let loader: any;
@@ -115,6 +123,8 @@ try {
   }
   await fingerprint(join(packagesRoot, "iST"));
   receipt.launcher_sha256 = createHash("sha256").update(await readFile(new URL(import.meta.url))).digest("hex");
+  if (annotationLimits) receipt.budget_helper_sha256 = createHash("sha256")
+    .update(await readFile(new URL("./annotation-budget.mjs", import.meta.url))).digest("hex");
   if (resumeFile) {
     const previous = await readFile(resolve(resumeFile));
     await writeFile(join(output, "session-before-resume.jsonl"), previous, {flag: "wx"});
@@ -186,7 +196,7 @@ try {
     if (options.cwd !== cwd || (workspace && !inside(join(workspace, ".ist/sessions"), options.sessionManager.getSessionDir())))
       throw new Error("Start ist in the other workspace to change experiments");
     const {sessionManager: manager} = options;
-    const settingsManager = SettingsManager.inMemory({compaction: {enabled: true}, retry: {enabled: true, maxRetries: 1}});
+    const settingsManager = SettingsManager.inMemory({compaction: {enabled: true}, retry: modelRetry});
     const resources = await loadAgentResources({cwd, agentDir, output, descriptorPath, settingsManager, profile});
     loader = resources.loader;
     receipt.assembly_diagnostics = resources.diagnostics;
@@ -235,7 +245,7 @@ try {
       receipt.calls.push({id: event.toolCallId, tool: event.toolName, arguments: args});
       log({time: new Date().toISOString(), ...event, args});
       if (!interactive) process.stdout.write(JSON.stringify({event: event.type, tool: event.toolName, arguments: args}) + "\n");
-      const callLimit = annotationRoot ? 400 : 150;
+      const callLimit = annotationLimits?.max_tools ?? 150;
       if (receipt.calls.length > callLimit) { receipt.limit_reached = `${callLimit} tool calls`; void session.abort(); }
     } else if (event.type === "tool_execution_end") {
       const call = receipt.calls.find((c: any) => c.id === event.toolCallId);
@@ -255,7 +265,7 @@ try {
         content_types: result.content?.map((block: any) => block.type)} : result;
       log({time: new Date().toISOString(), ...event, result: loggedResult});
       if (call) { call.result = loggedResult; call.is_error = event.isError; }
-      if (annotationRoot && ["write", "edit", "bash"].includes(event.toolName)) annotationAfterTool?.();
+      if (annotationRoot) annotationAfterTool?.();
       if (stopAfterSubmit && event.toolName === "ist_submit" && !event.isError && !pauseRequested) {
         pauseRequested = true;
         // Native abort after the submission result is durable; numerical Slurm
@@ -291,13 +301,17 @@ try {
     persist();
     await new InteractiveMode(hostRuntime).run();
   } else {
-    const minutes = annotationRoot ? 75 : 45;
-    abortTimer = setTimeout(() => { receipt.limit_reached = `${minutes} minute session deadline`; void session.abort(); }, minutes * 60_000);
+    const seconds = annotationLimits?.host_seconds ?? 45 * 60;
+    abortTimer = setTimeout(() => { receipt.limit_reached = `${seconds} second session deadline`; void session.abort(); }, seconds * 1000);
     if (annotationRoot) {
       const {annotatePipeline} = await import("../packages/iST/agents/processing/annotation.mts");
       let initialSessionAvailable = true;
       receipt.annotation = await annotatePipeline({root: annotationRoot, output, workspace, resume: process.env.IST_ANNOTATION_RESUME,
         maxRounds: process.env.IST_ANNOTATION_MAX_ROUNDS ? Number(process.env.IST_ANNOTATION_MAX_ROUNDS) : undefined,
+        maxAttempts: process.env.IST_ANNOTATION_MAX_ATTEMPTS ? Number(process.env.IST_ANNOTATION_MAX_ATTEMPTS) : undefined,
+        maxTools: process.env.IST_ANNOTATION_MAX_TOOLS ? Number(process.env.IST_ANNOTATION_MAX_TOOLS) : undefined,
+        maxSeconds: process.env.IST_ANNOTATION_MAX_SECONDS ? Number(process.env.IST_ANNOTATION_MAX_SECONDS) : undefined,
+        abort: async () => { await session.abort(); },
         prompt: async (task: string) => {
           if (receipt.limit_reached) throw new Error(receipt.limit_reached);
           await session.prompt(task);

@@ -35,6 +35,16 @@ inputs are ignored under `data/raw-tests/` and `data/examples/`:
 
 ## Coverage and limits
 
+The [v3 source-annotation acceptance record](annotation-v3-20260920.md) covers the
+new bundle format, isolated module sessions and multi-pipeline test entry. The
+earlier v2 results and budgets below describe their original runs.
+
+The exact completed v3 Auto_starFinder output is retained separately in
+[Auto_starFinder-v3](Auto_starFinder-v3/README.md), with machine-readable audit
+extracts. The [independent semantic review](autostarfinder-v3-review-20260921.md)
+requires changes before semantic acceptance. See [handoff](../docs/HANDOFF.md)
+for the user's rejection of the later proposed schema redesign.
+
 2026-09-20: all 110 regression tests passed in Slurm job 3771006 using the four
 existing environments specified in [operations](../docs/OPERATIONS.md#development-and-data).
 Shell syntax, 17 TypeScript syntax checks and all three production Magenta role

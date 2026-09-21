@@ -15,15 +15,15 @@ pipeline.yaml and execution.yaml; no builder/optimizer pass or iST release.json 
 The [preparation skill reference](../packages/iST/agents/processing/skills/process-dataset/references/prepare.md)
 owns the source-understanding and contract-maintenance procedure. Shared knowledge
 defines both schemas; each native copy carries its own contracts.
-Contract generation follows the [annotation workflow](../packages/iST/agents/processing/skills/process-dataset/references/annotate.md),
-currently using one writer session, a separate reviewer, edit feedback and
-code-controlled rounds. Scientific parameters/file flow and native execution are
-separate contracts. Unfinished tasks under `.ist/tasks/` resume within fixed budgets;
+Contract generation follows the [v3 annotation workflow](../packages/iST/agents/processing/skills/process-dataset/references/annotate-v3.md),
+using overview/module writers and independent reviewers, edit feedback and
+code-controlled rounds. Module authors own scientific meanings and native bindings;
+the overview owns cross-module file flow and execution lifecycle. Unfinished tasks under `.ist/tasks/` resume within fixed budgets;
 successful publication prunes intermediate traces by default. Source annotation,
 model review and runtime validation remain distinct; unknown semantics block affected
-processing. Magenta owns model/session execution. The v3 plan below replaces the
-whole-repository writing scope and removes native-specific annotation assumptions;
-it does not describe capabilities already implemented.
+processing. Magenta owns model/session execution. V3 replaces the whole-repository
+writing scope and removes native-specific annotation assumptions. Sessions run
+sequentially in this first version; concurrent module execution remains deferred.
 Contracts are versioned pipeline knowledge: compatibility, modification constraints
 and QC belong here now. Cross-run observations and learned recommendations belong
 to later memory research; they must not silently change these contracts or run policy.
@@ -161,9 +161,11 @@ The workspace keeps native code, native run config, experiment.yaml with
 pipeline/config/data references, results/ and hidden .ist/. Reuse existing run
 records. Return native artifact references with structured QC and provenance.
 
-## Next: general source annotation (v3)
+## General source annotation (v3)
 
-Plan only; the current reader, schemas, annotator and v2 snapshots remain unchanged.
+Implemented as a multi-pipeline testing release on 2026-09-20; see
+[acceptance evidence and limits](../evidence/annotation-v3-20260920.md).
+Existing v1/v2 snapshots remain unchanged.
 Annotate an unfamiliar pipeline without adding repository-specific framework code.
 Domain skills guide scientific interpretation; the core manages source identity,
 evidence, contracts, task state and acceptance. INI is a standard format, but a
@@ -202,18 +204,91 @@ Repairs invalidate affected module/interface reviews by source and content ident
 Record unsupported routes accurately; annotation completion does not mean executable
 or scientifically validated. Retain final contracts, prune successful-task intermediates.
 
-Implementation order:
+Implemented sequence and acceptance criteria:
 
-1. Remove the direct Auto_starFinder dependency from `source_inventory.py` and the
-   `annotation.py` scaffold/acceptance path; retain its preparation helper separately.
-2. Define modular contracts and selective inspection, preserving v1/v2 readability;
-   strengthen generic source-location and declared-interface checks.
-3. Add module-scoped Magenta sessions, structured handoffs, independent review and
-   bounded local repair; retain source integrity and publication recovery.
-4. Evaluate Auto_starFinder, a Python entry/config flow and a notebook flow with the
-   same core; include a real case without INI, Slurm or a step registry. Check semantic
-   coverage, file handoffs, context volume, tool calls and repair cost. Do not declare
-   generality from Auto_starFinder success or promise savings before measurement.
+1. Remove native-specific inventory/scaffold/acceptance branches. Keep
+   `inspect_autostarfinder.py` as an explicitly requested preparation check.
+   Inventory records syntax failures and unsupported languages without executing
+   source. Exercise Python/config and notebook cases immediately.
+2. Add a versioned contract bundle with explicit member paths and module ownership.
+   Retain scientific and execution entry files, with optional module files for
+   steps and execution fragments. The same module author traces both aspects.
+   Keep legacy readers. Implement selective views, reference/interface checks,
+   complete bundle hashing and guarded resumable publication before changing sessions.
+3. Add sequential isolated module sessions. A persistent overview session owns
+   scope, shared facts, entrypoints and cross-module workflows; module writers own
+   only their drafts. They may read any inventoried native source and request scope
+   changes. Independent reviewers inspect modules and the final assembled interfaces.
+   Assembly is deterministic and never rewrites scientific descriptions.
+4. Bind accepted reviews to module content, declared dependency interfaces, source
+   snapshot and policy. Recheck affected dependencies after repair, preserving
+   unrelated accepted modules. Use a task-wide invocation budget plus bounded local
+   attempts; interruption/resume never resets consumption. Save structured handoffs
+   and check write ownership at each completed/interrupted invocation.
+5. Deliver the production `ist processing annotate` entry and a repeatable test
+   procedure for multiple native copies. Verify Python/config, notebook and
+   mixed-language/Slurm-shaped cases with the same core, legacy readability,
+   selective inspection, stale-review rejection, scope changes, budgets and partial
+   publication recovery. Run checks in Slurm; separate deterministic tests from
+   real-model source annotation. Native numerical execution is outside this version.
+
+The manifest-driven `ist processing annotate-suite` command retains independent
+tasks, per-attempt logs and a summary across working copies. It continues after a
+failed case and resumes unfinished tasks without resetting their budgets. Review
+findings about scope or generated module-index descriptions return to the scope
+owner; integration cannot overwrite those generated fields. Deterministic checks
+cover this routing and subsequent review invalidation. Full-repository semantic
+convergence remains an empirical test, not a condition inferred from schema success.
+
+The initial v3 release keeps sessions sequential. Source changes require a new
+task; local repair means changing contract drafts against the same source snapshot.
+Modules follow source responsibilities, not files, scheduler tasks or fixed method
+categories. Their declared source coverage includes exclusions and unresolved
+constructs. An unresolved fact can be documented with its affected operations;
+an unexamined source candidate is never silently counted as covered.
+
+Publication identity includes the two roots and every explicitly referenced module.
+Exclude only these owned files from native inventory, never an entire directory.
+Readers refuse an incomplete publication. Preserve original contracts and provenance
+until the new bundle has passed checks and source/interface review. Measure semantic
+coverage, file handoffs, context volume, tool calls and repair cost during subsequent
+multi-pipeline testing; do not infer generality or savings from one successful case.
+
+Planned round-state revision (2026-09-21; not yet implemented): follow the
+[pinned Bio-Babel source comparison](../evidence/references/biobabel-round-state.md).
+These are design notes, not an approved replacement schema. The user rejected the
+subsequent output/schema proposal as unclear and insufficiently generic and
+requested [handoff to Claude](HANDOFF.md); do not treat that proposal as a release plan.
+Both inspected Bio-Babel runners resume a session within a task and send a
+continuation prompt based on current gaps. Do not describe them as resetting the
+session every round. Their useful boundary is durable artifact state plus
+targeted continuation feedback.
+
+- Reuse existing task state, drafts, result/review records and hashes as the
+  durable state. Synchronize and validate them at each invocation boundary;
+  recover from receipts rather than relying on conversational memory or transient
+  worker notifications. Receipt identity and artifact checks must precede advancement.
+- Split initial, continuation and restored-session prompts. Initial prompts carry
+  scope and source/contract references. Continuations carry the current action,
+  changed artifacts, unresolved findings, next operation and remaining budget.
+  Remove full dependency-interface bodies and duplicate handoff embedding from
+  repeated prompts; keep the actual artifacts available for selective reading.
+- Reuse the current module session while useful and within a measured context
+  budget. Start another at module boundaries or when the context limit requires
+  it, restoring concise source-linked decisions and pending work from disk.
+  Independent reviewers retain separate sessions. Session rotation is an iST
+  addition, not a mechanism demonstrated by the inspected Bio-Babel runners.
+- Keep full source/content/dependency identity in deterministic review validity
+  checks. Compact prompt payloads must not weaken those checks. Notes and summaries
+  aid continuation; they do not replace native evidence or validation.
+- Detect stalled work using unresolved finding identities, artifact content hashes
+  and verified coverage changes. Repeated prose rewrites are not evidence of
+  progress; unchanged coarse findings alone do not prove a stall. Keep all token,
+  request, tool and elapsed-time consumption across continuation and session reset.
+
+Validate prompt size, state reconstruction, stale-result rejection and selective
+repair on a bounded case before another full-repository model run. Shorter
+continuation text alone does not prove lower total token use when history remains.
 
 After annotation, resume native execution work: preparation, submission/recovery,
 QC and delivery. Auto_starFinder's multi-sample count/offset defect remains a required

@@ -14,7 +14,7 @@ import yaml
 
 from ist_runtime import pipeline
 import source_inventory
-from source_inventory import inventory, sources, revision, native_errors
+from source_inventory import inventory, sources, revision
 
 RECORD_SCHEMA = Path(__file__).resolve().parents[1] / 'references/annotation.schema.json'
 PROMPTS = Path(__file__).resolve().parents[3] / 'annotation-prompts.mts'
@@ -43,7 +43,7 @@ def save(path, value, kind=None):
 def policy_digest():
     return hashlib.sha256(b''.join(p.read_bytes() for p in (
         pipeline.SCHEMA, pipeline.EXECUTION_SCHEMA, pipeline.SCHEMA.with_name('pipeline-contract.md'), RECORD_SCHEMA,
-        Path(source_inventory.__file__), Path(source_inventory.__file__).with_name('inspect_autostarfinder.py'),
+        Path(source_inventory.__file__),
         Path(__file__), Path(pipeline.__file__), PROMPTS, PROMPTS.with_name('annotation.mts'),
         RECORD_SCHEMA.with_name('annotate.md')))).hexdigest()
 
@@ -54,8 +54,7 @@ def digest(path):
 
 def scaffold(index, name):
     """Generate structure, not scientific claims or inferred file flow."""
-    native = index['native']
-    candidates = native['stages'] if native else [{'id': 'step_1', 'wrapper':
+    candidates = [{'id': 'step_1', 'wrapper':
         index['candidates'][0]['path'] if index['candidates'] else 'TODO: locate implementation'}]
     artifact = {'format': 'TODO: inspect format', 'description': 'TODO: inspect contents and constraints'}
     validation = {'status': 'unvalidated', 'scope': 'Source annotation only; no native execution', 'evidence': []}
@@ -76,22 +75,18 @@ def scaffold(index, name):
         'execution': 'execution.yaml', 'history': [], 'validation': validation,
     }
     execution = {
-        'version': 1, 'pipeline': 'pipeline.yaml', 'backend': 'slurm' if native else 'local', 'origin': 'native',
-        'entrypoints': [{'id': 'generate' if native else 'entry_1',
-                         'path': native['generator'] if native else candidates[0]['wrapper'], 'kind': 'cli',
+        'version': 1, 'pipeline': 'pipeline.yaml', 'backend': 'local', 'origin': 'native',
+        'entrypoints': [{'id': 'entry_1',
+                         'path': candidates[0]['wrapper'], 'kind': 'cli',
                          'invocation': 'TODO: inspect native entry and working directory', 'workflows': ['workflow_1']}],
         'bindings': [],
         'tasks': [{'id': s['id'], 'steps': [s['id']], 'code': [s['wrapper']],
                    'scope': 'TODO: inspect sample/FOV/round scope', 'mapping': 'TODO: map native task to scientific steps',
-                   'completion': ['TODO: inspect completion signals'],
-                   **({'enabled_by': {'kind': 'config', 'file': native['config'], 'section': 'DEFAULT', 'key': s['run_key']}}
-                      if native else {})} for s in candidates],
+                   'completion': ['TODO: inspect completion signals']} for s in candidates],
         'lifecycle': {key: 'TODO: inspect native behavior or state unsupported' for key in
                       ('submit', 'discover', 'status', 'completion', 'resume', 'cancel')},
         'evidence': [], 'unknowns': [], 'validation': validation,
     }
-    if native:
-        execution['slurm'] = {key: 'TODO: inspect native behavior' for key in ('job_ids', 'arrays', 'dependencies')}
     return dict(zip(pipeline.DOCUMENTS, (contract, execution)))
 
 
@@ -217,7 +212,6 @@ def assess(root, work, *, publication=None):
             for item in before.get('history', []):
                 if item not in draft['history']:
                     gap('history', 'An existing history entry was removed or rewritten', field='/history')
-    gaps.extend(native_errors(index, execution))
     evidence_gaps = 0
     items = [(group, item) for group in ('steps', 'workflows') for item in draft[group]] + [('execution', execution)]
     for group, item in items:

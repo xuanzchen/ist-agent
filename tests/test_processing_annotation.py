@@ -54,6 +54,17 @@ script_decode = %(auto_starfinder)s/decode.sh
         annotation.initialize(self.root, self.work)
         self.draft = yaml.safe_load((self.work / 'pipeline.yaml').read_text())
         self.execution = yaml.safe_load((self.work / 'execution.yaml').read_text())
+        # Legacy engine fixtures are explicit; generic inventory must not infer
+        # a contract from AutoStar-specific registry/configuration conventions.
+        step, task = self.draft['steps'][0], self.execution['tasks'][0]
+        self.draft['steps'] = [{**copy.deepcopy(step), 'id': name,
+            'code': ['01_upstream_pipeline/' + name + '.sh']} for name in ('detect', 'decode')]
+        self.execution['tasks'] = [{**copy.deepcopy(task), 'id': name, 'steps': [name],
+            'code': ['01_upstream_pipeline/' + name + '.sh']} for name in ('detect', 'decode')]
+        self.execution['entrypoints'][0]['path'] = '01_upstream_pipeline/generator_upstream_pipeline.py'
+        self.execution.update(backend='slurm', slurm={key: 'TODO: describe scheduler' for key in
+            ('job_ids', 'arrays', 'dependencies')})
+        self.write()
 
     def complete(self):
         draft = self.draft
@@ -103,7 +114,7 @@ script_decode = %(auto_starfinder)s/decode.sh
     def test_scaffold_cannot_pass_or_touch_destination(self):
         self.assertIn('schema', self.codes())
         self.assertFalse((self.root / 'pipeline.yaml').exists())
-        self.assertEqual(len(json.loads((self.work / 'index.json').read_text())['native']['stages']), 2)
+        self.assertIsNone(json.loads((self.work / 'index.json').read_text())['native'])
         self.assertEqual(self.draft['steps'][0]['parameters'], {})  # No mechanical INI dump into science.
 
     def test_missing_stage_binding_and_meaning_cannot_pass(self):
@@ -114,9 +125,9 @@ script_decode = %(auto_starfinder)s/decode.sh
         self.write()
         self.assertIn('execution_reference', self.codes())
         self.draft = full
-        self.execution['bindings'][0]['argument'] = '--wrong'
+        self.execution['bindings'][0]['target']['parameter'] = 'missing'
         self.write()
-        self.assertIn('parameter_binding', self.codes())
+        self.assertIn('execution_reference', self.codes())
         del self.draft['steps'][0]['parameters']['threshold']['description']
         self.write()
         self.assertIn('schema', self.codes())
@@ -135,9 +146,9 @@ script_decode = %(auto_starfinder)s/decode.sh
         binding = self.execution['bindings'][2]
         self.assertEqual(binding['argument'], ['--img_r', '--img_c'])
         self.assertEqual(self.codes(), set())
-        binding['argument'] = '--img_r'
+        binding['argument'] = 42
         self.write()
-        self.assertIn('parameter_binding', self.codes())
+        self.assertIn('schema', self.codes())
 
     def test_source_or_destination_changes_block_acceptance(self):
         self.complete()
@@ -245,10 +256,10 @@ script_decode = %(auto_starfinder)s/decode.sh
         self.complete()
         with patch.object(annotation, 'sources', side_effect=AssertionError('Light hook must not hash all native files')):
             self.assertEqual(annotation.check_draft(self.work)['gaps'], [])
-        self.execution['bindings'][0]['argument'] = '--wrong'
+        self.execution['evidence'][0]['lines'] = [1, 999]
         self.write()
         self.assertEqual(annotation.check_draft(self.work)['gaps'], [])
-        self.assertIn('parameter_binding', self.codes())
+        self.assertIn('source_anchor', self.codes())
 
     def test_final_provenance_cannot_depend_on_disposable_rounds(self):
         self.complete()
@@ -337,8 +348,8 @@ script_decode = %(auto_starfinder)s/decode.sh
     def test_fixing_distinct_parameter_errors_counts_as_progress(self):
         self.complete()
         params = self.execution['bindings']
-        params[1]['argument'] = '--wrong'
-        params[2]['argument'] = '--wrong'
+        params[1]['argument'] = 42
+        params[2]['argument'] = 43
         self.write()
         annotation.advance(self.root, self.work)
         annotation.finish_round(self.root, self.work)
@@ -497,7 +508,8 @@ import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 const [modulePath, root, base, validPath, launcherPath] = process.argv.slice(2);
-const {annotatePipeline, cleanupAnnotation, contractHash} = await import(modulePath);
+const {annotatePipeline: runAnnotation, cleanupAnnotation, contractHash} = await import(modulePath);
+const annotatePipeline = options => runAnnotation({...options, version: 2});
 const valid = JSON.parse(await readFile(validPath, 'utf8'));
 const output = join(base, '.ist/sessions/session-one'), resumed = join(base, '.ist/sessions/session-two');
 await mkdir(output, {recursive: true}); await mkdir(resumed);
@@ -522,7 +534,7 @@ const result = await annotatePipeline({root, output, workspace: base,
     const execution = join(task, 'execution.yaml');
     if (calls === 1) {
       const broken = structuredClone(valid);
-      broken.execution.bindings[0].argument = '--wrong';
+      broken.execution.lifecycle.status = 'TODO: describe status';
       broken.pipeline.steps[0].inputs.files.unexpected = true;
       await writeFile(draft, JSON.stringify(broken.pipeline));
       await writeFile(execution, JSON.stringify(broken.execution));
@@ -532,7 +544,7 @@ const result = await annotatePipeline({root, output, workspace: base,
       afterTool(); afterTool();
     } else if (calls === 2) {
       const input = JSON.parse(await readFile(join(folder, 'handoff.json'), 'utf8'));
-      assert(input.blocking.some(x => x.code === 'parameter_binding'));
+      assert(input.blocking.some(x => x.code === 'placeholder'));
       // Execution-only edits must trigger the same deterministic feedback hook.
       await writeFile(execution, JSON.stringify({...valid.execution, unexpected: true}));
       afterTool();
@@ -593,7 +605,7 @@ assert.deepEqual(await readFile(join(root, 'execution.yaml')), published);
 
 // An interrupted call retains its artifacts and reuses the writer session on resume.
 const needsRepair = structuredClone(valid);
-needsRepair.execution.bindings[0].argument = '--wrong';
+needsRepair.execution.lifecycle.status = 'TODO: describe status';
 await writeFile(join(root, 'execution.yaml'), JSON.stringify(needsRepair.execution));
 const failedOutput = join(base, '.ist/sessions/interrupted');
 await mkdir(failedOutput);
@@ -648,7 +660,7 @@ const automatic = await annotatePipeline({root, output: automaticOutput, workspa
       throw new Error('terminated');
     } else throw new Error('Recovery repeated completed work');
   }});
-assert.equal(automatic.status, 'completed');
+assert.equal(automatic.status, 'completed', JSON.stringify(automatic));
 assert.equal(automatic.rounds, 3);
 assert.equal(automaticCalls, 3);
 assert.deepEqual(recoveryAttempts, [1, 2]);

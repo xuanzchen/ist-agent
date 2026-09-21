@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ist.local/bundle.schema.json",
+  "title": "iST modular source contract v3",
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "names": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+    "anchor": {
+      "type": "object", "additionalProperties": false, "required": ["path", "lines"],
+      "properties": {
+        "path": {"$ref": "#/$defs/text"}, "lines": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}},
+        "cell": {"type": "integer", "minimum": 0}, "supports": {"$ref": "#/$defs/names"}
+      }
+    },
+    "unknown": {
+      "type": "object", "additionalProperties": false, "required": ["message", "affects", "evidence"],
+      "properties": {"message": {"$ref": "#/$defs/text"}, "affects": {"$ref": "#/$defs/names", "minItems": 1}, "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/anchor"}}}
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false, "required": ["path", "status", "modules", "reason"],
+      "properties": {"path": {"$ref": "#/$defs/text"}, "status": {"enum": ["included", "excluded", "unresolved"]}, "modules": {"$ref": "#/$defs/names"}, "reason": {"$ref": "#/$defs/text"}}
+    },
+    "module_index": {
+      "type": "object", "additionalProperties": false, "required": ["id", "path", "description", "depends_on", "steps", "tasks"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "path": {"type": "string", "pattern": "^contracts/[A-Za-z0-9_-]+\\.yaml$"},
+        "description": {"$ref": "#/$defs/text"}, "depends_on": {"$ref": "#/$defs/names"}, "steps": {"$ref": "#/$defs/names"}, "tasks": {"$ref": "#/$defs/names"}
+      }
+    },
+    "location": {
+      "type": "object", "additionalProperties": false, "required": ["file", "lines"],
+      "properties": {
+        "file": {"$ref": "#/$defs/text"}, "lines": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}},
+        "cell": {"type": "integer", "minimum": 0}, "kind": {"$ref": "#/$defs/text"}, "key": {"$ref": "#/$defs/text"},
+        "symbol": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"}
+      }
+    },
+    "binding": {
+      "type": "object", "additionalProperties": false, "required": ["target", "source"],
+      "properties": {
+        "target": {"$ref": "execution.schema.json#/$defs/target"},
+        "source": {"oneOf": [{"$ref": "#/$defs/location"}, {"$ref": "#/$defs/text"}]},
+        "task": {"$ref": "#/$defs/text"}, "argument": {"oneOf": [{"$ref": "#/$defs/text"}, {"$ref": "#/$defs/names"}]}, "description": {"$ref": "#/$defs/text"}
+      }
+    },
+    "task": {
+      "type": "object", "additionalProperties": false, "required": ["id", "steps", "code", "scope", "mapping", "completion"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "native_id": {"$ref": "#/$defs/text"}, "steps": {"$ref": "#/$defs/names"}, "code": {"$ref": "#/$defs/names", "minItems": 1},
+        "scope": {"$ref": "#/$defs/text"}, "mapping": {"$ref": "#/$defs/text"}, "completion": {"$ref": "#/$defs/names"},
+        "enabled_by": {"oneOf": [{"$ref": "#/$defs/location"}, {"$ref": "#/$defs/text"}]}, "invocation": {"$ref": "#/$defs/text"},
+        "depends_on": {"$ref": "#/$defs/names"}, "resources": {"$ref": "#/$defs/text"}, "cache": {"$ref": "#/$defs/text"}, "retry": {"$ref": "#/$defs/text"}
+      }
+    },
+    "fragment": {
+      "type": "object", "additionalProperties": false, "required": ["locations", "bindings", "tasks"],
+      "properties": {
+        "locations": {"type": "object", "additionalProperties": {"$ref": "#/$defs/location"}},
+        "bindings": {"type": "array", "items": {"$ref": "#/$defs/binding"}}, "tasks": {"type": "array", "items": {"$ref": "#/$defs/task"}}
+      }
+    },
+    "module": {
+      "type": "object", "additionalProperties": false, "required": ["version", "id", "steps", "execution", "evidence", "unknowns"],
+      "properties": {
+        "version": {"const": 1}, "id": {"$ref": "#/$defs/id"}, "steps": {"type": "array", "items": {"$ref": "pipeline.schema.json#/$defs/step"}},
+        "execution": {"$ref": "#/$defs/fragment"}, "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/anchor"}},
+        "unknowns": {"type": "array", "items": {"$ref": "#/$defs/unknown"}}
+      }
+    },
+    "pipeline": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "name", "assays", "source", "authorship", "publications", "inputs", "outputs", "environment", "modules", "steps", "workflows", "execution", "history", "validation", "coverage", "unknowns"],
+      "properties": {
+        "version": {"const": 3}, "name": {"$ref": "#/$defs/text"}, "assays": {"$ref": "#/$defs/names", "minItems": 1},
+        "source": {"$ref": "pipeline.schema.json#/properties/source"}, "authorship": {"$ref": "pipeline.schema.json#/properties/authorship"},
+        "publications": {"$ref": "#/$defs/names"}, "inputs": {"$ref": "pipeline.schema.json#/$defs/artifacts"}, "outputs": {"$ref": "pipeline.schema.json#/$defs/artifacts"},
+        "environment": {"$ref": "pipeline.schema.json#/properties/environment"}, "modules": {"type": "array", "items": {"$ref": "#/$defs/module_index"}},
+        "steps": {"type": "array", "items": {"$ref": "pipeline.schema.json#/$defs/step"}}, "workflows": {"type": "array", "items": {"$ref": "pipeline.schema.json#/$defs/workflow"}},
+        "execution": {"const": "execution.yaml"}, "history": {"$ref": "pipeline.schema.json#/properties/history"}, "validation": {"$ref": "pipeline.schema.json#/properties/validation"},
+        "coverage": {"type": "array", "items": {"$ref": "#/$defs/coverage"}}, "unknowns": {"type": "array", "items": {"$ref": "#/$defs/unknown"}}
+      }
+    },
+    "execution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "pipeline", "backend", "origin", "entrypoints", "locations", "bindings", "tasks", "lifecycle", "evidence", "unknowns", "validation"],
+      "properties": {
+        "version": {"const": 2}, "pipeline": {"const": "pipeline.yaml"}, "backend": {"$ref": "#/$defs/text"}, "origin": {"enum": ["native", "agent", "mixed"]},
+        "entrypoints": {"type": "array", "items": {"$ref": "execution.schema.json#/properties/entrypoints/items"}},
+        "locations": {"type": "object", "additionalProperties": {"$ref": "#/$defs/location"}}, "bindings": {"type": "array", "items": {"$ref": "#/$defs/binding"}},
+        "tasks": {"type": "array", "items": {"$ref": "#/$defs/task"}}, "lifecycle": {"$ref": "execution.schema.json#/properties/lifecycle"},
+        "scheduler": {"$ref": "#/$defs/text"}, "integration": {"$ref": "execution.schema.json#/properties/integration"},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/anchor"}}, "unknowns": {"type": "array", "items": {"$ref": "#/$defs/unknown"}},
+        "validation": {"$ref": "pipeline.schema.json#/properties/validation"}
+      }
+    }
+  }
+}

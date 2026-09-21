@@ -38,23 +38,78 @@ are preserved but not resumed across role boundaries. The entry allocates Slurm
 resources when needed. Exit with `/quit`; submitted jobs persist.
 
 `processing annotate` creates one durable task under `.ist/tasks/annotate-NAME-DATE-ID/`.
-It scaffolds pipeline.yaml (v2) and execution.yaml (v1), checks their references,
-and reviews source before publication. Inventory statically reads Python/notebooks;
-Auto_starFinder's registry adds execution checks. Generic semantic coverage still needs review.
+It scaffolds pipeline.yaml (v3), execution.yaml (v2) and optional indexed module
+contracts, checks their references and reviews source before publication. Inventory
+statically reads Python/notebooks and other source as text. No task registry, INI
+format or scheduler is required. Generic semantic coverage still needs source review.
 Resume with `ist processing annotate ./Auto_starFinder --resume .ist/tasks/TASK_ID`.
-While unfinished, the task retains draft/state, numbered handoffs and two separate
-role sessions. Writer edits receive lightweight feedback; full checks gate each
-new invocation. `IST_ANNOTATION_MAX_ROUNDS` changes the total budget (default 12,
-including interrupted calls); resumption does not reset it. The regular Processing
-conversation is preserved. Source review is separate from scientific validation.
+While unfinished, the task retains draft/state, numbered handoffs and separate
+writer and reviewer sessions for the overview and each module. These run sequentially and retain
+their own histories. Writer edits receive lightweight feedback; full checks gate
+each invocation. Defaults: 48 invocations, 4 per unit/action, 800 tool calls and
+4,500 active seconds for the whole task. `--max-rounds`, `--max-attempts`, `--max-tools`
+and `--max-seconds` (or the corresponding `IST_ANNOTATION_MAX_*` variables) set totals.
+Explicit larger totals can extend an unfinished task; resume never resets usage.
+The host wall-time guard follows the task's total time budget with ten minutes for
+bookkeeping; a direct annotation launch requests another five minutes of Slurm
+headroom (90 minutes at the default budget). CLI limits take precedence over
+environment settings, saved task totals and defaults, in that order. Resuming with
+no overrides retains enlarged budgets in both task and host. An existing allocation
+must itself be sized for the requested run; suite allocation time is set separately.
+Annotation model requests allow six transient-error retries with exponential
+backoff (5, 10, 20, 40, 80 and 160 seconds). Magenta retries within the same model
+turn before the coordinator uses its two checkpoint recoveries per host. The
+receipt records the effective retry settings and observed attempts. Authentication,
+quota and non-retryable failures still stop; task time limits also cover retry waits.
+The regular Processing conversation is preserved. Source review is separate from
+scientific validation.
 
-On successful publication, only native code, `pipeline.yaml` and `execution.yaml`
+On successful publication, only native code, `pipeline.yaml`, `execution.yaml` and
+explicitly indexed `contracts/*.yaml`
 remain: the host deletes this task's rounds, transcripts and launch cache after
-checking both published files and session ownership. Partial publication blocks
-inspection until the same task resumes. Failures remain resumable.
+checking the whole published bundle and session ownership. Partial publication
+blocks inspection until the same task resumes. Interrupted tasks retain checkpoints;
+source/policy changes require a new task. Blocked tasks report a concrete reason.
 Use `--keep-trace` on the completing invocation to retain debugging evidence.
-See the [annotation reference](../packages/iST/agents/processing/skills/process-dataset/references/annotate.md)
+See the [annotation reference](../packages/iST/agents/processing/skills/process-dataset/references/annotate-v3.md)
 for the acceptance and review rules.
+
+For multiple pipelines, prepare separate native working copies in one workspace
+and a manifest such as [annotation-suite.example.json](../config/annotation-suite.example.json):
+
+```json
+{"version": 1, "pipelines": [
+  {"id": "python", "path": "./python-pipeline"},
+  {"id": "notebook", "path": "./notebook-pipeline"},
+  {"id": "mixed", "path": "./mixed-pipeline"}
+]}
+```
+
+```bash
+ist processing annotate-suite pipelines.json
+ist processing annotate-suite pipelines.json --resume .ist/annotation-tests/SUITE_ID
+```
+
+The suite runs real model sessions sequentially, always retains traces, continues
+after individual failures and writes `summary.json` plus one log per attempt under
+`.ist/annotation-tests/`. The summary records task directories, status, budgets
+consumed, accepted bundle hashes, step/workflow/task counts and provider-reported
+token usage/peak input context from retained sessions. These usage numbers describe
+the observed requests, not scientific completeness or cross-pipeline equivalence.
+Resume skips completed cases only when the bundle and native source snapshot are unchanged, and
+uses each unfinished task's checkpoint. Manifest entries can optionally provide
+`resume` for an existing task. Choose new working copies for independent comparisons.
+No native numerical pipeline or data processing is run by this test command.
+The default suite allocation is four hours; set `IST_ANNOTATION_SUITE_TIME` or use
+an existing appropriately sized Slurm allocation for a larger suite. Budget environment
+variables apply to each pipeline separately. Old source/policy checkpoints cannot
+be resumed after framework changes; keep their evidence and start a fresh test.
+
+For a smaller contract view, use `ist_inspect` with `pipeline_path` and one of
+`module`, `step`, `workflow`, `task`. CLI example inside Slurm:
+`python -m ist_runtime inspect --pipeline-path ./native/pipeline.yaml --module registration`.
+The response identifies the selected dependency closure and hashes only those
+documents. Full inspection is required to validate the entire bundle.
 
 Use a native pipeline directory plus the two contracts; preserve its original code
 layout. `ist_inspect.pipeline_path` checks the
@@ -112,7 +167,8 @@ The completed source-only Auto_starFinder annotation keeps both contracts:
 
 Tests are flat files in `tests/`; temporary inputs are generated and removed.
 Within Slurm, use the Magenta host environment for `test_pipeline_contract.py`,
-`test_processing_annotation.py` and `test_processing_prepare.py`; these need the
+`test_processing_annotation.py`, `test_annotation_v3.py`, `test_annotation_suite.py`, `test_annotation_budget.py`
+and `test_processing_prepare.py`; these need the
 host's PyYAML/jsonschema dependencies. Use PIPEFISH for `test_decoder_diagnostics.py`,
 ClusterMap for `test_segmentation_chain.py`, and PyStar for the remaining tests.
 For example:

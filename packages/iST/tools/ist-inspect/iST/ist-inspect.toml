@@ -25,11 +25,27 @@ description = "Analysis route; defaults to merfish-pipefish."
 
 [parameters.properties.pipeline_path]
 type = "string"
-description = "Native repository directory or its pipeline.yaml; checks contract fields, source paths, hashes and Git state. Mutually exclusive with run_id/route. Does not execute the pipeline."
+description = "Native repository directory or its pipeline.yaml; checks contract fields, source paths and document/code hashes. Mutually exclusive with run_id/route. Does not execute the pipeline."
 
 [parameters.properties.run_id]
 type = "string"
 description = "Optional persisted sample ID; return its survey split, current phase, QC and limits. Omit to inspect the configured acquisition."
+
+[parameters.properties.module]
+type = "string"
+description = "Select a v3 module and its dependency closure. Requires pipeline_path; use only one selector."
+
+[parameters.properties.step]
+type = "string"
+description = "Select a v3 scientific step and its module dependencies."
+
+[parameters.properties.workflow]
+type = "string"
+description = "Select a v3 workflow and its referenced modules."
+
+[parameters.properties.task]
+type = "string"
+description = "Select a v3 native execution task and its dependencies."
 
 [parameters.properties.native_config]
 type = "string"

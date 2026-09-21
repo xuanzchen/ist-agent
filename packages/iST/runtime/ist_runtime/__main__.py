@@ -16,6 +16,9 @@ def main():
     commands.choices['inspect'].add_argument('--native-config')
     commands.choices['inspect'].add_argument('--generated-script')
     commands.choices['inspect'].add_argument('--resources', action='store_true')
+    selectors = commands.choices['inspect'].add_mutually_exclusive_group()
+    for selector in ('module', 'step', 'workflow', 'task'):
+        selectors.add_argument('--' + selector)
     submit = commands.add_parser('submit')
     submit.add_argument('--run-id')
     submit.add_argument('--fov', type=int)
@@ -48,6 +51,9 @@ def main():
             pipeline_path = args.pop('pipeline_path')
             native_config, generated_script = args.pop('native_config'), args.pop('generated_script')
             resources = args.pop('resources')
+            selection = {key: args.pop(key) for key in ('module', 'step', 'workflow', 'task')}
+            if any(v is not None for v in selection.values()) and not pipeline_path:
+                raise ValueError('Contract selectors require pipeline_path')
             if native_config or generated_script or resources:
                 helpers = runpy.run_path(str(Path(__file__).resolve().parents[2] /
                     'agents/processing/skills/process-dataset/scripts/inspect_autostarfinder.py'))
@@ -62,7 +68,7 @@ def main():
                 if args.get('run_id') or args.get('route'):
                     raise ValueError('Inspect a native pipeline or an example run/route, not both')
                 from . import pipeline
-                result = pipeline.inspect(pipeline_path)
+                result = pipeline.inspect(pipeline_path, **selection)
                 if native_config:
                     result['native_tasks'] = helpers['inspect'](result['pipeline_directory'], native_config, generated_script)
                 print(json.dumps(result, sort_keys=True))

@@ -13,11 +13,12 @@ PUBLISHING = '.ist-annotation-publish.json'
 
 
 def document_hashes(directory):
-    return {name: sha256(Path(directory) / name) if (Path(directory) / name).exists() else None for name in DOCUMENTS}
+    from .bundle import hashes
+    return hashes(directory)
 
 
 def contract_hash(directory):
-    """One review identity covers the exact bytes of both documents."""
+    """One identity covers roots and every explicitly indexed module document."""
     return hashlib.sha256(json.dumps(document_hashes(directory), sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
@@ -185,6 +186,9 @@ def execution_errors(contract, execution):
 def bundle_errors(directory):
     """Closed document schemas first, then cross-document relationships."""
     contract, execution = (load(Path(directory) / name) for name in DOCUMENTS)
+    if isinstance(contract, dict) and contract.get('version') == 3:
+        from .bundle import errors
+        return errors(directory)
     errors = []
     for name, value, schema in zip(DOCUMENTS, (contract, execution), (SCHEMA, EXECUTION_SCHEMA)):
         errors += [{**e, 'field': '/' + name + e['field']} for e in schema_errors(value, schema)]
@@ -194,7 +198,7 @@ def bundle_errors(directory):
     return errors
 
 
-def inspect(path, *, source_root=None):
+def inspect(path, *, source_root=None, module=None, step=None, workflow=None, task=None):
     path = Path(path).expanduser().resolve()
     contract_path = path / 'pipeline.yaml' if path.is_dir() else path
     if contract_path.name != 'pipeline.yaml':
@@ -205,6 +209,12 @@ def inspect(path, *, source_root=None):
     if source_root is None and (root / PUBLISHING).exists():
         raise ValueError('Contract publication is incomplete; resume its annotation task before inspection')
     contract = load(contract_path)
+    if isinstance(contract, dict) and contract.get('version') == 3:
+        from .bundle import inspect as inspect_bundle
+        return inspect_bundle(contract_path.parent, source_root=source_root,
+                              module=module, step=step, workflow=workflow, task=task)
+    if any(v is not None for v in (module, step, workflow, task)):
+        raise ValueError('Selective inspection requires a v3 contract')
     if not isinstance(contract, dict) or type(contract.get('version')) is not int or contract['version'] not in (1, 2):
         raise ValueError('pipeline.yaml requires version: 1 (legacy) or 2')
     if contract['version'] == 2:

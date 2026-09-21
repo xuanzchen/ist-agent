@@ -1,0 +1,780 @@
+version: 1
+id: cell-integration
+steps:
+  - id: cell_integrate_tiles
+    algorithms:
+      - Parse tile identities and observed/expected XY origins from registered and initial Fiji TileConfigurations, infer zero-based logical grid rows and columns from tile_summary.csv with a fixed 200-pixel grouping tolerance, inner-join on tile, and translate observed origins so the minimum nonblank x and y are zero.
+      - Before integration, require every intended positive tile to have exactly one finite inferred (column_index,row_index) pair and require those pairs to be unique across positive tiles. Native code does not validate this mapping. An unmapped value fails when converted to int, while two tiles assigned to one logical pair both find the same matching rows and matching_indices[0] makes the later tile use the first tile's origin for translation, alignment testing, and overlap ownership.
+      - For each positive tile identity, select either clustermap_<label> or the first GNU reverse-version-sorted direct clustermap* child containing the clean-source marker, remain_reads_assigned.csv, and cell_center.csv; the marker is checked but never read. Explicit labels and marker prefixes are unvalidated path operands, so ordinary contained-child semantics require safe components and lexical/resolved containment.
+      - Read assigned molecules and centers with index_col=0, apply the clustermap or watershed rename branch, translate local column/x and row/y into mosaic coordinates, and reject origins farther than the fixed alignment envelope around their inferred row and column medians. The branch renames only listed label/coordinate fields; it neither creates nor validates gene and gene_name and merely preserves them when supplied.
+      - Assign overlap ownership from neighbor-origin midpoints, retain centers inside the owned half-open region, retain non-noise assigned molecules only for retained centers, retain non-noise native -1 process molecules inside the owned region, map native -1 to global barcode 0, and offset all nonnegative native cell labels to positive mosaic labels.
+      - Concatenate retained tables, remove exact duplicate molecule rows, cast coordinate and label fields to integers, and render one deterministic four-panel composite plus four standalone PNG/PDF panels with the fixed random-colour seed. Figure serialization uses Path.with_suffix on constructed stems, so any dot in project/method/suffix replaces all trailing stem text and can collapse distinct panels onto the same PNG/PDF names.
+    code:
+      - 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py
+    parameters:
+      image_width:
+        description: Square tile width used for both local image axes, mosaic extent, expected-grid estimation, midpoint ownership, and alignment rejection.
+        type: positive integer
+        units: pixels
+        role: scientific
+      segmentation_method:
+        description: Selects the clustermap or watershed column-renaming branch; both branches still read the same ClusterMap directory and remain_reads_assigned.csv/cell_center.csv layout. The value is also inserted into table/figure filenames without validation.
+        type: string
+        constraints: [Only the safe components clustermap and watershed have native rename branches; any other or path-bearing value invalidates the declared schemas and contained output paths.]
+        role: scientific
+      clean_gene_match_string:
+        description: Prefix used only to require <value>_clean_genes.csv in a candidate ClusterMap directory; the marker contents are not consumed. Pathlib discards the candidate directory when the constructed marker filename is absolute, and separators or parent components can test an external path.
+        type: string
+        constraints: [Use one nonempty path-component-safe value containing only letters, digits, underscore, or hyphen; native code does not enforce this, so also verify the normalized marker is lexically and physically contained in the selected candidate.]
+        role: operational
+      clustermap_output_label:
+        description: Explicit suffix selecting clustermap_<label>, or auto to choose the first complete direct clustermap* child after GNU sort -Vr; this ordering is not run identity. Separators and parent components can redirect explicit selection outside its intended child.
+        type: string
+        default: auto
+        constraints: [Use auto or one nonempty path-component-safe label containing only letters, digits, underscore, or hyphen, and verify the normalized selected directory is lexically and physically contained beneath the Position seg directory; native code does not enforce this.]
+        role: operational
+      grid_group_tolerance:
+        description: Fixed maximum distance from a running group mean when clustering tile_summary center_x_px and center_y_px into logical columns and rows.
+        type: number
+        default: 200
+        units: pixels
+        role: scientific
+      alignment_threshold:
+        description: Fixed multiplier in the origin rejection envelope median plus or minus (1+threshold)*image_width for the inferred row and column.
+        type: number
+        default: 0.5
+        role: scientific
+      project_name:
+        description: Unvalidated text inserted into the sample path and integrated-table/figure filenames. Separators or parent components can redirect wrapper paths, and a dot triggers Path.with_suffix truncation/collision for figures.
+        type: string
+        constraints: [For declared contained, distinct artifacts use one nonempty component containing only letters, digits, underscore, or hyphen; normalize all constructed paths and require lexical and resolved containment beneath project_root.]
+        role: operational
+      output_suffix:
+        description: Unvalidated text inserted into integrated-table and figure filenames; it is not an input/settings digest. Separators can redirect or require uncreated subdirectories, while any dot triggers Path.with_suffix truncation/collision for figures.
+        type: string
+        constraints: [For declared contained, distinct artifacts use one nonempty component containing only letters, digits, underscore, or hyphen; native code does not enforce this.]
+        role: operational
+      registration_directory_suffix:
+        description: Unvalidated suffix appended to literal 02_registration by the wrapper.
+        type: string
+        default: ''
+        constraints: [The resulting 02_registration<suffix> must be one safe component beneath the intended sample root; reject separators and parent traversal and verify normalized lexical/resolved containment.]
+        role: operational
+      coordinate_directory_name:
+        description: Unvalidated wrapper operand joined beneath the effective registration root for both TileConfigurations and tile_summary.csv.
+        type: string
+        constraints: [Use one nonempty safe component and verify normalized lexical/resolved containment beneath the registration root; native code does not enforce this.]
+        role: operational
+      registered_configuration_name:
+        description: Unvalidated wrapper operand joined beneath the coordinate directory to select the registered TileConfiguration.
+        type: string
+        constraints: [Use one nonempty safe filename component and verify normalized lexical/resolved containment beneath the coordinate directory; native code does not enforce this.]
+        role: operational
+      output_directory_name:
+        description: Unvalidated wrapper operand joined beneath the effective sample root for every integration output.
+        type: string
+        constraints: [Use a contained relative path with no absolute form or parent traversal, require every component to be safe, and verify normalized lexical/resolved containment beneath the sample root; native code does not enforce this.]
+        role: operational
+      figure_color_seed:
+        description: Fixed random seed for the 256-entry categorical colour map used by all integration panels.
+        type: integer
+        default: 260917
+        role: operational
+    inputs:
+      initial_tile_configuration:
+        format: Fiji TileConfiguration text
+        path: <registration>/<coordinate_directory_name>/TileConfiguration.initial.txt (only under the safe-component and containment conditions)
+        description: Expected tile identity and top-left x/y positions parsed only from lines beginning exactly with Position.
+        axes: x=column, y=row
+        units: pixels
+        coordinates: Fiji top-left mosaic coordinates before native origin translation.
+        constraints: [Every intended positive tile identity must occur exactly once and match all other integration inputs.]
+      registered_tile_configuration:
+        format: Fiji TileConfiguration text
+        path: <registration>/<coordinate_directory_name>/<registered_configuration_name> (only under the safe-component and containment conditions)
+        description: Observed registered tile identity and top-left x/y positions parsed only from lines beginning exactly with Position.
+        axes: x=column, y=row
+        units: pixels
+        coordinates: Fiji top-left mosaic coordinates; minima over positive tiles become output origin zero.
+        constraints: [Every intended positive tile identity must occur exactly once and match the initial configuration, tile summary, Position directory, and selected segmentation run.]
+      tile_grid_summary:
+        format: CSV
+        path: <registration>/<coordinate_directory_name>/tile_summary.csv (only under the safe-component and containment conditions)
+        description: Tile grid source requiring real_id, center_x_px, and center_y_px; row and column indices are inferred by the fixed tolerance rather than read directly. Unique real_id and equality of tile identity sets do not prove unique logical-cell occupancy.
+        contents: [real_id, center_x_px, center_y_px]
+        units: tile identity and pixels
+        constraints:
+          - real_id must be unique and exactly equal to both TileConfiguration identity sets.
+          - Every intended positive real_id must infer exactly one finite zero-based column_index and row_index, and no two positive real_id values may share the same (column_index,row_index) pair.
+          - Reject missing or nonfinite inferred indices before native int conversion and reject duplicate inferred pairs before integration; native code otherwise fails for an unmapped value or reuses the first matching tile origin for every tile in one logical cell.
+      per_position_restored_segmentation:
+        format: Per-Position ClusterMap CSV directory tree
+        path: <registration>/Position%03d/seg/clustermap_<selected>/{<clean_gene_match_string>_clean_genes.csv,remain_reads_assigned.csv,cell_center.csv}
+        description: Current suffix-restoration lineage for every intended canonical Position. Assigned reads are loaded with index_col=0 then reset_index; centers are loaded with index_col=0. Auto selection checks three filenames but does not bind code, settings, source, or run identity. The runner does not create or validate count keys; it only preserves input gene/gene_name when present.
+        axes: Molecule and center rows in tile-local x=column, y=row, z-index coordinates
+        units: pixel-index XY, z index, integer native ClusterMap labels
+        coordinates: Local coordinates must already share the image orientation and rotation represented by the tile configurations.
+        constraints:
+          - Reads must retain spot_location_1, spot_location_2, spot_location_3, is_noise, and clustermap or an effective cell_barcode after the selected rename branch.
+          - In the clustermap branch every read must already retain nonnull gene and nonmissing string gene_name after index_col=0/reset_index; that branch renames only clustermap and center x/y and merely preserves both count fields.
+          - In the watershed branch every read must yield nonnull gene after the attempted Gene-to-gene rename, either from nonnull Gene or an already compatible gene field, and must independently retain nonmissing string gene_name; the branch does not derive gene_name and merely preserves a pre-existing value.
+          - Centers must retain cell_barcode, x/y or effective column/row, and z_axis or z as required by final casting.
+          - Source center labels must be unique, nonnegative integers and assigned read labels must be coherent with those centers; native label 0 is valid and only -1 means unassigned/process.
+          - Require one current selected segmentation directory for every intended tile and preserve its suffix-restoration source/run identity; verify every selected directory/marker is lexically and physically contained beneath that Position seg directory.
+    outputs:
+      integration_coordinate_audit:
+        format: CSV pair
+        path: <output_dir>/{coords.csv,tuned_coords.csv}
+        description: Inner-merged observed, expected, and inferred-grid table before and after subtracting minimum positive-tile observed x/y. Pandas writes a serialized index. Native inner joins can silently drop missing identities and multiply duplicate identities, and the audit is not valid for downstream integration unless every positive tile has one finite inferred pair and all positive-tile pairs are unique.
+        contents: [serialized index, tile, column_coord_obs, row_coord_obs, column_coord_exp, row_coord_exp, grid row/column fields]
+        axes: x=column, y=row
+        units: pixels and zero-based logical grid indices
+        coordinates: tuned_coords.csv uses observed positive-tile minima as x=0 and y=0.
+      integrated_cell_centers:
+        format: CSV
+        path: <output_dir>/cell_centers_<project_name>_<segmentation_method>_<output_suffix>.csv
+        description: Retained centers in the zero-origin mosaic frame with positive remapped barcode, native raw barcode, and grid/tile provenance. Coordinate validity additionally requires a complete one-to-one mapping from positive tiles to finite unique logical-grid pairs; otherwise native first-match origin reuse can misplace later colliding tiles. Pandas writes a serialized index. Labels are globally separated under validated unique nonnegative source labels but need not be contiguous because the offset is advanced by max+1 and the next tile receives another +1. The declared contained path holds only under safe project/method/suffix and output-directory containment conditions.
+        contents: [serialized index, cell_barcode, raw_cell_barcode, column, row, z, gridc_gridr_tilenum]
+        axes: rows are cell centers; x=column, y=row, z index
+        units: pixel-index XYZ and integer labels
+        coordinates: Zero-origin mosaic pixel frame derived from registered tile origins.
+      integrated_reads:
+        format: CSV
+        path: <output_dir>/remain_reads_<project_name>_<segmentation_method>_<output_suffix>.csv
+        description: Retained non-noise molecules in the same mosaic frame. Coordinate and overlap-ownership validity additionally require a complete one-to-one mapping from positive tiles to finite unique logical-grid pairs; otherwise native first-match origin reuse can translate and filter later colliding tiles against the wrong origin. Native -1 process reads become cell_barcode 0; native label 0 is a valid assigned cell and becomes positive. Pandas writes a serialized index. The runner only preserves gene/gene_name from branch-qualified sources and does not validate them; this complete count-ready schema and the declared contained path are conditional on the input and safe path constraints.
+        contents: [serialized index, gene, gene_name, cell_barcode, raw_cell_barcode, column, row, z, is_noise, gridc_gridr_tilenum]
+        constraints: [Every retained row must have nonnull gene and nonmissing string gene_name before this artifact is bound to cell_reads_to_anndata; verify these fields explicitly because integration neither creates nor validates them.]
+        axes: rows are molecules; x=column, y=row, z index
+        units: decoded molecule rows, pixel-index XYZ, and integer labels
+        coordinates: Zero-origin mosaic pixel frame derived from registered tile origins.
+      integration_figures:
+        format: PNG and PDF
+        path: <output_dir>/cell_reads_profile_<project_name>_<segmentation_method>_<output_suffix>{.png,_reads_centers.{png,pdf},_reads_centers_tile_order.{png,pdf},_cell_centers.{png,pdf},_cell_centers_tile_order.{png,pdf}}
+        description: One composite PNG and four standalone PNG/PDF panels using deterministic categorical colours, only when project_name, segmentation_method, and output_suffix contain no dots or path syntax and the output directory is contained. Native Path.with_suffix treats the last dot in a constructed stem as an extension; a dotted component replaces all following stem text, can collapse the composite and several panel paths onto the same PNG/PDF names, and overwrites them. The display flips row as mosaic_height-row and is qualitative, not cell-boundary validation.
+        axes: rendered mosaic x/y
+        units: qualitative visualization
+    checks:
+      - description: Require exact one-to-one equality of positive tile identities across both TileConfigurations, tile_summary real_id, canonical Position%03d directories, and selected current segmentation runs; reject duplicates because inner merges, dictionary construction, and first-row selection can silently drop, multiply, or hide them.
+        effect: block
+      - description: Preflight the inferred logical grid after merging and require every intended positive tile to have exactly one finite integer (column_index,row_index) pair with no pair occupied by two positive tiles. Identity-set equality and unique real_id are insufficient; block before native int conversion or integration because missing indices fail and duplicate pairs make later tiles use matching_indices[0], the first tile's origin, for translation, alignment, and overlap filtering.
+        effect: block
+      - description: Require every intended tile to pass the alignment envelope and produce nonempty retained reads and centers; skipped tiles or empty concatenation are incomplete even if some outputs can be written.
+        effect: block
+      - description: Reconcile every positive integrated read barcode to one retained center, preserve barcode 0 only for native -1 process molecules, and verify source-label uniqueness/nonnegativity rather than assuming contiguous labels.
+        effect: block
+      - description: Preflight each selected branch for nonnull gene and nonmissing string gene_name on every read; integration only preserves these fields, so reject a tile or mosaic that cannot satisfy the count-ready schema.
+        effect: block
+      - description: Normalize every constructed registration/input/output path, resolve existing symlink ancestors, require lexical and physical containment under the intended project/sample/Position roots, and require safe dot-free figure filename components before execution.
+        effect: block
+      - description: Verify both coordinate CSVs, both integrated CSV schemas/lineage, the composite PNG, and all four distinct PNG/PDF pairs; the shell wrapper checks only the two integrated CSV path names and Path.with_suffix can overwrite figures for dotted components.
+        effect: block
+    evidence:
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py, lines: [28, 227], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py, lines: [241, 494], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py, lines: [497, 715], supports: [algorithms, parameters, outputs, checks]}
+    unknowns:
+      - Generated execution uses external deployment copies until wrapper and runner checksums/releases are matched to the inventoried candidates.
+
+  - id: cell_merge_tiles_without_coordinates
+    algorithms:
+      - Lexicographically glob every Position* entry under input_dir, extract the first case-sensitive Position-and-digits substring from each basename, and skip entries without both seg/<seg_method>/remain_reads_raw.csv and cell_center.csv.
+      - Read both tables with index_col=0, reset the reads index, apply the clustermap or watershed rename branch, attach tilenum, map read label -1 to 0, add the running offset to all other read and center labels, and remove is_noise==-1 rows when that column exists. The offset starts at zero, so first-tile native label 0 remains output 0 and is immediately conflated with mapped -1 process reads; after each tile the next offset is set to the prior maximum without adding one, creating a separate cross-tile collision.
+      - Concatenate processed tiles without coordinate translation or overlap ownership, drop exact duplicate reads, cast available coordinates/labels to integers, and write two index-free CSVs named from the basename of input_dir.
+    code:
+      - 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v2_simple.py
+    parameters:
+      segmentation_method:
+        description: Selects the clustermap or watershed rename branch and is also inserted into an input subpath and output filenames without validation; other values receive no schema conversion.
+        type: string
+        constraints: [For declared schemas and contained paths use only the safe components clustermap or watershed and verify each selected table path remains beneath its Position directory.]
+        role: scientific
+      output_suffix:
+        description: Unvalidated filename suffix for the two merged CSVs; separators or parent components can select uncreated subpaths or redirect outside output_dir.
+        type: string
+        default: merged
+        constraints: [Use one nonempty path-component-safe value containing only letters, digits, underscore, or hyphen and verify both normalized outputs are lexically and physically contained beneath output_dir.]
+        role: operational
+      barcode_offset_policy:
+        description: Fixed native implementation starts its offset at zero, so first-tile native cell 0, that cell's assigned reads, and every mapped native -1 process read all use output barcode 0. It then sets the next offset to the current maximum without adding one, so the next tile's native label 0 separately collides with the preceding maximum.
+        type: fixed defective algorithm
+        role: scientific
+    inputs:
+      simple_per_position_tables:
+        format: CSV directory tree
+        path: <input_dir>/Position*/seg/<segmentation_method>/{remain_reads_raw.csv,cell_center.csv}
+        description: Lexicographically discovered entries; Position* need not be a directory and missing table pairs are nonfatal skips. Tables use the same index_col=0 assumptions as the coordinate-aware flow but a different fixed directory layout.
+        axes: rows are local molecules or centers
+        units: tile-local pixel-index coordinates and native labels
+        constraints: [Required effective columns depend on the selected rename branch and final integer casts.]
+    outputs:
+      simple_merged_tables:
+        format: Two CSV files
+        path: <output_dir>/{cell_centers,remain_reads}_<basename(input_dir)>_<segmentation_method>_<suffix>.csv
+        description: Index-free concatenated local-coordinate tables with tilenum and defective remapped labels. No tile translation or overlap resolution is performed. On the first tile, a valid native cell 0 and its assigned reads remain barcode 0 while native -1 process reads are also mapped to 0; later, next-tile native label 0 collides with the preceding maximum. Barcode 0 is therefore not an unambiguous process label, and a downstream cell_barcode!=0 filter discards the valid first-tile cell-zero reads as well as process reads. The declared output paths also require safe method/suffix and a safe input-dir basename.
+        axes: rows are molecules or centers in their original tile-local frames
+        units: pixel-index coordinates and integer labels
+        coordinates: Mixed tile-local coordinate frames distinguished only by tilenum.
+        constraints:
+          - Not suitable for cell-by-gene aggregation or any globally cell-unique use until both first-tile zero conflation and later cross-tile collision are corrected and separately qualified.
+          - Require input_dir basename, segmentation_method, and output_suffix to be safe filename components and verify normalized outputs are lexically and physically contained beneath output_dir.
+    checks:
+      - description: Treat no Position* entries or zero valid table pairs as incomplete; native code returns normally and writes no outputs in both cases.
+        effect: block
+      - description: Reject native barcode 0 as a process-only sentinel because on the first processed tile it conflates valid native cell 0, that cell's reads, and mapped -1 process reads; cell_barcode!=0 would discard the valid cell-zero reads.
+        effect: block
+      - description: Independently reject the native output as globally cell-unique because each next-tile raw label 0 collides with the preceding tile maximum under the implemented offset.
+        effect: block
+      - description: Record skipped pairs and verify all intended Position identities and schemas rather than accepting a partial concatenation.
+        effect: block
+    evidence:
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v2_simple.py, lines: [10, 63], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v2_simple.py, lines: [65, 113], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v2_simple.py, lines: [115, 148], supports: [algorithms, outputs, checks]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/csv2CountMatrix.py, lines: [15, 21], supports: [outputs, checks]}
+    unknowns: []
+
+  - id: cell_reads_to_anndata
+    algorithms:
+      - Read one integrated molecule CSV, rename gene_name to feature_name and column/row to x/y when those columns exist, and discard rows whose numeric cell_barcode equals 0.
+      - Count retained rows by cell_barcode and gene into a dense matrix; pandas groupby silently omits retained rows with null cell_barcode or gene keys even though those rows remain in uns[points]. Independently select feature_name values ending _rbRNA and _ntRNA, count those rows on the same cell_barcode-by-gene axes, and reindex both layers to the total matrix.
+      - Write dense AnnData with string obs_names from cell_barcode, string var_names from gene, rbRNA and ntRNA dense layers, and every retained renamed molecule row in uns[points].
+    code:
+      - 01_upstream_pipeline/04_CellReadsIntegration/csv2CountMatrix.py
+    parameters:
+      assigned_cell_rule:
+        description: Fixed rule excludes only rows with numeric cell_barcode equal to 0; no other cell/read quality filter is applied. This is valid for the coordinate-aware integration mapping but discards both process reads and the valid first-tile native cell-zero reads from the defective simple merge.
+        type: fixed predicate
+        default: cell_barcode != 0
+        role: scientific
+      rna_suffix_rules:
+        description: Fixed case-sensitive feature_name suffixes used to populate layers; layer columns remain base gene values and are not separate feature axes.
+        type: two fixed strings
+        default: [_rbRNA, _ntRNA]
+        role: scientific
+      project_name:
+        description: Unvalidated wrapper sample-path and filename component for the input and output.
+        type: string
+        constraints: [Use one nonempty component containing only letters, digits, underscore, or hyphen and verify normalized sample/input/output paths are lexically and physically contained beneath project_root.]
+        role: operational
+      segmentation_method:
+        description: Unvalidated wrapper filename component; it does not alter matrix logic.
+        type: string
+        constraints: [Use one nonempty path-component-safe value containing only letters, digits, underscore, or hyphen; native code does not enforce this.]
+        role: operational
+      output_suffix:
+        description: Unvalidated wrapper filename component; it is not a settings digest and separators or parent components can redirect paths or require uncreated subdirectories.
+        type: string
+        constraints: [Use one nonempty path-component-safe value containing only letters, digits, underscore, or hyphen and verify both normalized artifacts remain beneath output_dir.]
+        role: operational
+      output_directory_name:
+        description: Unvalidated wrapper operand joined beneath the effective sample root for the input CSV and output H5AD.
+        type: string
+        constraints: [Use a contained relative path with no absolute form or parent traversal, require every component to be safe, and verify normalized lexical/resolved containment beneath the sample root.]
+        role: operational
+    inputs:
+      integrated_molecule_table:
+        format: CSV
+        path: <output_dir>/remain_reads_<project_name>_<segmentation_method>_<output_suffix>.csv
+        description: Molecule rows requiring nonnull numeric cell_barcode, nonnull gene, and nonmissing string gene_name. Optional column/row are renamed to x/y; no center or geometry table is consumed. The input path is independently assembled and is declared contained only under the safe component/output-directory conditions.
+        contents: [cell_barcode, gene, gene_name]
+        axes: rows are molecules
+        units: decoded molecule rows and integer cell labels
+        constraints:
+          - Missing required columns raise during filtering, grouping, or suffix selection.
+          - Null or nonstring gene_name values can create invalid suffix masks and fail filtering.
+          - cell_barcode and gene must be nonnull on every retained cell_barcode!=0 row; pandas groupby silently drops null grouping keys while uns[points] retains those rows, breaking exact matrix/provenance reconciliation.
+          - Reject input from the uncorrected simple merger because barcode 0 also represents a valid first-tile cell there and the native filter silently discards it.
+          - An empty assigned subset cannot establish a meaningful cell-by-gene matrix and is incomplete even if a dependency version serializes an empty AnnData.
+    outputs:
+      cell_gene_anndata:
+        format: H5AD AnnData
+        path: <output_dir>/adata_<project_name>_<segmentation_method>_<output_suffix>.h5ad
+        description: Dense cells-by-gene row-count matrix X with dense rbRNA and ntRNA layers on identical axes and retained renamed molecule rows in uns[points]. With null cell_barcode or gene, pandas can omit rows from X/layers while preserving them in uns[points], so the exact declared reconciliation is conditional on nonnull keys. The declared contained path is conditional on safe filename and output-directory controls. This is not blank/FDR correction and contains no cell centers, shapes, or geometry attributes.
+        axes: obs=cells keyed by stringified cell_barcode; var=genes keyed by stringified gene
+        units: molecule-row counts
+        contents: [X, layers/rbRNA, layers/ntRNA, obs_names, var_names, uns/points]
+    checks:
+      - description: Require a nonempty assigned subset with nonnull cell_barcode and gene grouping keys plus nonmissing string gene_name, then reconcile dense X, both suffix layers, string names, and uns[points] exactly to the current input CSV after the fixed rename and cell_barcode filter; groupby otherwise silently omits null-key rows retained in provenance.
+        effect: block
+      - description: Normalize the constructed sample/output/input paths, resolve existing symlink ancestors, and require lexical and physical containment plus safe project/method/suffix components before execution.
+        effect: block
+      - description: Verify absence of geometry is understood; this output is a count matrix with molecule provenance, not a spatial cell object or corrected expression assay.
+        effect: report
+    evidence:
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/csv2CountMatrix.py, lines: [7, 44], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/csv2CountMatrix.py, lines: [47, 62], supports: [parameters, inputs, outputs]}
+    unknowns:
+      - Generated execution uses an external deployment copy until wrapper and runner checksums/releases are matched to the inventoried candidates.
+
+  - id: cell_masks_to_spatialdata
+    algorithms:
+      - Convert cell and nucleus TIFF/PNG integer masks or GeoJSON geometries into polygons; retain only cells strictly containing at least one nucleus, retain nuclei contained by retained cells, choose the first contained nucleus for each cell, and reindex both ordered polygon sets from one.
+      - Rasterize ordered cell and nucleus polygons as uint16 labels using the separate nucleus TIFF shape, create SpatialData shapes and transcript points after renaming gene/column/row to feature_name/x/y, and add cell_mask and nucleus_mask label arrays.
+      - Sample cell and nucleus labels at each molecule coordinate, annotate all molecules, retain nonzero-cell molecules for a dense cell-by-feature row-count AnnData table, attach SpatialData region metadata, and overwrite <prefix>_processed.zarr.
+    code:
+      - 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py
+    parameters:
+      threads:
+        description: Selects single-thread preprocessing at one and preprocess_mask_multi above one. Threaded TIFF/PNG preprocessing is broken because cell_mask is undefined; threaded GeoJSON is the only source-visible multi-thread branch.
+        type: integer
+        default: 1
+        constraints: [Must be positive; use one for qualified TIFF/PNG candidate behavior.]
+        role: operational
+      containment_policy:
+        description: Fixed strict Shapely contains policy; boundary-touching nuclei do not qualify, cells without a contained nucleus are discarded, and only the first contained nucleus is retained for each cell.
+        type: fixed algorithm
+        role: scientific
+      raster_label_dtype:
+        description: Fixed raster label dtype for cell and nucleus masks.
+        type: string
+        default: uint16
+        role: scientific
+      molecule_coordinate_policy:
+        description: Native indexing clips x against input_shape[0] and y against input_shape[1], preserves coordinate dtype, then samples [y-1,x-1]; this implies an inconsistent one-based convention, wraps zero to the last axis element, and reverses rectangular YX bounds.
+        type: fixed defective algorithm
+        role: scientific
+      prefix:
+        description: Unvalidated filename prefix joined to output_path for the Zarr store. An absolute prefix makes os.path.join discard output_path; separators or parent components can redirect the store elsewhere.
+        type: string
+        constraints: [Use one nonempty component containing only letters, digits, underscore, or hyphen and verify the normalized output is lexically and physically contained beneath output_path; native code does not enforce this.]
+        role: operational
+      output_path:
+        description: Directory in which the fixed <prefix>_processed.zarr path is overwritten.
+        type: path
+        role: operational
+    inputs:
+      cell_geometry_source:
+        format: 2-D integer TIFF/PNG mask or GeoJSON
+        description: Cell polygons. Single-thread raster conversion assumes every integer ID 1..max exists and has at least one contour, and retains only contour zero for each label; GeoJSON geometry validity beyond nonemptiness is not validated.
+        axes: YX for raster; XY geometry coordinates for GeoJSON
+        units: integer labels or pixel-coordinate polygons
+      nucleus_geometry_source:
+        format: 2-D integer TIFF/PNG mask or GeoJSON
+        description: Nucleus polygons independently converted then filtered/ordered by strict containment in retained cells.
+        axes: YX for raster; XY geometry coordinates for GeoJSON
+        units: integer labels or pixel-coordinate polygons
+      nucleus_shape_image:
+        format: TIFF
+        description: Separate image read only for output raster shape. The code does not check existence before reading and requires an effective two-dimensional YX shape although it does not validate dimensionality.
+        axes: YX required
+        units: pixels
+      spatial_molecules:
+        format: CSV
+        description: Molecule table effectively requiring lowercase gene plus column and row for native renaming to feature_name, x, and y. The code does not check existence before reading, validate integer coordinates, or define a safe origin convention.
+        contents: [gene, column, row]
+        axes: rows are molecules; x=column, y=row
+        units: decoded molecule rows and pixel coordinates
+        coordinates: Native sampling uses [y-1,x-1] after defective clipping; direct qualification must establish explicit integer one-based or corrected zero-based semantics before interpreting assignments.
+    outputs:
+      processed_spatialdata:
+        format: SpatialData Zarr
+        path: <output_path>/<prefix>_processed.zarr
+        description: Overwritten store containing ordered cell/nucleus boundary shapes, transcript points, uint16 cell/nucleus labels, a dense assigned-cell-by-feature AnnData table, and molecule cell/nuclei annotations. The table counts only molecules with sampled cell label nonzero, while uns[points] contains all annotated molecules. This path is beneath output_path only for a safe relative prefix; an absolute prefix causes os.path.join to discard output_path and parent/separator forms can escape it.
+        contents: [shapes/cell_boundaries, shapes/nuclei_boundaries, points/transcripts, labels/cell_mask, labels/nucleus_mask, table/X, table/obs/cell_id, table/var/feature_name, table/uns/points, table/uns/spatialdata_attrs]
+        axes: Labels are YX; vector shapes and points are XY; table is cells by features
+        units: pixel-coordinate geometry, integer labels, decoded molecules, and molecule-row counts
+        coordinates: Shape and point coordinates are untransformed input pixel coordinates; raster assignment is subject to the native reversed-bound and minus-one indexing defect.
+        constraints: [Completion requires assignments and counts to be verified against source geometry under an explicit qualified coordinate convention.]
+    checks:
+      - description: For raster inputs require 2-D geometry, contiguous labels from 1 through max, at least one contour per label, a qualified single-thread branch, and validated single-component contour choice; otherwise block.
+        effect: block
+      - description: Require supported file operands rather than directories, check all four source files before reading, and verify polygon containment cardinality, uint16 range, assignments, and dense counts.
+        effect: block
+      - description: Reject native molecule assignments on unqualified coordinates because zero wraps, noninteger indices can fail, and rectangular x/y clipping bounds are reversed.
+        effect: block
+      - description: Require a safe prefix and verify the normalized Zarr path is lexically and physically contained beneath the intended normalized output_path; native os.path.join redirects for an absolute prefix.
+        effect: block
+    evidence:
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py, lines: [26, 111], supports: [algorithms, parameters, inputs, checks]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py, lines: [115, 176], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py, lines: [177, 288], supports: [algorithms, parameters, inputs, outputs, checks]}
+    unknowns:
+      - Exact SpatialData/Zarr serialization details beyond the source-visible model calls depend on unpinned external spatialdata, geopandas, rasterio, shapely, anndata, and dask versions.
+
+execution:
+  locations:
+    cell_integration_wrapper:
+      file: 01_upstream_pipeline/04_CellReadsIntegration/01_segResultsStitch.sh
+      lines: [17, 145]
+      kind: Slurm shell wrapper
+      description: CLI precedence, fixed path construction, data_analysis_env activation, coordinate-aware runner invocation, and two-CSV-only artifact check.
+    cell_integration_runner:
+      file: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py
+      lines: [28, 715]
+      kind: Python CLI
+      symbol: build_coordinate_frames/select_clustermap_source/integrate_tiles/render_integration_figures/main
+      description: Coordinate, source-selection, overlap ownership, barcode remapping, table export, and deterministic figure implementation.
+    cell_count_wrapper:
+      file: 01_upstream_pipeline/04_CellReadsIntegration/02_csv2CountMatrix.sh
+      lines: [1, 89]
+      kind: Slurm shell wrapper
+      description: CLI precedence, fixed integrated CSV/H5AD naming, data_analysis_env activation, invocation, and output-existence check.
+    cell_count_runner:
+      file: 01_upstream_pipeline/04_CellReadsIntegration/csv2CountMatrix.py
+      lines: [7, 62]
+      kind: Python CLI
+      symbol: convert_csv_to_h5ad/main
+      description: Cell filter, dense row-count matrices, suffix layers, molecule provenance, and H5AD write.
+    cell_simple_runner:
+      file: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v2_simple.py
+      lines: [10, 148]
+      kind: Python CLI
+      symbol: main
+      description: Standalone no-coordinate table merger with partial-skip behavior and defective barcode offset.
+    cell_mask_runner:
+      file: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py
+      lines: [26, 288]
+      kind: Python CLI
+      symbol: preprocess_mask/preprocess_mask_multi/preprocess_two_ploygons/PolygonToMask/main
+      description: Polygon conversion, containment matching, raster labels, molecule assignment, count table, and SpatialData Zarr write.
+    cell_mask_fixed_wrapper:
+      file: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.sh
+      lines: [1, 22]
+      kind: Fixed Slurm shell example
+      description: Hard-coded historical paths, threads=5, and bare relative mask2zarr.py invocation from the submission working directory.
+    cell_generator_config:
+      file: 01_upstream_pipeline/batch_config.upstream.ini
+      lines: [1, 154]
+      kind: INI configuration
+      description: Interpolated external deployment roots, effective integration/count wrapper paths, enable flags, wait controls, scientific controls, and resource overrides.
+    cell_generator_specs:
+      file: 01_upstream_pipeline/generator_upstream_pipeline.py
+      lines: [62, 88]
+      kind: Python
+      symbol: CELLREADS_ARGS/COUNT_MATRIX_ARGS/STEP_ORDER
+      description: Config-to-wrapper argument maps and ordering for the two generated single jobs.
+    cell_generator_step_specs:
+      file: 01_upstream_pipeline/generator_upstream_pipeline.py
+      lines: [414, 427]
+      kind: Python
+      symbol: STEP_SPECS cellreads_integration/csv_to_count_matrix
+      description: Single-job registry entries, log roots, enable keys, resource prefixes, and script_dir-from-wrapper behavior.
+    cell_generator_parser:
+      file: 01_upstream_pipeline/generator_upstream_pipeline.py
+      lines: [431, 489]
+      kind: Python
+      symbol: load_config
+      description: ConfigParser BasicInterpolation, inline-semicolon processing, strict sample registry, and JOB-section lookup.
+    cell_generator_controller:
+      file: 01_upstream_pipeline/generator_upstream_pipeline.py
+      lines: [502, 790]
+      kind: Generated Bash controller
+      symbol: render_submission_controller
+      description: Scheduler snapshots, quota waits, dependency reconciliation, banner filtering, sbatch status handling, and strict job-ID parsing.
+    cell_generator_submission:
+      file: 01_upstream_pipeline/generator_upstream_pipeline.py
+      lines: [793, 960]
+      kind: Python
+      symbol: _render_command/_base_command/render_single_submission/render_submission_script
+      description: Effective argument retrieval, shell quoting, partition/CPU overrides, wrapper-parent script_dir, section-local afterok chaining, and dependency reset per JOB section.
+  bindings:
+    - target: {setting: cell_generated_effective_config}
+      source: cell_generator_parser
+      description: Generated values are effective SectionProxy values after BasicInterpolation and inline-semicolon processing, not literal INI text; provenance must record transformed values.
+    - target: {setting: cell_generated_code_identity}
+      source: cell_generator_config
+      description: The supplied configuration resolves both generated wrappers beneath an absolute external auto_starfinder deployment. Because _base_command submits those paths and derives script_dir from each wrapper parent, generated algorithms and schemas are conditional on wrapper and runner checksum/release equality with the inventoried candidates.
+    - target: {setting: cell_generated_arguments}
+      source: cell_generator_submission
+      description: Both jobs are single submissions; effective configured partition/CPU values override wrapper directives and script_dir is the effective wrapper parent.
+    - target: {setting: cell_generated_lifecycle}
+      source: cell_generator_controller
+      description: The controller waits for quotas and reconciles known parents, but accepts only one strict numeric sbatch receipt. Zero-status sbatch without a parsed ID is an uncertain submission requiring scheduler/accounting reconciliation before retry.
+    - target: {setting: cell_generated_dependencies}
+      source: cell_generator_submission
+      description: Within one JOB section, an enabled count job follows enabled integration by afterok because of STEP_ORDER; either can run independently, dependency resets for each section, and controller success is submission rather than child completion.
+
+    - target: {step: cell_integrate_tiles, parameter: image_width}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --image_width
+    - target: {step: cell_integrate_tiles, parameter: segmentation_method}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --seg_method
+      description: Unvalidated text also enters table and Path.with_suffix figure stems; only branch-valid safe dot-free values preserve schemas and distinct contained artifacts.
+    - target: {step: cell_integrate_tiles, parameter: clean_gene_match_string}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --clean_gene_match_string
+      description: The effective value enters a pathlib marker filename; absolute or traversal forms can test external files and must be rejected by containment preflight.
+    - target: {step: cell_integrate_tiles, parameter: clustermap_output_label}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --clustermap_output_label
+      description: Explicit unvalidated text enters the clustermap_<label> relative path and must resolve to a contained child of the Position seg directory.
+    - target: {step: cell_integrate_tiles, parameter: grid_group_tolerance}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_runner
+      argument: fixed default 200 in get_grid_order call
+    - target: {step: cell_integrate_tiles, parameter: alignment_threshold}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_runner
+      argument: fixed default 0.5 in integrate_tiles
+    - target: {step: cell_integrate_tiles, parameter: project_name}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --project_name
+      description: Effective value is both a sample-path component and a dot-sensitive filename/figure component; native code does not validate it.
+    - target: {step: cell_integrate_tiles, parameter: output_suffix}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --output_suffix
+      description: Effective value is a dot-sensitive filename/figure component; native code does not validate it.
+    - target: {step: cell_integrate_tiles, parameter: registration_directory_suffix}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --reg_dir_suffix
+    - target: {step: cell_integrate_tiles, parameter: coordinate_directory_name}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --if_dirname
+    - target: {step: cell_integrate_tiles, parameter: registered_configuration_name}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --tile_registered_name
+    - target: {step: cell_integrate_tiles, parameter: output_directory_name}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --output_dirname
+    - target: {step: cell_integrate_tiles, parameter: figure_color_seed}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_runner
+      argument: fixed deterministic_cell_colormap seed 260917
+    - target: {step: cell_integrate_tiles, input: initial_tile_configuration}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      description: Fixed TileConfiguration.initial.txt beneath the effective registration IF directory.
+    - target: {step: cell_integrate_tiles, input: registered_tile_configuration}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      argument: --if_dirname and --tile_registered_name
+    - target: {step: cell_integrate_tiles, input: tile_grid_summary}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      description: Fixed tile_summary.csv beneath the effective registration IF directory. Completion requires preflighting its inferred grid so every positive tile maps to one finite pair and positive-tile pairs are unique; the wrapper supplies no such validation.
+    - target: {step: cell_integrate_tiles, input: per_position_restored_segmentation}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_runner
+      description: Position%03d and selected ClusterMap directory/file mapping.
+    - target: {step: cell_integrate_tiles, output: integration_coordinate_audit}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+      description: coords.csv and tuned_coords.csv in the effective output directory.
+    - target: {step: cell_integrate_tiles, output: integrated_cell_centers}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+    - target: {step: cell_integrate_tiles, output: integrated_reads}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_wrapper
+    - target: {step: cell_integrate_tiles, output: integration_figures}
+      task: cell_integration_tile_stitch_task
+      source: cell_integration_runner
+
+    - target: {step: cell_merge_tiles_without_coordinates, parameter: segmentation_method}
+      task: cell_integration_simple_merge_task
+      source: cell_simple_runner
+      argument: --seg_method
+    - target: {step: cell_merge_tiles_without_coordinates, parameter: output_suffix}
+      task: cell_integration_simple_merge_task
+      source: cell_simple_runner
+      argument: --suffix
+      description: Unvalidated text enters both output filenames; separators or parent forms can target uncreated or escaped subpaths.
+    - target: {step: cell_merge_tiles_without_coordinates, parameter: barcode_offset_policy}
+      task: cell_integration_simple_merge_task
+      source: cell_simple_runner
+      argument: fixed cell_barcode_offset update
+    - target: {step: cell_merge_tiles_without_coordinates, input: simple_per_position_tables}
+      task: cell_integration_simple_merge_task
+      source: cell_simple_runner
+      argument: --input_dir
+    - target: {step: cell_merge_tiles_without_coordinates, output: simple_merged_tables}
+      task: cell_integration_simple_merge_task
+      source: cell_simple_runner
+      argument: --output_dir
+
+    - target: {step: cell_reads_to_anndata, parameter: assigned_cell_rule}
+      task: cell_integration_csv_count_matrix_task
+      source: cell_count_runner
+      argument: fixed cell_barcode != 0
+    - target: {step: cell_reads_to_anndata, parameter: rna_suffix_rules}
+      task: cell_integration_csv_count_matrix_task
+      source: cell_count_runner
+      argument: fixed _rbRNA and _ntRNA suffixes
+    - target: {step: cell_reads_to_anndata, parameter: project_name}
+      task: cell_integration_csv_count_matrix_task
+      source: cell_count_wrapper
+      argument: --project_name
+    - target: {step: cell_reads_to_anndata, parameter: segmentation_method}
+      task: cell_integration_csv_count_matrix_task
+      source: cell_count_wrapper
+      argument: --seg_method
+    - target: {step: cell_reads_to_anndata, parameter: output_suffix}
+      task: cell_integration_csv_count_matrix_task
+      source: cell_count_wrapper
+      argument: --output_suffix
+    - target: {step: cell_reads_to_anndata, parameter: output_directory_name}
+      task: cell_integration_csv_count_matrix_task
+      source: cell_count_wrapper
+      argument: --output_dirname
+    - target: {step: cell_reads_to_anndata, input: integrated_molecule_table}
+      task: cell_integration_csv_count_matrix_task
+      source: cell_count_wrapper
+      description: Input name is independently assembled from effective output_dir/project/method/suffix controls rather than an integration artifact receipt.
+    - target: {step: cell_reads_to_anndata, output: cell_gene_anndata}
+      task: cell_integration_csv_count_matrix_task
+      source: cell_count_wrapper
+
+    - target: {step: cell_masks_to_spatialdata, parameter: threads}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: --threads
+    - target: {step: cell_masks_to_spatialdata, parameter: containment_policy}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: fixed strict contains and first match
+    - target: {step: cell_masks_to_spatialdata, parameter: raster_label_dtype}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: fixed uint16
+    - target: {step: cell_masks_to_spatialdata, parameter: molecule_coordinate_policy}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: fixed clip then [y-1,x-1]
+    - target: {step: cell_masks_to_spatialdata, parameter: prefix}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: --prefix
+      description: os.path.join discards output_path for an absolute constructed prefix and permits parent traversal; completion requires a safe component and contained normalized result.
+    - target: {step: cell_masks_to_spatialdata, parameter: output_path}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: --output_path
+    - target: {step: cell_masks_to_spatialdata, input: cell_geometry_source}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: --mask_cell
+    - target: {step: cell_masks_to_spatialdata, input: nucleus_geometry_source}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: --mask_nuclei
+    - target: {step: cell_masks_to_spatialdata, input: nucleus_shape_image}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: --mask_nuclei_tif
+    - target: {step: cell_masks_to_spatialdata, input: spatial_molecules}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+      argument: --molecular_file
+    - target: {step: cell_masks_to_spatialdata, output: processed_spatialdata}
+      task: cell_integration_mask_to_spatialdata_task
+      source: cell_mask_runner
+
+  tasks:
+    - id: cell_integration_tile_stitch_task
+      native_id: 01_segResultsStitch.sh
+      steps: [cell_integrate_tiles]
+      code:
+        - 01_upstream_pipeline/04_CellReadsIntegration/01_segResultsStitch.sh
+        - 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py
+      scope: One sample registration tree, one initial/registered/tile-summary coordinate lineage, and one current restored ClusterMap table pair for every intended canonical Position, producing one mosaic-level integration artifact set.
+      mapping: The inventoried wrapper is a direct candidate. It textually constructs 02_registration<suffix>, IF coordinate paths, output paths/names, and the runner path from unvalidated operands, then activates data_analysis_env and invokes the coordinate-aware Python CLI. The runner also uses unvalidated explicit ClusterMap/marker path operands and Path.with_suffix figure stems. Logical-grid grouping can leave an index unmapped or place distinct positive tiles in the same inferred pair; the former fails during int conversion, while the latter makes matching_indices[0] select the first tile's origin for each colliding tile's translation, alignment test, and overlap filter. Generated execution is conditional because the supplied effective wrapper lies in an external deployment and generator-derived --script_dir selects its external runner. The generator supplies effective interpolated controls, submits this as one job with configured partition/CPUs, and can afterok-chain the later count job, but filename agreement and scheduler order are not artifact identity.
+      completion:
+        - Before crediting generated behavior to this task, resolve effective wrapper/runner paths and require checksum/release equality with both inventoried code files.
+        - Normalize all constructed registration, coordinate, selected ClusterMap marker/table, and output paths; resolve existing symlink ancestors; require lexical and physical containment beneath the intended project/sample/Position roots. Require safe project, registration suffix, IF directory, registered filename, output directory, method, suffix, marker-prefix, and explicit-label operands; project/method/suffix must be dot-free so all nine figure paths remain distinct.
+        - Require child scheduler and wrapper exit success, exact one-to-one tile/Position/segmentation identity equality, and a preflight proving that every positive tile has exactly one finite inferred (column_index,row_index) pair and no two positive tiles occupy the same pair. Identity equality and unique real_id alone do not satisfy this condition.
+        - Require no alignment-skipped or empty tiles, coherent source and remapped labels, and current suffix-restoration lineage; reject any run started without the grid preflight because native missing-index failure or first-match origin reuse invalidates completion.
+        - Preflight branch-resolved read schemas and require nonnull gene plus nonmissing string gene_name on every retained read; the runner merely preserves these fields and cannot make an incomplete source count-ready.
+        - Verify coords.csv, tuned_coords.csv, both integrated CSV schemas and all nine distinct figure files. The wrapper's two CSV existence tests alone are insufficient, stale fixed-name files are invalid, and dotted stems can collapse/overwrite figures.
+      invocation: sbatch 01_segResultsStitch.sh --script_dir DIR --conda_sh FILE --project_root DIR --project_name NAME --reg_dir_suffix SUFFIX --image_width PX --if_dirname NAME --tile_registered_name FILE --output_dirname NAME --seg_method clustermap|watershed --output_suffix NAME --clean_gene_match_string TEXT --clustermap_output_label auto|LABEL. Before invocation require each component constraint declared by the step and verify every normalized path remains within its intended root; the native wrapper/runner do not enforce this.
+      resources: Wrapper requests C64M512G, one node, 60 CPUs, and 12 hours; generated cellreads_partition/cellreads_cpus override partition and CPUs.
+      retry: Outputs use fixed names and are written sequentially, so failure, path redirection, or Path.with_suffix collisions can leave mixed old/new CSVs and overwritten/missing figures. Changed code, inputs, coordinates, segmentation source/settings, or naming controls require a new run/output identity. Reconcile uncertain submissions before retry and isolate concurrent JOB sections.
+
+    - id: cell_integration_simple_merge_task
+      native_id: segResultsStitch_v2_simple.py
+      steps: [cell_merge_tiles_without_coordinates]
+      code:
+        - 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v2_simple.py
+      scope: One direct invocation over lexicographically discovered Position* entries, without shared-generator lifecycle, coordinate stitching, or overlap resolution.
+      mapping: Direct named CLI arguments select input/output directories, an unvalidated segmentation subpath/filename component, and an unvalidated suffix. Output project text is input_dir basename. Missing pairs are skipped, and no Position entries or no valid pairs return normally without output. The starting offset is zero, while native -1 reads are mapped to zero; later the offset advances to the prior maximum without adding one.
+      completion:
+        - Native barcode 0 is ambiguous on the first processed tile because valid native cell 0, its assigned reads, and mapped -1 process reads all retain 0; downstream cell_barcode!=0 also discards that valid cell. Separately, the next tile's zero-based label 0 collides with the previous maximum. Do not use native output for process/read discrimination, globally unique cells, or cell-by-gene aggregation.
+        - Diagnostic completion additionally requires every intended canonical Position pair, nonempty output schemas, explicit tile-local coordinate interpretation, and a separately corrected/qualified barcode mapping addressing both defects before claiming unique cells.
+        - Require a safe input_dir basename, segmentation_method, and suffix; normalize selected table/output paths, resolve existing symlink ancestors, and verify lexical and physical containment beneath each Position and output_dir.
+      invocation: python segResultsStitch_v2_simple.py --input_dir DIR --output_dir DIR --seg_method NAME [--suffix merged], with a safe input basename/method/suffix and verified contained normalized input/output paths.
+      retry: Fixed output names are directly replaced, while unsafe suffixes can fail on uncreated subpaths or redirect writes. Changed source sets or settings require a new run identity; repeating the native code repairs neither first-tile zero conflation nor the deterministic later cross-tile collision.
+
+    - id: cell_integration_csv_count_matrix_task
+      native_id: 02_csv2CountMatrix.sh
+      steps: [cell_reads_to_anndata]
+      code:
+        - 01_upstream_pipeline/04_CellReadsIntegration/02_csv2CountMatrix.sh
+        - 01_upstream_pipeline/04_CellReadsIntegration/csv2CountMatrix.py
+      scope: One exactly named integrated molecule CSV is converted to one dense AnnData file.
+      mapping: The inventoried wrapper textually constructs remain_reads_<project>_<method>_<suffix>.csv and adata_<project>_<method>_<suffix>.h5ad from unvalidated sample/output/name operands, activates data_analysis_env, and invokes the runner from --script_dir. Generated execution selects an external configured wrapper and its parent runner, so candidate semantics require checksum/release equality. The generated count job may be enabled without integration and its input name is independently assembled; afterok does not prove source identity.
+      completion:
+        - Resolve generated wrapper/runner identity before applying this algorithm or schema, then require child scheduler/wrapper success and a nonempty current input with required columns, nonnull cell_barcode/gene grouping keys, and nonmissing string gene_name.
+        - Require safe project/method/suffix and contained output-directory controls; normalize input/output paths, resolve existing symlink ancestors, and verify lexical and physical containment beneath the intended project/sample/output roots.
+        - Reject the uncorrected simple-merge output as input because its barcode 0 includes a valid first-tile cell that the fixed count filter discards.
+        - Open the current H5AD and reconcile dense X, rbRNA/ntRNA layers, obs/var names, and uns[points] to the exact current CSV; wrapper output existence is insufficient, and null group keys otherwise leave provenance rows absent from the matrix.
+      invocation: sbatch 02_csv2CountMatrix.sh --script_dir DIR --conda_sh FILE --project_root DIR --project_name NAME --output_dirname NAME --seg_method NAME --output_suffix NAME, after safe-component and normalized lexical/resolved containment preflight.
+      resources: Wrapper requests C64M256G, one node, 8 CPUs, and 12 hours; generated count_matrix_partition/count_matrix_cpus override partition and CPUs.
+      retry: The H5AD is written directly at a fixed name and can replace prior state non-atomically; unsafe components can redirect or fail paths. Changed input/code/settings require a new run identity; reconcile uncertain submissions and prevent cross-section races before replay.
+
+    - id: cell_integration_mask_to_spatialdata_task
+      native_id: mask2zarr.py
+      steps: [cell_masks_to_spatialdata]
+      code:
+        - 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py
+      scope: One direct callable over explicit cell/nucleus geometry sources, separate shape TIFF, molecule CSV, and output store; this operation has no shared-generator StepSpec.
+      mapping: Direct CLI arguments choose all paths, an unvalidated prefix, and threads. os.path.join discards output_path when the constructed prefix path is absolute and permits parent traversal. A potentially supported candidate route is single-thread TIFF/PNG with contiguous single-component labels or validated GeoJSON; threaded TIFF/PNG is deterministically broken, and all molecule coordinates require separate qualification because native clipping/indexing is defective.
+      completion:
+        - Require a separately qualified supported branch and explicit two-dimensional integer coordinate origin/policy; validate inputs, containment pairing, ordered polygon cardinality, raster labels, molecule annotations, dense counts, and the complete current Zarr hierarchy.
+        - Require prefix to be one safe component, normalize the resulting store path, resolve existing symlink ancestors, and verify lexical and physical containment beneath the intended output_path.
+        - File/store existence or normal write return is not sufficient because coordinate assignments and geometry simplification can be wrong while serialization succeeds.
+      invocation: python mask2zarr.py --mask_cell FILE --mask_nuclei FILE --mask_nuclei_tif TIFF --molecular_file CSV --prefix SAFE_COMPONENT --output_path DIR [--threads 1], after verifying the normalized result remains contained beneath output_path.
+      retry: The native write uses overwrite=True on the constructed <prefix>_processed.zarr; an unsafe absolute/parent prefix can overwrite outside output_path. Changed geometry, molecules, coordinate policy, code, dependencies, or controls require a new run identity and isolated contained output.
+
+    - id: cell_integration_mask_fixed_example_task
+      native_id: mask2zarr.sh
+      steps: [cell_masks_to_spatialdata]
+      code:
+        - 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.sh
+      scope: One fixed historical Slurm example with hard-coded sample paths and no generated configuration or reusable sample binding.
+      mapping: The wrapper invokes bare relative mask2zarr.py from the submission working directory, passes a GeoJSON cell source, a directory as mask_nuclei, a separate TIFF, fixed molecule CSV/prefix/output, and threads=5. Its executed runner is unknown until that relative path is resolved and matched to the inventoried Python file. If matched, the directory fails preprocess_mask_multi's suffix dispatch before processing.
+      completion:
+        - "No successful scientific completion exists for the shipped fixed arguments against the inventoried runner: mask_nuclei is a directory but threaded preprocessing accepts only tif/png/json/geojson filenames and raises."
+        - Do not retry this wrapper as a producer. Resolve and checksum/release-match the relative runner for provenance; repairing paths/branch or coordinate semantics is a code/input change requiring a new run identity and separate qualification.
+      invocation: sbatch mask2zarr.sh from a working directory containing the intended mask2zarr.py; all scientific/sample arguments are hard-coded.
+      resources: Wrapper requests fat4way, one node, 5 CPUs, no requeue, and fixed account/QoS; no wall time is declared.
+      retry: Repetition cannot cure the unsupported nucleus-directory operand, threaded raster defect, or coordinate defects and may overwrite a pre-existing fixed-prefix Zarr if execution reaches write.
+
+evidence:
+  - {path: 01_upstream_pipeline/04_CellReadsIntegration/01_segResultsStitch.sh, lines: [1, 145]}
+  - {path: 01_upstream_pipeline/04_CellReadsIntegration/02_csv2CountMatrix.sh, lines: [1, 89]}
+  - {path: 01_upstream_pipeline/04_CellReadsIntegration/csv2CountMatrix.py, lines: [1, 62]}
+  - {path: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py, lines: [1, 288]}
+  - {path: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.sh, lines: [1, 22]}
+  - {path: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py, lines: [1, 715]}
+  - {path: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v2_simple.py, lines: [1, 148]}
+  - {path: 01_upstream_pipeline/batch_config.upstream.ini, lines: [1, 154]}
+  - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [62, 88]}
+  - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [414, 489]}
+  - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [502, 960]}
+unknowns:
+  - message: The supplied INI resolves generated integration and count wrappers beneath an absolute deployment outside the inventoried native root, and the generator derives each script_dir from that external wrapper parent. Wrapper and runner contents have no recorded checksum/release match, so generated algorithms, parameter effects, schemas, and completion cannot be attributed to the inventoried candidates until all four effective files are resolved and matched.
+    affects: [cell_integrate_tiles, cell_reads_to_anndata, cell_integration_tile_stitch_task, cell_integration_csv_count_matrix_task]
+    evidence:
+      - {path: 01_upstream_pipeline/batch_config.upstream.ini, lines: [1, 48]}
+      - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [414, 427]}
+      - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [836, 853]}
+  - message: mask2zarr.sh invokes a bare relative mask2zarr.py from the submission working directory, so its executed implementation is unknown until the resolved file is checksum/release-matched to the inventory. Even after a match, the fixed nucleus-directory operand is unsupported by the threads=5 branch.
+    affects: [cell_integration_mask_fixed_example_task]
+    evidence:
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.sh, lines: [11, 18]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py, lines: [77, 111]}
+  - message: SpatialData, GeoPandas, Rasterio, Shapely, AnnData, scikit-image, and their serialization/model versions are imported but not pinned by the assigned sources, so version-specific Zarr metadata and external model validation cannot be fully source-verified.
+    affects: [cell_masks_to_spatialdata, cell_integration_mask_to_spatialdata_task]
+    evidence:
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py, lines: [1, 22]}
+      - {path: 01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py, lines: [230, 284]}

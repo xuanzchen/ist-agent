@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "pipelines": [
+    {"id": "python", "path": "./python-pipeline"},
+    {"id": "notebook", "path": "./notebook-pipeline"},
+    {"id": "mixed", "path": "./mixed-pipeline"}
+  ]
+}

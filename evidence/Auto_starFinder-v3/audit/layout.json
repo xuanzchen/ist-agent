@@ -1,0 +1,529 @@
+{
+  "slurm_job_id": "3786700",
+  "files": [
+    {
+      "file": "pipeline.yaml",
+      "bytes": 75268,
+      "lines": 1784,
+      "top_level": {
+        "version": {
+          "type": "int",
+          "count": null
+        },
+        "name": {
+          "type": "str",
+          "count": null
+        },
+        "assays": {
+          "type": "list",
+          "count": 1
+        },
+        "source": {
+          "type": "dict",
+          "count": 2
+        },
+        "authorship": {
+          "type": "dict",
+          "count": 2
+        },
+        "publications": {
+          "type": "list",
+          "count": 0
+        },
+        "inputs": {
+          "type": "dict",
+          "count": 5
+        },
+        "outputs": {
+          "type": "dict",
+          "count": 8
+        },
+        "environment": {
+          "type": "dict",
+          "count": 1
+        },
+        "steps": {
+          "type": "list",
+          "count": 0
+        },
+        "workflows": {
+          "type": "list",
+          "count": 4
+        },
+        "execution": {
+          "type": "str",
+          "count": null
+        },
+        "history": {
+          "type": "list",
+          "count": 3
+        },
+        "validation": {
+          "type": "dict",
+          "count": 3
+        },
+        "modules": {
+          "type": "list",
+          "count": 6
+        },
+        "coverage": {
+          "type": "list",
+          "count": 181
+        },
+        "unknowns": {
+          "type": "list",
+          "count": 0
+        }
+      },
+      "step_ids": [],
+      "task_ids": [],
+      "location_count": 0,
+      "binding_count": 0,
+      "project_root_text_occurrences": 8
+    },
+    {
+      "file": "execution.yaml",
+      "bytes": 24028,
+      "lines": 472,
+      "top_level": {
+        "version": {
+          "type": "int",
+          "count": null
+        },
+        "pipeline": {
+          "type": "str",
+          "count": null
+        },
+        "backend": {
+          "type": "str",
+          "count": null
+        },
+        "origin": {
+          "type": "str",
+          "count": null
+        },
+        "entrypoints": {
+          "type": "list",
+          "count": 1
+        },
+        "bindings": {
+          "type": "list",
+          "count": 32
+        },
+        "tasks": {
+          "type": "list",
+          "count": 2
+        },
+        "lifecycle": {
+          "type": "dict",
+          "count": 6
+        },
+        "evidence": {
+          "type": "list",
+          "count": 7
+        },
+        "unknowns": {
+          "type": "list",
+          "count": 3
+        },
+        "validation": {
+          "type": "dict",
+          "count": 3
+        },
+        "locations": {
+          "type": "dict",
+          "count": 10
+        },
+        "scheduler": {
+          "type": "str",
+          "count": null
+        }
+      },
+      "step_ids": [],
+      "task_ids": [
+        "overview_generate_controller_task",
+        "overview_run_generated_controller_task"
+      ],
+      "location_count": 10,
+      "binding_count": 32,
+      "project_root_text_occurrences": 0
+    },
+    {
+      "file": "contracts/cell-integration.yaml",
+      "bytes": 73248,
+      "lines": 780,
+      "top_level": {
+        "version": {
+          "type": "int",
+          "count": null
+        },
+        "id": {
+          "type": "str",
+          "count": null
+        },
+        "steps": {
+          "type": "list",
+          "count": 4
+        },
+        "execution": {
+          "type": "dict",
+          "count": 3
+        },
+        "evidence": {
+          "type": "list",
+          "count": 11
+        },
+        "unknowns": {
+          "type": "list",
+          "count": 3
+        }
+      },
+      "step_ids": [
+        "cell_integrate_tiles",
+        "cell_merge_tiles_without_coordinates",
+        "cell_reads_to_anndata",
+        "cell_masks_to_spatialdata"
+      ],
+      "task_ids": [
+        "cell_integration_tile_stitch_task",
+        "cell_integration_simple_merge_task",
+        "cell_integration_csv_count_matrix_task",
+        "cell_integration_mask_to_spatialdata_task",
+        "cell_integration_mask_fixed_example_task"
+      ],
+      "location_count": 13,
+      "binding_count": 50,
+      "project_root_text_occurrences": 4
+    },
+    {
+      "file": "contracts/fov-integration.yaml",
+      "bytes": 100926,
+      "lines": 1171,
+      "top_level": {
+        "version": {
+          "type": "int",
+          "count": null
+        },
+        "id": {
+          "type": "str",
+          "count": null
+        },
+        "steps": {
+          "type": "list",
+          "count": 10
+        },
+        "execution": {
+          "type": "dict",
+          "count": 3
+        },
+        "evidence": {
+          "type": "list",
+          "count": 29
+        },
+        "unknowns": {
+          "type": "list",
+          "count": 3
+        }
+      },
+      "step_ids": [
+        "fov_build_physical_tile_configuration",
+        "fov_prepare_channel_layout",
+        "fov_apply_position_registration_shifts",
+        "fov_fiji_stitch",
+        "fov_ashlar_stitch",
+        "fov_estimate_mosaic_translation",
+        "fov_compare_mosaic_translations",
+        "fov_apply_mosaic_translation",
+        "fov_make_rgb_projection",
+        "fov_layout_and_symlink_utilities"
+      ],
+      "task_ids": [
+        "fov_nuclei_registration_task",
+        "fov_prepare_tile_config_task",
+        "fov_prepare_layout_task",
+        "fov_fiji_initial_task",
+        "fov_fiji_mosaic_task",
+        "fov_ashlar_initial_task",
+        "fov_prepare_moving_task",
+        "fov_ashlar_mosaic_task",
+        "fov_python_registration_task",
+        "fov_matlab_registration_task",
+        "fov_compare_registration_task",
+        "fov_apply_transform_task",
+        "fov_make_rgb_task",
+        "fov_generate_grid_task",
+        "fov_generate_regular_config_task",
+        "fov_raw_symlink_task"
+      ],
+      "location_count": 35,
+      "binding_count": 110,
+      "project_root_text_occurrences": 3
+    },
+    {
+      "file": "contracts/segmentation.yaml",
+      "bytes": 106808,
+      "lines": 646,
+      "top_level": {
+        "version": {
+          "type": "int",
+          "count": null
+        },
+        "id": {
+          "type": "str",
+          "count": null
+        },
+        "steps": {
+          "type": "list",
+          "count": 8
+        },
+        "execution": {
+          "type": "dict",
+          "count": 3
+        },
+        "evidence": {
+          "type": "list",
+          "count": 21
+        },
+        "unknowns": {
+          "type": "list",
+          "count": 6
+        }
+      },
+      "step_ids": [
+        "segmentation_dapi_cellpose",
+        "segmentation_clustermap",
+        "segmentation_restore_rna_suffix",
+        "segmentation_baysor",
+        "segmentation_comseg",
+        "segmentation_soma_process_qc",
+        "segmentation_outer_point_stitch",
+        "segmentation_clustermap_sweep"
+      ],
+      "task_ids": [
+        "segmentation_dapi_cellpose_task",
+        "segmentation_clustermap_task",
+        "segmentation_restore_suffix_task",
+        "segmentation_baysor_task",
+        "segmentation_comseg_task",
+        "segmentation_clustermap_visualization_broken_task",
+        "segmentation_soma_process_qc_task",
+        "segmentation_outer_stitch_task",
+        "segmentation_clustermap_sweep_task"
+      ],
+      "location_count": 22,
+      "binding_count": 97,
+      "project_root_text_occurrences": 6
+    },
+    {
+      "file": "contracts/spot-decoding.yaml",
+      "bytes": 92948,
+      "lines": 438,
+      "top_level": {
+        "version": {
+          "type": "int",
+          "count": null
+        },
+        "id": {
+          "type": "str",
+          "count": null
+        },
+        "steps": {
+          "type": "list",
+          "count": 1
+        },
+        "execution": {
+          "type": "dict",
+          "count": 3
+        },
+        "evidence": {
+          "type": "list",
+          "count": 19
+        },
+        "unknowns": {
+          "type": "list",
+          "count": 2
+        }
+      },
+      "step_ids": [
+        "spot_decode_aggregate_gene_counts"
+      ],
+      "task_ids": [
+        "spot_global_registration_task",
+        "spot_local_registration_subtile_task",
+        "spot_local_registration_fov_task",
+        "spot_local_image_stitch_task",
+        "spot_global_spot_finding_task",
+        "spot_global_reads_decoding_task",
+        "spot_extract_gene_counts_task",
+        "spot_atlas_correlation_task",
+        "spot_decode_pairwise_correlation_task"
+      ],
+      "location_count": 17,
+      "binding_count": 82,
+      "project_root_text_occurrences": 12
+    },
+    {
+      "file": "contracts/starfinder-core.yaml",
+      "bytes": 157073,
+      "lines": 1341,
+      "top_level": {
+        "version": {
+          "type": "int",
+          "count": null
+        },
+        "id": {
+          "type": "str",
+          "count": null
+        },
+        "steps": {
+          "type": "list",
+          "count": 13
+        },
+        "execution": {
+          "type": "dict",
+          "count": 3
+        },
+        "evidence": {
+          "type": "list",
+          "count": 69
+        },
+        "unknowns": {
+          "type": "list",
+          "count": 15
+        }
+      },
+      "step_ids": [
+        "starfinder_load_images",
+        "starfinder_preprocess_images",
+        "starfinder_global_register_split",
+        "starfinder_local_register_stitch_images",
+        "starfinder_detect_spots",
+        "starfinder_extract_reads",
+        "starfinder_decode_filter_reads",
+        "starfinder_serialize_and_stitch_reads",
+        "starfinder_register_protein",
+        "starfinder_count_assign_reads",
+        "starfinder_convert_npz_labels",
+        "starfinder_register_cell_images",
+        "starfinder_legacy_class_paths"
+      ],
+      "task_ids": [
+        "starfinder_core_dispatch_task"
+      ],
+      "location_count": 27,
+      "binding_count": 101,
+      "project_root_text_occurrences": 0
+    },
+    {
+      "file": "contracts/utilities.yaml",
+      "bytes": 69124,
+      "lines": 848,
+      "top_level": {
+        "version": {
+          "type": "int",
+          "count": null
+        },
+        "id": {
+          "type": "str",
+          "count": null
+        },
+        "steps": {
+          "type": "list",
+          "count": 11
+        },
+        "execution": {
+          "type": "dict",
+          "count": 3
+        },
+        "evidence": {
+          "type": "list",
+          "count": 11
+        },
+        "unknowns": {
+          "type": "list",
+          "count": 1
+        }
+      },
+      "step_ids": [
+        "utilities_flat_copy",
+        "utilities_basename_mapping_copy",
+        "utilities_cleanup_registration_logs",
+        "utilities_backup_goodpoints",
+        "utilities_extract_stitching_results",
+        "utilities_distribute_h5ad",
+        "utilities_extract_maf_positions",
+        "utilities_keep_maf_interval",
+        "utilities_delete_maf_interval",
+        "utilities_parse_pipeline_logs",
+        "utilities_summarize_pipeline_logs"
+      ],
+      "task_ids": [
+        "utilities_flat_copy_task",
+        "utilities_mapping_copy_task",
+        "utilities_cleanup_task",
+        "utilities_backup_goodpoints_task",
+        "utilities_extract_stitching_task",
+        "utilities_distribute_h5ad_task",
+        "utilities_extract_maf_positions_task",
+        "utilities_keep_maf_interval_task",
+        "utilities_delete_maf_interval_task",
+        "utilities_parse_pipeline_logs_task",
+        "utilities_summarize_pipeline_logs_task"
+      ],
+      "location_count": 11,
+      "binding_count": 74,
+      "project_root_text_occurrences": 0
+    }
+  ],
+  "project_root_definitions": [],
+  "project_root_by_parent_field": {
+    "invocation": 17,
+    "path": 7,
+    "constraints": 3,
+    "argument": 3,
+    "scope": 2,
+    "mapping": 1
+  },
+  "text_characters_by_field": {
+    "description": 130311,
+    "algorithms": 53794,
+    "path": 44589,
+    "mapping": 40726,
+    "completion": 29621,
+    "constraints": 21579,
+    "reason": 18637,
+    "code": 15781,
+    "task": 14622,
+    "invocation": 14416,
+    "step": 13758,
+    "message": 13372,
+    "source": 13242,
+    "retry": 12426,
+    "argument": 9904,
+    "scope": 8584
+  },
+  "evidence_arrays": 96,
+  "evidence_entries": 379,
+  "description_summary": {
+    "count": 948,
+    "characters": 130311,
+    "longest": [
+      {
+        "path": "contracts/segmentation.yaml/steps/7/outputs/sweep_work_state/description",
+        "characters": 830
+      },
+      {
+        "path": "contracts/segmentation.yaml/steps/1/outputs/clustermap_assignments/description",
+        "characters": 827
+      },
+      {
+        "path": "contracts/spot-decoding.yaml/steps/0/outputs/gene_counts/description",
+        "characters": 776
+      },
+      {
+        "path": "contracts/segmentation.yaml/steps/3/outputs/baysor_results/description",
+        "characters": 706
+      }
+    ]
+  }
+}

@@ -1,0 +1,646 @@
+version: 1
+id: segmentation
+steps:
+  - id: segmentation_dapi_cellpose
+    algorithms:
+      - Read a two- or three-dimensional DAPI TIFF; interpret a 3-D array as ZYX and max-project axis 0, or use a 2-D YX array directly. Convert to float32, normalize between the 1st and 99.8th percentiles using NumPy midpoint percentiles, and clip to [0,1]. Equal percentiles are not handled and can produce nonfinite values.
+      - Run the pretrained Cellpose nuclei model in 2-D with grayscale channels [0,0], flow_threshold 0.4, cellprob_threshold 0.0, and the configured diameter; diameter zero becomes None for automatic estimation. Compute label areas and YX centroids with cc3d, then set labels below the inclusive area threshold to zero without relabeling retained instances.
+      - Save the normalized projection and, for both raw and filtered labels, a TIFF, NPY, label-statistics CSV, and outline PNG. These are nuclear-instance labels and qualitative overlays, not membrane or whole-cell truth.
+    code: [01_upstream_pipeline/03_maskGeneration/run_cellpose.py]
+    parameters:
+      diameter: {description: 'Cellpose estimated nuclear diameter; zero requests automatic estimation. The wrapper explicitly passes its default 100 rather than the runner default 0.', type: 'float', units: pixels, default: 100, role: scientific}
+      area_threshold: {description: 'Inclusive minimum connected-label area retained in the filtered products; the wrapper passes 1600 rather than the runner default 100.', type: 'integer', units: pixels, default: 1600, role: scientific}
+      normalization_percentiles: {description: 'Fixed lower and upper percentile pair with midpoint interpolation.', type: 'two floats', default: [1, 99.8], role: scientific}
+      model_type: {description: 'Fixed pretrained Cellpose model family.', type: 'string', default: nuclei, role: scientific}
+      flow_threshold: {description: 'Fixed Cellpose flow-error threshold.', type: 'float', default: 0.4, role: scientific}
+      cellprob_threshold: {description: 'Fixed Cellpose cell-probability threshold.', type: 'float', default: 0.0, role: scientific}
+    inputs:
+      dapi_stack:
+        format: TIFF
+        description: One wrapper-selected file matching *ch03.tif. The runner accepts YX or ZYX arrays but does not inspect TIFF axes or physical scale.
+        axes: ZYX or YX
+        units: input intensity
+    outputs:
+      dapi_segmentation_artifacts:
+        format: TIFF, NPY, CSV, and PNG files
+        path: <registration>/<Position>/seg/dapi_cellpose/<Position>_dapi2d_cellpose{_norm.tif,_raw.{tif,npy,csv,_qc.png},_filtered.{tif,npy,csv,_qc.png}}
+        description: Normalized YX projection plus raw and filtered integer labels, label/area/centroid_y/centroid_x tables, and overlays. No unsuffixed <base>.npy or <base>.tif is produced; therefore this output does not satisfy the shipped Baysor or ComSeg prior-mask names.
+        axes: YX for arrays; one label per CSV row
+        units: normalized intensity, integer instance labels, pixel area, and pixel-index YX centroids
+        coordinates: Array axis 0 is Y and axis 1 is X. Retained positive IDs can be noncontiguous.
+        constraints: [The native output set contains only _raw and _filtered masks., It cannot be bound as the unsuffixed prior mask required by the Baysor and ComSeg wrappers.]
+    checks:
+      - {description: 'Unsupported dimensionality raises; axis metadata, physical scale, finite normalized values, and dependency versions are not checked.', effect: block}
+      - {description: 'Empty segmentation yields zero masks and header-only tables and still completes.', effect: report}
+      - {description: 'Nuclear labels and outline PNGs do not validate whole-cell boundaries.', effect: warn}
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/run_cellpose.py, lines: [10, 170], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh, lines: [41, 125], supports: [parameters, inputs, outputs]}
+    unknowns: []
+
+  - id: segmentation_clustermap
+    algorithms:
+      - The wrapper globally removes every _rbRNA and _ntRNA substring from the selected decoded CSV with sed, writes that cleaned copy into a new clustermap_<timestamp>_<jobid> or clustermap_<label> directory, and passes it with one discovered DAPI stack to the runner. The runner requires CSV columns x,y,z,Gene, renames them to column,row,z_axis,gene, rotates XY around the rounded image center, retains z_axis <= DAPI Z length, and encodes genes in first-appearance order.
+      - Require DAPI shape ZYX, rotate the stack clockwise by multiples of 90 with np.rot90 or slice-wise by scipy.ndimage.rotate with reshape false, transpose to YXZ, and invoke ClusterMap preprocessing. extra_preprocess T installs a >1 binary DAPI before the top-level preprocess call; tile processing in that branch instead installs a >1 binary DAPI without calling tile preprocess. ClusterMap segmentation uses gene distance, DAPI points, XY/Z radii, cell-number threshold, DAPI grid interval, and minimum reads.
+      - Split the YXZ image and spots into overlapping windows with margin ceil(sub_span*overlap_percent). Process tiles sequentially even though expected_workers is parsed and forwarded. process_tile catches every exception and returns None; None tiles are warned and skipped, so output can be partial without failure. Native ClusterMap group 0 is a valid cell label and -1 is unassigned.
+      - In the ordinary nonempty branch write all spots to remain_reads_raw.csv, assigned labels >=0 to remain_reads.csv, centers to cell_center.csv, and several diagnostic PNG/TIFF files. The fewer-than-reads_filter and no-cell branches write cell_center.csv and remain_reads.csv but omit remain_reads_raw.csv; the wrapper checks only cell_center.csv and can report success although suffix restoration has no default processed input.
+    code: [01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py]
+    parameters:
+      cell_num_threshold: {description: 'ClusterMap cell-number determination threshold passed to every tile segmentation.', type: 'float', default: 0.1, role: scientific}
+      dapi_grid_interval: {description: 'DAPI sampling interval used in preprocessing and segmentation.', type: 'integer', units: pixels/voxels, default: 4, role: scientific}
+      cell_radius: {description: 'Comma-separated ClusterMap XY and Z radii parsed as integers.', type: 'XY,Z integer pair', units: pixels and z indices, default: '40,15', role: scientific}
+      pct_filter: {description: 'Percentile/filter control passed to ClusterMap preprocess.', type: 'float', default: 0.01, role: scientific}
+      rotation: {description: 'Clockwise image-coordinate rotation applied to DAPI and transcript XY around the inferred image center.', type: 'integer degrees', default: 90, role: scientific}
+      extra_preprocess: {description: 'T selects the native manually thresholded fast-preprocess branch; F supplies DAPI to ClusterMap preprocessing.', type: 'T or F', default: F, role: scientific}
+      sub_span: {description: 'Tiling window size.', type: 'integer', units: pixels, default: 400, role: scientific}
+      expected_workers: {description: 'Parsed and forwarded worker count that is ineffective because the active runner always loops over tiles sequentially.', type: 'integer', default: 1, role: operational}
+      reads_filter: {description: 'Minimum tile reads and ClusterMap minimum spots per cell.', type: 'integer', units: transcript rows, default: 5, role: scientific}
+      overlap_percent: {description: 'Fraction of the tiling window used to form the integer overlap margin.', type: 'float', default: 0.2, role: scientific}
+    inputs:
+      clustermap_dapi:
+        format: TIFF
+        description: Exactly one array-index-selected DAPI file discovered with find -L by suffix under the configured round.
+        axes: ZYX
+        units: input intensity
+      clustermap_transcripts:
+        format: CSV
+        path: <registration>/<Position>/<spot_csv_name>
+        description: Decoded transcript rows requiring x,y,z,Gene; the wrapper makes a cleaned copy by unrestricted textual suffix-token removal. This path is independently configured and must identify the current decoded artifact and run.
+        contents: [x, y, z, Gene]
+        axes: rows are molecules
+        units: pixel-index XY and z index
+        coordinates: x becomes spot_location_1/column and y becomes spot_location_2/row before rotation.
+    outputs:
+      clustermap_assignments:
+        format: CSV files and image QC
+        path: <registration>/<Position>/seg/clustermap_<run-label>/{remain_reads_raw.csv,remain_reads.csv,cell_center.csv,...}
+        description: Raw/all and assigned transcript tables with ClusterMap labels, cell-center table, cleaned source copy, rotated-DAPI products, and optional diagnostic plots. In the ordinary branch remain_reads_raw.csv is serialized with index=False, so gene_name is normally its first data column; remain_reads.csv and cell_center.csv use the pandas default index=True. cell_center.csv therefore has a disposable serialized index followed by cell_barcode,x,y,z. Neither standard table pair directly satisfies the outer stitcher. Its index_col=0 consumes gene_name from the raw table, and its clustermap branch does not rename center x/y/z to column/row/z_axis; access to center column and row raises KeyError before either stitched CSV is written. In low-read or no-cell branches remain_reads_raw.csv is absent even when cell_center.csv exists.
+        contents: [gene_name, spot_location_1, spot_location_2, spot_location_3, gene, is_noise, clustermap; cell_barcode and x/y/z centers plus serialized index]
+        axes: rows are molecules or cell centers
+        units: pixel-index XY, z index, categorical gene codes, native ClusterMap labels
+        coordinates: ClusterMap label 0 is valid and -1 is unassigned; output coordinates are in the rotated DAPI frame.
+        constraints: [Complete ordinary output requires all expected tiles and all three CSVs., A cell_center.csv marker alone is insufficient., Unmodified standard outputs cannot be consumed by native outer stitching. A qualified conversion must add or preserve a disposable first raw-read index and serialize centers with a disposable first index followed by cell_barcode,column,row,z_axis.]
+    checks:
+      - {description: 'Missing inputs, invalid fixed-label output target, non-ZYX DAPI, missing required CSV columns, or outer tile-loop exception blocks.', effect: block}
+      - {description: 'Tile-internal exceptions and low-read tiles become None and are only warned, allowing partial success.', effect: warn}
+      - {description: 'expected_workers never controls the sequential loop; low-read and no-cell success branches omit remain_reads_raw.csv.', effect: warn}
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py, lines: [18, 360], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh, lines: [41, 179], supports: [parameters, inputs, outputs, checks]}
+    unknowns: [The imported ClusterMap library implementation and installed version determine preprocessing, segmentation, split, stitch, and label details beyond the calls shown here.]
+
+  - id: segmentation_restore_rna_suffix
+    algorithms:
+      - Derive clean_gene by applying unrestricted regex replacement _rbRNA|_ntRNA over the entire raw Gene label, so internal and repeated tokens can all be removed before grouping. Rotate raw XY around configured image dimensions with the standard ClusterMap formula; when rotation_deg modulo 360 is nonzero, first cast raw x/y to integers and then rotate; when it is zero, preserve the original x/y values without that cast. Group processed rows by current gene_name and exact spot_location_3; the branch-dependent raw coordinate precision can change nearest-neighbor matches.
+      - For each group build a KD tree from raw rows having equal clean gene and z, then independently replace each processed gene_name by its nearest raw Gene when distance is within tolerance. Matching is not one-to-one; one raw row can restore multiple processed rows and duplicate/tied coordinates are not disambiguated. Unmatched rows retain the clean name. The gene column is reset to the pre-restoration gene_name.
+    code: [01_upstream_pipeline/03_maskGeneration/p21_restore_rna_suffix.py]
+    parameters:
+      image_width: {description: 'Raw image width used to define the XY rotation origin; the generator supplies image_width to both width and height.', type: 'integer', units: pixels, default: 2048, role: scientific}
+      image_height: {description: 'Raw image height used to define the XY rotation origin; standalone wrapper default is 2048.', type: 'integer', units: pixels, default: 2048, role: scientific}
+      rotation_deg: {description: 'Clockwise image-coordinate rotation; it must equal the producing ClusterMap run. A nonzero-modulo-360 value casts raw x/y to integers before rotation, whereas zero preserves their original values. Standalone restore defaults to 0 while standalone ClusterMap defaults to 90.', type: 'float degrees', default: 0, role: scientific}
+      tolerance: {description: 'Inclusive maximum nearest-neighbor XY distance within each exact clean-gene and z group.', type: 'float', units: coordinate units/pixels, default: 2, role: scientific}
+    inputs:
+      raw_suffix_transcripts:
+        format: CSV
+        path: <registration>/<Position>/<raw_csv>
+        description: Original transcript rows with x,y,z,Gene and suffix-bearing labels. clean_gene is formed by unrestricted removal of every _rbRNA or _ntRNA occurrence anywhere in Gene, including internal or repeated tokens. Nonzero rotation first casts x/y to integers; the zero-rotation branch preserves their original values, so coordinate precision and nearest-neighbor matching differ by branch.
+        contents: [x, y, z, Gene]
+        units: XY coordinates as serialized for zero rotation or integer-cast pixel coordinates before nonzero rotation; z index
+      processed_clustermap_spots:
+        format: CSV
+        path: <selected clustermap run>/<processed_csv>
+        description: Processed rows requiring gene_name and spot_location_1/2/3. Auto mode selects the newest reverse-version-sorted clustermap* directory that merely contains the cleaned-source filename and processed filename; this is not run identity.
+        contents: [gene_name, spot_location_1, spot_location_2, spot_location_3]
+        units: rotated pixel-index XY and z index
+    outputs:
+      suffix_restored_spots:
+        format: CSV
+        path: <selected clustermap run>/<output_csv>
+        description: Full processed table with heuristically restored gene_name and gene reset to the prior clean gene_name; no match-status or ambiguity columns are written.
+        axes: rows are processed molecules
+        units: unchanged processed coordinates and labels
+    checks:
+      - {description: 'Missing files or columns block; output existence alone does not prove the raw and processed rows share dimensions, rotation, source, or run identity.', effect: block}
+      - {description: 'Reported matched/missed counts do not report reused raw neighbors, duplicate candidates, or ties.', effect: warn}
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/p21_restore_rna_suffix.py, lines: [8, 132], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh, lines: [35, 170], supports: [parameters, inputs, outputs, checks]}
+    unknowns: []
+
+  - id: segmentation_baysor
+    algorithms:
+      - The Python preparation and QC semantics below are direct implementation candidates from the inventoried create_Baysor_input.py and vis_baysor_qc.py. The inventoried wrapper does not execute these files by repository-relative path; it hard-codes external absolute PREP_SCRIPT and QC_SCRIPT copies whose equality is unverified. Attribute the candidate algorithms and schemas to a wrapper run only after resolving those effective paths and checksum/release-matching both files to this inventory.
+      - Clean decoded labels by unrestricted sed removal of _rbRNA/_ntRNA. Prepare Baysor molecules by reading x,y,z,Gene, loading an independently supplied prior NPY mask, max-projecting axis 0 when it is 3-D, rounding x/y with np.round to integer indices, assigning mask[y,x] to in-bounds rows and 0 to out-of-bounds rows, and applying the 2-D label cylindrically at every z. Scale x and y by xy_scale and z by z_scale to micrometres; the five-column output has no source-row identifier. A zero-row table divides by zero while printing assignment fraction before output.
+      - Invoke the hard-coded external Baysor binary with the prepared cell_id prior, minimum molecules, scale, prior confidence, cluster count, polygon format, and count-matrix format. Then render a four-panel QC dashboard from DAPI, prior mask, segmentation.csv, and cell statistics; QC assumes external segmentation/statistics x/y use the prepared-input micrometre scale and divides them by xy_scale for plotting, but the absent Baysor implementation does not verify that output-unit contract. It factorizes non-noise cell IDs only for color and catches mask/table errors so a dashboard can still be emitted with missing layers.
+    code: [01_upstream_pipeline/03_maskGeneration/create_Baysor_input.py, 01_upstream_pipeline/03_maskGeneration/vis_baysor_qc.py]
+    parameters:
+      xy_scale: {description: 'XY micrometres per input pixel, used for preparation and inverse QC plotting.', type: 'float', units: micrometres per pixel, default: 0.108, role: scientific}
+      z_scale: {description: 'Z micrometres per input z step.', type: 'float', units: micrometres per z step, default: 0.27, role: scientific}
+      diameter: {description: 'Baysor --scale value.', type: 'float', units: micrometres, default: 15, role: scientific}
+      min_molecules_per_cell: {description: 'Baysor minimum molecules per cell.', type: 'integer', units: molecules, default: 30, role: scientific}
+      prior_confidence: {description: 'Baysor prior-segmentation confidence.', type: 'float', default: 1.0, role: scientific}
+      cluster_num: {description: 'Baysor number of clusters.', type: 'integer', default: 10, role: scientific}
+      polygon_format: {description: 'Value forwarded to Baysor --polygon-format.', type: 'string/boolean text', default: false, role: scientific}
+      count_matrix_format: {description: 'Baysor count-matrix serialization format.', type: 'string', default: tsv, role: operational}
+    inputs:
+      baysor_transcripts:
+        format: CSV
+        description: Wrapper-selected goodPoints_SpotFlow_0.1.csv requiring x,y,z,Gene; selection is independent of the configured decode contract.
+        contents: [x, y, z, Gene]
+        units: pixel-index XY and z index
+      baysor_prior_mask:
+        format: NPY
+        path: <registration>/<Position>/seg/dapi_cellpose/<Position>_dapi2d_cellpose.npy
+        description: Required unsuffixed nuclear prior. The shipped Cellpose task never produces this name, so it must be an independently supplied, current, run-qualified mask; stale existence is not a binding.
+        axes: YX after optional native max projection of axis 0
+        units: integer prior labels
+    outputs:
+      baysor_results:
+        format: Baysor CSV/count-matrix/polygon outputs plus PNG QC
+        path: <registration>/<Position>/seg/baysor/
+        description: Candidate artifact contract for a run whose external PREP_SCRIPT and QC_SCRIPT have been checksum/release-matched to the inventoried Python files. It is a fixed reusable directory containing a prepared five-column input whose XYZ are source-verified micrometres under that condition, external Baysor outputs including marker segmentation.csv, and final_segmentation_results.png. Without code matching, preparation/QC algorithms and schemas are unknown. The external Baysor output schema and units remain unknown even after matching; candidate QC merely assumes segmentation/statistics x/y can be divided by xy_scale to recover DAPI pixels. Wrapper success can reuse stale outputs because it has no errexit.
+        units: Prepared input XYZ are micrometres; external Baysor output units are unverified; QC assumes external XY are micrometres and renders in DAPI pixel coordinates
+    checks:
+      - {description: 'Unmatched external PREP_SCRIPT or QC_SCRIPT identity blocks attribution of inventoried preparation/QC algorithms and schemas; verify both effective paths and checksum/release matches first.', effect: block}
+      - {description: 'The unsuffixed prior mask is absent from the active Cellpose outputs; do not claim a native Cellpose-to-Baysor connection.', effect: block}
+      - {description: 'Wrapper lacks errexit; failed preparation/Baysor/QC can be masked by old prepared input or segmentation.csv and trailing success output.', effect: warn}
+      - {description: 'QC catches invalid mask, spots, and statistics separately and is qualitative rather than segmentation validation.', effect: warn}
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/create_Baysor_input.py, lines: [7, 87], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/vis_baysor_qc.py, lines: [10, 152], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh, lines: [50, 183], supports: [parameters, inputs, outputs, checks]}
+    unknowns:
+      - The hard-coded external Baysor executable is outside the inventory; its version, segmentation algorithm details, accepted value domains, exact output schemas, and external result coordinate units are unavailable. The QC division by xy_scale is an assumption, not verification of the external serialization contract.
+      - The wrapper hard-codes external absolute PREP_SCRIPT and QC_SCRIPT paths. Their content and equality to the same-named inventoried Python candidates are unknown until both effective files are resolved and checksum/release-matched.
+
+  - id: segmentation_comseg
+    algorithms:
+      - The algorithm and serialization semantics below are a direct implementation candidate from the inventoried run_comseg.py. The inventoried wrapper instead hard-codes an external absolute PYTHON_SCRIPT copy; attribute these semantics to a wrapper run only after resolving that path and checksum/release-matching it to the inventoried candidate.
+      - Clean labels with unrestricted sed substitution, lowercase all input column names, retain x,y,z,gene (creating z=0 only if absent), and copy the independently supplied prior mask into a fixed intermediate ComSeg dataset. Construct ComSegDataset with physical scales and a nuclear prior, compute centroids and a sampled 10000-molecule co-expression graph, then build prior-aware RNA communities.
+      - Compute normalized in-situ Leiden clustering with n_pcs, n_neighbors, resolution, community minimum, and merge correlation; n_comps is max(n_pcs,50), not n_pcs. Classify nuclear centroids and associate RNA to landmarks within max_cell_radius, then export an AnnData filtered by minimum RNA.
+      - Write result.h5ad before a caught block that attempts final_spots_assignment.csv and mean XYZ per positive cell_index_pred as cell_center.csv. A failure in that caught block leaves a current H5AD without a current center table. QC is also caught and may be absent while the Python process prints completion.
+    code: [01_upstream_pipeline/03_maskGeneration/run_comseg.py]
+    parameters:
+      mean_cell_diameter: {description: 'Expected mean cell diameter supplied to ComSeg dataset and dictionary.', type: 'float', units: micrometres, default: 15, role: scientific}
+      max_cell_radius: {description: 'Maximum final RNA-to-landmark association radius.', type: 'float', units: micrometres, default: 15, role: scientific}
+      scale_xy: {description: 'XY physical scale.', type: 'float', units: micrometres per pixel, default: 0.108, role: scientific}
+      scale_z: {description: 'Z physical scale.', type: 'float', units: micrometres per z step, default: 0.27, role: scientific}
+      min_rna: {description: 'Minimum RNA per exported cell.', type: 'integer', units: molecules, default: 30, role: scientific}
+      leiden_resolution: {description: 'Leiden resolution; wrapper default 0.5 overrides runner default 1.0.', type: 'float', default: 0.5, role: scientific}
+      n_pcs: {description: 'PCs requested for in-situ clustering; n_comps is separately forced to at least 50.', type: 'integer', default: 10, role: scientific}
+      n_neighbors: {description: 'Neighbors for co-expression and clustering graphs.', type: 'integer', default: 40, role: scientific}
+      classify_neighbors: {description: 'Neighbors for nuclear-centroid classification.', type: 'integer', default: 15, role: scientific}
+      merge_corr: {description: 'Minimum correlation for merging similar clusters.', type: 'float', default: 0.8, role: scientific}
+      community_min_size: {description: 'Minimum RNA-community size.', type: 'integer', default: 10, role: scientific}
+    inputs:
+      comseg_transcripts:
+        format: CSV
+        description: Wrapper-selected goodPoints_SpotFlow_0.1.csv after suffix text removal; requires x,y,gene and optionally z after lowercasing.
+        units: pixel-index XY and z index
+      comseg_prior_mask:
+        format: TIFF
+        path: <registration>/<Position>/seg/dapi_cellpose/<Position>_dapi2d_cellpose.tif
+        description: Required unsuffixed prior TIFF. Active Cellpose creates only _raw.tif and _filtered.tif, so this must be independently supplied and run-qualified.
+        axes: expected YX prior labels
+        units: integer nuclear labels
+    outputs:
+      comseg_results:
+        format: H5AD, CSV, PNG, and intermediate CSV/TIFF
+        path: <registration>/<Position>/seg/comseg/{result.h5ad,final_spots_assignment.csv,cell_center.csv,final_segmentation_results.png}
+        description: Candidate output contract conditional on checksum/release equality between the hard-coded external PYTHON_SCRIPT and inventoried run_comseg.py. Under that condition this is a fixed reusable result directory plus fixed interm/comseg_prep staging; result.h5ad can be current while assignment/centroid/QC exports are missing, and an old cell_center.csv can satisfy the non-errexit wrapper marker. Without that code match, algorithms and serialized schemas are unknown.
+        units: Assignment/centroid coordinate units are not converted explicitly on export and depend on ComSeg library behavior; input pixels and supplied physical scales must both be preserved in provenance.
+    checks:
+      - {description: 'Unmatched external PYTHON_SCRIPT identity blocks attribution of the inventoried ComSeg algorithm and schemas; verify its effective path and checksum/release match first.', effect: block}
+      - {description: 'The active Cellpose task does not create the required unsuffixed prior mask.', effect: block}
+      - {description: 'Wrapper lacks errexit and accepts any existing cell_center.csv after Python returns; fixed directories admit stale mixed artifacts.', effect: warn}
+      - {description: 'Assignment/centroid and QC exceptions are caught after H5AD publication.', effect: warn}
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/run_comseg.py, lines: [14, 323], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/13_cytoSeg_ComSeg.sh, lines: [52, 175], supports: [parameters, inputs, outputs, checks]}
+    unknowns:
+      - The installed ComSeg/Scanpy versions and library-defined graph, assignment, AnnData, coordinate-unit, and serialization contracts are not pinned in the inventoried source.
+      - The wrapper hard-codes an external absolute run_comseg.py. Its content and equality to the inventoried candidate are unknown until the effective file is resolved and checksum/release-matched.
+
+  - id: segmentation_soma_process_qc
+    algorithms:
+      - Max-project a ZYX DAPI stack or use YX directly, normalize its 1st to 99th percentiles, and make a soma point canvas from rows with clustermap>=0 using label clustermap+1. Make a green hypothesis layer from clustermap==-1 and is_noise==0, or all unassigned rows when is_noise is absent.
+      - Rasterize each point at integer [y,x], discard out-of-bounds points, and apply skimage grayscale dilation with a disk footprint. Overlapping dilations are resolved by numeric-label maxima/order rather than geometry. Render soma, unassigned/process-hypothesis, and merged panels with unseeded random soma colors and global alpha.
+    code: [01_upstream_pipeline/03_maskGeneration/soma_process_plot.py]
+    parameters:
+      qc_radius: {description: 'Disk dilation radius for both point layers.', type: 'integer', units: pixels, default: 5, role: scientific}
+      qc_alpha: {description: 'Overlay alpha; the merged green layer uses 0.8 times this value.', type: 'float', default: 0.5, role: scientific}
+    inputs:
+      qc_dapi: {format: 'TIFF', description: 'DAPI ZYX or YX image used only as a qualitative background.', axes: ZYX or YX, units: intensity}
+      qc_clustermap_spots:
+        format: CSV
+        description: Table requiring spot_location_1, spot_location_2, clustermap and optionally is_noise.
+        units: pixel-index XY and native ClusterMap labels
+    outputs:
+      soma_process_panel:
+        format: PNG
+        path: <output_dir>/vis_soma_process.png
+        description: Qualitative three-panel hypothesis rendering. The green layer is not validated neuronal process/neuropil segmentation; unassigned molecules do not establish a biological compartment, and dilated layers are not cell masks.
+        axes: rendered YX
+    checks:
+      - {description: 'Missing required columns block; missing is_noise broadens the green layer to every unassigned molecule.', effect: warn}
+      - {description: 'Random colors are unseeded and dilation conflicts are label-dependent, so pixel colors are not stable measurements.', effect: warn}
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/soma_process_plot.py, lines: [18, 206], supports: [algorithms, parameters, inputs, outputs, checks]}
+    unknowns: []
+
+  - id: segmentation_outer_point_stitch
+    algorithms:
+      - Parse registered and expected FIJI tile configuration lines beginning with tile, zero-center registered XY, but derive grid positions from tile number with a hard-coded 11 rows per column. input_orderlist is required by CLI and passed by the shell launcher but never read. Per-tile paths are forced to Position%03d.
+      - For each positive tile, skip it when row/column medians are unavailable, its registered origin is at least 1.5 tile widths/heights from the grid median, or remain_reads.csv is absent; after that marker check the code opens remain_reads_raw.csv and cell_center.csv with index_col=0. Neither native ClusterMap producer is directly compatible. Standard output loses first-column gene_name, then its indexed center schema cell_barcode,x,y,z lacks column/row because the clustermap branch does not rename centers, so it raises KeyError before any stitched CSV. Sweep centers are index-free cell_barcode,column,row,z_axis, so index_col=0 consumes cell_barcode and later barcode access raises. Only after center compatibility were independently repaired while leaving the standard raw table unchanged would concatenation recreate gene_name as empty/NaN. A qualified conversion must put a disposable serialized index first in both tables while preserving raw fields and center cell_barcode,column,row,z_axis. Convert only clustermap or watershed schemas, add the registered origin, and split pairwise overlap at neighbor midpoints.
+      - Keep centers inside each half-open valid region; remove is_noise==-1 molecules, retain assigned is_noise==0 molecules only for retained centers, and retain unassigned/process molecules inside the valid region. Map ClusterMap -1 to mosaic unassigned 0 and every retained nonnegative native label, including native group 0, to a positive mosaic ID. The defined nearest-center multi-assignment helper and process_overlap_region helper are never called; final drop_duplicates uses complete-row equality.
+    code: [01_upstream_pipeline/03_maskGeneration/new_stitch0220_outerpoints.py]
+    parameters:
+      input_xy: {description: 'Square tile width and height used for bounds, overlap, alignment, and global extent.', type: 'integer', units: pixels, role: scientific}
+      segmentation_method: {description: 'Schema-conversion selector; only clustermap and watershed branches are implemented.', type: 'string', role: scientific}
+      alignment_threshold: {description: 'Fixed multiplier used to reject tile origins outside median plus/minus (1+threshold)*tile size.', type: 'float', default: 0.5, role: scientific}
+      input_orderlist: {description: 'Required CLI path that is never read and therefore has no effect.', type: 'path', role: operational}
+    inputs:
+      tile_configurations: {format: 'FIJI TileConfiguration text files', description: 'Registered observed and expected tile XY origins; only lines beginning with tile are parsed.', units: pixels}
+      per_tile_segmentation:
+        format: CSV directory tree
+        path: <input_segmentation>/Position%03d/{remain_reads_raw.csv,cell_center.csv}
+        description: Complete per-tile assignment/center pairs in the stitcher's expected serialization, not either unmodified native ClusterMap export. The code checks remain_reads.csv but reads remain_reads_raw.csv and cell_center.csv with index_col=0. Standard ClusterMap raw reads have no index and lose gene_name; its centers retain an index but use x,y,z, causing missing column/row KeyError. Sweep centers have the right coordinate names but no index, so cell_barcode is consumed and later missing. A qualified conversion must preserve or add a disposable first raw-read index and serialize centers with a disposable first index followed by cell_barcode,column,row,z_axis. No such converter is inventoried.
+        units: local pixel-index XYZ and method-specific labels
+        constraints: [Do not bind either unmodified standard or distributed-sweep ClusterMap CSV pair., Verify the converted raw table retains gene_name and all required spot fields after index_col=0., Verify the converted center table retains cell_barcode,column,row,z_axis after index_col=0.]
+    outputs:
+      stitched_cell_centers:
+        format: CSV
+        description: Global zero-centered pixel coordinates with remapped positive mosaic cell_barcode, raw per-tile barcode, and grid/tile provenance. This artifact is not produced from either fully unmodified native ClusterMap producer because standard centers raise on missing column/row and sweep centers raise on missing cell_barcode after index_col=0.
+        units: pixel-index XYZ and integer labels
+      stitched_reads:
+        format: CSV
+        description: Global molecules after midpoint overlap filtering and schema conversion; unassigned/process is cell_barcode 0 and assigned cells are positive. This artifact is not produced by the fully unmodified standard flow because the center KeyError aborts first. If center compatibility alone were repaired while its raw CSV remained unchanged, index_col=0 would consume gene_name and concatenation would leave stitched gene_name empty/NaN. Gene-preserving output requires the complete qualified two-table conversion.
+        units: pixel-index XYZ and integer labels; gene labels require a converted raw-read schema
+      stitch_qc: {format: 'CSV and PNG', path: '<output_dir>/{coords.csv,tuned_coords.csv,cell_reads_profile.png}', description: 'Parsed/tuned coordinates and a qualitative stitched profile.'}
+    checks:
+      - {description: 'Neither native standard nor sweep ClusterMap CSV pair reaches stitched output unmodified: standard centers lack column/row and sweep index_col=0 consumes cell_barcode. Standard raw gene_name loss is a secondary defect observable only if center compatibility is separately repaired.', effect: block}
+      - {description: 'Missing, malformed, badly aligned, or marker-mismatched tiles are silently skipped; exact intended tile coverage is required externally after supplying a qualified schema conversion.', effect: warn}
+      - {description: 'Hard-coded 11-row grid and Position%03d naming must match the acquisition layout.', effect: block}
+      - {description: 'input_orderlist and the defined multi-assignment/overlap helpers are ineffective.', effect: warn}
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/new_stitch0220_outerpoints.py, lines: [17, 526], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/stitchpoint_0220_outerpoints.sh, lines: [35, 83], supports: [parameters, inputs, outputs]}
+    unknowns: []
+
+  - id: segmentation_clustermap_sweep
+    algorithms:
+      - The distributed prep/tile/stitch scientific semantics and schemas below are a direct implementation candidate from the inventoried new_clustermaptest_dist_ky_fast_new copy.py. The controller hard-codes an external absolute SCRIPT used by every generated child; attribute candidate runner behavior to controller execution only after resolving that path and checksum/release-matching it to the inventory.
+      - Prep one Position with controller-fixed input_img_z=45, input_xy=2048, and extra_preprocess=F. Crop DAPI to the first min(input_img_z, actual Z) planes and retain transcripts with z <= that effective plane count. Rotate DAPI in YX with scipy.ndimage.rotate, reshape false, about the actual array center and interpolation order from inherited CM_ROTATE_ORDER, default 1. In contrast, rotate transcript XY around the fixed rounded input_xy/2 center on both axes; this is distinct from scipy's actual-array centering and necessarily diverges when actual YX geometry is not the fixed 2048 by 2048. Transpose ZYX to YXZ, preserve original_gene while end-anchored stripping _(rb|nt)RNA$, preprocess ClusterMap, assign stable global integer row IDs, and split overlapping tiles. A monkeypatch replaces ClusterMap DAPI-point assignment with nearest-neighbor sampling at dapi_grid_interval.
+      - For each tile, use the prepared tile inputs but the current TSV row's cell threshold, grid interval, percentile filter, and XY/Z radii. Exceptions and low-read tiles serialize a loadable None pickle and return success. Stitch selects the first non-None model as a template, skips missing and None models, catches only errors from loaded models, writes all/assigned reads and possibly cell centers, optional convex-hull polygons/QC, and model_final.pkl before strict-failure evaluation.
+      - The sweep controller expands Position specifications and six-field rows tag,IC,ID,IPF,ICR_XY,ICR_Z. With default SHARE_PREP_ACROSS_PARAMS=1, prep uses only the first row's IC/ID/IPF/radii, and every tag symlinks that same manifest/global spots/tiles although preprocessing, noise classification, splitting, and radii depend on those controls. SHARE_PREP_ACROSS_PARAMS=0 does not schedule per-tag prep; it requires reusable shared prep already to exist.
+      - Prep, tile, and final reuse rely on existence/loadability and newest-tile mtime rather than source, code, or settings identity. The manifest records effective img_z, rotation, false useown_dapi_bi, and several model/tiling controls, but not requested input_img_z, input_xy, or CM_ROTATE_ORDER. A loadable None tile is treated as complete by tile skip and rescue; stitch can publish a partial model and .cm_done. These sweep outputs are not comparable parameter trials unless all prep-affecting settings, including input_img_z, input_xy, extra_preprocess, and DAPI interpolation order, are fixed by an explicit calibration policy and every run/cache identity records input/code/settings digests.
+    code: [01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/new_clustermaptest_dist_ky_fast_new copy.py, 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh]
+    parameters:
+      cell_num_threshold: {description: 'TSV IC passed to tile segmentation; first-row IC also enters shared prep manifest.', type: 'float', role: calibration}
+      dapi_grid_interval: {description: 'TSV ID used in tile preprocess/segmentation; first-row ID also controls shared prep preprocessing and noise labels.', type: 'integer', units: pixels/voxels, role: calibration}
+      pct_filter: {description: 'TSV IPF used in tile preprocess; first-row IPF also controls shared prep.', type: 'float', role: calibration}
+      cell_radius: {description: 'TSV ICR_XY and ICR_Z used by tile models; first-row radii also configure shared prep and tiling model state.', type: 'two integers', units: pixels and z indices, role: calibration}
+      window_size: {description: 'Fixed sweep tiling window.', type: 'integer', units: pixels, default: 300, role: scientific}
+      overlap_percent: {description: 'Fractional overlap converted to ceil(window_size*overlap).', type: 'float', default: 0.2, role: scientific}
+      rotation: {description: 'Sweep DAPI/transcript rotation control; native controller default environment value is 90. DAPI rotates around its actual array center while transcripts rotate around the fixed input_xy center.', type: 'integer degrees', default: 90, role: scientific}
+      input_img_z: {description: 'Requested leading DAPI-plane count fixed by the controller as Z_NUM and passed to prep; effective image depth is min(requested, actual Z), and transcripts are retained when z <= that effective count.', type: 'positive integer', units: z planes or transcript z-index cutoff, default: 45, role: scientific}
+      input_xy: {description: 'Controller-fixed square dimension used only to define the manual transcript rotation center on both axes; scipy instead rotates DAPI about its actual YX center, so the centering conventions are distinct and non-2048 geometry necessarily creates a coordinate-frame mismatch.', type: 'positive integer', units: pixels, default: 2048, role: scientific}
+      extra_preprocess: {description: 'Controller-fixed ClusterMap prep branch selector passed as F; the effective false value is stored as useown_dapi_bi in the manifest.', type: 'T or F', default: F, role: scientific}
+      dapi_rotation_order: {description: 'scipy.ndimage.rotate interpolation order read independently from inherited CM_ROTATE_ORDER by prep; it is absent from the manifest.', type: 'nonnegative integer', default: 1, role: scientific}
+      reads_filter: {description: 'Minimum reads per tile and per cell, stored in shared manifest.', type: 'integer', units: molecules, default: 5, role: scientific}
+      share_prep_across_params: {description: 'Default 1 reuses first-row prep for every tag; 0 does not itself create per-tag prep.', type: '0 or 1', default: 1, role: operational}
+      export_polygons: {description: 'Enable 2-D convex hull JSON for assigned spots with at least three points.', type: 'T or F', default: T, role: operational}
+      export_qc_plots: {description: 'Enable final qualitative QC PNG.', type: 'T or F', default: T, role: operational}
+    inputs:
+      sweep_parameter_table: {format: 'whitespace-delimited TSV-like text', description: 'Noncomment rows with at least six fields tag IC ID IPF ICR_XY ICR_Z; extra fields are ignored. Tags become output directory names without validation.', units: mixed calibration controls}
+      sweep_dapi_and_transcripts: {format: 'TIFF and CSV', description: 'First matching DAPI and fixed goodPoints_SpotFlow_0.1.csv for each expanded Position.', axes: DAPI ZYX; transcript rows, units: image intensity and pixel-index XYZ}
+    outputs:
+      sweep_work_state:
+        format: JSON, Joblib pickle, NPZ, CSV, and optional TIFF
+        path: '<tmp>/<Position>/{_shared_prep,<tag>}/'
+        description: Candidate runner artifact contract, conditional on checksum/release equality between the controller's hard-coded external SCRIPT and the inventoried distributed runner. It includes shared manifest/global spots/out/tile inputs, per-tag tile-result pickles, and caught optional _shared_prep/max_rotated_dapi.tif. The manifest stores effective img_z and several controls but omits requested input_img_z, fixed input_xy, and CM_ROTATE_ORDER, so external provenance and cache identity must record them together with extra_preprocess. TIFF writing failure is caught and does not fail prep. Final QC consumes this max projection when present; when absent it substitutes a synthetic black canvas sized from assigned-spot maxima plus 500 pixels. Existence does not encode source/settings identity and a tile-result pickle may contain None.
+      sweep_segmentation_results:
+        format: Joblib pickle, CSV, optional JSON/PNG, and marker
+        path: <registration>/<Position>/seg/clustermap/<tag>/{model_final.pkl,remain_reads_raw.csv,remain_reads.csv,cell_center.csv?,cell_polygons.json?,final_segmentation_results.png?,.cm_done}
+        description: Candidate, potentially partial stitched assignments conditional on matching the hard-coded external SCRIPT to the inventoried runner. Without that match, scientific algorithms and output schemas are unknown. Under the candidate contract, cell_center.csv, when emitted, is index-free with cell_barcode,column,row,z_axis; the outer stitcher's index_col=0 consumes cell_barcode, so sweep results are not a direct outer-stitch input. model_final.pkl and .cm_done are insufficient without exact n_tiles successful non-None coverage and schema reconciliation.
+        units: rotated pixel-index XYZ and native ClusterMap labels
+        constraints: [Outer stitching requires a qualified conversion that adds a disposable first index while retaining center cell_barcode,column,row,z_axis and preserves or adds the corresponding raw-read index/schema.]
+    checks:
+      - {description: 'Unmatched external SCRIPT identity blocks attribution of inventoried distributed-runner algorithms, manifests, caches, and schemas; verify its effective path and checksum/release match first.', effect: block}
+      - {description: 'Under the matched candidate contract, complete output requires exactly n_tiles loadable non-None models, successful stitching of every tile, complete current CSV/model set, and input/code/settings identity; controller rescue and done logic do not enforce this.', effect: block}
+      - {description: 'Shared first-row prep makes rows with differing prep-affecting controls scientifically non-independent.', effect: warn}
+      - {description: 'Tags and reusable paths can collide or contain path syntax; native code does not validate a safe component.', effect: warn}
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/new_clustermaptest_dist_ky_fast_new copy.py, lines: [19, 1008], supports: [algorithms, parameters, inputs, outputs, checks]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh, lines: [1, 718], supports: [algorithms, parameters, inputs, outputs, checks]}
+    unknowns:
+      - The imported ClusterMap implementation/version controls preprocessing, segmentation, stitch, and monkeypatch compatibility beyond this source.
+      - The sweep controller hard-codes an external absolute distributed SCRIPT for all child stages. Its content and equality to the inventoried Python candidate are unknown until the effective file is resolved and checksum/release-matched.
+
+execution:
+  locations:
+    segmentation_dapi_wrapper: {file: 01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh, lines: [41, 125], kind: Slurm shell wrapper, description: 'Inventoried direct candidate for DAPI discovery, array mapping, environment, and Cellpose invocation; supplied generated execution selects an unverified external wrapper.'}
+    segmentation_dapi_runner: {file: 01_upstream_pipeline/03_maskGeneration/run_cellpose.py, lines: [10, 170], kind: Python CLI, symbol: run_segmentation_maxproj, description: 'Inventoried direct candidate for projection, normalization, inference, filtering, and writes; generated script_dir selects an unverified external copy.'}
+    segmentation_clustermap_wrapper: {file: 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh, lines: [41, 179], kind: Slurm shell wrapper, description: 'Inventoried direct candidate for CLI precedence, DAPI discovery, cleaning, outputs, and marker checks; supplied generated execution selects an unverified external wrapper.'}
+    segmentation_clustermap_runner: {file: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py, lines: [18, 432], kind: Python CLI, description: 'Inventoried direct candidate for rotation, ClusterMap preprocessing, tiled segmentation, stitching, and exports; generated script_dir selects an unverified external copy.'}
+    segmentation_restore_wrapper: {file: 01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh, lines: [35, 170], kind: Slurm shell wrapper, description: 'Inventoried direct candidate for Position/run selection, environment, and invocation; supplied generated execution selects an unverified external wrapper.'}
+    segmentation_restore_runner: {file: 01_upstream_pipeline/03_maskGeneration/p21_restore_rna_suffix.py, lines: [8, 132], kind: Python CLI, symbol: main, description: 'Inventoried direct candidate for coordinate rotation, grouped nearest-neighbor suffix relabeling, and output; generated script_dir selects an unverified external copy.'}
+    segmentation_baysor_wrapper: {file: 01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh, lines: [50, 183], kind: Slurm shell wrapper, description: 'Positional arguments, hard-coded environment/tools, fixed output, Baysor call, marker, and QC.'}
+    segmentation_baysor_prepare: {file: 01_upstream_pipeline/03_maskGeneration/create_Baysor_input.py, lines: [7, 87], kind: Python CLI, symbol: create_baysor_input_cylindrical, description: 'Inventoried direct candidate for cylindrical prior assignment and physical scaling; the wrapper calls an unverified external absolute copy.'}
+    segmentation_baysor_qc: {file: 01_upstream_pipeline/03_maskGeneration/vis_baysor_qc.py, lines: [10, 152], kind: Python CLI, symbol: main, description: 'Inventoried direct candidate for tolerant four-panel Baysor rendering; the wrapper calls an unverified external absolute copy.'}
+    segmentation_comseg_wrapper: {file: 01_upstream_pipeline/03_maskGeneration/13_cytoSeg_ComSeg.sh, lines: [52, 175], kind: Slurm shell wrapper, description: 'Positional controls, fixed environment/path, input discovery, and weak marker completion.'}
+    segmentation_comseg_runner: {file: 01_upstream_pipeline/03_maskGeneration/run_comseg.py, lines: [14, 323], kind: Python CLI, symbol: main, description: 'Inventoried direct candidate for ComSeg staging, graph/community/association flow, export, and QC; the wrapper calls an unverified external absolute copy.'}
+    segmentation_broken_qc_wrapper: {file: 01_upstream_pipeline/03_maskGeneration/21_visualize_ClusterMap.sh, lines: [58, 132], kind: Slurm shell wrapper, description: 'Broken fixed-directory QC entrypoint calling absent generate_qc_plot.py without errexit.'}
+    segmentation_soma_qc_runner: {file: 01_upstream_pipeline/03_maskGeneration/soma_process_plot.py, lines: [18, 206], kind: Python CLI, symbol: generate_combined_panel, description: 'Standalone soma/unassigned-hypothesis point dilation and rendering.'}
+    segmentation_outer_wrapper: {file: 01_upstream_pipeline/03_maskGeneration/stitchpoint_0220_outerpoints.sh, lines: [35, 83], kind: Slurm shell wrapper, description: 'Positional pass-through to the outer-point stitcher.'}
+    segmentation_outer_runner: {file: 01_upstream_pipeline/03_maskGeneration/new_stitch0220_outerpoints.py, lines: [17, 526], kind: Python CLI, description: 'Hard-coded grid parsing, overlap filtering, label remapping, and mosaic exports.'}
+    segmentation_sweep_runner: {file: 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/new_clustermaptest_dist_ky_fast_new copy.py, lines: [19, 1008], kind: Python staged CLI, description: 'Inventoried direct candidate for the fast DAPI-point monkeypatch and prep/tile/stitch implementation; the controller calls an unverified external absolute copy.'}
+    segmentation_sweep_controller: {file: 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh, lines: [1, 718], kind: Bash Slurm controller/generator, description: 'Sweep policy, generated child scripts, submissions, rescue, reuse, and receipts.'}
+    segmentation_generator_config: {file: 01_upstream_pipeline/batch_config.upstream.ini, lines: [1, 312], kind: INI configuration, description: 'Supplied interpolated external deployment paths plus DAPI/ClusterMap/restore defaults and scheduler controls.'}
+    segmentation_generator_parser: {file: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [431, 489], kind: Python, symbol: load_config, description: 'BasicInterpolation, inline-semicolon parsing, sample registry, and sections.'}
+    segmentation_generator_steps: {file: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [81, 197], kind: Python, symbol: STEP_SPECS, description: 'Generated DAPI, ClusterMap, and suffix-restoration argument maps and ordering.'}
+    segmentation_generator_controller: {file: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [502, 790], kind: generated Bash, symbol: render_submission_controller, description: 'Scheduler snapshots, quota waits, dependency reconciliation, banner filtering, and strict job-ID parsing.'}
+    segmentation_generator_submission: {file: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [793, 957], kind: Python, symbol: render_submission_script, description: 'Effective config retrieval, quoting, array chunking, and section-local dependencies.'}
+  bindings:
+    - {target: {setting: segmentation_generated_config_values}, source: segmentation_generator_parser, description: 'All generated values are effective ConfigParser values after BasicInterpolation and inline-semicolon processing, not raw INI text.'}
+    - {target: {setting: segmentation_generated_arguments}, source: segmentation_generator_submission, description: '_base_command shell-quotes effective values, submits each effective configured wrapper path, and derives script_dir from that wrapper parent. In the supplied INI, auto_starfinder/maskGeneration and the DAPI, ClusterMap, and restore wrapper values resolve to an absolute deployment tree outside this native root; generated wrapper and Python-runner identity therefore remains unknown until all effective paths are resolved and checksum/release-matched to the inventory.'}
+    - {target: {setting: segmentation_generated_code_identity}, source: segmentation_generator_config, description: 'All generated DAPI/ClusterMap/restore scientific bindings below describe the inventoried direct implementation candidates only. ConfigParser value transformation does not prove implementation equality. Generated attribution requires recording effective external wrapper and derived runner paths plus checksums/releases that match the corresponding inventoried files before parameters, algorithms, schemas, completion, or outputs are credited to those candidates.'}
+    - {target: {setting: segmentation_generated_lifecycle}, source: segmentation_generator_controller, description: 'Controller waits for quota and reconciles known parents but a zero-status sbatch without one strict parsable ID is uncertain; controller success means submission only.'}
+    - {target: {setting: segmentation_generated_dependencies}, source: segmentation_generator_submission, description: 'Enabled same-section tasks follow STEP_ORDER dapi_cp then clumap then rna_restore with afterok; dependency resets between JOB sections and does not wait for children.'}
+    - {target: {setting: segmentation_generated_dapi_operational}, task: segmentation_dapi_cellpose_task, source: segmentation_generator_steps, argument: [conda_sh, project_root, project_name, regDir_suffix, ref_round, dapi_cp_offset, partition/cpus/array_tasks/parallel_tasks/chunk_tasks], description: 'Generator exposes these controls in addition to scientific parameters; direct-Position completeness requires array_tasks=1, positive chunk/concurrency, and in-domain logical IDs.'}
+    - {target: {step: segmentation_dapi_cellpose, parameter: diameter}, task: segmentation_dapi_cellpose_task, source: segmentation_dapi_wrapper, argument: --diameter}
+    - {target: {step: segmentation_dapi_cellpose, parameter: area_threshold}, task: segmentation_dapi_cellpose_task, source: segmentation_dapi_wrapper, argument: --area_threshold to runner --threshold}
+    - {target: {step: segmentation_dapi_cellpose, parameter: normalization_percentiles}, task: segmentation_dapi_cellpose_task, source: segmentation_dapi_runner, argument: 'fixed [1,99.8]'}
+    - {target: {step: segmentation_dapi_cellpose, parameter: model_type}, task: segmentation_dapi_cellpose_task, source: segmentation_dapi_runner, argument: fixed nuclei}
+    - {target: {step: segmentation_dapi_cellpose, parameter: flow_threshold}, task: segmentation_dapi_cellpose_task, source: segmentation_dapi_runner, argument: fixed 0.4}
+    - {target: {step: segmentation_dapi_cellpose, parameter: cellprob_threshold}, task: segmentation_dapi_cellpose_task, source: segmentation_dapi_runner, argument: fixed 0.0}
+    - {target: {step: segmentation_dapi_cellpose, input: dapi_stack}, task: segmentation_dapi_cellpose_task, source: segmentation_dapi_wrapper}
+    - {target: {step: segmentation_dapi_cellpose, output: dapi_segmentation_artifacts}, task: segmentation_dapi_cellpose_task, source: segmentation_dapi_runner}
+
+    - {target: {setting: segmentation_generated_clustermap_operational}, task: segmentation_clustermap_task, source: segmentation_generator_steps, argument: [conda_sh, project_root, project_name, regDir_suffix, ref_round, clumap_dapi_suffix, clumap_spot_csv_name, clumap_output_label, clumap_offset, partition/cpus/array_tasks/parallel_tasks/chunk_tasks], description: 'Complete generated coverage requires array_tasks=1 and equality of canonical Position identities with DAPI and restore discovery; filenames are independently configured rather than derived from decoding.'}
+    - {target: {step: segmentation_clustermap, parameter: cell_num_threshold}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --cell_num_threshold}
+    - {target: {step: segmentation_clustermap, parameter: dapi_grid_interval}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --dapi_grid_interval}
+    - {target: {step: segmentation_clustermap, parameter: cell_radius}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --cell_radius}
+    - {target: {step: segmentation_clustermap, parameter: pct_filter}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --pct_filter}
+    - {target: {step: segmentation_clustermap, parameter: rotation}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --rotation}
+    - {target: {step: segmentation_clustermap, parameter: extra_preprocess}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --extra_preprocess}
+    - {target: {step: segmentation_clustermap, parameter: sub_span}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --sub_span}
+    - {target: {step: segmentation_clustermap, parameter: expected_workers}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --expected_workers}
+    - {target: {step: segmentation_clustermap, parameter: reads_filter}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --reads_filter}
+    - {target: {step: segmentation_clustermap, parameter: overlap_percent}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper, argument: --overlap_percent}
+    - {target: {step: segmentation_clustermap, input: clustermap_dapi}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper}
+    - {target: {step: segmentation_clustermap, input: clustermap_transcripts}, task: segmentation_clustermap_task, source: segmentation_clustermap_wrapper}
+    - {target: {step: segmentation_clustermap, output: clustermap_assignments}, task: segmentation_clustermap_task, source: segmentation_clustermap_runner}
+
+    - {target: {setting: segmentation_generated_restore_operational}, task: segmentation_restore_suffix_task, source: segmentation_generator_steps, argument: [conda_sh, project_root, project_name, regDir_suffix, rna_restore_raw_csv, rna_restore_processed_csv, rna_restore_output_csv, clumap_output_label, rna_restore_offset, partition/cpus/array_tasks/parallel_tasks/chunk_tasks], description: 'Restore filenames and ClusterMap label are effective independent config values; complete generated coverage requires array_tasks=1 and canonical Position equality.'}
+    - {target: {step: segmentation_restore_rna_suffix, parameter: image_width}, task: segmentation_restore_suffix_task, source: segmentation_generator_steps, argument: image_width to --img_c}
+    - {target: {step: segmentation_restore_rna_suffix, parameter: image_height}, task: segmentation_restore_suffix_task, source: segmentation_generator_steps, argument: image_width to --img_r}
+    - {target: {step: segmentation_restore_rna_suffix, parameter: rotation_deg}, task: segmentation_restore_suffix_task, source: segmentation_restore_wrapper, argument: --rotation_deg}
+    - {target: {step: segmentation_restore_rna_suffix, parameter: tolerance}, task: segmentation_restore_suffix_task, source: segmentation_restore_wrapper, argument: --tolerance}
+    - {target: {step: segmentation_restore_rna_suffix, input: raw_suffix_transcripts}, task: segmentation_restore_suffix_task, source: segmentation_restore_wrapper}
+    - {target: {step: segmentation_restore_rna_suffix, input: processed_clustermap_spots}, task: segmentation_restore_suffix_task, source: segmentation_restore_wrapper}
+    - {target: {step: segmentation_restore_rna_suffix, output: suffix_restored_spots}, task: segmentation_restore_suffix_task, source: segmentation_restore_runner}
+
+    - {target: {setting: segmentation_baysor_code_identity}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper, argument: 'hard-coded external PREP_SCRIPT and QC_SCRIPT', description: 'Wrapper argument forwarding is inventoried, but the preparation/QC scientific bindings and schemas below are candidate-only until both external files are checksum/release-matched to segmentation_baysor_prepare and segmentation_baysor_qc. The external Baysor binary has a separate unknown identity.'}
+    - {target: {step: segmentation_baysor, parameter: xy_scale}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper, argument: positional 7}
+    - {target: {step: segmentation_baysor, parameter: z_scale}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper, argument: positional 8}
+    - {target: {step: segmentation_baysor, parameter: diameter}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper, argument: positional 6}
+    - {target: {step: segmentation_baysor, parameter: min_molecules_per_cell}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper, argument: positional 9}
+    - {target: {step: segmentation_baysor, parameter: prior_confidence}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper, argument: positional 10}
+    - {target: {step: segmentation_baysor, parameter: cluster_num}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper, argument: positional 11}
+    - {target: {step: segmentation_baysor, parameter: polygon_format}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper, argument: positional 12}
+    - {target: {step: segmentation_baysor, parameter: count_matrix_format}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper, argument: positional 13}
+    - {target: {step: segmentation_baysor, input: baysor_transcripts}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper}
+    - {target: {step: segmentation_baysor, input: baysor_prior_mask}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper}
+    - {target: {step: segmentation_baysor, output: baysor_results}, task: segmentation_baysor_task, source: segmentation_baysor_wrapper}
+
+    - {target: {setting: segmentation_comseg_code_identity}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: 'hard-coded external PYTHON_SCRIPT', description: 'Wrapper argument forwarding is inventoried, but ComSeg scientific effects and schemas below are candidate-only until the external run_comseg.py is checksum/release-matched to segmentation_comseg_runner.'}
+    - {target: {step: segmentation_comseg, parameter: mean_cell_diameter}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 6}
+    - {target: {step: segmentation_comseg, parameter: max_cell_radius}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 7}
+    - {target: {step: segmentation_comseg, parameter: scale_xy}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 8}
+    - {target: {step: segmentation_comseg, parameter: scale_z}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 9}
+    - {target: {step: segmentation_comseg, parameter: min_rna}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 10}
+    - {target: {step: segmentation_comseg, parameter: leiden_resolution}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 11}
+    - {target: {step: segmentation_comseg, parameter: n_pcs}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 12}
+    - {target: {step: segmentation_comseg, parameter: n_neighbors}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 13}
+    - {target: {step: segmentation_comseg, parameter: classify_neighbors}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 14}
+    - {target: {step: segmentation_comseg, parameter: merge_corr}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 15}
+    - {target: {step: segmentation_comseg, parameter: community_min_size}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, argument: positional 16}
+    - {target: {step: segmentation_comseg, input: comseg_transcripts}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper}
+    - {target: {step: segmentation_comseg, input: comseg_prior_mask}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper}
+    - {target: {step: segmentation_comseg, output: comseg_results}, task: segmentation_comseg_task, source: segmentation_comseg_wrapper, description: 'The wrapper invokes an external absolute runner; the inventoried result contract applies only after checksum/release equality with segmentation_comseg_runner is established.'}
+
+    - {target: {step: segmentation_soma_process_qc, parameter: qc_radius}, task: segmentation_soma_process_qc_task, source: segmentation_soma_qc_runner, argument: --qc_radius}
+    - {target: {step: segmentation_soma_process_qc, parameter: qc_alpha}, task: segmentation_soma_process_qc_task, source: segmentation_soma_qc_runner, argument: --qc_alpha}
+    - {target: {step: segmentation_soma_process_qc, input: qc_dapi}, task: segmentation_soma_process_qc_task, source: segmentation_soma_qc_runner, argument: --input_dapi}
+    - {target: {step: segmentation_soma_process_qc, input: qc_clustermap_spots}, task: segmentation_soma_process_qc_task, source: segmentation_soma_qc_runner, argument: --input_csv}
+    - {target: {step: segmentation_soma_process_qc, output: soma_process_panel}, task: segmentation_soma_process_qc_task, source: segmentation_soma_qc_runner, argument: --output_dir}
+
+    - {target: {step: segmentation_outer_point_stitch, parameter: input_xy}, task: segmentation_outer_stitch_task, source: segmentation_outer_wrapper, argument: positional 1 to --input_xy}
+    - {target: {step: segmentation_outer_point_stitch, parameter: segmentation_method}, task: segmentation_outer_stitch_task, source: segmentation_outer_wrapper, argument: positional 10 to --seg_method}
+    - {target: {step: segmentation_outer_point_stitch, parameter: alignment_threshold}, task: segmentation_outer_stitch_task, source: segmentation_outer_runner, argument: fixed 0.5}
+    - {target: {step: segmentation_outer_point_stitch, parameter: input_orderlist}, task: segmentation_outer_stitch_task, source: segmentation_outer_wrapper, argument: positional 3; ineffective}
+    - {target: {step: segmentation_outer_point_stitch, input: tile_configurations}, task: segmentation_outer_stitch_task, source: segmentation_outer_runner}
+    - {target: {step: segmentation_outer_point_stitch, input: per_tile_segmentation}, task: segmentation_outer_stitch_task, source: segmentation_outer_runner}
+    - {target: {step: segmentation_outer_point_stitch, output: stitched_cell_centers}, task: segmentation_outer_stitch_task, source: segmentation_outer_runner}
+    - {target: {step: segmentation_outer_point_stitch, output: stitched_reads}, task: segmentation_outer_stitch_task, source: segmentation_outer_runner}
+    - {target: {step: segmentation_outer_point_stitch, output: stitch_qc}, task: segmentation_outer_stitch_task, source: segmentation_outer_runner}
+
+    - {target: {setting: segmentation_sweep_code_identity}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: 'hard-coded external SCRIPT used by generated prep/tile/stitch children', description: 'Controller scheduling and argument generation are inventoried, but every distributed scientific binding and schema below is candidate-only until the external runner is checksum/release-matched to segmentation_sweep_runner.'}
+    - {target: {step: segmentation_clustermap_sweep, parameter: cell_num_threshold}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: TSV IC}
+    - {target: {step: segmentation_clustermap_sweep, parameter: dapi_grid_interval}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: TSV ID}
+    - {target: {step: segmentation_clustermap_sweep, parameter: pct_filter}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: TSV IPF}
+    - {target: {step: segmentation_clustermap_sweep, parameter: cell_radius}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: TSV ICR_XY and ICR_Z}
+    - {target: {step: segmentation_clustermap_sweep, parameter: window_size}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: fixed WINDOW_SIZE}
+    - {target: {step: segmentation_clustermap_sweep, parameter: overlap_percent}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: fixed OVERLAP}
+    - {target: {step: segmentation_clustermap_sweep, parameter: rotation}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: ROTATION environment/default}
+    - {target: {step: segmentation_clustermap_sweep, parameter: input_img_z}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: 'fixed Z_NUM=45 to prep -IZ'}
+    - {target: {step: segmentation_clustermap_sweep, parameter: input_xy}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: 'fixed XY_SIZE=2048 to prep -IXY'}
+    - {target: {step: segmentation_clustermap_sweep, parameter: extra_preprocess}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: 'fixed F to prep -IEP'}
+    - {target: {step: segmentation_clustermap_sweep, parameter: dapi_rotation_order}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_runner, argument: 'inherited CM_ROTATE_ORDER environment; default 1'}
+    - {target: {step: segmentation_clustermap_sweep, parameter: reads_filter}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: READS_FILTER environment/default}
+    - {target: {step: segmentation_clustermap_sweep, parameter: share_prep_across_params}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: SHARE_PREP_ACROSS_PARAMS environment/default}
+    - {target: {step: segmentation_clustermap_sweep, parameter: export_polygons}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: EXPORT_POLYGONS environment/default}
+    - {target: {step: segmentation_clustermap_sweep, parameter: export_qc_plots}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, argument: EXPORT_QC_PLOTS environment/default}
+    - {target: {step: segmentation_clustermap_sweep, input: sweep_parameter_table}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller}
+    - {target: {step: segmentation_clustermap_sweep, input: sweep_dapi_and_transcripts}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller}
+    - {target: {step: segmentation_clustermap_sweep, output: sweep_work_state}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, description: 'Expected candidate artifacts only after external SCRIPT equality to segmentation_sweep_runner is established.'}
+    - {target: {step: segmentation_clustermap_sweep, output: sweep_segmentation_results}, task: segmentation_clustermap_sweep_task, source: segmentation_sweep_controller, description: 'Expected candidate artifacts only after external SCRIPT equality to segmentation_sweep_runner is established.'}
+  tasks:
+    - id: segmentation_dapi_cellpose_task
+      native_id: 01_dapi_cellpose.sh
+      steps: [segmentation_dapi_cellpose]
+      code: [01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh, 01_upstream_pipeline/03_maskGeneration/run_cellpose.py]
+      scope: One natural-version-sorted *ch03.tif file at depth at most two under round<ref_round> per logical Slurm array ID; duplicate DAPI matches can map several tasks to one Position.
+      mapping: The code list names the inventoried wrapper/runner as a direct implementation candidate. For direct invocation, CLI overrides wrapper defaults and TASK_ID=SLURM_ARRAY_TASK_ID+offset indexes DAPI files. Generated execution is not bound to that candidate; the supplied effective script_dapi_cellpose path is in an external deployment tree, _base_command submits it, and --script_dir is derived from its external parent, selecting an external run_cellpose.py. No checksum/release proves either file equals the inventory. The generator submits fov_count*dapi_cp_array_tasks and chunks by replacing offset; complete one-per-FOV coverage requires array_tasks=1, positive chunk/parallel values, an in-domain base offset, unique canonical Position identities, and equality with ClusterMap and restore Position sets. Effective values are ConfigParser-transformed, but transformation is not code identity. Same-section afterok orders this before ClusterMap, but does not create the unsuffixed masks required by Baysor/ComSeg; those methods are not generated.
+      completion:
+        - Before attributing generated behavior or artifacts to segmentation_dapi_cellpose, resolve the effective wrapper and derived runner paths and require checksum/release equality with both inventoried code files. Without that match, generated scientific algorithm, parameter effects, schemas, and completion remain unknown even if the job exits zero.
+        - After code identity is established, require wrapper/scheduler success and the current normalized plus complete raw and filtered TIFF/NPY/CSV/PNG sets for every intended canonical Position. Controller submission or afterok is not child completion; reconcile an unparsed successful sbatch before any retry.
+      invocation: sbatch 01_dapi_cellpose.sh --project_root PATH --project_name NAME --reg_dir_suffix SUFFIX --script_dir DIR --conda_sh FILE [options]
+      resources: Wrapper defaults request GPUA800, one GPU, one CPU, 24 hours, and array 1-8%8; generator overrides partition, CPUs, and array.
+      retry: Record effective wrapper/runner paths and checksums/releases in run provenance. Any code-identity change or unresolved external deployment, as well as changed inputs, model/dependencies, diameter, threshold, or normalization, requires a new run identity; never reuse candidate schemas to interpret unmatched generated code. Direct sequential writes can leave mixed old/new artifacts, and generated JOB sections sharing an output tree can race because dependencies reset per section.
+
+    - id: segmentation_clustermap_task
+      native_id: 11_cytoSeg_ClusterMap.sh
+      steps: [segmentation_clustermap]
+      code: [01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh, 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py]
+      scope: One DAPI-discovered Position and one independently named decoded transcript CSV per logical array ID, writing an isolated timestamp/job or validated-label ClusterMap directory.
+      mapping: The code list names the inventoried wrapper/runner as a direct candidate. Generated execution instead resolves script_clustermap to an external deployment wrapper and derives --script_dir from that external parent, selecting an external run_clustermap_v2.py; equality with the inventory is not established. Subject to an explicit checksum/release match, the generator passes every clumap_* control as an effective SectionProxy value and orders this after DAPI Cellpose only by same-section afterok; ClusterMap does not consume Cellpose. array_tasks must equal 1 because the candidate wrapper maps each logical ID directly to one DAPI file. expected_workers is ineffective under the candidate runner. Spot filename is not derived from decode method/threshold/mode and must be validated as current. Cross-section chains are independent.
+      completion:
+        - Before applying the inventoried algorithm, parameter effects, partial-tile behavior, or schemas to a generated run, resolve its effective external wrapper and derived runner and require checksum/release equality with both inventoried code files. Generated exit zero without that code match has unknown scientific meaning.
+        - After code identity is established, do not accept the wrapper's cell_center.csv marker alone. Require current cleaned source, remain_reads_raw.csv, remain_reads.csv, cell_center.csv, declared schemas, exact intended tile coverage with no None tiles, coherent label/center IDs, and Position equality. Low-read/no-cell branches and skipped tile failures are incomplete for suffix restoration even when wrapper exit is zero; record them explicitly rather than inferring full segmentation.
+      invocation: sbatch 11_cytoSeg_ClusterMap.sh --project_root PATH --project_name NAME --reg_dir_suffix SUFFIX --script_dir DIR --conda_sh FILE [options]
+      resources: Wrapper defaults request C64M512G, 60 CPUs, 24 hours, array 1-8%8; generator overrides partition/CPUs/array.
+      retry: Persist effective wrapper/runner paths and checksums/releases; an unmatched or changed external deployment is a code change requiring a new run identity and cannot be interpreted with the candidate contract. Fixed output labels refuse existing paths; auto names are new but can be selected ambiguously later. Changed source/settings/code require a new run identity. Reconcile uncertain generator submissions before replay.
+
+    - id: segmentation_restore_suffix_task
+      native_id: 21_restore_rna_suffix.sh
+      steps: [segmentation_restore_rna_suffix]
+      code: [01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh, 01_upstream_pipeline/03_maskGeneration/p21_restore_rna_suffix.py]
+      scope: One natural-version-sorted direct Position* directory per logical array ID and one explicit or heuristically newest ClusterMap output.
+      mapping: The code list names the inventoried wrapper/runner as a direct candidate. Generated execution resolves script_rna_restore to an external deployment wrapper and derives --script_dir from its parent, selecting an external p21_restore_rna_suffix.py; no checksum/release establishes inventory equality. Subject to that match, the generator maps image_width to both dimensions, reuses clumap_output_label, and passes independent filenames/rotation/tolerance. Same-section afterok follows ClusterMap, but auto selection and existence checks do not bind a run. Direct-Position complete coverage requires array_tasks=1, valid offset/chunk/concurrency, canonical unique Positions, and equality with producing DAPI/ClusterMap identities.
+      completion:
+        - Before attributing generated normalization, coordinate matching, parameters, or output schema to the inventoried candidate, resolve the effective external wrapper and derived runner and require checksum/release equality with both code files. Without it, generated scientific completion is unknown.
+        - After code identity is established, require exact raw source and ClusterMap run identity, matching dimensions/rotation/coordinate convention, current output schema, and reconciled matched/unmatched plus duplicate/tie/reused-neighbor ambiguity; file existence alone is insufficient. Default processed remain_reads_raw.csv is absent from low-read/no-cell ClusterMap branches, which must not be called complete.
+      invocation: sbatch 21_restore_rna_suffix.sh --project_root PATH --project_name NAME --reg_dir_suffix SUFFIX --script_dir DIR --conda_sh FILE [options]
+      resources: Wrapper defaults request C64M512G, 2 CPUs, 12 hours, array 1-8%8; generator overrides selected scheduler fields.
+      retry: Persist effective wrapper/runner paths and checksums/releases. An unmatched or changed external deployment, changed lineage, or changed geometry requires a new run identity; do not interpret an unmatched output with the inventoried candidate schema. Output is directly overwritten in the selected ClusterMap directory. Reconcile uncertain generated submission before replay.
+
+    - id: segmentation_baysor_task
+      native_id: 12_cytoSeg_Baysor.sh
+      steps: [segmentation_baysor]
+      code: [01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh, 01_upstream_pipeline/03_maskGeneration/create_Baysor_input.py, 01_upstream_pipeline/03_maskGeneration/vis_baysor_qc.py]
+      scope: One natural-version-sorted transcript-name match at depth at most two under the literal path round00${ref_round} per canonical positive logical Slurm array ID; find omits -type f, and the shared generator has no Baysor StepSpec.
+      mapping: The inventoried wrapper itself is the entrypoint, but it hard-codes external absolute create_Baysor_input.py and vis_baysor_qc.py paths and an external Baysor binary. The same-named inventoried Python files in the code list are direct candidates, not evidence of what this wrapper executes; their algorithms and schemas are conditional on resolving and checksum/release-matching both effective Python files, while Baysor binary behavior remains separately unknown. TASK_ID=SLURM_ARRAY_TASK_ID+OFFSET and index=TASK_ID-1 select from transcript matches, not DAPI matches. The range check rejects only index >= count; it does not reject a negative index, and a valid negative Bash array subscript can select from the end. reference_dir is formed by literal concatenation round00${ref_round}, without decimal parsing or %03d padding; for example ref_round=10 selects round0010, not round010. Positional CLI controls override literals, but environment, runner paths, Baysor binary, transcript name, DAPI suffix, and fixed output directory are hard-coded. Position is derived from the selected transcript parent and DAPI is independently globbed/found there. Require the resolved transcript, DAPI, prior mask, registration Position, and intended cross-method Position identities to agree exactly. The required unsuffixed NPY is not a Cellpose output and must be independently supplied with recorded identity.
+      completion:
+        - Before applying the inventoried preparation/QC algorithms or schemas, resolve PREP_SCRIPT and QC_SCRIPT and require checksum/release equality with both inventoried candidates; separately record the external Baysor binary/version. Without these identities, wrapper output cannot establish the declared scientific pipeline.
+        - 'Require one canonical TASK_ID >= 1 whose index is within the transcript-candidate count, an exact existing textually formed round00${ref_round} directory, a selected candidate that is a regular intended transcript file despite find omitting -type f, and exact resolved Position/source identity equality; candidate counts do not establish one-per-FOV coverage or equality with DAPI-indexed ComSeg/QC.'
+        - After code identity is established, require independently qualified current prior mask, child return statuses, current prepared input, complete external Baysor artifact set and schemas, and QC status; reject stale segmentation.csv and mixed files. Wrapper trap/final echo can report success after failed child commands because errexit is absent.
+      invocation: sbatch 12_cytoSeg_Baysor.sh PROJECT_ROOT PROJECT_NAME REGISTRATION_FOLDER [REF_ROUND OFFSET DIAMETER XY_SCALE Z_SCALE MIN_MOLECULES PRIOR_CONF CLUSTERS POLYGON COUNT_FORMAT]; REF_ROUND is literal text appended to round00, and SLURM_ARRAY_TASK_ID/OFFSET must be canonical integers yielding TASK_ID >= 1 and an in-range transcript index
+      resources: Wrapper requests C64M512G, 16 CPUs, 128G, 24 hours, array 1-8%8.
+      retry: Record effective PREP_SCRIPT, QC_SCRIPT, and Baysor binary paths plus checksums/releases. Any unknown or changed executable identity requires a new run identity and blocks candidate-schema attribution. Fixed seg/baysor paths overwrite or reuse prior state. Clear or isolate only after preserving evidence; never treat stale marker existence as recovery.
+
+    - id: segmentation_comseg_task
+      native_id: 13_cytoSeg_ComSeg.sh
+      steps: [segmentation_comseg]
+      code: [01_upstream_pipeline/03_maskGeneration/13_cytoSeg_ComSeg.sh, 01_upstream_pipeline/03_maskGeneration/run_comseg.py]
+      scope: One natural-version-sorted DAPI-suffix match at depth at most two under the literal path round00${ref_round} per canonical positive logical Slurm array ID; find omits -type f, and no shared-generator StepSpec exists.
+      mapping: The inventoried wrapper hard-codes an external absolute run_comseg.py. The same-named inventoried Python file in the code list is a direct candidate only; its algorithms, parameter effects, and schemas apply to wrapper execution only after resolving and checksum/release-matching PYTHON_SCRIPT. TASK_ID=SLURM_ARRAY_TASK_ID+OFFSET and index=TASK_ID-1 select from DAPI matches. The range check rejects only index >= count, not a negative index, so a valid negative Bash array subscript can select from the end. reference_dir is literal round00${ref_round}; ref_round=10 therefore selects round0010 rather than round010. Positional controls override wrapper defaults; environment/script path, transcript name, DAPI suffix, and fixed result/intermediate directories are hard-coded. Position comes from the selected DAPI parent, while the transcript, prior mask, and registration paths are independently constructed. Require exact resolved Position/source identity equality with the intended transcript, prior, Baysor transcript-indexed set, and QC DAPI-indexed set. The unsuffixed prior TIFF must be independently supplied and cannot be attributed to active Cellpose.
+      completion:
+        - Resolve the hard-coded external PYTHON_SCRIPT and require checksum/release equality with inventoried run_comseg.py before applying candidate algorithms, parameter meanings, schemas, or partial-output rules. Without that identity, wrapper scientific completion remains unknown.
+        - 'Require one canonical TASK_ID >= 1 whose index is within the DAPI-candidate count, an exact existing textually formed round00${ref_round} directory, a selected candidate that is a regular intended DAPI file despite find omitting -type f, and exact resolved Position/source identity equality; candidate counts do not establish arbitrary one-per-FOV or equality with transcript-indexed Baysor.'
+        - After code identity is established, require child return status and a current coherent result.h5ad, assignment CSV, centroid CSV, QC status, standardized intermediates, schemas, and exact source/settings identity; reject old cell_center.csv. H5AD-only or marker-only states are partial because candidate export/QC exceptions are caught and wrapper lacks errexit.
+      invocation: sbatch 13_cytoSeg_ComSeg.sh PROJECT_ROOT PROJECT_NAME REGISTRATION_FOLDER [REF_ROUND OFFSET and scientific controls]; REF_ROUND is literal text appended to round00, and SLURM_ARRAY_TASK_ID/OFFSET must be canonical integers yielding TASK_ID >= 1 and an in-range DAPI index
+      resources: Wrapper requests C64M512G, 16 CPUs, 128G, 24 hours, array 1-8%8.
+      retry: Record the effective PYTHON_SCRIPT path and checksum/release. Unknown or changed external code, inputs, or settings require a fresh run identity and block interpretation with the candidate contract. Fixed output/intermediate directories allow stale mixtures and replacement; preserve evidence first.
+
+    - id: segmentation_clustermap_visualization_broken_task
+      native_id: 21_visualize_ClusterMap.sh
+      steps: []
+      code: [01_upstream_pipeline/03_maskGeneration/21_visualize_ClusterMap.sh]
+      scope: Intended selection of one natural-version-sorted DAPI-suffix match at depth at most two under literal round00${ref_round} for a canonical positive logical Slurm array ID, but find omits -type f and this is not a working binding to the inventoried soma renderer.
+      mapping: TASK_ID=SLURM_ARRAY_TASK_ID+OFFSET and index=TASK_ID-1 select from DAPI matches. Only index >= count is rejected; negative indices are not rejected and valid negative Bash array subscripts can select from the end. reference_dir is literal round00${ref_round}, so ref_round=10 means round0010 rather than round010. Position is derived from the DAPI parent and must resolve exactly to the intended registration/ClusterMap identity; its DAPI-indexed candidates are independent of Baysor's transcript-indexed candidates. Hard-codes absent generate_qc_plot.py and fixed seg/clustermap/remain_reads_raw.csv, while active ClusterMap writes clustermap_<timestamp>_<jobid> or clustermap_<label>. It has no errexit, and trailing echo commands can produce zero exit after Python failure. The shared generator has no QC StepSpec.
+      completion:
+        - No scientific completion can be claimed from native exit/status. Before even diagnosing the missing runner, require canonical TASK_ID >= 1, an exact existing textually formed round path, an in-range regular intended DAPI candidate despite find omitting -type f, and exact resolved Position/source identity equality rather than candidate-count or one-per-FOV assumptions. Require a current image from a separately identified qualified implementation and exact ClusterMap run.
+        - Do not substitute soma_process_plot.py implicitly because its CLI and biological rendering semantics differ.
+      invocation: sbatch 21_visualize_ClusterMap.sh PROJECT_ROOT PROJECT_NAME REGISTRATION_FOLDER [REF_ROUND OFFSET RADIUS ALPHA]; REF_ROUND is literal text appended to round00, and SLURM_ARRAY_TASK_ID/OFFSET must be canonical integers yielding TASK_ID >= 1 and an in-range DAPI index
+      resources: Wrapper requests C64M512G, 8 CPUs, 24 hours, array 1-8%8.
+      retry: Repeating this shipped wrapper cannot cure the missing runner/path mismatch and can falsely report success.
+
+    - id: segmentation_soma_process_qc_task
+      native_id: soma_process_plot.py
+      steps: [segmentation_soma_process_qc]
+      code: [01_upstream_pipeline/03_maskGeneration/soma_process_plot.py]
+      scope: One explicitly supplied DAPI/table pair and output directory; this standalone CLI is not called by the visualization wrapper or generator.
+      mapping: Direct named CLI arguments bind inputs, radius, alpha, and output. Caller must bind the exact ClusterMap run and coordinate frame.
+      completion: [Require Python exit zero and current vis_soma_process.png, but describe it only as qualitative soma/unassigned-molecule hypothesis QC., Verify required columns and DAPI/table coordinate compatibility before interpreting the panel.]
+      invocation: python soma_process_plot.py --input_dapi TIFF --input_csv CSV --output_dir DIR [--qc_radius N] [--qc_alpha F]
+      retry: The fixed PNG is overwritten; random colors are unseeded, so rerendering can change appearance without data changes.
+
+    - id: segmentation_outer_stitch_task
+      native_id: stitchpoint_0220_outerpoints.sh
+      steps: [segmentation_outer_point_stitch]
+      code: [01_upstream_pipeline/03_maskGeneration/stitchpoint_0220_outerpoints.sh, 01_upstream_pipeline/03_maskGeneration/new_stitch0220_outerpoints.py]
+      scope: One whole-mosaic direct invocation over FIJI configurations and per-Position segmentation trees; it is not represented by the shared generator.
+      mapping: The shell wrapper passes ten positional values to named Python arguments. input_orderlist is ineffective; the runner hard-codes 11 rows/column and Position%03d paths and silently skips multiple failure classes. It reads both per-tile CSVs with index_col=0. Standard raw reads lose gene_name, then standard centers retain x/y/z rather than required column/row/z_axis and raise KeyError before outputs. Sweep centers have column/row/z_axis but no serialized index, so cell_barcode is consumed and later access raises. Neither native ClusterMap producer can directly satisfy this task, and no source-backed converter is inventoried.
+      completion:
+        - Do not invoke against either unmodified native ClusterMap output. Require a separately qualified conversion that leaves a disposable first index plus all required raw fields, and a disposable first index plus center cell_barcode,column,row,z_axis. Verify these post-index_col schemas before execution; repairing only standard centers would still leave gene_name empty/NaN after stitching.
+        - After schema conversion, require exact equality between intended configuration tiles and processed tiles, no skipped identities, and verified midpoint overlap/label mapping before accepting both global CSVs. Wrapper/Python exit zero and output existence do not establish complete coverage; group -1 maps to 0 and every native nonnegative ClusterMap group maps positive.
+      invocation: sbatch stitchpoint_0220_outerpoints.sh XY INPUT_DIR ORDERLIST SEGMENTATION_DIR OUT_CENTERS OUT_DIR OUT_READS REGISTERED_CONFIG EXPECTED_CONFIG METHOD
+      resources: Wrapper requests C64M256G, 32 CPUs, and no requeue.
+      retry: Direct writes can replace outputs after partial traversal. Layout, source set, coordinates, or segmentation changes require a new run identity.
+
+    - id: segmentation_clustermap_sweep_task
+      native_id: run_cm_sweep_multiPos_final copy.sh
+      steps: [segmentation_clustermap_sweep]
+      code: [01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh, 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/new_clustermaptest_dist_ky_fast_new copy.py]
+      scope: Expanded Position set times parameter-table rows, submitted through generated prep, driver, tile-array, rescue/retry, and stitch jobs; it is separate from the shared pipeline generator.
+      mapping: The inventoried controller hard-codes an external absolute distributed SCRIPT used by every generated prep, tile, retry, and stitch child. The same-named inventoried Python file in the code list is a direct candidate only; all scientific algorithms, parameter effects, manifests, and schemas require resolving and checksum/release-matching the effective SCRIPT. Controller-level scheduling is source-verified; it fixes Z_NUM/input_img_z=45, XY_SIZE/input_xy=2048, and passes input_extra_preprocess=F, optionally submits one first-row prep per Position, then driver jobs; each driver submits tiles, afterany rescue, and afterok stitch and exits without waiting. Candidate prep independently reads inherited CM_ROTATE_ORDER with default 1. Under candidate behavior, rescue considers every loadable pickle, including None, complete, stitch skips missing/None tiles and touches .cm_done after runner zero, default shared prep violates independent-row semantics when prep-affecting settings differ, and existence/mtime skip rules have no digests.
+      completion:
+        - Resolve the controller's hard-coded external SCRIPT and require checksum/release equality with the inventoried distributed runner before applying candidate manifests, artifacts, schemas, None-tile behavior, or scientific completion criteria. Controller/child exit status alone cannot establish that equality.
+        - After code identity is established, top-level/driver exit, submitted.tsv, scheduler submission, model_final.pkl, and .cm_done remain insufficient. Recover every child and require exact manifest n_tiles successful non-None models, every tile stitched, complete current schemas, and source/code/settings digests including requested/effective Z, fixed transcript-center XY, extra-preprocess branch, and DAPI interpolation order.
+        - Preserve which first-row prep policy and optional max_rotated_dapi.tif status were applied to every tag; distinguish real DAPI-backed QC from synthetic-black-canvas fallback and do not compare tags with differing prep-affecting controls unless separately prepared under new run identities.
+      invocation: bash 'run_cm_sweep_multiPos_final copy.sh' PARAM_TSV POSITION_SPEC with documented environment controls including inherited CM_ROTATE_ORDER; it submits Slurm jobs rather than waiting for results.
+      resources: Native constants request prep 60 CPU/480G/8h, tiles 8 CPU/128G/24h at concurrency 20, rescue 4 CPU/16G/4h, retry 60 CPU/480G/24h, and stitch 16 CPU/192G/12h on C64M512G normal QoS.
+      cache: Under the candidate runner, prep and final reuse is existence/loadability/mtime based and is not qualified by source, settings, code, or content hashes. Cache identity must externally include the effective external SCRIPT path/checksum/release, input_img_z and effective img_z, input_xy, extra_preprocess, CM_ROTATE_ORDER, rotation, all first-row/model controls, inputs, and controller code because the candidate manifest omits several of them. A loadable None tile is a false cache hit only after candidate code equality is proven; unmatched external cache semantics are unknown.
+      retry: Persist the effective SCRIPT path/checksum/release. Unknown or changed external runner identity requires a new run identity and forbids reuse or interpretation under the candidate contract. sbatch_retry immediately retries nonzero or non-digit-leading output without squeue/sacct reconciliation; an accepted submission with noisy/ambiguous response can be duplicated. Preserve every command/output/time and child receipt, reconcile uncertain jobs before replay, and never reuse stale shared prep or done markers after changed inputs/settings/code.
+
+evidence:
+  - {path: 01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh, lines: [1, 125]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/run_cellpose.py, lines: [1, 171]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh, lines: [1, 179]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py, lines: [1, 432]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh, lines: [1, 170]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/p21_restore_rna_suffix.py, lines: [1, 132]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh, lines: [1, 183]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/create_Baysor_input.py, lines: [1, 87]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/vis_baysor_qc.py, lines: [1, 152]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/13_cytoSeg_ComSeg.sh, lines: [1, 175]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/run_comseg.py, lines: [1, 323]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/21_visualize_ClusterMap.sh, lines: [1, 132]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/soma_process_plot.py, lines: [1, 206]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/stitchpoint_0220_outerpoints.sh, lines: [1, 83]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/new_stitch0220_outerpoints.py, lines: [1, 572]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/new_clustermaptest_dist_ky_fast_new copy.py, lines: [1, 1008]}
+  - {path: 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh, lines: [1, 718]}
+  - {path: 01_upstream_pipeline/batch_config.upstream.ini, lines: [1, 43]}
+  - {path: 01_upstream_pipeline/batch_config.upstream.ini, lines: [269, 312]}
+  - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [81, 197]}
+  - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [431, 957]}
+unknowns:
+  - message: The supplied INI resolves the generated DAPI Cellpose, ClusterMap, and suffix-restoration wrappers to an absolute deployment tree outside the inventoried native root, and the generator derives each script_dir from that external wrapper parent. External wrapper and Python-runner contents have no recorded checksum/release match, so generated scientific algorithms, parameter effects, schemas, and completion cannot be attributed to the inventoried task code lists until every effective path is resolved and matched.
+    affects: [segmentation_dapi_cellpose_task, segmentation_clustermap_task, segmentation_restore_suffix_task]
+    evidence:
+      - {path: 01_upstream_pipeline/batch_config.upstream.ini, lines: [1, 43]}
+      - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [836, 853]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh, lines: [103, 125]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh, lines: [126, 179]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh, lines: [129, 170]}
+  - message: The inventoried Baysor wrapper hard-codes external absolute PREP_SCRIPT and QC_SCRIPT copies, and the ComSeg wrapper hard-codes an external absolute run_comseg.py. Their same-named inventoried Python files define direct candidate contracts only; wrapper scientific behavior and schemas are unknown until each effective external file is checksum/release-matched. This is independent of the separately unknown Baysor binary.
+    affects: [segmentation_baysor, segmentation_baysor_task, segmentation_comseg, segmentation_comseg_task]
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh, lines: [50, 57]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh, lines: [130, 177]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/13_cytoSeg_ComSeg.sh, lines: [55, 59]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/13_cytoSeg_ComSeg.sh, lines: [135, 173]}
+  - message: The inventoried sweep controller hard-codes an external absolute distributed runner used by every generated prep, tile, retry, and stitch child. The inventoried same-named Python file is only a direct candidate; child algorithms, manifests, caches, schemas, and scientific completion are unknown until the effective SCRIPT is checksum/release-matched.
+    affects: [segmentation_clustermap_sweep, segmentation_clustermap_sweep_task]
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh, lines: [11, 20]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh, lines: [253, 281]}
+  - message: The configured ClusterMap QC runner generate_qc_plot.py is absent from the inventoried tree; its algorithm, CLI, outputs, and completion criteria are unavailable, and soma_process_plot.py is not its implicit replacement.
+    affects: [segmentation_clustermap_visualization_broken_task]
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/21_visualize_ClusterMap.sh, lines: [58, 68]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/21_visualize_ClusterMap.sh, lines: [95, 132]}
+  - message: The hard-coded external Baysor executable and installed library environment are outside the inventory, so version-specific segmentation behavior, complete output schemas, and external result coordinate units cannot be source-verified; QC division by xy_scale is only a native plotting assumption.
+    affects: [segmentation_baysor, segmentation_baysor_task]
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh, lines: [42, 57]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh, lines: [142, 183]}
+  - message: ClusterMap and ComSeg are imported dependencies without pinned versions in these sources; their internal model mathematics and library-defined serialized schemas remain externally determined.
+    affects: [segmentation_clustermap, segmentation_comseg, segmentation_clustermap_sweep]
+    evidence:
+      - {path: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py, lines: [12, 13]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/run_comseg.py, lines: [7, 10]}
+      - {path: 01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/new_clustermaptest_dist_ky_fast_new copy.py, lines: [11, 13]}

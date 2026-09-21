@@ -6,6 +6,8 @@ ist_install=$(dirname "$(dirname "$ist_entry")")
 if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
   printf '%s\n' 'Usage: ist [building | optimizing | processing] ["request" | status | report]' \
     '       ist processing annotate NATIVE_PIPELINE_DIRECTORY [--resume TASK_DIRECTORY] [--keep-trace]' \
+    '           [--max-rounds N] [--max-attempts N] [--max-tools N] [--max-seconds N]' \
+    '       ist processing annotate-suite MANIFEST.json [--resume SUITE_DIRECTORY]' \
     'Run in a workspace. Each role has its own resumable Magenta session.' \
     'The default role is building. Native contracts are inspectable; numerical tools cover qualified examples.'
   exit 0
@@ -44,14 +46,29 @@ for (const value of [site.partition, agent.provider ?? "openai-codex", agent.mod
   agent.context_window ?? ""])
   console.log(value);')
 [[ "${ist_settings[0]:-}" =~ ^[A-Za-z0-9_-]+$ ]] || { printf '%s\n' 'Invalid site partition.' >&2; exit 1; }
+if [[ "$IST_AGENT_ROLE" == processing && "${1:-}" == annotate && $# -ge 2 ]]; then
+  # Resolve CLI/environment/checkpoint limits before allocating Slurm. Inherit
+  # extended task totals on resume so host guards do not revert to old defaults.
+  ist_resolved_budget=$(node "$ist_install/scripts/annotation-budget.mjs" "${@:3}")
+  readarray -t ist_budget_values <<< "$ist_resolved_budget"
+  export IST_ANNOTATION_MAX_ROUNDS="${ist_budget_values[0]}"
+  export IST_ANNOTATION_MAX_ATTEMPTS="${ist_budget_values[1]}"
+  export IST_ANNOTATION_MAX_TOOLS="${ist_budget_values[2]}"
+  export IST_ANNOTATION_MAX_SECONDS="${ist_budget_values[3]}"
+fi
 if [[ -z "${SLURM_JOB_ID:-}" ]]; then
   ist_walltime=00:50:00
-  if [[ "$IST_AGENT_ROLE" == processing && "${1:-}" == annotate ]]; then ist_walltime=01:20:00; fi
+  if [[ "$IST_AGENT_ROLE" == processing && "${1:-}" == annotate && $# -ge 2 ]]; then ist_walltime="${ist_budget_values[5]}"; fi
+  if [[ "$IST_AGENT_ROLE" == processing && "${1:-}" == annotate-suite ]]; then ist_walltime="${IST_ANNOTATION_SUITE_TIME:-04:00:00}"; fi
   ist_allocation=(srun -p "${ist_settings[0]}" -c 2 --mem=6G -t "$ist_walltime" -J ist)
   if [[ $# == 0 && -t 0 && -t 1 ]]; then ist_allocation+=(--pty); fi
   exec "${ist_allocation[@]}" "$ist_entry" "$@"
 fi
 if [[ "${1:-}" == status ]]; then exec python3 -m ist_runtime inspect; fi
+if [[ "$IST_AGENT_ROLE" == processing && "${1:-}" == annotate-suite ]]; then
+  shift
+  exec python3 "$ist_install/scripts/test-annotation-v3.py" "$@"
+fi
 mkdir -p .ist
 exec 9>.ist/session.lock
 flock -n 9 || { printf '%s\n' 'Another ist session is active in this workspace.' >&2; exit 1; }
@@ -86,6 +103,10 @@ elif [[ "$IST_AGENT_ROLE" == processing && "$1" == annotate && $# -ge 2 ]]; then
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --keep-trace) export IST_ANNOTATION_KEEP_TRACE=1; shift ;;
+      --max-rounds|--max-attempts|--max-tools|--max-seconds)
+        [[ $# -ge 2 && "$2" =~ ^[1-9][0-9]*$ ]] || { printf '%s\n' "$1 needs a positive integer." >&2; exit 1; }
+        ist_budget="${1#--max-}"; ist_budget="${ist_budget^^}"
+        export "IST_ANNOTATION_MAX_$ist_budget=$2"; shift 2 ;;
       --resume)
         [[ $# -ge 2 ]] || { printf '%s\n' '--resume needs a task directory.' >&2; exit 1; }
         export IST_ANNOTATION_RESUME="$(realpath -e -- "$2")"; shift 2 ;;

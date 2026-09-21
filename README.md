@@ -3,6 +3,9 @@
 Three specialist agents on Magenta for developing and operating imaging-based
 spatial transcriptomics pipelines, initially for STARmap, STATES and MERFISH.
 
+Current work: [handoff to Claude, 2026-09-21](docs/HANDOFF.md). The published v3
+annotation needs semantic fixes; the proposed schema redesign is not approved.
+
 | Agent | Responsibility |
 |---|---|
 | **Building** | Reuse native methods, write missing integration and establish a validated baseline |
@@ -17,10 +20,12 @@ code and inspect native tasks/resources; scientific tuning belongs in optimizing
 A pipeline deliverable keeps its native repository layout and entry points, with
 `pipeline.yaml` describing science/provenance and `execution.yaml` describing native
 configuration, entry points and scheduling. No mandatory `run.py` or MCP server.
-Closed schemas link step-local parameters and workflows to execution tasks;
-source inventory reads Python/notebooks, with extra checks for Auto_starFinder.
-Checked round handoffs support interruption/resume; successful tasks retain the
-two contracts with native code unless `--keep-trace` is requested.
+V3 contracts can index `contracts/*.yaml` modules. Separate module authors/reviewers
+describe science and native bindings; the overview connects their workflows.
+Inventory reads Python/notebooks and other source as text, without a required
+configuration format or scheduler. Task budgets, targeted repair and guarded bundle
+publication support interruption/resume. Successful tasks retain native code and
+the contract bundle; `--keep-trace` also retains their intermediate records.
 
 After [setup](docs/OPERATIONS.md), enter a workspace:
 
@@ -29,6 +34,7 @@ ist building "Inspect these images and build a pipeline"
 ist optimizing "Review this pipeline and diagnose its registration errors"
 ist processing                  # open/resume this role's session
 ist processing annotate ./Auto_starFinder  # source -> checked contract, no scientific execution
+ist processing annotate-suite pipelines.json  # sequential tests, retained traces and summary
 ist status
 ist report
 ```

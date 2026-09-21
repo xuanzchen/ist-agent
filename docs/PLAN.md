@@ -53,10 +53,11 @@ and lifecycle. Preserve original configuration, notebooks and controllers.
 See the [contract format](../packages/iST/skills/ist-analysis/iST/pipeline-contract.md).
 Human origin, publication and optimizer changes are independent facts.
 
-The [v3 annotation plan](PROCESSING.md#next-general-source-annotation-v3) keeps these
+The [v3 annotator](PROCESSING.md#general-source-annotation-v3) keeps these
 entry files and allows referenced `contracts/*.yaml` modules for larger pipelines.
 Module names follow the inspected pipeline; no fixed algorithm categories, config
-format, task registry or scheduler is required. This is planned, not implemented.
+format, task registry or scheduler is required. Sequential module sessions,
+independent reviews, selective contract reads and resumable publication are implemented.
 
 Building completes new or existing pipelines and establishes a baseline. Optimizing
 compares changes against that baseline. Processing configures complete flows for
@@ -64,14 +65,18 @@ samples and follows their declared calibration policy; it may add a thin launche
 Reusable adapters and new orchestration belong in building. Measurement changes
 create an optimizing copy with fixed criteria and separate validation data.
 Pipelines are shared user artifacts. Unfinished annotation state stays hidden in
-the workspace; successful tasks keep both YAMLs and prune intermediate traces.
+the workspace; successful tasks keep the indexed bundle and prune intermediate traces.
 
 ## Next implementation
 
-First implement general source annotation: separate repository-specific assumptions,
-support compact contracts and selective reads, then isolated module sessions with
-code-controlled checks and targeted repair. Evaluate different repository styles;
-Auto_starFinder is one case, not the definition of the annotator.
+Resolve the cost, semantic acceptance and schema-design concerns documented in the
+[2026-09-21 handoff](HANDOFF.md) before another large annotation experiment.
+The user rejected the latest proposed output/schema simplification as unclear and
+insufficiently generic; no replacement schema has been implemented or approved.
+Use the published artifacts and source-backed audits to establish a clearer generic
+design, then validate it on bounded cases across repository styles. Static checks
+do not certify scientific semantics. Auto_starFinder is one test case, not the
+definition of the annotator.
 
 Then continue native preparation, execution/recovery, QC and verified delivery as
 described in [the processing design memory](PROCESSING.md). Existing pipelines need

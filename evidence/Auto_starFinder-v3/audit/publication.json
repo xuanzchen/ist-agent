@@ -1,0 +1,768 @@
+{
+  "checked_at": "2026-09-21T04:29:16.855777+00:00",
+  "job_id": "3783738",
+  "publication_verified": true,
+  "source_revision": "514ce35ed1f4e461deee40989e8266a27893d5e7",
+  "native_files_unchanged": 206,
+  "policy_sha256": "db3ba7ca32b9f93bc1954d8b4f0dde62a9daa3ebf97141a91967e97e576a880b",
+  "contract_sha256": "4ef611a3c83448758a3cf1772bb2395c4ae39dde0cfdfddabc0034e50305a5b7",
+  "documents": {
+    "contracts/cell-integration.yaml": "a0d8d847c5b84d0a74ac15a74c9e1e5da28a9c507f78e299e378c01f06b1f633",
+    "contracts/fov-integration.yaml": "5ef96a0fb516850bbff356855650a76142a5d72f617531ea248a5ade14e81565",
+    "contracts/segmentation.yaml": "56c692e14016caf848585bc0f9fd62f45095c4ad0aaf26cf0c545b67d54f2e2b",
+    "contracts/spot-decoding.yaml": "f118408777b8328163063fe1abfe14dafd55c85d1250631be7601a9cf7ea2c38",
+    "contracts/starfinder-core.yaml": "5e9e226623613d75340dc983572bca433464ee4b5c17131ea3d6ebfbdbc5a79c",
+    "contracts/utilities.yaml": "c5ce2cfc11d9d580f46a0570a11cb0c2bb8bb4c3c1e4a22eaf1afafabd662272",
+    "execution.yaml": "aae6e114b07cb9832a4286f2ba7d74429836358709ab3df53aefd6a49f3af883",
+    "pipeline.yaml": "2cc561d93ca319615c84b615c1aac193c6f2a74ff4f41fa620975765c5881b76"
+  },
+  "modules": [
+    "cell-integration",
+    "fov-integration",
+    "segmentation",
+    "spot-decoding",
+    "starfinder-core",
+    "utilities"
+  ],
+  "scientific_steps": 47,
+  "workflows": 4,
+  "native_tasks_described": 53,
+  "rounds": 92,
+  "usage": {
+    "tools": 3346,
+    "seconds": 29322.406000000425
+  },
+  "reviews": {
+    "cell-integration": {
+      "path": "rounds/083/review.json",
+      "counts": {
+        "warning": 6
+      },
+      "findings": [
+        {
+          "target": "cell-integration",
+          "code": "coordinate-aware-noise-predicates-remain-inexact",
+          "severity": "warning",
+          "field": "/steps/cell_integrate_tiles/algorithms,/steps/cell_integrate_tiles/inputs/per_position_restored_segmentation,/steps/cell_integrate_tiles/outputs/integrated_reads",
+          "message": "State the exact asymmetric is_noise predicates or constrain is_noise to {-1,0}. Assigned reads require is_noise exactly 0, raw_cell_barcode != -1, and membership in retained centers. Process reads require raw_cell_barcode == -1 and only is_noise != -1 before spatial ownership filtering. The current generic non-noise wording makes the branches appear equivalent and leaves behavior for other is_noise values unspecified.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py",
+              "lines": [
+                436,
+                459
+              ]
+            }
+          ]
+        },
+        {
+          "target": "cell-integration",
+          "code": "simple-merge-null-to-zero-transformation-remains-omitted",
+          "severity": "warning",
+          "field": "/steps/cell_merge_tiles_without_coordinates/algorithms,/steps/cell_merge_tiles_without_coordinates/inputs/simple_per_position_tables,/steps/cell_merge_tiles_without_coordinates/outputs/simple_merged_tables",
+          "message": "Document the native fillna(0) before integer conversion. Missing column, row, cell_barcode, and raw_cell_barcode values, plus z when present, are silently replaced by literal zero before casting. This can manufacture origin coordinates and additional apparently valid barcode-zero values, so qualification must require nonmissing source fields or explicitly preserve and warn about this lossy transformation.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v2_simple.py",
+              "lines": [
+                123,
+                137
+              ]
+            }
+          ]
+        },
+        {
+          "target": "cell-integration",
+          "code": "generated-integration-upstream-afterok-chain-remains-omitted",
+          "severity": "warning",
+          "field": "/execution/bindings/cell_generated_dependencies,/execution/tasks/cell_integration_tile_stitch_task",
+          "message": "Complete the shared-generator dependency binding for integration itself. STEP_ORDER places integration after every earlier pipeline entry, and render_submission_script threads the returned dependency through each enabled step in a JOB section. Thus integration receives afterok on the immediately preceding enabled stage, transitively following all earlier enabled stages, whenever one exists; it has no generated parent only when no earlier stage is enabled. This scheduler edge still does not bind the coordinate or segmentation artifact identity. The contract currently records count-after-integration but omits integration's own generated parent lifecycle.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                81,
+                88
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                925,
+                959
+              ]
+            }
+          ]
+        },
+        {
+          "target": "cell-integration",
+          "code": "integration-figure-colour-semantics-are-overgeneralized",
+          "severity": "warning",
+          "field": "/steps/cell_integrate_tiles/algorithms,/steps/cell_integrate_tiles/parameters/figure_color_seed,/steps/cell_integrate_tiles/outputs/integration_figures",
+          "message": "Correct the claim that the seeded categorical colour map is used by all panels. It is applied only to molecule scatters in the two reads_centers panels, with categories formed from raw_cell_barcode rather than globally remapped cell_barcode; repeated local labels across tiles therefore share colours and process label -1 is another category. Cell centers are always red, while tile-order overlays use viridis keyed by tile identity. Preserve the qualitative-only warning with these actual layer semantics.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py",
+              "lines": [
+                497,
+                555
+              ]
+            }
+          ]
+        },
+        {
+          "target": "cell-integration",
+          "code": "mask-nucleus-pairing-is-not-bijective-for-overlapping-cells",
+          "severity": "warning",
+          "field": "/steps/cell_masks_to_spatialdata/algorithms,/steps/cell_masks_to_spatialdata/parameters/containment_policy,/steps/cell_masks_to_spatialdata/inputs,/steps/cell_masks_to_spatialdata/checks",
+          "message": "Record that native containment matching neither consumes nor uniquely assigns nuclei. For every retained cell it rescans the same filtered nucleus collection from the beginning and appends the first contained geometry. With overlapping GeoJSON cells, one nucleus can therefore be duplicated under multiple reindexed instances, while additional nuclei in one cell are discarded; rasterization can separately resolve overlapping polygons by burn order. Qualification must require nonoverlapping cells and a bijective one-cell/one-nucleus match, or explicitly validate and report duplicate nucleus reuse and overlap ownership.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py",
+              "lines": [
+                115,
+                171
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/04_CellReadsIntegration/mask2zarr.py",
+              "lines": [
+                173,
+                176
+              ]
+            }
+          ]
+        },
+        {
+          "target": "cell-integration",
+          "code": "unpinned-anndata-serialization-unknown-does-not-cover-count-task",
+          "severity": "warning",
+          "field": "/steps/cell_reads_to_anndata/unknowns,/unknowns",
+          "message": "Extend the dependency and serialization unknown to cell_reads_to_anndata and cell_integration_csv_count_matrix_task. The count runner imports external pandas and AnnData at runtime, stores a pandas DataFrame in uns[points], and delegates H5AD serialization to adata.write_h5ad, but no assigned source pins those versions or the resulting version-specific encoding. The module currently mentions AnnData only in the SpatialData unknown and limits its affected operations to the mask flow, leaving the standalone H5AD serializer boundary undocumented.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/04_CellReadsIntegration/csv2CountMatrix.py",
+              "lines": [
+                7,
+                44
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fov-integration": {
+      "path": "rounds/065/review.json",
+      "counts": {
+        "warning": 6
+      },
+      "findings": [
+        {
+          "target": "fov-integration",
+          "code": "nuclei-log-name-and-array-domain-constraints-missing",
+          "severity": "warning",
+          "field": "/execution/tasks/fov_nuclei_registration_task,/execution/bindings,/unknowns",
+          "message": "Add two execution constraints. First, the wrapper checks log_protein_registration_<aligned_round_outdir>.txt using the raw value, whereas core replaces every character outside [A-Za-z0-9_.-] with an underscore before opening the log; unless aligned_round_outdir is already a safe token, MATLAB can write a log that the wrapper cannot find. Second, nuclei_reg_array_tasks must equal 1 for this wrapper: the generator submits fov_count*array_tasks indices, but each index maps directly to exactly one Position and is range-checked against the Position count. Values above one create out-of-range jobs rather than multiple valid tasks per FOV. Constrain these settings or model the resulting failures instead of describing arbitrary positive array_tasks as coverage.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/11_nuclei_registration.sh",
+              "lines": [
+                112,
+                157
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/core_programs/core_matlab_new.m",
+              "lines": [
+                1017,
+                1031
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                865,
+                907
+              ]
+            }
+          ]
+        },
+        {
+          "target": "fov-integration",
+          "code": "integer-dtype-conversion-is-not-full-range-scaling",
+          "severity": "warning",
+          "field": "/steps/fov_prepare_channel_layout,/steps/fov_apply_position_registration_shifts,/steps/fov_ashlar_stitch/algorithms",
+          "message": "The contract repeatedly describes uint8/uint16 conversion as linear scaling of the full source integer-class range. Native conversion actually divides every integer value by np.iinfo(source_dtype).max, multiplies by the destination maximum, clips, and casts. That is a 0..max mapping for unsigned inputs, but signed negative values all clip to zero rather than mapping dtype min..max across the destination range. Apply the correction consistently to layout preparation, moving-channel materialization, and direct Ashlar mosaicking; preserve mode has different copy-versus-read/write behavior in those surfaces.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/p21_prepare_noRef_layout.py",
+              "lines": [
+                79,
+                119
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py",
+              "lines": [
+                144,
+                177
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py",
+              "lines": [
+                79,
+                103
+              ]
+            }
+          ]
+        },
+        {
+          "target": "fov-integration",
+          "code": "generated-ashlar-moving-configuration-has-no-producer",
+          "severity": "warning",
+          "field": "/execution/tasks/fov_prepare_moving_task,/execution/tasks/fov_ashlar_mosaic_task,/unknowns",
+          "message": "The generated execution surface has only one prepare_moveimages StepSpec and therefore produces only the single configured shifted TileConfiguration per JOB section. In the supplied INI that task consumes the Fiji reference configuration and writes TileConfiguration.IF.moving.Fiji.txt, while the Ashlar direct mosaic is configured to consume TileConfiguration.IF.moving.Ashlar.txt. Enabling the Ashlar jobs does not cause a second backend-specific shift-preparation call, and afterok ordering does not create or validate the missing file. Record that the shipped generated Ashlar chain lacks a producer for its moving configuration (or require an independently supplied qualified file); do not imply that the one prepare-moving task connects both backend branches.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/batch_config.upstream.ini",
+              "lines": [
+                374,
+                430
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                76,
+                84
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                245,
+                327
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh",
+              "lines": [
+                101,
+                143
+              ]
+            }
+          ]
+        },
+        {
+          "target": "fov-integration",
+          "code": "snake-scan-parity-defect-is-described-but-not-constrained",
+          "severity": "warning",
+          "field": "/steps/fov_layout_and_symlink_utilities/algorithms,/steps/fov_layout_and_symlink_utilities/checks,/unknowns",
+          "message": "The contract notes that snake reversal uses the absolute zero-based physical row/column index, but it still presents primary_direction as the requested first scan direction and requires completion to match the requested scan policy without stating the consequence. When secondary traversal is reversed (U for row-major or L for column-major), the first traversed row/column can have odd physical parity; the native code then reverses that first pass relative to primary_direction. Add the grid-parity limitation/constraint and do not claim all direction combinations implement their stated first direction.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/generate_tile_position.py",
+              "lines": [
+                20,
+                82
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/generate_tile_position.py",
+              "lines": [
+                98,
+                148
+              ]
+            }
+          ]
+        },
+        {
+          "target": "fov-integration",
+          "code": "mosaic-input-identity-is-not-content-exact",
+          "severity": "warning",
+          "field": "/steps/fov_estimate_mosaic_translation,/steps/fov_compare_mosaic_translations,/steps/fov_apply_mosaic_translation,/execution/tasks",
+          "message": "Replace claims of exact/current input identity with the actual weak metadata identity, or add a content digest outside this annotation. Registration, comparison, and replay compare only canonical path, YX dimensions, dtype, byte size, and mtime truncated to whole seconds. They do not hash pixels. A same-path, same-size replacement within the same second can therefore pass every identity check and be applied under an older transform. Keep the enumerated fields, but state this provenance limitation in completion/retry semantics and do not treat the tuple as content identity.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py",
+              "lines": [
+                541,
+                608
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/p28_compare_mosaic_registration.py",
+              "lines": [
+                15,
+                113
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py",
+              "lines": [
+                20,
+                126
+              ]
+            }
+          ]
+        },
+        {
+          "target": "fov-integration",
+          "code": "registration-backends-have-different-tiff-series-acceptance",
+          "severity": "warning",
+          "field": "/steps/fov_estimate_mosaic_translation/inputs",
+          "message": "The shared input contract says both estimators require a single-series two-dimensional TIFF, but the Python reader unconditionally selects tif.series[0] and validates only that selected series is 2-D; additional series are silently ignored. MATLAB instead requires imfinfo to return exactly one plane/page. Split the backend constraints: Python consumes the first 2-D series without rejecting extras, whereas MATLAB rejects a multipage TIFF. A common single-plane input is a portability requirement, not a validation both implementations enforce.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py",
+              "lines": [
+                47,
+                66
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m",
+              "lines": [
+                245,
+                255
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "segmentation": {
+      "path": "rounds/075/review.json",
+      "counts": {
+        "warning": 6
+      },
+      "findings": [
+        {
+          "target": "segmentation",
+          "code": "outer-stitch-unused-input-dir-and-relative-runner-identity-are-unmodeled",
+          "severity": "warning",
+          "field": "/steps/segmentation_outer_point_stitch/parameters,/execution/locations/segmentation_outer_runner,/execution/tasks/segmentation_outer_stitch_task,/unknowns",
+          "message": "Add required input_dir as an ineffective operational operand: the Python CLI requires it and assigns it to data_dir, but never reads that variable, just as input_orderlist is assigned and unused. Separately, do not unconditionally attribute shell-wrapper execution to the inventoried stitcher. The wrapper invokes the bare relative name new_stitch0220_outerpoints.py, not a path resolved beside the wrapper, so behavior depends on the submission working directory and can select a different same-named file. Require a resolved runner path and checksum/release match before applying the inventoried algorithm and schemas to wrapper execution; otherwise preserve an execution-code unknown.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/new_stitch0220_outerpoints.py",
+              "lines": [
+                160,
+                190
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/stitchpoint_0220_outerpoints.sh",
+              "lines": [
+                51,
+                83
+              ]
+            }
+          ]
+        },
+        {
+          "target": "segmentation",
+          "code": "cellpose-device-and-standard-clustermap-no-op-controls-remain-omitted",
+          "severity": "warning",
+          "field": "/steps/segmentation_dapi_cellpose/algorithms,/steps/segmentation_dapi_cellpose/parameters,/steps/segmentation_clustermap/parameters,/execution/bindings",
+          "message": "Record the remaining source-visible controls and effective behavior. The Cellpose runner chooses GPU only when no_gpu is false and torch.cuda.is_available() is true. Its --no-gpu flag defaults false, but the shell wrapper never exposes or passes it, so wrapper execution can silently use CPU when CUDA is unavailable; bind the fixed wrapper value and require recording the effective device. Standard ClusterMap parses --sqrt_pieces with default 2 but never reads it after parsing, and its wrapper never passes it; declare this ineffective runner-only control alongside expected_workers. Also distinguish the runner's parsed ref_round, which is assigned only to an unused local variable, from the wrapper's REF_ROUND that actually selects the input directory.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/run_cellpose.py",
+              "lines": [
+                77,
+                109
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/run_cellpose.py",
+              "lines": [
+                158,
+                171
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh",
+              "lines": [
+                103,
+                125
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py",
+              "lines": [
+                106,
+                145
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh",
+              "lines": [
+                150,
+                179
+              ]
+            }
+          ]
+        },
+        {
+          "target": "segmentation",
+          "code": "generated-operational-controls-are-attributed-to-the-wrong-source-location",
+          "severity": "warning",
+          "field": "/execution/bindings/segmentation_generated_dapi_operational,/execution/bindings/segmentation_generated_clustermap_operational,/execution/bindings/segmentation_generated_restore_operational",
+          "message": "Correct the three generated operational bindings. segmentation_generator_steps supports the wrapper argument maps, but it does not contain the claimed partition, CPU, array-task, parallel-task, or chunk-task values and does not consume them. Those effective defaults are in segmentation_generator_config, while _base_command and render_array_submissions in segmentation_generator_submission retrieve them, calculate total/chunked arrays and offsets, and insert scheduler arguments. Split the bindings among STEP_SPECS, the INI defaults, and submission rendering so the evidence actually supports each declared control; this correction is independent of the already documented external deployed-code identity condition.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                162,
+                197
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/batch_config.upstream.ini",
+              "lines": [
+                269,
+                312
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                836,
+                895
+              ]
+            }
+          ]
+        },
+        {
+          "target": "segmentation",
+          "code": "generated-position-selection-omits-round-canonicalization-and-symlink-containment",
+          "severity": "warning",
+          "field": "/execution/tasks/segmentation_dapi_cellpose_task,/execution/tasks/segmentation_clustermap_task,/execution/tasks/segmentation_restore_suffix_task",
+          "message": "Complete the active candidate-wrapper identity requirements after deployed-code equality is established. Cellpose and standard ClusterMap coerce REF_ROUND with base-10 shell arithmetic before round%03d formatting, use find -L, and derive output Position solely from the selected file's parent basename. Thus noncanonical numeric round text can resolve to the same directory, symlink-followed files can resolve outside the intended sample tree, multiple matches can map to one Position basename, and distinct resolved parents with the same basename can collide in one registration output. Restore likewise uses find -L over direct Position* directories. Require canonical decimal round text, resolved-source containment or explicit external-source provenance, unique canonical Position basenames, exactly one qualified candidate per intended Position, and equality of resolved cross-stage identities; fov_count, candidate counts, or basename equality alone do not establish those properties.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh",
+              "lines": [
+                78,
+                105
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh",
+              "lines": [
+                95,
+                133
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh",
+              "lines": [
+                90,
+                129
+              ]
+            }
+          ]
+        },
+        {
+          "target": "segmentation",
+          "code": "distributed-runner-required-and-ineffective-cli-operands-remain-omitted",
+          "severity": "warning",
+          "field": "/steps/segmentation_clustermap_sweep/parameters,/execution/tasks/segmentation_clustermap_sweep_task,/execution/bindings",
+          "message": "Document the inventoried distributed runner's compatibility and metadata operands, subject to the existing external-SCRIPT identity condition. input_position and input_dapi_round are required, and input_dir and input_gene_csv are accepted and repeatedly supplied by generated prep/tile/stitch scripts, but none is read after parsing. stitch_load_full_dapi defaults to F and is also never read. input_dapi_num affects selection only when IDapi_path names a directory; the controller supplies a selected file, making its IDN=4 ineffective in this flow. Distinguish these runner-level no-ops from controller POS/BASE/round path selection. In particular, the generated scripts require GENE_CSV to be nonempty but the runner does not open that operand, so its existence is not validated by the declared child invocation.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/new_clustermaptest_dist_ky_fast_new copy.py",
+              "lines": [
+                360,
+                443
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh",
+              "lines": [
+                253,
+                281
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh",
+              "lines": [
+                310,
+                366
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/260409_newClusterMap/run_cm_sweep_multiPos_final copy.sh",
+              "lines": [
+                483,
+                510
+              ]
+            }
+          ]
+        },
+        {
+          "target": "segmentation",
+          "code": "baysor-wrapper-shared-executable-permission-mutation-remains-undocumented",
+          "severity": "warning",
+          "field": "/execution/tasks/segmentation_baysor_task",
+          "message": "Add the wrapper's external mutation and authorization requirement. When the hard-coded Baysor executable lacks its execute bit, the wrapper attempts chmod +x on that shared absolute installation path before invocation. This changes shared tool state, requires separate write authorization, and is not run-local preparation. Because the wrapper does not enable errexit, a failed chmod does not itself stop the script, while subsequent stale segmentation.csv behavior can still mask child failure. Processing must instead require an already executable, independently authorized, identity-recorded Baysor binary and must not use this wrapper to mutate shared permissions.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh",
+              "lines": [
+                50,
+                57
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/12_cytoSeg_Baysor.sh",
+              "lines": [
+                142,
+                177
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "spot-decoding": {
+      "path": "rounds/058/review.json",
+      "counts": {
+        "warning": 3
+      },
+      "findings": [
+        {
+          "target": "spot-decoding",
+          "code": "fixed-effective-dependency-settings-remain-unbound",
+          "severity": "warning",
+          "field": "/execution/bindings,/execution/tasks/spot_global_registration_task/mapping,/execution/tasks/spot_global_spot_finding_task/mapping,/execution/tasks/spot_global_reads_decoding_task/mapping",
+          "message": "Bind the effective dependency settings that the wrappers cannot override. Global registration never supplies loadFormat and therefore uses the core tif default, independently of input_format. Global spot finding does not supply fsize or fsigma, so log3d uses [5 5 3] and 1. Global decoding does not supply ReadsExtraction q_score_thers, making 0.5 the effective quality cutoff, and its LoadCodebook calls do not supply doReverse, making codebook reversal true. Add explicit fixed/default bindings and effective-setting provenance; the exposed wrapper arguments do not fully identify these operational, scientific, and calibration settings.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/01_spotDecoding/01_global_registration.sh",
+              "lines": [
+                147,
+                151
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/core_programs/core_matlab_new.m",
+              "lines": [
+                53,
+                100
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/01_spotDecoding/bak01_global_spot_finding.sh",
+              "lines": [
+                118,
+                126
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/core_programs/starFinder/new_STARMapDataset_zf.m",
+              "lines": [
+                774,
+                811
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh",
+              "lines": [
+                174,
+                184
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/core_programs/starFinder/new_STARMapDataset_zf.m",
+              "lines": [
+                859,
+                951
+              ]
+            }
+          ]
+        },
+        {
+          "target": "spot-decoding",
+          "code": "stitch-ref-round-remains-a-syntactic-placeholder",
+          "severity": "warning",
+          "field": "/execution/tasks/spot_local_image_stitch_task/mapping,/execution/tasks/spot_local_image_stitch_task/invocation",
+          "message": "Correct the stitch task's ref_round requirement. The wrapper passes REF_ROUND only to satisfy core_matlab_new's required positional signature; the local_image_stitch branch never reads p.Results.ref_round and instead uses the coordinate table, dimensions, norm_out_format, and supplied local subtile files. Requiring ref_round in 1..n_rounds overstates native validation and implies a scientific dependency absent from stitching. Record it as a syntactically required finite scalar placeholder with no stitch effect, distinct from the intended but ineffective local-registration ref_round.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/01_spotDecoding/03_local_image_stitch.sh",
+              "lines": [
+                35,
+                52
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/01_spotDecoding/03_local_image_stitch.sh",
+              "lines": [
+                106,
+                117
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/core_programs/core_matlab_new.m",
+              "lines": [
+                584,
+                690
+              ]
+            }
+          ]
+        },
+        {
+          "target": "spot-decoding",
+          "code": "empty-gene-rows-remain-in-suffix-denominator",
+          "severity": "warning",
+          "field": "/steps/spot_decode_aggregate_gene_counts/algorithms,/steps/spot_decode_aggregate_gene_counts/outputs/position_summary,/steps/spot_decode_aggregate_gene_counts/outputs/suffix_summary",
+          "message": "State the extractor's distinct denominators. Missing and whitespace-only labels return normalized=None with suffix EMPTY, but suffix_counter is incremented before normalized=None is skipped. These rows remain in rows_total and suffix_summary under EMPTY while they do not increment rows_used and are absent from gene_counts and normalization_report. The current statement that they are omitted before normalization and the generic suffix-summary description do not disclose this inclusion. Explicitly describe EMPTY counts and the relationship among rows_total, rows_used, gene counts, and suffix counts.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/01_spotDecoding/p05_extract_gene_counts.py",
+              "lines": [
+                59,
+                72
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/01_spotDecoding/p05_extract_gene_counts.py",
+              "lines": [
+                123,
+                143
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/01_spotDecoding/p05_extract_gene_counts.py",
+              "lines": [
+                145,
+                157
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "starfinder-core": {
+      "path": "rounds/055/review.json",
+      "counts": {},
+      "findings": []
+    },
+    "utilities": {
+      "path": "rounds/011/review.json",
+      "counts": {},
+      "findings": []
+    },
+    "overview": {
+      "path": "rounds/092/review.json",
+      "counts": {
+        "warning": 2
+      },
+      "findings": [
+        {
+          "target": "overview",
+          "code": "environment-provenance-remains-generic",
+          "severity": "warning",
+          "field": "/environment,/execution/entrypoints/0/environment",
+          "message": "The root environment still records only broad tool families even though native wrappers select source-visible environments such as matlab/2023a and the data_analysis_env, ashlar, cellpose, ClusterMap, and ComSeg conda environments, while their resolved package versions and some external runner identities remain unpinned. Record the exact module/environment names where supplied, retain configured installation-path provenance without claiming portability, and explicitly distinguish those names from versions or checksums that remain unknown.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh",
+              "lines": [
+                181,
+                184
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh",
+              "lines": [
+                171,
+                178
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/02_FovIntegration/22_ashlar_stitch_initial.sh",
+              "lines": [
+                181,
+                187
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh",
+              "lines": [
+                114,
+                120
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh",
+              "lines": [
+                150,
+                156
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/03_maskGeneration/13_cytoSeg_ComSeg.sh",
+              "lines": [
+                38,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "target": "overview",
+          "code": "shared-ini-source-locations-omit-late-stages-and-job-sections",
+          "severity": "warning",
+          "field": "/execution/locations/ini_stage_parameters_resources,/execution/bindings",
+          "message": "The shared stage-parameter location stops at INI line 420 even though the claimed all-stage binding continues through Ashlar mosaic, Python/MATLAB registration, comparison, and transform replay controls on lines 422-507. No shared location covers the JOB sections on lines 509-555, whose project_name, regDir_suffix, job_suffix, and overrides are consumed by configuration loading and submission rendering. Extend or split the locations and bind these section-level controls so the complete generator configuration has source anchors rather than a description that merely says later lines follow the convention.",
+          "evidence": [
+            {
+              "path": "01_upstream_pipeline/batch_config.upstream.ini",
+              "lines": [
+                422,
+                507
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/batch_config.upstream.ini",
+              "lines": [
+                509,
+                555
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                314,
+                428
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                459,
+                499
+              ]
+            },
+            {
+              "path": "01_upstream_pipeline/generator_upstream_pipeline.py",
+              "lines": [
+                900,
+                935
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "blocking_errors": 0,
+  "warnings": 23,
+  "validation": "unvalidated",
+  "runtime_status": "not_run",
+  "execution_supported": false
+}

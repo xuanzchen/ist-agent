@@ -1,0 +1,848 @@
+version: 1
+id: utilities
+steps:
+  - id: utilities_flat_copy
+    algorithms:
+      - Run find with -maxdepth 1 but no -mindepth, selecting matching directories at depth zero (base_dir itself when its basename matches directory_pattern) as well as matching first-level children. For every selected target, create destination_subdirectory (or use the target itself when it is '.') and copy every repeated item from the same flat source_dir.
+      - Parse each item as source_name or source_name:destination_name. destination_subdirectory, source_name, and destination_name are used as raw path fragments without slash/'..' rejection, canonicalization, or containment checks, so source lookup can escape source_dir and mkdir/cp destinations can escape a selected target. copy_mode=file requires a regular file, dir requires a directory and uses recursive cp, and auto chooses from the source type. Missing sources and malformed empty names are warned and skipped; ordinary file destinations are replaced by cp, while recursive directory copies retain native cp -r destination semantics.
+    code:
+      - 01_upstream_pipeline/00_utils/001_prepare_files.sh
+    parameters:
+      base_dir:
+        description: Existing directory whose matching depth-zero directory and matching first-level child directories receive copies.
+        type: path
+        role: operational
+      source_dir:
+        description: Existing flat source directory; target basenames do not alter source lookup.
+        type: path
+        role: operational
+      directory_pattern:
+        description: Shell find name pattern for the depth-zero base directory and first-level target directories.
+        type: string
+        default: submit*
+        role: operational
+      destination_subdirectory:
+        description: Raw path fragment appended to each target; '.' selects the target itself, but slash and '..' components are accepted and may escape the target.
+        type: path fragment
+        default: scripts
+        constraints: [Nonempty; no native containment validation.]
+        role: operational
+      items:
+        description: One or more repeated source_name or source_name:destination_name specifications whose parsed names are raw path fragments.
+        type: repeated string
+        constraints: [At least one item is required., Source and destination names must both be nonempty after parsing., Slashes and '..' are accepted and can escape source_dir or the constructed destination directory.]
+        role: operational
+      copy_mode:
+        description: Required source type selection.
+        type: enum
+        default: auto
+        constraints: [One of file, dir, or auto.]
+        role: operational
+    inputs:
+      source_items:
+        format: files and/or directories
+        description: Items resolved by lexical concatenation source_dir/source_name. Because source_name is not canonicalized or constrained, the resolved input can be outside source_dir.
+        path: ${source_dir}/${unvalidated_source_name}
+      target_directories:
+        format: filesystem directories
+        description: Matching directories at depth zero or one; base_dir itself is selected when its basename matches directory_pattern.
+        path: ${base_dir} or ${base_dir}/${directory_pattern}
+    outputs:
+      copied_items:
+        format: files and/or directory trees
+        description: Copies sent to the lexical target/destination_subdirectory/destination_name path, optionally renamed. Unvalidated slash or '..' components can place output outside the selected target. Existing same-name files can be overwritten; absent or malformed items can yield partial output while the script still succeeds.
+        path: ${target}/${unvalidated_destination_subdirectory}/${unvalidated_destination_name}
+    checks:
+      - description: Empty required settings, no items, unsupported copy_mode, or nonexistent base/source directories terminate with status 1.
+        effect: block
+      - description: A missing source or malformed empty item is reported and skipped without making the overall invocation fail.
+        effect: warn
+      - description: Source/destination item names and destination_subdirectory are not canonicalized or containment-checked; slash and '..' components may read or write outside declared roots.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/001_prepare_files.sh
+        lines: [58, 224]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: utilities_basename_mapping_copy
+    algorithms:
+      - Run find with -maxdepth 1 but no -mindepth, so a matching base_dir at depth zero and matching first-level children are targets. Map each selected target basename to source_dir/target_basename and copy each repeated source_name or source_name:destination_name regular-file item into the target or its destination_subdirectory. destination_subdirectory and both parsed item names accept slash/'..' components without canonicalization or containment checks, so source lookup can escape its mapped source directory and output can escape a selected target.
+      - Create destination directories as needed. Existing files are replaced by cp; missing source files and malformed specifications are warnings and are skipped, so completion can be partial.
+    code:
+      - 01_upstream_pipeline/00_utils/002_prepare_mapping_files.sh
+    parameters:
+      base_dir:
+        description: Existing directory whose matching depth-zero directory and matching first-level children are copy targets.
+        type: path
+        role: operational
+      source_dir:
+        description: Existing source root containing one child directory per target basename.
+        type: path
+        role: operational
+      directory_pattern:
+        description: Shell find name pattern for target directories.
+        type: string
+        default: Position*
+        role: operational
+      destination_subdirectory:
+        description: Raw path fragment appended to each target; '.' selects the target itself, but slash and '..' components are accepted and may escape the target.
+        type: path fragment
+        default: .
+        constraints: [Nonempty; no native containment validation.]
+        role: operational
+      items:
+        description: One or more repeated source_name or source_name:destination_name regular-file specifications using raw path fragments.
+        type: repeated string
+        constraints: [At least one item is required., Parsed names must be nonempty., Slashes and '..' are accepted and can escape the mapped source directory or constructed destination directory.]
+        role: operational
+    inputs:
+      mapped_source_files:
+        format: regular files
+        description: Files resolved by lexical concatenation through the target basename. Because source_name is unvalidated, the resolved input can escape source_dir/target_basename and source_dir.
+        path: ${source_dir}/${target_basename}/${unvalidated_source_name}
+      target_directories:
+        format: filesystem directories
+        description: Matching target directories at depth zero or one; base_dir itself is included when its basename matches directory_pattern.
+        path: ${base_dir} or ${base_dir}/${directory_pattern}
+    outputs:
+      copied_files:
+        format: files
+        description: Copies sent to the lexical target/destination_subdirectory/destination_name path. Unvalidated slash or '..' components can place output outside the selected target; same-name destination files are overwritten.
+        path: ${target}/${unvalidated_destination_subdirectory}/${unvalidated_destination_name}
+    checks:
+      - description: Empty required settings, no item, or nonexistent base/source directories terminate with status 1.
+        effect: block
+      - description: Missing mapped source files or malformed empty item specifications are warned and skipped.
+        effect: warn
+      - description: Source/destination item names and destination_subdirectory are not canonicalized or containment-checked; slash and '..' components may read or write outside declared roots.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/002_prepare_mapping_files.sh
+        lines: [49, 169]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: utilities_cleanup_registration_logs
+    algorithms:
+      - Select matching directories in sorted order at depth zero (base_dir itself when its basename matches directory_pattern) and depth one because find uses -maxdepth 1 without -mindepth. Form the lexical path target/relative_log_dir; existing directories are only printed by default, while --execute recursively removes them with rm -rf without canonicalizing or checking that the resolved path remains beneath target.
+      - Count matched existing log directories, not files. Missing candidate directories are reported and skipped.
+    code:
+      - 01_upstream_pipeline/00_utils/003_cleanup_files.sh
+    parameters:
+      base_dir:
+        description: Existing root whose matching depth-zero directory and matching first-level children are inspected.
+        type: path
+        role: operational
+      directory_pattern:
+        description: Shell find name pattern for the depth-zero base directory and first-level target directories.
+        type: string
+        default: submit*
+        role: operational
+      relative_log_dir:
+        description: Path text appended to every selected target before optional rm -rf. Native validation does not canonicalize it or enforce containment.
+        type: path fragment
+        default: scripts/logs_local_registration
+        constraints:
+          - Must be nonempty.
+          - Must not equal '.' or '/'.
+          - Must not begin with '/'.
+          - "'..' components are not rejected and can resolve outside the selected target."
+        role: operational
+      execute:
+        description: Mutation switch; false is a dry-run and true recursively deletes matching directories.
+        type: boolean flag
+        default: false
+        role: operational
+    inputs:
+      registration_log_directories:
+        format: directory trees
+        description: Existing directories at the lexical concatenation target/relative_log_dir for targets at depth zero or one. Because '..' is permitted, the resolved deletion candidate need not remain under target or base_dir.
+        path: (${base_dir} or ${base_dir}/${directory_pattern})/${relative_log_dir}
+    outputs:
+      cleanup_effect:
+        format: filesystem mutation and stdout report
+        description: Dry-run list when execute=false; rm -rf filesystem mutation when execute=true. The path is not containment-checked and may resolve outside a selected target when relative_log_dir contains '..'.
+    checks:
+      - description: Empty settings, relative_log_dir exactly '.' or '/', a leading-slash relative_log_dir, or nonexistent base_dir terminate with status 1; '..' components and other escaping relative paths are not rejected.
+        effect: block
+      - description: Execute mode performs rm -rf on the uncanonicalized concatenated path and does not verify containment beneath target or base_dir.
+        effect: warn
+      - description: Missing candidate log directories are reported and do not fail the invocation.
+        effect: report
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/003_cleanup_files.sh
+        lines: [39, 121]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: utilities_backup_goodpoints
+    algorithms:
+      - At each sample, registration, and child directory stage, find uses -maxdepth 1 without -mindepth, so a matching starting directory at depth zero and matching first-level children are both selected. Under the default sample_pattern='*', base_dir itself is therefore an outer sample unless its basename matches the always-excluded zz_goodPoints_backup_* pattern. The nested sample and registration starting directories can likewise be selected when their basenames match registration_pattern or child_pattern. Matching ordinary files are then selected directly within each chosen directory; include_registration_root additionally scans files at each chosen registration directory.
+      - Preserve sample/registration/child/file for child files and sample/registration/file for the optional registration-root branch under backup_root, and use cp -p in execute mode. The default is dry-run. Execute mode creates or truncates backup_manifest.tsv, records copied or skip_exists rows with source, destination, and byte count, and skips rather than overwrites existing destination files.
+    code:
+      - 01_upstream_pipeline/00_utils/004_backup_goodpoints_top_level.sh
+    parameters:
+      base_dir:
+        description: Raw-data root containing first-level sample directories; the script embeds a site-specific default.
+        type: path
+        role: operational
+      backup_root:
+        description: Backup destination; when omitted, a timestamped zz_goodPoints_backup directory is formed beside base_dir.
+        type: path
+        default: timestamped sibling of base_dir
+        role: operational
+      sample_pattern:
+        description: Directory-name pattern applied to base_dir itself and its first-level children.
+        type: string
+        default: '*'
+        role: operational
+      registration_pattern:
+        description: Directory-name pattern applied to each selected sample directory itself and its first-level children.
+        type: string
+        default: 02_registration001*
+        role: operational
+      child_pattern:
+        description: Directory-name pattern applied to each selected registration directory itself and its first-level children.
+        type: string
+        default: Position*
+        role: operational
+      file_pattern:
+        description: Ordinary-file name pattern for backup candidates.
+        type: string
+        default: goodPoints*
+        role: operational
+      include_registration_root:
+        description: Also include matching ordinary files directly at each registration root.
+        type: boolean flag
+        default: false
+        role: operational
+      execute:
+        description: Mutation switch; false reports a dry-run and true creates the backup and manifest.
+        type: boolean flag
+        default: false
+        role: operational
+    inputs:
+      goodpoints_files:
+        format: ordinary files
+        description: Matching direct-child files for directory selections at depth zero or one at every sample/registration/child stage, including possible starting-directory selections. The registration-root branch is included when requested, and any selected outer sample basename matching zz_goodPoints_backup_* is excluded.
+        path: ${selected_sample}/${selected_registration}/[${selected_child}/]${file_pattern}
+    outputs:
+      backup_tree:
+        format: preserved file tree
+        description: cp -p copies retaining sample/registration/child/file for child files or sample/registration/file for registration-root files; existing destination files are skipped.
+        path: ${backup_root}/${sample}/${registration}/[${child}/]${filename}
+      backup_manifest:
+        format: TSV
+        description: Execute-mode manifest with status, source, destination, and bytes columns; it is rewritten at invocation start.
+        path: ${backup_root}/backup_manifest.tsv
+        contents: [status is copied or skip_exists, source path, destination path, source byte count]
+    checks:
+      - description: A missing base_dir, backup_root equal to base_dir, or an existing non-directory backup_root terminates before traversal.
+        effect: block
+      - description: Existing destination files are recorded as skip_exists rather than overwritten or treated as failure.
+        effect: report
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/004_backup_goodpoints_top_level.sh
+        lines: [55, 228]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: utilities_extract_stitching_results
+    algorithms:
+      - 'Validate every requested sample before any copy: sample and stitching-round names must be single path components, samples must be unique and exist, each sample must have exactly one first-level registration match, each source stitching_results directory must exist, and no destination may already exist.'
+      - Refuse output_root at or below base_dir. After all samples pass, default dry-run prints mappings; --execute creates destination parents and copies each complete stitching_results directory with cp -a, preserving its tree and metadata.
+    code:
+      - 01_upstream_pipeline/00_utils/005_extract_stitching_results.sh
+    parameters:
+      samples:
+        description: One or more repeated, unique sample directory names.
+        type: repeated string
+        constraints: [At least one., Each must be a single path component.]
+        role: operational
+      stitching_round:
+        description: Single directory name selecting the stitching round below the unique registration directory.
+        type: string
+        constraints: [Must not be empty, '.', '..', or contain '/'.]
+        role: operational
+      output_root:
+        description: Destination root outside base_dir.
+        type: path
+        role: operational
+      base_dir:
+        description: Raw-data root; the script embeds a site-specific default.
+        type: path
+        role: operational
+      registration_pattern:
+        description: Name pattern that must match exactly one first-level registration directory per sample.
+        type: string
+        default: 02_registration001*
+        role: operational
+      execute:
+        description: Mutation switch; false performs validated dry-run and true copies all validated trees.
+        type: boolean flag
+        default: false
+        role: operational
+    inputs:
+      stitching_results_trees:
+        format: directory trees
+        description: One complete source tree per sample after exact-one registration selection.
+        path: ${base_dir}/${sample}/${registration_match}/${stitching_round}/stitching_results
+    outputs:
+      extracted_stitching_results:
+        format: directory trees copied with cp -a
+        description: Per-sample stitching_results trees. Existing destinations are never overwritten or merged.
+        path: ${output_root}/${sample}/${stitching_round}/stitching_results
+    checks:
+      - description: All sample/source/destination constraints are checked for the full request before any execute-mode copy begins.
+        effect: block
+      - description: A cp -a failure after copying starts terminates under shell error mode; the script provides no rollback of earlier sample copies.
+        effect: block
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/005_extract_stitching_results.sh
+        lines: [58, 232]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: utilities_distribute_h5ad
+    algorithms:
+      - For each whitespace-separated sample, lexically combine sample and integration_glob with source_parent and use only the first expanded directory when it exists. For every condition, inspect all first-level subdirectories whose basename contains the condition substring, append file_pattern, and construct destination_parent/condition/destination_subdirectory. These user-controlled sample/glob/condition/path fragments are not canonicalized or containment-checked, so traversal components can select sources outside source_parent or construct destinations outside destination_parent.
+      - This utility mutates by default; --dry-run suppresses mkdir/cp. All samples and matching children flatten to condition/destination_subdirectory/filename. Without --overwrite, a pre-existing file or the first live copy to a path wins and later collisions are skipped; with --overwrite, later traversal copies replace earlier copies. Dry-run creates no destination, so multiple sources targeting the same initially absent path can all be counted as prospective copies rather than simulating live collision outcomes. Source files are copied, not moved.
+    code:
+      - 01_upstream_pipeline/00_utils/copy_h5ad_downstream.sh
+    parameters:
+      source_parent:
+        description: Existing parent of sample directories; the script embeds a site-specific default.
+        type: path
+        role: operational
+      samples:
+        description: Whitespace-separated raw path fragments combined with source_parent.
+        type: string list
+        constraints: [Slashes and '..' are accepted; source_parent containment is not checked.]
+        role: operational
+      integration_glob:
+        description: Raw glob/path text appended below each sample; only the first expansion is selected.
+        type: glob
+        default: 03_integration*
+        constraints: [Traversal components and slashes are accepted; source_parent containment is not checked.]
+        role: operational
+      conditions:
+        description: Whitespace-separated raw strings used both as child-basename substrings and destination path components.
+        type: string list
+        constraints: [Slashes and '..' are not rejected; destination_parent containment is not checked.]
+        role: operational
+      file_pattern:
+        description: Raw glob/path text appended to each condition-matching child directory.
+        type: glob
+        default: '*.h5ad'
+        constraints: [Traversal components and slashes are accepted; source containment is not checked.]
+        role: operational
+      destination_parent:
+        description: Existing downstream parent; the script embeds a site-specific default.
+        type: path
+        role: operational
+      destination_subdirectory:
+        description: Raw path fragment combined after destination_parent/condition.
+        type: path fragment
+        default: 001_rawh5ad
+        constraints: [Slashes and '..' are accepted; destination_parent containment is not checked.]
+        role: operational
+      dry_run:
+        description: Suppress directory creation and file copies when true; live copy is the default.
+        type: boolean flag
+        default: false
+        role: operational
+      overwrite:
+        description: Replace existing same-name destination files when true; otherwise skip them.
+        type: boolean flag
+        default: false
+        role: operational
+      verbose:
+        description: Enable per-file skip/copy messages and unmatched-condition notices; accepted as -v or --verbose.
+        type: boolean flag
+        default: false
+        role: operational
+    inputs:
+      integrated_h5ad_files:
+        format: H5AD files selected by configurable glob
+        description: Regular files reached through raw sample, integration_glob, and file_pattern text plus condition-substring matching. Traversal components can make selected inputs resolve outside source_parent.
+        path: ${source_parent}/${unvalidated_sample}/${unvalidated_integration_glob}/${condition_substring_match}/${unvalidated_file_pattern}
+    outputs:
+      downstream_h5ad_files:
+        format: H5AD file copies
+        description: >-
+          Copies are sent to the lexical destination_parent/condition/destination_subdirectory/filename path. Raw condition and destination_subdirectory traversal components can escape destination_parent. Identical filenames collide across samples and matching children; without --overwrite an existing file or first live copy wins, while with --overwrite the later traversal copy wins. Dry-run can count every prospective copy to the same absent path because it creates nothing; a default invocation performs live copies.
+        path: ${destination_parent}/${unvalidated_condition}/${unvalidated_destination_subdirectory}/${filename}
+    checks:
+      - description: Missing source_parent or destination_parent terminates before copying; missing integration directories are skipped per sample.
+        effect: block
+      - description: samples, integration_glob, file_pattern, conditions, and destination_subdirectory are raw and not containment-checked; traversal components can read or write outside the checked parents.
+        effect: warn
+      - description: With verbose output, a condition with no matching child references an unset variable under set -u and can terminate after earlier copies; there is no transaction or rollback.
+        effect: warn
+      - description: An unknown option prints an error but calls a help function that exits with status zero.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/copy_h5ad_downstream.sh
+        lines: [67, 234]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: utilities_extract_maf_positions
+    algorithms:
+      - Parse a comma-separated union of individual nonnegative Position numbers and inclusive ranges, remove whitespace, deduplicate into a set, and retain requested XYZStagePointDefinition children in their original source order.
+      - Require the exact hard-coded Leica LAS X XML/comment preamble, root XYZStagePointDefinitionList, only XYZStagePointDefinition direct children, unique PositionIdentifier values matching PositionN, numeric PositionID equal to N, and presence of every requested position. Revalidate serialized identifiers and publish through a same-directory temporary file plus hard link so an existing output is never replaced.
+    code:
+      - 01_upstream_pipeline/00_utils/extract_maf_intervals_CLI.py
+    parameters:
+      position_ranges:
+        description: Arbitrary union of comma-separated Position integers or ascending inclusive integer ranges to retain.
+        type: string
+        constraints: [Must select at least one position., Every requested position must exist exactly once in the validated input.]
+        role: scientific
+    inputs:
+      input_maf:
+        format: Leica LAS X MAF XML with fixed preamble
+        description: Stage-point document whose direct children carry mutually consistent PositionIdentifier=PositionN and PositionID=N labels.
+    outputs:
+      selected_maf:
+        format: Leica LAS X MAF XML with fixed preamble
+        description: New non-overwriting document containing exactly the union of requested stage points in original input order, with all element content and attributes otherwise serialized from the source XML.
+    checks:
+      - description: Invalid range syntax/order, missing or duplicate requested identifiers, identifier/ID mismatch, unexpected XML structure/preamble, invalid paths, or existing output causes nonzero CLI exit and no published output.
+        effect: block
+      - description: Serialized output is reparsed and its preamble, root, direct-child tags, and identifier sequence are checked before atomic no-overwrite publication.
+        effect: block
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/extract_maf_intervals_CLI.py
+        lines: [25, 218]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: utilities_keep_maf_interval
+    algorithms:
+      - Retain one complete inclusive start_position through end_position interval of XYZStagePointDefinition children. The requested values must each occur once and already be in ascending order; other stage points are removed.
+      - Require the exact hard-coded Leica LAS X preamble and consistent PositionIdentifier=PositionN/PositionID=N labels, revalidate serialized output, and publish via temporary file plus hard link without overwriting an existing destination.
+    code:
+      - 01_upstream_pipeline/00_utils/filter_maf.py
+    parameters:
+      start_position:
+        description: First PositionIdentifier number to retain.
+        type: integer
+        role: scientific
+      end_position:
+        description: Last PositionIdentifier number to retain.
+        type: integer
+        constraints: [Must be greater than or equal to start_position.]
+        role: scientific
+    inputs:
+      input_maf:
+        format: Leica LAS X MAF XML with fixed preamble
+        description: Stage-point document with direct XYZStagePointDefinition children and matching unique PositionIdentifier/PositionID values.
+    outputs:
+      interval_maf:
+        format: Leica LAS X MAF XML with fixed preamble
+        description: New non-overwriting document containing the complete ascending inclusive requested interval and no stage points outside it.
+    checks:
+      - description: Missing interval members, duplicates, nonascending target order, identifier mismatch, unexpected XML/preamble, invalid paths, or existing output causes nonzero CLI exit.
+        effect: block
+      - description: Serialized output is reparsed and checked before atomic no-overwrite publication.
+        effect: block
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/filter_maf.py
+        lines: [25, 191]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: utilities_delete_maf_interval
+    algorithms:
+      - Parse the MAF XML, find direct XYZStagePointDefinition children, and delete those having a present PositionID whose integer value lies in the inclusive start_id through end_id interval. Children lacking PositionID remain; no PositionIdentifier consistency, uniqueness, completeness, root-tag, or child-tag validation is performed beyond XML parsing and the findall selection.
+      - Preserve whatever bytes precede the XYZStagePointDefinitionList marker, serialize directly to output_path with write_bytes, and allow replacement of an existing output (including the input path after it has been read). Processing exceptions are caught broadly, printed, and not re-raised.
+    code:
+      - 01_upstream_pipeline/00_utils/filter_maf2_CLI.py
+    parameters:
+      start_id:
+        description: Inclusive lower numeric PositionID bound to delete.
+        type: integer
+        role: scientific
+      end_id:
+        description: Inclusive upper numeric PositionID bound to delete.
+        type: integer
+        constraints: [Must be greater than or equal to start_id at CLI parsing.]
+        role: scientific
+    inputs:
+      input_maf:
+        format: MAF-like XML with XYZStagePointDefinitionList marker
+        description: XML bytes whose matching direct stage-point children may have PositionID attributes; arbitrary preamble bytes are retained.
+    outputs:
+      deleted_interval_maf:
+        format: XML/MAF written directly
+        description: Output with matching PositionID interval children removed. Existing paths are overwritten; processing failure may leave no file or a partial filesystem effect while the CLI normally returns zero because exceptions are swallowed.
+    checks:
+      - description: start_id greater than end_id is rejected by argparse with nonzero status before processing.
+        effect: block
+      - description: All exceptions during read, parse, integer conversion, serialization, or write are printed and swallowed, so process exit status does not establish output success.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/filter_maf2_CLI.py
+        lines: [7, 82]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: utilities_parse_pipeline_logs
+    algorithms:
+      - 'Map log_type to fixed submit-relative input and batch-relative output directories: decoding uses logs004_global_readDecoding/zz_decoding, global_spf uses logs004_global_spot_finding/zz_globalspf, dapi_cp uses logs_dapi_segmentation/zz_dapicp, and gr_shift uses logs001_global_registration/zz_grshift.'
+      - For decoding, stream each .out file and emit one row only when a Position FOV is found. Extract spot/QC/valid/intensity/barcode/codebook counts. IntensityQC_Total_Ratio and SeqD/SeqF_SingleCheck_Prop_Total copy numeric log values explicitly labeled percent of reads and are not divided by 100. By contrast, derive fractional Crosstalk_Ratio=crosstalk/spots, QCCount_Total_Ratio=QC/spots, ValidQC_Total_Ratio=validQC/validSpots, seqEnd_Total_Ratio=seqEnd/validSpots, StrictMatch_Total_Ratio=strict/validSpots, and StrictMatch_vs_seqEnd_Ratio=strict/seqEnd. Missing integer fields and zero-denominator fractions serialize as '0', while unmatched float-backed percentage fields serialize as '0.0'.
+      - For global_spf, extract FOV, method, reference round, intensity threshold, and spots found. For dapi_cp, extract FOV, raw/filtered cell counts, raw/filtered DAPI area scalars, removed count, and area_reduction_ratio as the numeric value printed immediately before '%' without dividing by 100. Unmatched fields default to string zero after the branch-specific FOV gate.
+      - For gr_shift, emit one row per matched moving/reference round pair with logged elapsed time and integer dx/dy/dz, then sort by numeric Position suffix and moving-round number. Other branches sort by numeric FOV suffix. The submit_directory CSV field is batch_root.name, not the iterated submit directory.
+    code:
+      - 01_upstream_pipeline/00_utils/99_logExtraction/parse_pipeline_logs.py
+    parameters:
+      batch_root:
+        description: Existing batch directory containing submit* children.
+        type: path
+        role: operational
+      log_type:
+        description: Selects one fixed parser, input-log directory, output directory, and CSV schema.
+        type: enum
+        constraints: [One of decoding, global_spf, dapi_cp, or gr_shift.]
+        role: operational
+    inputs:
+      pipeline_logs:
+        format: UTF-8 text Slurm-style .out logs with decoding errors ignored in every branch
+        description: Logs beneath submit* directories in the fixed directory selected by log_type; files sort by trailing numeric _TASK.out suffix, with unmatched names last.
+        path: ${batch_root}/submit*/${fixed_log_directory}/*.out
+    outputs:
+      per_submit_csv:
+        format: CSV replaced on each successful write
+        description: One table per submit directory only when at least one row parses. Rows represent FOVs for decoding/global_spf/dapi_cp or Position-round pairs for gr_shift. A no-row submit is skipped without removing an existing same-name CSV, so a stale table from an earlier invocation can remain.
+        path: ${batch_root}/${fixed_output_directory}/${submit_name}_${log_type}_results.csv
+        contents:
+          - 'decoding identity/counts: submit_directory, FOV_name, SpotsFound_Total, Crosstalk_Total, QCCount_Total, ValidQCCount_Total, ValidSpots_Total, IntensityQC_Count, SeqD/SeqF counts, seqEnd count, StrictMatch count'
+          - 'decoding percentage-valued fields copied from percent-of-reads log text without /100: IntensityQC_Total_Ratio, SeqD_SingleCheck_Prop_Total, SeqF_SingleCheck_Prop_Total'
+          - 'decoding raw num/den quotient fields: Crosstalk_Ratio, QCCount_Total_Ratio, ValidQC_Total_Ratio, seqEnd_Total_Ratio, StrictMatch_Total_Ratio, StrictMatch_vs_seqEnd_Ratio; zero denominators serialize as string 0, while nonzero quotients are not clamped or range-validated'
+          - 'global_spf: submit_directory, FOV_name, SPF_Method, Reference_Round, Threshold, Spots_Found'
+          - 'dapi_cp: submit_directory, FOV_name, raw_cell_detected, raw_dapi_area, filtered_dapi_area, filtered_cell_detected, filtered_cell_removed; area_reduction_ratio is the percentage-valued number before % and is not divided by 100'
+          - 'gr_shift: submit_directory, FOV_name, position_number, round_name, reference_round, time, dx, dy, dz'
+    checks:
+      - description: A nonexistent batch_root or log_type outside the four argparse choices terminates nonzero.
+        effect: block
+      - description: Missing fixed log directories and submits with no parsed rows are warned and skipped; zero processed submits still returns success after creating the selected output directory. Skipping does not remove an existing same-name CSV, so output presence alone does not prove current-invocation emission.
+        effect: warn
+      - description: For submits with parsed rows, existing per-submit CSV paths are opened with mode w and replaced; no scientific acceptance threshold is applied to extracted values.
+        effect: report
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/99_logExtraction/parse_pipeline_logs.py
+        lines: [50, 442]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns:
+      - The parser does not declare physical units or coordinate orientation for registration time/dx/dy/dz, nor units for DAPI area and spot threshold fields.
+
+  - id: utilities_summarize_pipeline_logs
+    algorithms:
+      - Select fixed parse and nested summary directories by log_type, create the summary directory before input discovery, and lexically sort matching per-submit result CSVs. Derive each submit column key from its filename.
+      - For decoding, global_spf, and dapi_cp, skip rows lacking FOV_name and pivot every configured metric to a matrix with naturally ordered FOV rows and one column per submit key. For gr_shift, skip rows lacking FOV_name or round_name and pivot time, dx, dy, and dz separately with submit_key__RoundN columns sorted by submit key then numeric round and naturally ordered FOV rows. A missing metric column becomes an empty string; repeated rows for the same FOV/submit or FOV/submit-round key overwrite earlier values, so the last input row wins.
+      - Replace every configured metric CSV, then replace one combined CSV containing metric sections marked '### metric ###' and separated by blank rows.
+    code:
+      - 01_upstream_pipeline/00_utils/99_logExtraction/summarize_pipeline_logs.py
+    parameters:
+      batch_root:
+        description: Existing batch directory containing the fixed parser-output directory.
+        type: path
+        role: operational
+      log_type:
+        description: Selects fixed parse/summary directories, configured metrics, and combined-result suffix.
+        type: enum
+        constraints: [One of decoding, global_spf, dapi_cp, or gr_shift.]
+        role: operational
+    inputs:
+      per_submit_csv:
+        format: CSV
+        description: Lexically sorted parser outputs matching the selected log type.
+        path: ${batch_root}/${fixed_parse_directory}/*_${log_type}_results.csv
+    outputs:
+      metric_matrix_csvs:
+        format: CSV matrices replaced on write
+        description: FOV_name rows by submit columns, or by submit-plus-round columns for gr_shift. Rows missing required keys are absent, missing metric cells are empty strings, and duplicate matrix keys collapse to the last input row.
+        path: ${batch_root}/${fixed_parse_directory}/${fixed_summary_directory}/${configured_metric_filename}
+        contents:
+          - 'decoding count matrices: SpotsFound_Total_summary.csv, ValidQCCount_Total_summary.csv, IntensityQC_Count_data_summary.csv, SeqD_SingleCheck_Count_Total_summary.csv, SeqF_SingleCheck_Count_Total_summary.csv, seqEnd_Count_Total_summary.csv, StrictMatch_Count_Total_summary.csv'
+          - 'decoding percentage-valued matrices copied from percent log values without /100: IntensityQC_Total_Ratio_data_summary.csv, SeqD_SingleCheck_Prop_Total_summary.csv, SeqF_SingleCheck_Prop_Total_summary.csv'
+          - 'decoding raw num/den quotient matrices: Crosstalk_Ratio_summary.csv, ValidQC_Total_Ratio_summary.csv, seqEnd_Total_Ratio_summary.csv, StrictMatch_Total_Ratio_summary.csv, StrictMatch_vs_seqEnd_Ratio_summary.csv; parser zero denominators are string 0 and nonzero quotients are not clamped or range-validated'
+          - 'global_spf count matrix: Spots_Found_data_summary.csv'
+          - 'dapi_cp count/area matrices: raw_cell_detected_data_summary.csv, raw_dapi_area_data_summary.csv, filtered_dapi_area_data_summary.csv, filtered_cell_detected_data_summary.csv, filtered_cell_removed_data_summary.csv; percentage-valued matrix copied without /100: area_reduction_ratio_data_summary.csv'
+          - 'gr_shift: time_summary.csv, dx_summary.csv, dy_summary.csv, dz_summary.csv'
+      combined_summary_csv:
+        format: sectioned CSV replaced on write
+        description: Concatenation of every configured metric matrix with marker and blank rows; filename begins with batch_root.name.
+        path: ${batch_root}/${fixed_parse_directory}/${fixed_summary_directory}/${batch_name}_${configured_result_suffix}
+        contents: [decoding_summary_result.csv suffix, global_spf_summary_result.csv suffix, dapi_cp_summary_result.csv suffix, grshift_summary_result.csv suffix]
+    checks:
+      - description: A nonexistent batch_root or invalid log_type terminates nonzero.
+        effect: block
+      - description: If no matching per-submit CSV exists, the nested summary directory is still created, a message is printed, and the CLI returns success without writing or removing metric/combined files. Pre-existing outputs can therefore remain, and output presence alone does not prove current-invocation production.
+        effect: warn
+      - description: Existing metric and combined output files are opened with mode w and replaced.
+        effect: report
+    evidence:
+      - path: 01_upstream_pipeline/00_utils/99_logExtraction/summarize_pipeline_logs.py
+        lines: [35, 227]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns:
+      - Summaries preserve parser strings and do not add units or scientific acceptance criteria.
+
+execution:
+  locations:
+    utilities_flat_copy_source:
+      file: 01_upstream_pipeline/00_utils/001_prepare_files.sh
+      lines: [58, 224]
+      kind: shell CLI
+      description: CLI defaults, validation, target traversal, item parsing, and copy behavior.
+    utilities_mapping_copy_source:
+      file: 01_upstream_pipeline/00_utils/002_prepare_mapping_files.sh
+      lines: [49, 169]
+      kind: shell CLI
+      description: CLI defaults, basename mapping, validation, and file copy loop.
+    utilities_cleanup_source:
+      file: 01_upstream_pipeline/00_utils/003_cleanup_files.sh
+      lines: [39, 121]
+      kind: shell CLI
+      description: Cleanup arguments, safety checks, dry-run switch, and rm behavior.
+    utilities_backup_source:
+      file: 01_upstream_pipeline/00_utils/004_backup_goodpoints_top_level.sh
+      lines: [55, 228]
+      kind: shell CLI
+      description: Backup settings, traversal, manifest, skip-existing, and execute behavior.
+    utilities_stitch_extract_source:
+      file: 01_upstream_pipeline/00_utils/005_extract_stitching_results.sh
+      lines: [58, 232]
+      kind: shell CLI
+      description: Stitching extraction arguments, all-sample prevalidation, and cp -a loop.
+    utilities_h5ad_distribution_source:
+      file: 01_upstream_pipeline/00_utils/copy_h5ad_downstream.sh
+      lines: [67, 234]
+      kind: shell CLI
+      description: H5AD defaults, arguments, first integration selection, substring matching, and copy behavior.
+    utilities_maf_extract_source:
+      file: 01_upstream_pipeline/00_utils/extract_maf_intervals_CLI.py
+      lines: [25, 218]
+      kind: Python CLI
+      symbol: main
+      description: Position union parser, MAF validation/filtering, atomic no-overwrite publication, and CLI.
+    utilities_maf_keep_source:
+      file: 01_upstream_pipeline/00_utils/filter_maf.py
+      lines: [25, 191]
+      kind: Python CLI
+      symbol: main
+      description: Complete ascending interval MAF filtering and atomic no-overwrite CLI.
+    utilities_maf_delete_source:
+      file: 01_upstream_pipeline/00_utils/filter_maf2_CLI.py
+      lines: [7, 82]
+      kind: Python CLI
+      symbol: main
+      description: Inclusive PositionID deletion with direct write and swallowed processing errors.
+    utilities_log_parse_source:
+      file: 01_upstream_pipeline/00_utils/99_logExtraction/parse_pipeline_logs.py
+      lines: [50, 442]
+      kind: Python CLI
+      symbol: main
+      description: Four log schemas/parsers, derived values, output sorting/writing, and CLI.
+    utilities_log_summary_source:
+      file: 01_upstream_pipeline/00_utils/99_logExtraction/summarize_pipeline_logs.py
+      lines: [35, 227]
+      kind: Python CLI
+      symbol: main
+      description: Metric configuration, pivot algorithms, output writing, and CLI.
+  bindings:
+    - {target: {step: utilities_flat_copy, parameter: base_dir}, task: utilities_flat_copy_task, source: utilities_flat_copy_source, argument: --base-dir}
+    - {target: {step: utilities_flat_copy, parameter: source_dir}, task: utilities_flat_copy_task, source: utilities_flat_copy_source, argument: --source-dir}
+    - {target: {step: utilities_flat_copy, parameter: directory_pattern}, task: utilities_flat_copy_task, source: utilities_flat_copy_source, argument: --pattern}
+    - {target: {step: utilities_flat_copy, parameter: destination_subdirectory}, task: utilities_flat_copy_task, source: utilities_flat_copy_source, argument: --dest-subdir}
+    - {target: {step: utilities_flat_copy, parameter: items}, task: utilities_flat_copy_task, source: utilities_flat_copy_source, argument: --item}
+    - {target: {step: utilities_flat_copy, parameter: copy_mode}, task: utilities_flat_copy_task, source: utilities_flat_copy_source, argument: --copy-mode}
+    - {target: {step: utilities_flat_copy, input: source_items}, task: utilities_flat_copy_task, source: utilities_flat_copy_source}
+    - {target: {step: utilities_flat_copy, input: target_directories}, task: utilities_flat_copy_task, source: utilities_flat_copy_source}
+    - {target: {step: utilities_flat_copy, output: copied_items}, task: utilities_flat_copy_task, source: utilities_flat_copy_source}
+
+    - {target: {step: utilities_basename_mapping_copy, parameter: base_dir}, task: utilities_mapping_copy_task, source: utilities_mapping_copy_source, argument: --base-dir}
+    - {target: {step: utilities_basename_mapping_copy, parameter: source_dir}, task: utilities_mapping_copy_task, source: utilities_mapping_copy_source, argument: --source-dir}
+    - {target: {step: utilities_basename_mapping_copy, parameter: directory_pattern}, task: utilities_mapping_copy_task, source: utilities_mapping_copy_source, argument: --pattern}
+    - {target: {step: utilities_basename_mapping_copy, parameter: destination_subdirectory}, task: utilities_mapping_copy_task, source: utilities_mapping_copy_source, argument: --dest-subdir}
+    - {target: {step: utilities_basename_mapping_copy, parameter: items}, task: utilities_mapping_copy_task, source: utilities_mapping_copy_source, argument: --item}
+    - {target: {step: utilities_basename_mapping_copy, input: mapped_source_files}, task: utilities_mapping_copy_task, source: utilities_mapping_copy_source}
+    - {target: {step: utilities_basename_mapping_copy, input: target_directories}, task: utilities_mapping_copy_task, source: utilities_mapping_copy_source}
+    - {target: {step: utilities_basename_mapping_copy, output: copied_files}, task: utilities_mapping_copy_task, source: utilities_mapping_copy_source}
+
+    - {target: {step: utilities_cleanup_registration_logs, parameter: base_dir}, task: utilities_cleanup_task, source: utilities_cleanup_source, argument: --base-dir}
+    - {target: {step: utilities_cleanup_registration_logs, parameter: directory_pattern}, task: utilities_cleanup_task, source: utilities_cleanup_source, argument: --pattern}
+    - {target: {step: utilities_cleanup_registration_logs, parameter: relative_log_dir}, task: utilities_cleanup_task, source: utilities_cleanup_source, argument: --relative-log-dir}
+    - {target: {step: utilities_cleanup_registration_logs, parameter: execute}, task: utilities_cleanup_task, source: utilities_cleanup_source, argument: --execute}
+    - {target: {step: utilities_cleanup_registration_logs, input: registration_log_directories}, task: utilities_cleanup_task, source: utilities_cleanup_source}
+    - {target: {step: utilities_cleanup_registration_logs, output: cleanup_effect}, task: utilities_cleanup_task, source: utilities_cleanup_source}
+
+    - {target: {step: utilities_backup_goodpoints, parameter: base_dir}, task: utilities_backup_goodpoints_task, source: utilities_backup_source, argument: --base-dir}
+    - {target: {step: utilities_backup_goodpoints, parameter: backup_root}, task: utilities_backup_goodpoints_task, source: utilities_backup_source, argument: --backup-root}
+    - {target: {step: utilities_backup_goodpoints, parameter: sample_pattern}, task: utilities_backup_goodpoints_task, source: utilities_backup_source, argument: --sample-pattern}
+    - {target: {step: utilities_backup_goodpoints, parameter: registration_pattern}, task: utilities_backup_goodpoints_task, source: utilities_backup_source, argument: --registration-pattern}
+    - {target: {step: utilities_backup_goodpoints, parameter: child_pattern}, task: utilities_backup_goodpoints_task, source: utilities_backup_source, argument: --child-pattern}
+    - {target: {step: utilities_backup_goodpoints, parameter: file_pattern}, task: utilities_backup_goodpoints_task, source: utilities_backup_source, argument: --file-pattern}
+    - {target: {step: utilities_backup_goodpoints, parameter: include_registration_root}, task: utilities_backup_goodpoints_task, source: utilities_backup_source, argument: --include-registration-root}
+    - {target: {step: utilities_backup_goodpoints, parameter: execute}, task: utilities_backup_goodpoints_task, source: utilities_backup_source, argument: --execute}
+    - {target: {step: utilities_backup_goodpoints, input: goodpoints_files}, task: utilities_backup_goodpoints_task, source: utilities_backup_source}
+    - {target: {step: utilities_backup_goodpoints, output: backup_tree}, task: utilities_backup_goodpoints_task, source: utilities_backup_source}
+    - {target: {step: utilities_backup_goodpoints, output: backup_manifest}, task: utilities_backup_goodpoints_task, source: utilities_backup_source}
+
+    - {target: {step: utilities_extract_stitching_results, parameter: samples}, task: utilities_extract_stitching_task, source: utilities_stitch_extract_source, argument: --sample}
+    - {target: {step: utilities_extract_stitching_results, parameter: stitching_round}, task: utilities_extract_stitching_task, source: utilities_stitch_extract_source, argument: --stitching_round}
+    - {target: {step: utilities_extract_stitching_results, parameter: output_root}, task: utilities_extract_stitching_task, source: utilities_stitch_extract_source, argument: --output_root}
+    - {target: {step: utilities_extract_stitching_results, parameter: base_dir}, task: utilities_extract_stitching_task, source: utilities_stitch_extract_source, argument: --base_dir}
+    - {target: {step: utilities_extract_stitching_results, parameter: registration_pattern}, task: utilities_extract_stitching_task, source: utilities_stitch_extract_source, argument: --registration_pattern}
+    - {target: {step: utilities_extract_stitching_results, parameter: execute}, task: utilities_extract_stitching_task, source: utilities_stitch_extract_source, argument: --execute}
+    - {target: {step: utilities_extract_stitching_results, input: stitching_results_trees}, task: utilities_extract_stitching_task, source: utilities_stitch_extract_source}
+    - {target: {step: utilities_extract_stitching_results, output: extracted_stitching_results}, task: utilities_extract_stitching_task, source: utilities_stitch_extract_source}
+
+    - {target: {step: utilities_distribute_h5ad, parameter: source_parent}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: --src-parent}
+    - {target: {step: utilities_distribute_h5ad, parameter: samples}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: --samples}
+    - {target: {step: utilities_distribute_h5ad, parameter: integration_glob}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: --integ-glob}
+    - {target: {step: utilities_distribute_h5ad, parameter: conditions}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: --conditions}
+    - {target: {step: utilities_distribute_h5ad, parameter: file_pattern}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: --file-pattern}
+    - {target: {step: utilities_distribute_h5ad, parameter: destination_parent}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: --dst-parent}
+    - {target: {step: utilities_distribute_h5ad, parameter: destination_subdirectory}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: --dst-subdir}
+    - {target: {step: utilities_distribute_h5ad, parameter: dry_run}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: --dry-run}
+    - {target: {step: utilities_distribute_h5ad, parameter: overwrite}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: --overwrite}
+    - {target: {step: utilities_distribute_h5ad, parameter: verbose}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source, argument: [-v, --verbose]}
+    - {target: {step: utilities_distribute_h5ad, input: integrated_h5ad_files}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source}
+    - {target: {step: utilities_distribute_h5ad, output: downstream_h5ad_files}, task: utilities_distribute_h5ad_task, source: utilities_h5ad_distribution_source}
+
+    - {target: {step: utilities_extract_maf_positions, parameter: position_ranges}, task: utilities_extract_maf_positions_task, source: utilities_maf_extract_source, argument: --position_ranges}
+    - {target: {step: utilities_extract_maf_positions, input: input_maf}, task: utilities_extract_maf_positions_task, source: utilities_maf_extract_source, argument: --input_file}
+    - {target: {step: utilities_extract_maf_positions, output: selected_maf}, task: utilities_extract_maf_positions_task, source: utilities_maf_extract_source, argument: --output_file}
+
+    - {target: {step: utilities_keep_maf_interval, parameter: start_position}, task: utilities_keep_maf_interval_task, source: utilities_maf_keep_source, argument: --start_position}
+    - {target: {step: utilities_keep_maf_interval, parameter: end_position}, task: utilities_keep_maf_interval_task, source: utilities_maf_keep_source, argument: --end_position}
+    - {target: {step: utilities_keep_maf_interval, input: input_maf}, task: utilities_keep_maf_interval_task, source: utilities_maf_keep_source, argument: --input_file}
+    - {target: {step: utilities_keep_maf_interval, output: interval_maf}, task: utilities_keep_maf_interval_task, source: utilities_maf_keep_source, argument: --output_file}
+
+    - {target: {step: utilities_delete_maf_interval, parameter: start_id}, task: utilities_delete_maf_interval_task, source: utilities_maf_delete_source, argument: --start_id}
+    - {target: {step: utilities_delete_maf_interval, parameter: end_id}, task: utilities_delete_maf_interval_task, source: utilities_maf_delete_source, argument: --end_id}
+    - {target: {step: utilities_delete_maf_interval, input: input_maf}, task: utilities_delete_maf_interval_task, source: utilities_maf_delete_source, argument: --input_file}
+    - {target: {step: utilities_delete_maf_interval, output: deleted_interval_maf}, task: utilities_delete_maf_interval_task, source: utilities_maf_delete_source, argument: --output_file}
+
+    - {target: {step: utilities_parse_pipeline_logs, parameter: batch_root}, task: utilities_parse_pipeline_logs_task, source: utilities_log_parse_source, argument: --batch-root}
+    - {target: {step: utilities_parse_pipeline_logs, parameter: log_type}, task: utilities_parse_pipeline_logs_task, source: utilities_log_parse_source, argument: --log-type}
+    - {target: {step: utilities_parse_pipeline_logs, input: pipeline_logs}, task: utilities_parse_pipeline_logs_task, source: utilities_log_parse_source}
+    - {target: {step: utilities_parse_pipeline_logs, output: per_submit_csv}, task: utilities_parse_pipeline_logs_task, source: utilities_log_parse_source}
+
+    - {target: {step: utilities_summarize_pipeline_logs, parameter: batch_root}, task: utilities_summarize_pipeline_logs_task, source: utilities_log_summary_source, argument: --batch-root}
+    - {target: {step: utilities_summarize_pipeline_logs, parameter: log_type}, task: utilities_summarize_pipeline_logs_task, source: utilities_log_summary_source, argument: --log-type}
+    - {target: {step: utilities_summarize_pipeline_logs, input: per_submit_csv}, task: utilities_summarize_pipeline_logs_task, source: utilities_log_summary_source}
+    - {target: {step: utilities_summarize_pipeline_logs, output: metric_matrix_csvs}, task: utilities_summarize_pipeline_logs_task, source: utilities_log_summary_source}
+    - {target: {step: utilities_summarize_pipeline_logs, output: combined_summary_csv}, task: utilities_summarize_pipeline_logs_task, source: utilities_log_summary_source}
+  tasks:
+    - id: utilities_flat_copy_task
+      native_id: 001_prepare_files.sh
+      steps: [utilities_flat_copy]
+      code: [01_upstream_pipeline/00_utils/001_prepare_files.sh]
+      scope: One flat source directory copied into every matching target directory at depth zero or one below the find start.
+      mapping: Because find omits -mindepth, a matching base_dir itself and matching first-level children are targets. Raw destination_subdirectory and item source/destination names map directly from CLI without canonical containment validation, so they can escape source_dir or a target; there is no dry-run.
+      completion: [Exit zero after traversal; reported copy count may be zero or partial because missing/malformed items are nonfatal, and success does not establish root containment., Any uncaught mkdir or cp failure terminates under set -euo pipefail.]
+      invocation: bash 001_prepare_files.sh --base-dir DIR --source-dir DIR [--pattern GLOB] [--dest-subdir DIR] --item SPEC... [--copy-mode file|dir|auto]
+    - id: utilities_mapping_copy_task
+      native_id: 002_prepare_mapping_files.sh
+      steps: [utilities_basename_mapping_copy]
+      code: [01_upstream_pipeline/00_utils/002_prepare_mapping_files.sh]
+      scope: Per-basename regular-file mapping across matching target directories at depth zero or one below the find start.
+      mapping: Because find omits -mindepth, a matching base_dir itself and matching first-level children are targets. Each target basename selects its same-named source child, but raw destination_subdirectory and item names are not canonicalized and can escape the mapped source directory or target; there is no dry-run.
+      completion: [Exit zero after traversal even when mapped sources are missing; count reports successful cp calls but success does not establish root containment., Uncaught mkdir or cp failure terminates under shell error mode.]
+      invocation: bash 002_prepare_mapping_files.sh --base-dir DIR --source-dir DIR [--pattern GLOB] [--dest-subdir DIR] --item SPEC...
+    - id: utilities_cleanup_task
+      native_id: 003_cleanup_files.sh
+      steps: [utilities_cleanup_registration_logs]
+      code: [01_upstream_pipeline/00_utils/003_cleanup_files.sh]
+      scope: Candidate log-directory paths formed from matching depth-zero or depth-one directories and user-supplied relative_log_dir text.
+      mapping: Because find omits -mindepth, a matching base_dir itself and matching first-level children are targets. The script lexically appends relative_log_dir without canonical containment validation; default invocation only lists, while --execute enables rm -rf and '..' can escape the selected target.
+      completion: [Exit zero and count of existing candidate directories; dry-run does not establish deletion., Execute success relies on rm -rf exit status, does not verify post-deletion absence, and does not establish that deletion remained beneath a selected target.]
+      invocation: bash 003_cleanup_files.sh --base-dir DIR [--pattern GLOB] [--relative-log-dir RELPATH] [--execute]
+    - id: utilities_backup_goodpoints_task
+      native_id: 004_backup_goodpoints_top_level.sh
+      steps: [utilities_backup_goodpoints]
+      code: [01_upstream_pipeline/00_utils/004_backup_goodpoints_top_level.sh]
+      scope: Direct-child goodPoints-like files across sample/registration/child selections that each include matching depth-zero and depth-one directories.
+      mapping: Every directory-stage find omits -mindepth, so each matching starting directory can be selected along with first-level children; under default sample_pattern='*', this includes base_dir unless its basename has the zz_goodPoints_backup_* exclusion. include-registration-root adds the selected-sample/selected-registration/file branch alongside selected-sample/selected-registration/selected-child/file; default is dry-run and --execute publishes both layouts with cp -p plus a manifest.
+      completion: [Dry-run exits after reporting candidates without outputs., Execute prints STATUS SUCCESS after traversal; existing files are successful skips, while uncaught mkdir, wc, manifest, or cp failures terminate.]
+      invocation: bash 004_backup_goodpoints_top_level.sh [--base-dir DIR] [--backup-root DIR] [pattern flags] [--include-registration-root] [--execute]
+    - id: utilities_extract_stitching_task
+      native_id: 005_extract_stitching_results.sh
+      steps: [utilities_extract_stitching_results]
+      code: [01_upstream_pipeline/00_utils/005_extract_stitching_results.sh]
+      scope: Complete stitching_results trees for one or more explicitly named samples and one stitching round.
+      mapping: Repeated --sample values, round, roots, and registration pattern are prevalidated as one request; default is dry-run and --execute performs cp -a.
+      completion: [All path checks pass before copying; dry-run exits with no output., Execute prints STATUS SUCCESS after all cp -a calls; a mid-copy failure can leave earlier outputs and blocks retry because destinations then exist.]
+      invocation: bash 005_extract_stitching_results.sh --sample NAME... --stitching_round NAME --output_root DIR [--base_dir DIR] [--registration_pattern GLOB] [--execute]
+    - id: utilities_distribute_h5ad_task
+      native_id: copy_h5ad_downstream.sh
+      steps: [utilities_distribute_h5ad]
+      code: [01_upstream_pipeline/00_utils/copy_h5ad_downstream.sh]
+      scope: H5AD-like files grouped from selected sample integrations into condition-named downstream directories.
+      mapping: Raw CLI sample, integration_glob, file_pattern, condition, and destination_subdirectory text is combined lexically without canonical containment checks and can escape source_parent or destination_parent. Live copy is default, --dry-run suppresses mutation, --overwrite changes flattened-path collision handling, and -v/--verbose enables detailed reporting.
+      completion: [Exit zero after summary can include skipped samples, unmatched conditions, skipped existing files, or zero copies; success does not establish that reads/writes remained beneath checked parents., Under set -euo pipefail, copy/filesystem failures and the verbose unmatched-condition unset variable can terminate after partial mutation.]
+      invocation: bash copy_h5ad_downstream.sh [--src-parent DIR] [--samples 'NAMES'] [--integ-glob GLOB] [--conditions 'NAMES'] [--file-pattern GLOB] [--dst-parent DIR] [--dst-subdir NAME] [--dry-run] [--overwrite] [-v|--verbose]
+    - id: utilities_extract_maf_positions_task
+      native_id: extract_maf_intervals_CLI.py
+      steps: [utilities_extract_maf_positions]
+      code: [01_upstream_pipeline/00_utils/extract_maf_intervals_CLI.py]
+      scope: One validated Leica MAF input, one new output, and one arbitrary union of requested Position numbers.
+      mapping: CLI input/output paths bind artifacts and --position_ranges binds the retained stage-point set.
+      completion: [Exit zero and STATUS SUCCESS only after validation and atomic no-overwrite publication., Defined path/XML/selection failures exit 1; argparse failures are nonzero.]
+      invocation: python extract_maf_intervals_CLI.py --input_file INPUT --output_file NEW_OUTPUT --position_ranges RANGES
+    - id: utilities_keep_maf_interval_task
+      native_id: filter_maf.py
+      steps: [utilities_keep_maf_interval]
+      code: [01_upstream_pipeline/00_utils/filter_maf.py]
+      scope: One validated Leica MAF input and one complete ascending inclusive Position interval.
+      mapping: CLI input/output paths bind artifacts; start/end arguments bind retained interval endpoints.
+      completion: [Exit zero only after validated atomic no-overwrite publication., Defined path/XML/identifier/interval failures exit 1; argparse failures are nonzero.]
+      invocation: python filter_maf.py --input_file INPUT --output_file NEW_OUTPUT --start_position N --end_position N
+    - id: utilities_delete_maf_interval_task
+      native_id: filter_maf2_CLI.py
+      steps: [utilities_delete_maf_interval]
+      code: [01_upstream_pipeline/00_utils/filter_maf2_CLI.py]
+      scope: One MAF-like input and inclusive PositionID deletion interval written directly to one output path.
+      mapping: CLI input/output paths bind artifacts; start/end IDs bind the deletion interval.
+      completion: [Argparse rejects reversed bounds nonzero., Processing exceptions are printed and swallowed, so normal zero exit is not a completion proof; successful writes can overwrite an existing path.]
+      invocation: python filter_maf2_CLI.py --input_file INPUT --output_file OUTPUT --start_id N --end_id N
+    - id: utilities_parse_pipeline_logs_task
+      native_id: parse_pipeline_logs.py
+      steps: [utilities_parse_pipeline_logs]
+      code: [01_upstream_pipeline/00_utils/99_logExtraction/parse_pipeline_logs.py]
+      scope: One existing batch root and one of four fixed log-parser branches per invocation.
+      mapping: --log-type selects fixed input/output directories and schema; submit* directories are traversed lexically and each nonempty parsed submit replaces one CSV.
+      completion: [Exit zero after parsing; missing log directories, unparseable logs, or zero processed submits are nonfatal and may emit no current CSV., Parsed submits replace their CSVs, but skipped no-row submits do not remove prior same-name CSVs; stdout plus run provenance must be inspected because output presence can be stale.]
+      invocation: python parse_pipeline_logs.py --batch-root PATH --log-type decoding|global_spf|dapi_cp|gr_shift
+    - id: utilities_summarize_pipeline_logs_task
+      native_id: summarize_pipeline_logs.py
+      steps: [utilities_summarize_pipeline_logs]
+      code: [01_upstream_pipeline/00_utils/99_logExtraction/summarize_pipeline_logs.py]
+      scope: One batch root and one configured parser-output branch per invocation.
+      mapping: --log-type selects parse/summary directories, metric set, pivot mode, and combined suffix; matching per-submit CSVs feed replaced metric matrices and combined output.
+      completion: [Exit zero after all configured outputs are written., No matching inputs also exits zero after creating the summary directory without writing or removing metric/combined files; pre-existing outputs can remain, so output presence alone cannot establish current-invocation production.]
+      invocation: python summarize_pipeline_logs.py --batch-root PATH --log-type decoding|global_spf|dapi_cp|gr_shift
+
+evidence:
+  - {path: 01_upstream_pipeline/00_utils/001_prepare_files.sh, lines: [1, 227]}
+  - {path: 01_upstream_pipeline/00_utils/002_prepare_mapping_files.sh, lines: [1, 172]}
+  - {path: 01_upstream_pipeline/00_utils/003_cleanup_files.sh, lines: [1, 121]}
+  - {path: 01_upstream_pipeline/00_utils/004_backup_goodpoints_top_level.sh, lines: [1, 228]}
+  - {path: 01_upstream_pipeline/00_utils/005_extract_stitching_results.sh, lines: [1, 232]}
+  - {path: 01_upstream_pipeline/00_utils/99_logExtraction/parse_pipeline_logs.py, lines: [1, 446]}
+  - {path: 01_upstream_pipeline/00_utils/99_logExtraction/summarize_pipeline_logs.py, lines: [1, 231]}
+  - {path: 01_upstream_pipeline/00_utils/copy_h5ad_downstream.sh, lines: [1, 234]}
+  - {path: 01_upstream_pipeline/00_utils/extract_maf_intervals_CLI.py, lines: [1, 222]}
+  - {path: 01_upstream_pipeline/00_utils/filter_maf.py, lines: [1, 195]}
+  - {path: 01_upstream_pipeline/00_utils/filter_maf2_CLI.py, lines: [1, 85]}
+unknowns:
+  - message: Registration time/dx/dy/dz, DAPI area, and spot-threshold physical units and coordinate conventions are not declared by the log parser or summarizer.
+    affects: [utilities_parse_pipeline_logs, utilities_summarize_pipeline_logs]
+    evidence:
+      - {path: 01_upstream_pipeline/00_utils/99_logExtraction/parse_pipeline_logs.py, lines: [309, 362]}
+      - {path: 01_upstream_pipeline/00_utils/99_logExtraction/summarize_pipeline_logs.py, lines: [78, 98]}

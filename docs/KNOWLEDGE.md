@@ -102,6 +102,8 @@ must be measured, not assumed.
   supplies read contracts; [Monocle2-python](https://github.com/Bio-Babel/Monocle2-python/tree/0f38c8a2e1a179e8224b68d7fe2586cebf05907b)
   supplies numerical execution. Reuse useful boundaries rather than whole engines.
 - [Bio-Babel annotator](https://github.com/Bio-Babel/bio-babel-annotator/tree/131f3501ae39ce460a89701d694af1a567fc8b89):
-  fresh annotation sessions, source-derived coverage, layered acceptance and bounded
-  repair from machine gaps. Source reviewed locally; private development reference,
+  isolated annotation sessions per package invocation, same-session continuation
+  from machine gaps, source-derived coverage, layered acceptance and bounded repair.
+  See the [round-state source comparison](../evidence/references/biobabel-round-state.md).
+  Source reviewed locally; private development reference,
   not an iST runtime dependency. Static acceptance does not prove semantic correctness.

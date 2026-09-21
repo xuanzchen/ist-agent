@@ -1,0 +1,1171 @@
+version: 1
+id: fov-integration
+steps:
+  - id: fov_build_physical_tile_configuration
+    algorithms:
+      - >-
+        Leica mode parses LAS-X MAF XML XYZStagePointDefinition entries, converts StageXPos and StageYPos from metres to micrometres, applies the sample-registry position offset by discarding that many leading physical positions, natural-numerically orders matching TIFFs by Position digits, and pairs only min(file count, coordinate count) records. Its fallback XML attribute search does not perform the metre-to-micrometre conversion. Olympus mode natural-numerically orders matching VSI files, starts a Bio-Formats JVM, reads OME Plane PositionX/PositionY from image 0 plane 0, and skips individual unreadable files; it performs no explicit unit conversion. Both branches translate the minimum physical x to zero, translate either minimum y or (when invert_y) maximum y to zero, divide by pixel_size_um, and write x=column/y=row pixel coordinates with z=0 to a three-dimensional Fiji TileConfiguration.
+      - >-
+        The Leica output filename is the TIFF path relative to the source-channel directory; Olympus synthesizes PositionNNN.tif from the matched VSI identity. image_xy and overlap_ratio do not alter physical-coordinate conversion: they are used only for layout plots and expected-overlap annotations. Leica silently truncates an unequal image/position pairing; Olympus catches per-file and outer processing errors and can return normally without a current TileConfiguration.
+      - >-
+        The wrapper copies the generated TileConfiguration.txt to the configured name, then optionally computes a Fiji fusion-size preflight. The preflight treats every parsed pair as top-left x/y pixels, estimates ceil(max+image_xy-min) width and height, and reports safe only when width*height is strictly below max_pixels (default signed-32-bit ImageJ limit 2147483647). An UNSAFE report is advisory: the preflight exits zero and the wrapper does not block Fiji submission.
+    code:
+      - 01_upstream_pipeline/02_FovIntegration/p12_leica2Stitching_configuration.py
+      - 01_upstream_pipeline/02_FovIntegration/p12_vsi2Stitching_configuration.py
+      - 01_upstream_pipeline/02_FovIntegration/p12_check_fiji_fusion_size.py
+    parameters:
+      microscope:
+        description: Selects Leica MAF/TIFF or Olympus OME-VSI coordinate extraction.
+        type: string
+        default: Leica
+        constraints: [Wrapper accepts only Leica or Olympus.]
+        role: scientific
+      match_string:
+        description: Substring used to discover source TIFFs recursively in Leica mode or VSI files nonrecursively in Olympus mode; Position digits, not this token, define Leica tile order.
+        type: string
+        role: operational
+      pixel_size_um:
+        description: Physical pixel size divisor used to convert translated physical x/y positions to image pixels.
+        type: number
+        units: micrometres per pixel
+        constraints: [Must be positive for meaningful finite coordinates; native scripts do not validate positivity.]
+        role: scientific
+      image_xy:
+        description: Assumed square tile side used for plots and Fiji fusion-size estimation, not coordinate conversion.
+        type: integer
+        units: pixels
+        constraints: [Preflight requires a positive value.]
+        role: operational
+      overlap_ratio:
+        description: Expected fractional overlap used only in plot annotations; it does not alter physical-coordinate positions.
+        type: number
+        constraints: [Native physical-coordinate scripts do not validate the range.]
+        role: scientific
+      invert_y:
+        description: If true maps y=(max physical y-current y)/pixel_size_um; otherwise maps y=(current y-min physical y)/pixel_size_um.
+        type: boolean
+        default: false
+        role: scientific
+      position_offset:
+        description: Leica-only count of leading MAF physical positions discarded before ordered image-coordinate pairing; generated from cumulative prior sample FOV counts.
+        type: integer
+        default: 0
+        units: positions
+        constraints: [Negative values are accepted but have no discard effect.]
+        role: operational
+      max_pixels:
+        description: Strict upper bound used only by the optional Fiji preflight; the generated wrapper does not expose it and therefore uses the Python default.
+        type: integer
+        default: 2147483647
+        units: pixels per fused XY plane
+        role: operational
+    inputs:
+      physical_position_source:
+        format: Leica MAF XML or Olympus VSI with OME metadata
+        description: Leica primary parser expects StageXPos/StageYPos in metres; Olympus consumes numeric OME Plane PositionX/PositionY without checking or converting the declared physical unit.
+        coordinates: Microscope stage x/y before translation; direction relative to image y is controlled only by invert_y.
+        constraints: [Leica ordered coordinate count and image count should match because native code silently truncates to the shorter list., Olympus requires Bio-Formats/Javabridge and image-0 plane-0 positions in units compatible with pixel_size_um.]
+      source_channel_tiles:
+        format: Multipage TIFF for Leica; VSI discovery plus corresponding Position TIFF names for Olympus
+        description: Ordered source-channel tile identities paired to physical positions; coordinate generation does not inspect their pixel arrays.
+        axes: z, row, column for ordinary multipage TIFFs; the coordinate builders do not inspect image pixels
+        units: raw intensity
+        coordinates: Each tile receives one physical stage position by sorted order rather than an embedded identity join.
+    outputs:
+      initial_tile_configuration:
+        format: Fiji TileConfiguration text
+        path: <registration>/<stitching_workdir>/<output_config>
+        description: Three-dimensional declarations with one filename and (x,y,0.0) top-left position per paired tile, rounded to two decimals.
+        axes: x=column, y=row, z
+        units: pixels
+        coordinates: Top-left image coordinates translated to nonnegative x and y under the selected y convention.
+      tile_coordinate_audit:
+        format: CSV and PNG plots
+        path: <registration>/<stitching_workdir>/tile_summary.csv and tile-layout/center plots
+        description: Per-tile physical and pixel positions plus visualization products; the wrapper does not verify these files.
+      fiji_fusion_preflight:
+        format: JSON
+        path: <registration>/<stitching_workdir>/<fiji_fusion_preflight_report>
+        description: Estimated width, height, plane pixel count, limit utilization, boolean safety, and recommendation. UNSAFE is a report, not a failing exit.
+        units: pixels and dimensionless ratio
+        condition: Written only when run_fiji_fusion_preflight is true.
+    checks:
+      - description: Wrapper requires source directory, selected coordinate script, conda initialization, and a nonempty copied configured TileConfiguration.
+        effect: block
+      - description: Pair-count equality, OME physical units, finite positions, and uniqueness are not enforced; Leica truncates and Olympus can skip unreadable files.
+        effect: warn
+      - description: Fiji preflight reports an unsafe plane but does not block downstream execution.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/p12_leica2Stitching_configuration.py
+        lines: [16, 300]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+      - path: 01_upstream_pipeline/02_FovIntegration/p12_vsi2Stitching_configuration.py
+        lines: [19, 688]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+      - path: 01_upstream_pipeline/02_FovIntegration/p12_check_fiji_fusion_size.py
+        lines: [12, 87]
+        supports: [algorithms, parameters, outputs, checks]
+    unknowns:
+      - The unit returned by the installed Bio-Formats Python wrapper for OME Plane PositionX/PositionY is not inspected by native code; compatibility with pixel_size_um must be established from acquisition metadata.
+
+  - id: fov_prepare_channel_layout
+    algorithms:
+      - >-
+        Enumerate direct Position directories in numeric Position order. For each configured raw channel token, select the lexically first matching TIFF/TIFF file, warn and ignore additional matches, and materialize <output>/<channel-dir>/PositionNNN.tif. preserve copies bytes and metadata with shutil.copy2; uint8/uint16 reads through skimage and linearly scales the full integer class range to the destination class, while floating input is clipped to [0,1] before scaling. Existing targets or symlinks are unlinked before writing.
+      - Write one manifest row per position/channel with the raw token, semantic output directory, source, and target. Wrapper channel modes fix the token-to-label order; labels are therefore scientific identities, not inferred from image metadata.
+    code: [01_upstream_pipeline/02_FovIntegration/p21_prepare_noRef_layout.py]
+    parameters:
+      channel_mode:
+        description: Wrapper-selected ordered mapping from ch00..ch03 to LeicaIF, OlympusIF, LeicaSeqE, or LeicaRef semantic raw-* directories.
+        type: string
+        role: scientific
+      output_format:
+        description: Materialization dtype policy; preserve copies the source, while uint8/uint16 normalize by source class maximum or floating [0,1].
+        type: string
+        default: preserve
+        constraints: [One of preserve, uint8, uint16.]
+        role: scientific
+    inputs:
+      raw_round_tiles:
+        format: PositionNNN directories containing TIFF/TIFF channel stacks
+        description: Raw per-position channel images selected by configured filename tokens.
+        axes: Native array axes are retained on copy or skimage read/write; ordinary stack interpretation is z,row,column.
+        units: raw intensity
+        coordinates: Per-FOV local image grid; no spatial transform is applied.
+    outputs:
+      channel_layout:
+        format: TIFF directory tree
+        path: <registration>/<stitching_workdir>/raw-<semantic-channel>/PositionNNN.tif
+        description: Copied or class-range-scaled channel images, with semantic channel identity assigned from configured token order.
+        axes: Same array shape as source
+        units: Raw intensity for preserve; destination-class normalized intensity for conversion.
+      channel_manifest:
+        format: CSV
+        path: <registration>/<stitching_workdir>/channel_manifest_<round>_<output_format>.csv
+        contents: [position, raw_channel_token, te_channel, source, target]
+        description: Replaced manifest written as processing proceeds; a failure can leave a partial file and already replaced images.
+    checks:
+      - description: Missing Position directories, missing required channel matches, and unsupported output format block.
+        effect: block
+      - description: Multiple channel matches only warn and the lexically first file is used.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/p21_prepare_noRef_layout.py
+        lines: [17, 171]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: fov_apply_position_registration_shifts
+    algorithms:
+      - >-
+        Parse a registered TileConfiguration into filename and x=column,y=row,z pixel coordinates, derive PositionNNN identities, and read the last "Shifted by" triple from each position-specific nuclei-registration log as row_shift, column_shift, z_shift. Without rotation, applied y/x are shift_sign*row/column; with rotate90, applied y=shift_sign*column and applied x=-shift_sign*row. Add applied x/y/z to the registered reference positions and write bare PositionNNN.tif entries.
+      - >-
+        Numeric-order raw channel TIFFs by ch0*(N), zip the configured semantic labels to the first N files, and materialize raw-<label>/PositionNNN.tif using the same preserve/class-range scaling policy as layout preparation. Fewer files than labels block; extra files are silently ignored. rotate90 changes only shift coordinates and never rotates pixel arrays.
+    code: [01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py]
+    parameters:
+      channel_mode:
+        description: Ordered LeicaIF, OlympusIF, or LeicaSeqE labels assigned to numerically sorted raw ch0x TIFFs.
+        type: string
+        role: scientific
+      output_format:
+        description: preserve copy or class-range uint8/uint16 normalization for raw moving channels.
+        type: string
+        default: preserve
+        role: scientific
+      rotate_shifts:
+        description: Applies (row,column)->(column,-row) to registration shift coordinates; does not rotate pixels.
+        type: boolean
+        default: false
+        role: scientific
+      shift_sign:
+        description: Scalar multiplying row, column, and z shifts before adding them to reference tile positions.
+        type: number
+        default: 1.0
+        role: scientific
+    inputs:
+      registered_reference_configuration:
+        format: Fiji TileConfiguration text
+        description: Reference DAPI registered x/y/z positions keyed by a parseable Position identity.
+        axes: x=column, y=row, z
+        units: pixels
+      protein_registration_logs:
+        format: text
+        path: <registration>/PositionNNN/log/log_protein_registration_<sanitized stitching_workdir>.txt
+        description: Last matching Shifted by triple is interpreted as row, column, z in pixels.
+        units: pixel/plane index shifts
+      moving_round_tiles:
+        format: TIFF channel stacks under <raw_round>/PositionNNN
+        description: Numeric ch0x-ordered moving-round channels assigned to configured semantic labels.
+        axes: z,row,column for stacks
+        units: raw intensity
+    outputs:
+      shifted_tile_configuration:
+        format: Fiji TileConfiguration text
+        path: <registration>/<stitching_workdir>/<output_config>
+        description: Reference positions plus transformed per-position nuclei-registration shifts.
+        axes: x=column, y=row, z
+        units: pixels/planes
+      shifted_channels:
+        format: TIFF directory tree
+        path: <registration>/<stitching_workdir>/raw-<channel>/PositionNNN.tif
+        description: Raw moving images copied or class-range normalized; no spatial warp is applied to pixels because registration is represented in tile coordinates.
+      registration_shift_audit:
+        format: CSV
+        description: Per-position reference coordinates, parsed row/column/z shifts, transformed applied shifts, and final moving coordinates.
+        path: <registration>/<stitching_workdir>/if_registration_shifts.csv
+        contents: [position, ref_x, ref_y, shift_y, shift_x, shift_z, applied_shift_y, applied_shift_x, if_x, if_y, if_z, shift_sign, rotate90]
+        units: pixels/planes
+    checks:
+      - description: Every configured Position requires one current target-tag registration log containing a parseable Shifted by entry.
+        effect: block
+      - description: Extra raw ch0x TIFFs are ignored and semantic identities depend entirely on numeric file order and channel_mode.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py
+        lines: [54, 290]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: fov_fiji_stitch
+    algorithms:
+      - >-
+        Initial mode copies the selected starting configuration into the source channel as TileConfiguration.txt and runs Fiji Grid/Collection stitching with Positions from file, optional overlap computation, regression/max-average/absolute displacement gates, optional subpixel accuracy, configured fusion and memory policy. Fiji writes TileConfiguration.registered.txt, fuses the stack, then the macro performs a Z maximum-intensity projection and saves TIFF directly or leaves OME-TIFF/OME-BigTIFF export to the BeanShell Bio-Formats bridge.
+      - >-
+        Mosaic mode copies one fixed TileConfiguration.mosaic.txt into each configured raw-channel directory, disables overlap computation and fixes subpixel_accuracy=false, and directly fuses each channel from supplied positions. It still Z-max-projects the fused image. Fiji GlobalOptimization.ignoreZ=true, so registration optimizes x/y and does not estimate z.
+    code:
+      - 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.bsh
+      - 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.ijm
+    parameters:
+      mode:
+        description: initial estimates overlap-corrected coordinates on one channel; mosaic directly applies supplied coordinates to configured channels.
+        type: string
+        role: scientific
+      regression_threshold:
+        description: Fiji pairwise registration regression gate used only in initial mode.
+        type: number
+        default: 0.30
+        role: calibration
+      max_avg_displacement_threshold:
+        description: Fiji maximum/average displacement threshold used only in initial mode.
+        type: number
+        default: 2.50
+        role: calibration
+      absolute_displacement_threshold:
+        description: Fiji absolute displacement threshold used only in initial mode.
+        type: number
+        default: 3.50
+        role: calibration
+      fusion_method:
+        description: Fiji fusion method passed verbatim.
+        type: string
+        default: Linear Blending
+        role: scientific
+      compute_overlap:
+        description: Enables Fiji overlap estimation only in initial mode; mosaic mode omits the option.
+        type: boolean
+        default: true
+        role: scientific
+      subpixel_accuracy:
+        description: Initial-mode configurable Fiji subpixel registration; mosaic wrapper fixes false.
+        type: boolean
+        default: true
+        role: scientific
+      computation_parameters:
+        description: Fiji computation/memory policy used only in initial mode.
+        type: string
+        default: Save memory (but be slower)
+        role: operational
+      image_output:
+        description: Fiji image output policy passed to Grid/Collection stitching.
+        type: string
+        default: Fuse and display
+        role: operational
+      save_format:
+        description: Selects TIFF, OME-TIFF, or OME-BigTIFF projection serialization.
+        type: string
+        default: tiff
+        constraints: [One of tiff, ome_tiff, ome_bigtiff.]
+        role: operational
+    inputs:
+      tile_configuration:
+        format: Fiji TileConfiguration text
+        description: Initial or fixed top-left placement table copied into the channel directory under the mode-specific layout filename.
+        axes: x=column, y=row, z
+        units: pixels
+        coordinates: Top-left tile positions; initial mode may update x/y, mosaic mode uses positions directly.
+      channel_tiles:
+        format: Multipage TIFF
+        description: Per-position image stacks opened, registered or directly placed, fused, and maximum-projected by Fiji.
+        axes: z,row,column
+        units: input integer intensity
+    outputs:
+      registered_tile_configuration:
+        format: Fiji TileConfiguration text
+        path: <workdir>/<initial output_config>
+        description: Initial-mode copy of Fiji TileConfiguration.registered.txt with overlap-corrected x/y positions.
+        condition: Initial mode only.
+        axes: x=column, y=row, z
+        units: pixels
+      fiji_mosaic_projection:
+        format: TIFF, OME-TIFF, or OME-BigTIFF
+        path: <channel-dir>/<output-name>_2d_Fiji.<selected extension>
+        description: Maximum-intensity projection over the fused z stack after Fiji interpolation/blending; output intensity representation is determined by Fiji/Bio-Formats, not explicitly cast by native shell.
+        axes: row,column
+        units: Fiji fused intensity
+        coordinates: Mosaic pixel grid derived from supplied or estimated TileConfiguration positions.
+    checks:
+      - description: Wrappers require Fiji executable and bridge/macro, and verify each expected projection; initial mode also verifies the registered configuration.
+        effect: block
+      - description: Dry-run returns success without artifacts and is not generated by the shared controller.
+        effect: report
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.bsh
+        lines: [9, 116]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+      - path: 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.ijm
+        lines: [1, 250]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: fov_ashlar_stitch
+    algorithms:
+      - >-
+        Initial mode reads TileConfiguration x/y pixels and always exposes positions to Ashlar as (y,x). It forms a per-tile 2D maximum projection, optionally rotates only the tile pixels clockwise, uses EdgeAligner on channel 0 with max_shift_px converted to micrometres by pixel_size_um, Gaussian filter_sigma, stitch_alpha-derived automatic max_error or an explicit threshold, and writes edge diagnostics. Ashlar optimized (y,x) positions are converted back to x,y in the registered TileConfiguration. The generated rotate_positions flag is forwarded by the shell and accepted by argparse but is never read after parsing, so it does not rotate metadata or affect any result.
+      - >-
+        Initial and direct modes use Ashlar Mosaic/PyramidWriter with scale=2 and tile_size=1024 to write pyramidal OME-TIFF. The principal 2D image is a z maximum projection. Requested slice_indices are one-based and write separate 2D mosaics; make_3d exposes z planes as Ashlar channels and writes a 3D OME-TIFF. Direct mode skips EdgeAligner, subtracts the minimum supplied (y,x) origin, and mosaics each configured channel on the same coordinates.
+      - >-
+        Direct-mode preserve retains source dtype. uint8/uint16 conversion maps the full source integer-class range to the destination range or clips floating input to [0,1], after optional clockwise pixel rotation. No cross-channel coordinate estimation occurs in direct mode. In both modes pixel rotation swaps tile dimensions but leaves nominal coordinates unchanged, so supplied coordinates must already be compatible with the rotated-pixel frame.
+    code:
+      - 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py
+      - 01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py
+    parameters:
+      mode:
+        description: initial estimates DAPI edge shifts; direct reuses fixed coordinates without alignment.
+        type: string
+        role: scientific
+      make_3d:
+        description: If true writes a full z-stack mosaic in addition to the mandatory 2D maximum projection.
+        type: boolean string
+        default: false
+        role: scientific
+      rotate90:
+        description: Clockwise-rotates each tile pixel array before alignment/output and swaps detected tile dimensions, while nominal TileConfiguration positions remain unchanged; coordinates must already describe the rotated-pixel frame.
+        type: boolean
+        default: false
+        role: scientific
+      rotate_positions:
+        description: Ineffective generated initial-mode setting. The wrapper forwards --rotate_positions and argparse accepts it, but no post-parse code reads the value and metadata remains (y,x) from TileConfiguration x/y for both false and true.
+        type: boolean
+        default: false
+        role: operational
+      pixel_size_um:
+        description: Physical pixel size used in OME metadata and to convert initial max_shift_px to Ashlar micrometres; TileConfiguration values remain pixels.
+        type: number
+        units: micrometres per pixel
+        role: scientific
+      max_shift_px:
+        description: Initial-mode maximum corrective edge shift before rejection.
+        type: number
+        default: 150
+        units: pixels
+        role: calibration
+      filter_sigma:
+        description: Initial Ashlar edge-alignment Gaussian filter sigma.
+        type: number
+        default: 1.0
+        role: scientific
+      stitch_alpha:
+        description: Initial false-neighbor alpha used for automatic max_error estimation.
+        type: number
+        default: 0.01
+        role: calibration
+      max_error:
+        description: Explicit initial Ashlar edge-error cutoff, or auto to derive it from stitch_alpha.
+        type: number or auto
+        default: auto
+        role: calibration
+      slice_indices:
+        description: Comma-separated one-based z indices for extra direct/registered slice mosaics.
+        type: integer list
+        default: ''
+        constraints: [Every index must be at least one and within the first tile's detected z depth; all tiles are assumed compatible.]
+        role: scientific
+      output_format:
+        description: Direct-mode per-tile dtype policy before Ashlar; initial mode always preserves detected source dtype.
+        type: string
+        default: preserve
+        role: scientific
+    inputs:
+      ashlar_tiles:
+        format: TIFF stacks
+        description: Per-position source images read as MIPs, selected one-based slices, or z-as-channel stacks.
+        axes: z,row,column or row,column
+        units: input intensity
+        coordinates: Tile-local array grid; optional clockwise rotation alters pixel orientation and swaps tile dimensions but never rotates initial positions. The supplied coordinates must already be compatible with that rotated-pixel frame.
+      ashlar_configuration:
+        format: Fiji TileConfiguration text
+        description: Filename and top-left x/y positions used as nominal coordinates for initial alignment or as fixed coordinates for direct mosaicking.
+        axes: x=column, y=row
+        units: pixels
+        coordinates: Converted internally to Ashlar (y,x); direct mode normalizes the minimum (y,x) to output origin zero.
+    outputs:
+      ashlar_registered_configuration:
+        format: Fiji TileConfiguration text
+        description: Initial-mode optimized Ashlar positions converted from (y,x) back to (x,y,0).
+        condition: Initial mode only.
+        axes: x=column,y=row,z
+        units: pixels
+      ashlar_mosaic:
+        format: Pyramidal OME-TIFF
+        path: <output_prefix>_2d.ome.tif and optional _zNNN_2d.ome.tif/_3d.ome.tif
+        description: 2D maximum projection, selected one-based slices, and optional full stack on the Ashlar mosaic canvas.
+        axes: row,column for 2D; channel-as-z,row,column representation written by native Ashlar for 3D
+        units: preserved or class-range-scaled intensity
+      ashlar_diagnostics:
+        format: CSV
+        description: Initial coordinate shifts and per-neighbor nominal overlap, estimated shift, error, acceptance, and rejection reasons.
+        condition: Initial mode only.
+        units: pixels and Ashlar error scores
+    checks:
+      - description: Initial mode verifies a nonempty registered config and mandatory 2D output; direct wrapper verifies each mandatory per-channel 2D output.
+        effect: block
+      - description: Wrappers do not verify requested slice, 3D, or diagnostic products; complete scientific output requires checking them explicitly.
+        effect: warn
+      - description: Tile shape/dtype/depth compatibility beyond the first image is assumed and may fail during reading or writing.
+        effect: warn
+      - description: rotate_positions is accepted and logged by the generated initial wrapper but is dead after argument parsing; selecting it changes neither metadata coordinates nor pixels and cannot repair a coordinate-frame mismatch.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py
+        lines: [14, 449]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+      - path: 01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py
+        lines: [26, 381]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: fov_estimate_mosaic_translation
+    algorithms:
+      - >-
+        Both backends require single-series two-dimensional fixed/reference and moving mosaics and produce a zero-based moving-to-reference translation where x_ref=x_moving+shift_x_px and y_ref=y_moving+shift_y_px. Python builds finite-value block-mean overviews, runs masked phase cross-correlation at overview resolution, and multiplies by overview_downsample. MATLAB reads strided overviews, zero-pads both to a common upper-left canvas, applies cosine-windowed DFTRegister2D, and multiplies its coarse integer shift by overview_downsample.
+      - >-
+        Both compute the fixed-frame overlap, require min_overlap_ratio, rank a grid of overlap-contained square ROI pairs by summed texture after requiring at least 2% finite nonzero pixels in each, and retain roi_count. Python applies Hann-windowed skimage phase_cross_correlation with upsample_factor; MATLAB applies circular FFT correlation and independent three-point parabolic row/column peak refinement limited to +/-0.5 pixel. Local ROI shifts become global as local + fixed_origin_yx - moving_origin_yx.
+      - >-
+        Consensus takes a componentwise median, computes Euclidean distances and MAD, keeps shifts within max(0.25,3*1.4826*MAD), or the nearest min_valid_rois if too few remain, then takes the inlier median. Status is PASS only when maximum inlier Euclidean distance from consensus is <= max_roi_spread_px. Input canonical path, shape, dtype, byte size, and whole-second mtime are recorded and rechecked before output.
+    code:
+      - 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py
+      - 01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m
+    parameters:
+      backend:
+        description: python phase_cross_correlation or MATLAB DFT/circular-correlation implementation; these are independent estimators, not mathematically identical replicas.
+        type: string
+        role: scientific
+      overview_downsample:
+        description: Pixel scale factor from overview coordinates to full-resolution coordinates.
+        type: integer
+        default: 16
+        constraints: [At least one.]
+        role: scientific
+      overview_block_px:
+        description: Python block-read extent for overview construction. The MATLAB wrapper accepts this value but does not pass it to the MATLAB estimator; it affects only the later shared Python application/QC stage.
+        type: integer
+        default: 4096
+        units: pixels
+        role: operational
+      roi_size_px:
+        description: Square full-resolution ROI side.
+        type: integer
+        default: 1024
+        units: pixels
+        role: scientific
+      roi_count:
+        description: Maximum number of highest-texture candidate ROIs retained.
+        type: integer
+        default: 9
+        role: scientific
+      min_valid_rois:
+        description: Minimum finite usable ROI shifts and fallback inlier count.
+        type: integer
+        default: 4
+        role: calibration
+      upsample_factor:
+        description: Python-only subpixel phase-correlation upsampling; MATLAB instead uses fixed parabolic peak interpolation and exposes no equivalent control.
+        type: integer
+        default: 20
+        role: scientific
+      min_overlap_ratio:
+        description: Minimum coarse overlap area divided by the smaller image area.
+        type: number
+        default: 0.2
+        role: calibration
+      max_roi_spread_px:
+        description: Inclusive maximum inlier shift spread for PASS.
+        type: number
+        default: 1.0
+        units: pixels
+        role: calibration
+    inputs:
+      fixed_mosaic:
+        format: Single-series 2D TIFF/OME-TIFF
+        description: Reference DAPI mosaic defining the output coordinate frame and registration target.
+        axes: row,column
+        units: image intensity
+        coordinates: Zero-based reference pixel grid, x right and y down.
+      moving_mosaic:
+        format: Single-series 2D TIFF/OME-TIFF
+        description: DAPI mosaic translated into the fixed/reference frame.
+        axes: row,column
+        units: image intensity
+        coordinates: Zero-based moving pixel grid, x right and y down.
+    outputs:
+      translation_transform:
+        format: JSON schema starfinder_translation_registration 1.1 plus summary CSV
+        description: PASS/REJECTED moving-to-reference x/y translation, exact input identity fields, backend/method parameters, coarse overlap, and robust-consensus metrics.
+        units: pixels
+        coordinates: Zero-based; x_ref=x_moving+shift_x_px and y_ref=y_moving+shift_y_px.
+      roi_diagnostics:
+        format: CSV
+        description: ROI origins, local/global shifts, valid fractions, texture, backend quality, and inlier status.
+        units: pixels and backend quality scores
+    checks:
+      - description: Non-2D inputs, empty signal, insufficient overlap/ROIs, changed identity, nonfinite shifts, or rejected spread prevent normal completion.
+        effect: block
+      - description: MATLAB writes transform/CSV diagnostics before raising on REJECTED, so files can exist after task failure; Python rejects before writing result files.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py
+        lines: [19, 752]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+      - path: 01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m
+        lines: [1, 509]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: fov_compare_mosaic_translations
+    algorithms:
+      - Validate schema/version, moving-to-reference mapping, exact coordinate contract, PASS status, expected backend labels, finite shifts, and equality of canonical input identity tuples across Python and MATLAB. Compute MATLAB-minus-Python x/y deltas and Euclidean distance; PASS agreement is distance <= agreement_tolerance_px, otherwise REVIEW_REQUIRED.
+      - Write comparison JSON and a one-row flattened CSV before optionally returning exit code 2 on disagreement. Thus comparison artifacts may exist for a failed strict task and must be read, not inferred from existence.
+    code: [01_upstream_pipeline/02_FovIntegration/p28_compare_mosaic_registration.py]
+    parameters:
+      agreement_tolerance_px:
+        description: Inclusive Euclidean backend-shift difference allowed for PASS agreement.
+        type: number
+        default: 0.5
+        units: pixels
+        role: calibration
+      fail_on_disagreement:
+        description: If true, REVIEW_REQUIRED returns exit code 2 after outputs are written; if false it returns success with REVIEW_REQUIRED artifacts.
+        type: boolean
+        default: true
+        role: operational
+    inputs:
+      backend_transforms:
+        format: Two starfinder_translation_registration 1.1 JSON files
+        description: One Python and one MATLAB PASS transform with identical fixed/moving identity tuples.
+        coordinates: Zero-based moving-to-reference x/y pixels.
+    outputs:
+      transform_comparison:
+        format: JSON and CSV
+        description: Backend shifts, component deltas, Euclidean delta, tolerance, and PASS or REVIEW_REQUIRED status.
+        units: pixels
+    checks:
+      - description: Any schema, backend, coordinate, quality, finite-value, or complete input-identity mismatch blocks comparison.
+        effect: block
+      - description: Output existence does not imply agreement or zero exit status.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/p28_compare_mosaic_registration.py
+        lines: [20, 184]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: fov_apply_mosaic_translation
+    algorithms:
+      - >-
+        Validate a PASS Python/MATLAB transform against canonical fixed and moving paths, exact YX shapes, dtype, byte size, and whole-second mtime. For each fixed-canvas output tile, inverse-map output coordinates as moving_y=output_y-shift_y and moving_x=output_x-shift_x, use scipy map_coordinates with nearest-neighbor order 0 or bilinear order 1, constant zero outside the moving image, round/clip integer samples back to the original moving dtype, and write a tiled compressed BigTIFF OME image with fixed/reference YX shape.
+      - >-
+        Build block-mean previews, apply the scaled shift with bilinear interpolation, preserve the preview as float32, and render fixed, pre-registration moving, registered moving, magenta/green overlay, and absolute-difference QC panels. Record valid output bounding box and clipped moving-source bounds. Outputs are prepared in same-directory temporary files and individually published; publication of the five-file set is sequential rather than transactionally atomic.
+    code: [01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py]
+    parameters:
+      tile_size_px:
+        description: Square output tile/read chunk; must be at least 16 and divisible by 16.
+        type: integer
+        default: 1024
+        units: pixels
+        role: operational
+      interpolation_order:
+        description: Zero for nearest-neighbor or one for bilinear image resampling; QC preview is always bilinear.
+        type: integer
+        default: 1
+        role: scientific
+      preview_downsample:
+        description: Block-mean factor for preview/QC.
+        type: integer
+        default: 16
+        role: operational
+      overview_block_px:
+        description: Source block extent while constructing preview overviews.
+        type: integer
+        default: 4096
+        units: pixels
+        role: operational
+      compression:
+        description: tifffile compression name for the registered OME-TIFF.
+        type: string
+        default: zlib
+        role: operational
+      overwrite:
+        description: False refuses any existing output; true atomically replaces each individual file but not the output set as one transaction.
+        type: boolean
+        default: false
+        role: operational
+    inputs:
+      validated_transform:
+        format: starfinder_translation_registration 1.1 JSON
+        description: PASS transform whose backend, coordinate contract, and exact input identities match supplied images.
+        coordinates: Zero-based moving-to-reference x/y pixels.
+      application_images:
+        format: Single-series 2D fixed and moving TIFF/OME-TIFF
+        description: Exact fixed and moving image identities recorded by the validated transform.
+        axes: row,column
+        units: fixed and moving intensity; output carries moving intensity and dtype.
+    outputs:
+      registered_moving_mosaic:
+        format: Tiled compressed BigTIFF OME-TIFF
+        description: Moving image resampled into the fixed YX canvas; outside support is zero and integer output is rounded/clipped to moving dtype.
+        axes: row,column
+        units: moving-image intensity
+        coordinates: Fixed/reference zero-based pixel grid.
+      application_record:
+        format: JSON
+        description: Transform lineage, resampling policy, output paths/shape/dtype, valid output bounds, clipped source bounds, and constant-zero padding declaration.
+      registration_qc:
+        format: float32 TIFF preview, PNG, and PDF
+        description: Downsampled registered preview and five-panel visual diagnostics; visual products are not quantitative validation.
+    checks:
+      - description: Transform schema/PASS state, exact paths, shapes and identity fields are revalidated before and after temporary output creation.
+        effect: block
+      - description: Symlink/nonregular/duplicate/input-alias outputs are rejected; a publish failure can still leave an already published subset.
+        effect: warn
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py
+        lines: [35, 609]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: fov_make_rgb_projection
+    algorithms:
+      - Read and squeeze the first TIFF series from red and green inputs, require exactly equal 2D shapes, and place red/green into RGB planes with a zero blue plane. By default use numpy.result_type and cast both channels without rescaling. Optional independent percentile rescaling maps percentile_min..percentile_max to uint8 0..255; a nonpositive range produces an all-zero channel.
+    code: [01_upstream_pipeline/02_FovIntegration/p27_make_rgbTIF_output.py]
+    parameters:
+      rescale_to_uint8:
+        description: Enables independent percentile normalization of red and green channels.
+        type: boolean
+        default: false
+        role: scientific
+      percentile_min:
+        description: Lower percentile for optional per-channel scaling.
+        type: number
+        default: 0.0
+        units: percent
+        role: calibration
+      percentile_max:
+        description: Upper percentile for optional per-channel scaling.
+        type: number
+        default: 99.9
+        units: percent
+        role: calibration
+    inputs:
+      red_green_images:
+        format: TIFF/OME-TIFF first series
+        description: Two equal-shape scalar images assigned to output red and green planes.
+        axes: row,column after squeeze
+        units: image intensity
+        constraints: [Both inputs must squeeze to exactly two dimensions and have identical shapes.]
+    outputs:
+      rgb_image:
+        format: BigTIFF OME-TIFF RGB
+        description: YXS image with red=input1, green=input2, blue=0; dtype is uint8 after scaling or numpy.result_type otherwise.
+        axes: row,column,sample
+        units: input intensity or independently percentile-normalized 0..255
+    checks:
+      - description: Non-2D or mismatched input shapes block.
+        effect: block
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/p27_make_rgbTIF_output.py
+        lines: [10, 74]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+  - id: fov_layout_and_symlink_utilities
+    algorithms:
+      - >-
+        generate_tile_position constructs a row-major or column-major raster/snake integer FOV grid from positive rows/columns, start identity, orthogonal primary/secondary directions, and zero-based parity of the physical row or column index. generate_TileConfiguration parses that integer CSV, computes top-left x=column_index*fov_width*(1-overlap) and y=row_index*fov_height*(1-overlap), and writes PositionNNN.tif with z=0. It accepts decimal or percent overlap in [0,1); jagged rows are not rejected.
+      - >-
+        p20_prepare_raw_data_symlinks creates absolute symlinks for configured 01_data entries from one sample root to another. Existing exact absolute links are retained; different/nonabsolute links require force and are replaced, while an existing non-symlink is always refused even with force. These three CLIs are callable but absent from the shared generator STEP_ORDER.
+    code:
+      - 01_upstream_pipeline/02_FovIntegration/generate_tile_position.py
+      - 01_upstream_pipeline/02_FovIntegration/generate_TileConfiguration.py
+      - 01_upstream_pipeline/02_FovIntegration/p20_prepare_raw_data_symlinks.py
+    parameters:
+      rows:
+        description: Positive number of physical grid rows.
+        type: integer
+        role: operational
+      cols:
+        description: Positive number of physical grid columns.
+        type: integer
+        role: operational
+      start_num:
+        description: First integer FOV identity.
+        type: integer
+        default: 1
+        role: operational
+      scan_type:
+        description: R raster or S alternating snake numbering.
+        type: string
+        role: scientific
+      primary_direction:
+        description: L/R row-major or U/D column-major primary scan direction.
+        type: string
+        role: scientific
+      secondary_direction:
+        description: Orthogonal direction controlling row/column traversal order.
+        type: string
+        role: scientific
+      fov_size:
+        description: Width,height used to turn grid indices into top-left pixel coordinates.
+        type: integer pair
+        units: pixels
+        role: scientific
+      overlap:
+        description: Decimal or percent tile overlap in [0,1).
+        type: number or percent string
+        role: scientific
+      entries:
+        description: Comma-separated source 01_data entries linked by the symlink utility.
+        type: string list
+        default: round001,IF,round011
+        role: operational
+      force:
+        description: Allows replacement of a differing symlink but never a non-symlink destination.
+        type: boolean
+        default: false
+        role: operational
+    inputs:
+      optional_layout_or_source_tree:
+        format: CLI dimensions or FOV-grid CSV; alternatively sample 01_data paths for symlink mode
+        description: Independent utility inputs; these utilities are not one mandatory sequential scientific flow.
+    outputs:
+      utility_layout_products:
+        format: FOV-grid CSV and Fiji TileConfiguration text
+        description: Integer grid and derived regular top-left x/y/z=0 coordinates.
+        axes: CSV row/column; TileConfiguration x=column,y=row,z
+        units: FOV identities and pixels
+      raw_data_links:
+        format: Absolute filesystem symlinks
+        path: <target-root>/<sample>/01_data/<entry>
+        description: Links to existing source sample entries without copying image data.
+    checks:
+      - description: Grid dimensions must be positive, directions valid and orthogonal, FOV dimensions positive, and overlap in [0,1).
+        effect: block
+      - description: Symlink source must exist and non-symlink destinations are never replaced.
+        effect: block
+    evidence:
+      - path: 01_upstream_pipeline/02_FovIntegration/generate_tile_position.py
+        lines: [8, 154]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+      - path: 01_upstream_pipeline/02_FovIntegration/generate_TileConfiguration.py
+        lines: [10, 158]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+      - path: 01_upstream_pipeline/02_FovIntegration/p20_prepare_raw_data_symlinks.py
+        lines: [8, 66]
+        supports: [algorithms, parameters, inputs, outputs, checks]
+    unknowns: []
+
+execution:
+  locations:
+    fov_nuclei_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/11_nuclei_registration.sh, lines: [47, 157], kind: Slurm shell wrapper, symbol: main, description: 'Channel-panel mapping, natural Position array selection, core invocation, and log-only wrapper check.'}
+    fov_tile_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh, lines: [39, 190], kind: Slurm shell wrapper, symbol: main, description: 'CLI precedence, microscope dispatch, derived paths, coordinate generation, copy, and optional preflight.'}
+    fov_fiji_initial_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/15_fiji_stitch_initial.sh, lines: [42, 199], kind: Slurm shell wrapper, symbol: main, description: 'Initial Fiji mode arguments, environment bridge, and artifact checks.'}
+    fov_fiji_mosaic_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/16_fiji_stitch_mosaic.sh, lines: [38, 187], kind: Slurm shell wrapper, symbol: main, description: Channel-mode expansion and direct Fiji mosaic loop.}
+    fov_layout_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/21_prepare_layout.sh, lines: [37, 141], kind: Slurm shell wrapper, symbol: main, description: Raw round/channel mapping and layout invocation.}
+    fov_ashlar_initial_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/22_ashlar_stitch_initial.sh, lines: [42, 189], kind: Slurm shell wrapper, symbol: main, description: 'Initial Ashlar settings and checked products; forwards rotate_positions even though the Python implementation never consumes it after parsing.'}
+    fov_shift_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh, lines: [38, 167], kind: Slurm shell wrapper, symbol: main, description: 'Registration-log naming, channel mapping, and shifted-layout invocation.'}
+    fov_ashlar_mosaic_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/24_ashlar_stitch_mosaic.sh, lines: [39, 179], kind: Slurm shell wrapper, symbol: main, description: Direct per-channel Ashlar loop and 2D checks.}
+    fov_pyreg_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/25_register_mosaic_python.sh, lines: [43, 230], kind: Slurm shell wrapper, symbol: main, description: Python estimator plus shared transform application and eight-product checks.}
+    fov_matreg_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/26_register_mosaic_matlab.sh, lines: [42, 226], kind: Slurm shell wrapper, symbol: main, description: MATLAB estimator plus shared Python application and eight-product checks.}
+    fov_compare_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/28_compare_mosaic_registration.sh, lines: [33, 152], kind: Slurm shell wrapper, symbol: main, description: Backend transform comparison and output checks.}
+    fov_apply_wrapper: {file: 01_upstream_pipeline/02_FovIntegration/29_apply_mosaic_transform.sh, lines: [37, 183], kind: Slurm shell wrapper, symbol: main, description: Standalone validated transform replay and five-product checks.}
+    fov_tile_python: {file: 01_upstream_pipeline/02_FovIntegration/p12_leica2Stitching_configuration.py, lines: [204, 300], kind: Python CLI, symbol: main, description: Leica physical-coordinate implementation; microscope wrapper also selects the VSI sibling.}
+    fov_layout_python: {file: 01_upstream_pipeline/02_FovIntegration/p21_prepare_noRef_layout.py, lines: [17, 171], kind: Python CLI, symbol: main, description: 'Raw channel selection, dtype conversion, materialization, and manifest.'}
+    fov_shift_python: {file: 01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py, lines: [54, 290], kind: Python CLI, symbol: main, description: 'Shift-log parsing, coordinate application, channel extraction, and audits.'}
+    fov_fiji_bridge: {file: 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.bsh, lines: [9, 116], kind: Fiji BeanShell, symbol: requireEnvironment/main, description: 'Environment validation, macro argument bridge, ignoreZ policy, and OME export.'}
+    fov_fiji_macro: {file: 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.ijm, lines: [1, 250], kind: Fiji macro, symbol: macro body, description: 'Initial/direct stitching settings, Z projection, and save policy.'}
+    fov_ashlar_initial_python: {file: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py, lines: [14, 449], kind: Python CLI, symbol: TiffTxtReader/main, description: 'Ashlar coordinate adaptation, pixel-only rotate90 behavior, ineffective parsed rotate_positions option, edge alignment, diagnostics, and pyramidal products.'}
+    fov_ashlar_direct_python: {file: 01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py, lines: [26, 381], kind: Python CLI, symbol: TiffDirectReader/DirectAligner/main, description: 'Direct coordinate reuse, dtype conversion, and pyramidal products.'}
+    fov_pyreg_python: {file: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py, lines: [19, 752], kind: Python CLI, symbol: register_paths/main, description: Coarse-to-fine Python translation estimator and transform serialization.}
+    fov_matreg_matlab: {file: 01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m, lines: [1, 509], kind: MATLAB function, symbol: p26_register_mosaic_matlab, description: Coarse-to-fine MATLAB translation estimator and transform serialization.}
+    fov_compare_python: {file: 01_upstream_pipeline/02_FovIntegration/p28_compare_mosaic_registration.py, lines: [20, 184], kind: Python CLI, symbol: compare_transforms/main, description: Exact identity validation and backend agreement.}
+    fov_apply_python: {file: 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py, lines: [35, 609], kind: Python CLI, symbol: validate_transform_contract/main, description: 'Fixed-canvas tiled resampling, provenance, and QC.'}
+    fov_rgb_python: {file: 01_upstream_pipeline/02_FovIntegration/p27_make_rgbTIF_output.py, lines: [10, 74], kind: Python CLI, symbol: main, description: Two-channel RGB merge.}
+    fov_grid_python: {file: 01_upstream_pipeline/02_FovIntegration/generate_tile_position.py, lines: [8, 154], kind: Python CLI, symbol: generate_fov_grid/main, description: Raster/snake FOV-grid generation.}
+    fov_grid_config_python: {file: 01_upstream_pipeline/02_FovIntegration/generate_TileConfiguration.py, lines: [10, 158], kind: Python CLI, symbol: generate_tile_configuration/main, description: Regular-grid Fiji configuration generation.}
+    fov_symlink_python: {file: 01_upstream_pipeline/02_FovIntegration/p20_prepare_raw_data_symlinks.py, lines: [8, 66], kind: Python CLI, symbol: make_symlink/main, description: Absolute raw-data symlink creation.}
+    fov_shared_config: {file: 01_upstream_pipeline/batch_config.upstream.ini, lines: [314, 508], kind: INI configuration, description: 'Current FOV wrapper, scientific, resource, path, and enabled settings; sample sections inherit these defaults.'}
+    fov_generator_specs: {file: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [197, 410], kind: Python, symbol: STEP_SPECS, description: 'Generated FOV wrapper/config-key/flag maps, submission type, and log roots.'}
+    fov_generator_parser: {file: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [431, 489], kind: Python, symbol: _parse_samples_registry/load_config, description: 'BasicInterpolation, inline semicolon comments, strict sample registry, cumulative position offsets, and JOB selection.'}
+    fov_generator_controller: {file: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [502, 790], kind: generated Bash controller, symbol: render_submission_controller, description: 'Quota waits, scheduler reconciliation, afterok handling, sbatch execution, and strict receipt parsing.'}
+    fov_generator_submission: {file: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [793, 955], kind: Python, symbol: _render_command/_base_command/render_submission_script, description: 'Effective arguments, chunked arrays, STEP_ORDER, and within-section dependency chaining.'}
+    fov_core_protein: {file: 01_upstream_pipeline/core_programs/core_matlab_new.m, lines: [1012, 1064], kind: MATLAB dispatcher, symbol: core_matlab_new/nuclei_protein_registration, description: 'Dependency-owned CPU protein-registration branch, unconditional extra ref-DAPI label, and save call.'}
+    fov_protein_class: {file: 01_upstream_pipeline/core_programs/starFinder/new_STARMapDataset_zf.m, lines: [647, 763], kind: MATLAB class method, symbol: xxx_RegisterProteinImage, description: 'Moving/reference DAPI selection, shared shift, channel-image application, and branch-specific proteinImages cardinality: moving images only in 2-D, or moving images plus full reference and reference MIP in 3-D.'}
+    fov_protein_save: {file: 01_upstream_pipeline/core_programs/starFinder/SaveCellImg.m, lines: [39, 75], kind: MATLAB function, symbol: SaveCellImg, description: 'Iterates supplied labels rather than images, creates label directories even without matching image data, and does not serialize unlabeled trailing images.'}
+  bindings:
+    - target: {setting: effective_fov_config}
+      source: fov_generator_parser
+      description: ConfigParser BasicInterpolation expands %(name)s and inline semicolon comments are removed before inherited JOB values are retrieved; provenance must record effective values rather than literal INI text.
+    - target: {setting: fov_wrapper_argument_generation}
+      source: fov_generator_specs
+      description: STEP_SPECS maps every generated FOV config key to its wrapper flag; wrappers receive shell-quoted effective SectionProxy values, and script_dir is derived from each wrapper parent where declared.
+    - target: {setting: fov_submission_lifecycle}
+      source: fov_generator_controller
+      description: Controller waits for user/system task quotas, reconciles dependencies with squeue/sacct, retries recognized capacity races, and accepts only a strict numeric sbatch --parsable receipt; successful controller return proves submission only, not child completion.
+    - target: {setting: fov_step_order_and_dependencies}
+      source: fov_generator_submission
+      description: Enabled STEP_ORDER entries are afterok-chained only inside one JOB section; dependency resets between sections. Nuclei arrays are chunked from registry fov_count and per-step array_tasks, while single FOV-integration jobs receive cumulative sample position_offset only where StepSpec declares it.
+
+    - {target: {step: fov_build_physical_tile_configuration, parameter: microscope}, task: fov_prepare_tile_config_task, source: fov_tile_wrapper, argument: [prepare_tile_config_microscope, --microscope]}
+    - {target: {step: fov_build_physical_tile_configuration, parameter: match_string}, task: fov_prepare_tile_config_task, source: fov_tile_wrapper, argument: [prepare_tile_config_match_string, --match_string]}
+    - {target: {step: fov_build_physical_tile_configuration, parameter: pixel_size_um}, task: fov_prepare_tile_config_task, source: fov_tile_wrapper, argument: [prepare_tile_config_pixel_size_um, --pixel_size_um]}
+    - {target: {step: fov_build_physical_tile_configuration, parameter: image_xy}, task: fov_prepare_tile_config_task, source: fov_tile_wrapper, argument: [prepare_tile_config_image_xy, --image_xy]}
+    - {target: {step: fov_build_physical_tile_configuration, parameter: overlap_ratio}, task: fov_prepare_tile_config_task, source: fov_tile_wrapper, argument: [prepare_tile_config_overlap_ratio, --overlap_ratio]}
+    - {target: {step: fov_build_physical_tile_configuration, parameter: invert_y}, task: fov_prepare_tile_config_task, source: fov_tile_wrapper, argument: [prepare_tile_config_invert_y, --invert_y]}
+    - {target: {step: fov_build_physical_tile_configuration, parameter: position_offset}, task: fov_prepare_tile_config_task, source: fov_generator_submission, argument: cumulative sample.position_offset}
+    - {target: {step: fov_build_physical_tile_configuration, parameter: max_pixels}, task: fov_prepare_tile_config_task, source: fov_tile_wrapper, argument: unexposed p12_check_fiji_fusion_size.py default 2147483647}
+    - {target: {step: fov_build_physical_tile_configuration, input: physical_position_source}, task: fov_prepare_tile_config_task, source: fov_tile_wrapper, description: Leica receives prepare_tile_config_maf_file; Olympus ignores that wrapper value and reads OME-VSI metadata.}
+
+    - {target: {step: fov_prepare_channel_layout, parameter: channel_mode}, task: fov_prepare_layout_task, source: fov_layout_wrapper, argument: [prepare_layout_channel_mode, --channel_mode]}
+    - {target: {step: fov_prepare_channel_layout, parameter: output_format}, task: fov_prepare_layout_task, source: fov_layout_wrapper, argument: [prepare_layout_output_format, --output_format]}
+
+    - {target: {step: fov_apply_position_registration_shifts, parameter: channel_mode}, task: fov_prepare_moving_task, source: fov_shift_wrapper, argument: [prepare_moveimages_channel_mode, --channel_mode]}
+    - {target: {step: fov_apply_position_registration_shifts, parameter: output_format}, task: fov_prepare_moving_task, source: fov_shift_wrapper, argument: [prepare_moveimages_output_format, --output_format]}
+    - {target: {step: fov_apply_position_registration_shifts, parameter: rotate_shifts}, task: fov_prepare_moving_task, source: fov_shift_wrapper, argument: [prepare_moveimages_rotate_shifts, --rotate_shifts]}
+    - {target: {step: fov_apply_position_registration_shifts, parameter: shift_sign}, task: fov_prepare_moving_task, source: fov_shift_wrapper, argument: [prepare_moveimages_shift_sign, --shift_sign]}
+
+    - {target: {step: fov_fiji_stitch, parameter: mode}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: fixed Positions_from_file}
+    - {target: {step: fov_fiji_stitch, parameter: regression_threshold}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: [fiji_stitch_initial_regression_threshold, --regression_threshold]}
+    - {target: {step: fov_fiji_stitch, parameter: max_avg_displacement_threshold}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: [fiji_stitch_initial_max_avg_displacement_threshold, --max_avg_displacement_threshold]}
+    - {target: {step: fov_fiji_stitch, parameter: absolute_displacement_threshold}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: [fiji_stitch_initial_absolute_displacement_threshold, --absolute_displacement_threshold]}
+    - {target: {step: fov_fiji_stitch, parameter: fusion_method}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: [fiji_stitch_initial_fusion_method, --fusion_method]}
+    - {target: {step: fov_fiji_stitch, parameter: compute_overlap}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: [fiji_stitch_initial_compute_overlap, --compute_overlap]}
+    - {target: {step: fov_fiji_stitch, parameter: subpixel_accuracy}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: [fiji_stitch_initial_subpixel_accuracy, --subpixel_accuracy]}
+    - {target: {step: fov_fiji_stitch, parameter: computation_parameters}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: [fiji_stitch_initial_computation_parameters, --computation_parameters]}
+    - {target: {step: fov_fiji_stitch, parameter: image_output}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: [fiji_stitch_initial_image_output, --image_output]}
+    - {target: {step: fov_fiji_stitch, parameter: save_format}, task: fov_fiji_initial_task, source: fov_fiji_initial_wrapper, argument: [fiji_stitch_initial_save_format, --save_format]}
+    - {target: {step: fov_fiji_stitch, parameter: mode}, task: fov_fiji_mosaic_task, source: fov_fiji_mosaic_wrapper, argument: fixed Positions_from_file_mosaic}
+    - {target: {step: fov_fiji_stitch, parameter: fusion_method}, task: fov_fiji_mosaic_task, source: fov_fiji_mosaic_wrapper, argument: [fiji_stitch_mosaic_fusion_method, --fusion_method]}
+    - {target: {step: fov_fiji_stitch, parameter: compute_overlap}, task: fov_fiji_mosaic_task, source: fov_fiji_mosaic_wrapper, argument: fixed false/option omitted}
+    - {target: {step: fov_fiji_stitch, parameter: subpixel_accuracy}, task: fov_fiji_mosaic_task, source: fov_fiji_mosaic_wrapper, argument: fixed false}
+    - {target: {step: fov_fiji_stitch, parameter: image_output}, task: fov_fiji_mosaic_task, source: fov_fiji_mosaic_wrapper, argument: [fiji_stitch_mosaic_image_output, --image_output]}
+    - {target: {step: fov_fiji_stitch, parameter: save_format}, task: fov_fiji_mosaic_task, source: fov_fiji_mosaic_wrapper, argument: [fiji_stitch_mosaic_save_format, --save_format]}
+
+    - {target: {step: fov_ashlar_stitch, parameter: mode}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: fixed initial}
+    - {target: {step: fov_ashlar_stitch, parameter: make_3d}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: [ashlar_stitch_initial_make_3d, --make_3d]}
+    - {target: {step: fov_ashlar_stitch, parameter: rotate90}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: [ashlar_stitch_initial_rotate90, --rotate90]}
+    - {target: {step: fov_ashlar_stitch, parameter: rotate_positions}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: [ashlar_stitch_initial_rotate_positions, --rotate_positions], description: 'The generated value is forwarded and argparse accepts the flag, but p22 never reads args.rotate_positions after parse_args; both values leave metadata positions as [y,x], so this setting is ineffective.'}
+    - {target: {step: fov_ashlar_stitch, parameter: pixel_size_um}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: [ashlar_stitch_initial_pixel_size_um, --pixel_size_um]}
+    - {target: {step: fov_ashlar_stitch, parameter: max_shift_px}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: [ashlar_stitch_initial_max_shift_px, --max_shift_px]}
+    - {target: {step: fov_ashlar_stitch, parameter: filter_sigma}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: [ashlar_stitch_initial_filter_sigma, --filter_sigma]}
+    - {target: {step: fov_ashlar_stitch, parameter: stitch_alpha}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: [ashlar_stitch_initial_stitch_alpha, --stitch_alpha]}
+    - {target: {step: fov_ashlar_stitch, parameter: max_error}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: [ashlar_stitch_initial_max_error, --max_error]}
+    - {target: {step: fov_ashlar_stitch, parameter: slice_indices}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_wrapper, argument: [ashlar_stitch_initial_slice_indices, --slice_indices]}
+    - {target: {step: fov_ashlar_stitch, parameter: output_format}, task: fov_ashlar_initial_task, source: fov_ashlar_initial_python, argument: fixed preserve}
+    - {target: {step: fov_ashlar_stitch, parameter: mode}, task: fov_ashlar_mosaic_task, source: fov_ashlar_mosaic_wrapper, argument: fixed direct}
+    - {target: {step: fov_ashlar_stitch, parameter: make_3d}, task: fov_ashlar_mosaic_task, source: fov_ashlar_mosaic_wrapper, argument: [ashlar_stitch_mosaic_make_3d, --make_3d]}
+    - {target: {step: fov_ashlar_stitch, parameter: rotate90}, task: fov_ashlar_mosaic_task, source: fov_ashlar_mosaic_wrapper, argument: [ashlar_stitch_mosaic_rotate_images, --rotate_images]}
+    - {target: {step: fov_ashlar_stitch, parameter: pixel_size_um}, task: fov_ashlar_mosaic_task, source: fov_ashlar_mosaic_wrapper, argument: [ashlar_stitch_mosaic_pixel_size_um, --pixel_size_um]}
+    - {target: {step: fov_ashlar_stitch, parameter: slice_indices}, task: fov_ashlar_mosaic_task, source: fov_ashlar_mosaic_wrapper, argument: [ashlar_stitch_mosaic_slice_indices, --slice_indices]}
+    - {target: {step: fov_ashlar_stitch, parameter: output_format}, task: fov_ashlar_mosaic_task, source: fov_ashlar_mosaic_wrapper, argument: [ashlar_stitch_mosaic_output_format, --output_format]}
+
+    - {target: {step: fov_estimate_mosaic_translation, parameter: backend}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: fixed python}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: overview_downsample}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_overview_downsample, --overview_downsample]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: overview_block_px}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_overview_block_px, --overview_block_px]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: roi_size_px}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_roi_size_px, --roi_size_px]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: roi_count}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_roi_count, --roi_count]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: min_valid_rois}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_min_valid_rois, --min_valid_rois]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: upsample_factor}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_upsample_factor, --upsample_factor]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: min_overlap_ratio}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_min_overlap_ratio, --min_overlap_ratio]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: max_roi_spread_px}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_max_roi_spread_px, --max_roi_spread_px]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: backend}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: fixed matlab}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: overview_downsample}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_overview_downsample, --overview_downsample]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: overview_block_px}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_overview_block_px, --overview_block_px], description: Not passed to p26 estimator; forwarded only to p29 application/QC.}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: roi_size_px}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_roi_size_px, --roi_size_px]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: roi_count}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_roi_count, --roi_count]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: min_valid_rois}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_min_valid_rois, --min_valid_rois]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: min_overlap_ratio}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_min_overlap_ratio, --min_overlap_ratio]}
+    - {target: {step: fov_estimate_mosaic_translation, parameter: max_roi_spread_px}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_max_roi_spread_px, --max_roi_spread_px]}
+
+    - {target: {step: fov_compare_mosaic_translations, parameter: agreement_tolerance_px}, task: fov_compare_registration_task, source: fov_compare_wrapper, argument: [reg_compare_agreement_tolerance_px, --agreement_tolerance_px]}
+    - {target: {step: fov_compare_mosaic_translations, parameter: fail_on_disagreement}, task: fov_compare_registration_task, source: fov_compare_wrapper, argument: [reg_compare_fail_on_disagreement, --fail_on_disagreement]}
+
+    - {target: {step: fov_apply_mosaic_translation, parameter: tile_size_px}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_tile_size_px, --tile_size_px]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: interpolation_order}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_interpolation_order, --interpolation_order]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: preview_downsample}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_preview_downsample, --preview_downsample]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: overview_block_px}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_overview_block_px, --overview_block_px]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: compression}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_compression, --compression]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: overwrite}, task: fov_python_registration_task, source: fov_pyreg_wrapper, argument: [pyreg_overwrite, --overwrite]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: tile_size_px}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_tile_size_px, --tile_size_px]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: interpolation_order}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_interpolation_order, --interpolation_order]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: preview_downsample}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_preview_downsample, --preview_downsample]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: overview_block_px}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_overview_block_px, --overview_block_px]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: compression}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_compression, --compression]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: overwrite}, task: fov_matlab_registration_task, source: fov_matreg_wrapper, argument: [matreg_overwrite, --overwrite]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: tile_size_px}, task: fov_apply_transform_task, source: fov_apply_wrapper, argument: [transform_apply_tile_size_px, --tile_size_px]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: interpolation_order}, task: fov_apply_transform_task, source: fov_apply_wrapper, argument: [transform_apply_interpolation_order, --interpolation_order]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: preview_downsample}, task: fov_apply_transform_task, source: fov_apply_wrapper, argument: [transform_apply_preview_downsample, --preview_downsample]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: overview_block_px}, task: fov_apply_transform_task, source: fov_apply_wrapper, argument: [transform_apply_overview_block_px, --overview_block_px]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: compression}, task: fov_apply_transform_task, source: fov_apply_wrapper, argument: [transform_apply_compression, --compression]}
+    - {target: {step: fov_apply_mosaic_translation, parameter: overwrite}, task: fov_apply_transform_task, source: fov_apply_wrapper, argument: [transform_apply_overwrite, --overwrite]}
+
+    - {target: {step: fov_make_rgb_projection, parameter: rescale_to_uint8}, task: fov_make_rgb_task, source: fov_rgb_python, argument: --rescale_to_uint8}
+    - {target: {step: fov_make_rgb_projection, parameter: percentile_min}, task: fov_make_rgb_task, source: fov_rgb_python, argument: --percentile_min}
+    - {target: {step: fov_make_rgb_projection, parameter: percentile_max}, task: fov_make_rgb_task, source: fov_rgb_python, argument: --percentile_max}
+
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: rows}, task: fov_generate_grid_task, source: fov_grid_python, argument: --rows}
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: cols}, task: fov_generate_grid_task, source: fov_grid_python, argument: --cols}
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: start_num}, task: fov_generate_grid_task, source: fov_grid_python, argument: --start}
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: scan_type}, task: fov_generate_grid_task, source: fov_grid_python, argument: --scan}
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: primary_direction}, task: fov_generate_grid_task, source: fov_grid_python, argument: --primary}
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: secondary_direction}, task: fov_generate_grid_task, source: fov_grid_python, argument: --secondary}
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: fov_size}, task: fov_generate_regular_config_task, source: fov_grid_config_python, argument: --fov-size}
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: overlap}, task: fov_generate_regular_config_task, source: fov_grid_config_python, argument: --overlap}
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: entries}, task: fov_raw_symlink_task, source: fov_symlink_python, argument: --entries}
+    - {target: {step: fov_layout_and_symlink_utilities, parameter: force}, task: fov_raw_symlink_task, source: fov_symlink_python, argument: --force}
+
+    - {target: {step: starfinder_register_protein, parameter: moving_round}, task: fov_nuclei_registration_task, source: fov_nuclei_wrapper, argument: [nuclei_reg_moving_round, --moving_round]}
+    - {target: {step: starfinder_register_protein, parameter: channel_panel}, task: fov_nuclei_registration_task, source: fov_nuclei_wrapper, argument: [nuclei_reg_channel_panel, --channel_panel], description: All three wrapper panel modes expand to four labels with DAPI fourth; file count and order must exactly match.}
+    - {target: {step: starfinder_register_protein, parameter: aligned_round_outdir}, task: fov_nuclei_registration_task, source: fov_nuclei_wrapper, argument: [nuclei_reg_aligned_round_outdir, --aligned_round_outdir]}
+    - {target: {step: starfinder_register_protein, parameter: input_format}, task: fov_nuclei_registration_task, source: fov_nuclei_wrapper, argument: [nuclei_reg_input_format, --input_format]}
+    - {target: {step: starfinder_register_protein, parameter: norm_out_format}, task: fov_nuclei_registration_task, source: fov_nuclei_wrapper, argument: [nuclei_reg_norm_out_format, --norm_out_format]}
+    - {target: {step: starfinder_register_protein, parameter: ref_round}, task: fov_nuclei_registration_task, source: fov_nuclei_wrapper, argument: [ref_round, --ref_round]}
+    - target: {setting: nuclei_dispatch_placeholders}
+      task: fov_nuclei_registration_task
+      source: fov_nuclei_wrapper
+      argument: [image_width, image_depth, channel_num, round_num]
+      description: Required positional core operands are parsed and passed but the nuclei_protein_registration branch does not use them to control registration; they do not relax actual TIFF dimensional compatibility.
+    - target: {step: starfinder_register_protein, output: registered_protein_tiffs}
+      task: fov_nuclei_registration_task
+      source: fov_protein_save
+      description: SaveCellImg iterates the four moving labels plus the unconditionally appended ref-DAPI label. The CPU 2-D branch supplies only four moving images, so it writes those four TIFFs, creates a ref-DAPI directory without a TIFF, and returns normally. The CPU 3-D branch supplies four moving images, then full reference DAPI and reference MIP; the fifth label serializes the full reference as ref-DAPI, while the unlabeled sixth MIP is silently omitted.
+
+  tasks:
+    - id: fov_nuclei_registration_task
+      native_id: 11_nuclei_registration.sh
+      steps: [starfinder_register_protein]
+      code:
+        - 01_upstream_pipeline/02_FovIntegration/11_nuclei_registration.sh
+        - 01_upstream_pipeline/core_programs/core_matlab_new.m
+        - 01_upstream_pipeline/core_programs/starFinder/new_STARMapDataset_zf.m
+        - 01_upstream_pipeline/core_programs/starFinder/SaveCellImg.m
+      scope: One natural-version-sorted round001 Position selected by SLURM_ARRAY_TASK_ID plus chunk offset; generated chunks cover sample-registry fov_count times nuclei_reg_array_tasks.
+      mapping: Expands one of three four-label panels with DAPI fourth and invokes dependency-owned nuclei_protein_registration with CPU forced. The core estimates one DAPI shift and applies it to every enumerated moving TIFF; required image_width/depth/channel/round operands do not control this branch. For valid single-plane moving/reference DAPI, proteinImages contains only the moving files. For 3-D, it additionally appends the full reference DAPI and a reference MIP, but the core supplies only one added ref-DAPI label, so SaveCellImg writes the full reference and omits the trailing MIP.
+      completion:
+        - Require the current target-tag registration log, exact one-to-one ordered panel/moving-TIFF correspondence, existing selected fourth DAPI, dependency-documented XY/depth compatibility, and all four current moving-label <registration>/<aligned_round_outdir>/<label>/<Position>.tif products; wrapper log existence alone is insufficient.
+        - For the CPU 3-D branch additionally require the current ref-DAPI/<Position>.tif containing the full reference stack. For a valid CPU 2-D single-plane run, ref-DAPI TIFF is not an output and must not be required; only its directory may be created. The appended 3-D reference MIP has no sixth label and is never serialized.
+      invocation: sbatch [generated resources/array] 11_nuclei_registration.sh --core_matlab_dir ... --project_root ... --project_name ... --reg_dir_suffix ... --image_* ... --ref_round ... --channel_num ... --round_num ... --input_format ... --norm_out_format ... --aligned_round_outdir ... --moving_round ... --channel_panel ... --offset ...
+      resources: Slurm array; partition, CPUs, task count, parallelism, chunking, offset and quota waits come from effective nuclei_reg_* configuration; wrapper walltime is 24 hours.
+      retry: Core replaces the target log and each TIFF for which the current branch supplies a labeled image. A 2-D retry creates the ref-DAPI directory but does not delete a stale ref-DAPI TIFF from an earlier 3-D run, so lineage and branch-correct cardinality must be verified. Changed inputs/settings require a new run identity.
+    - id: fov_prepare_tile_config_task
+      native_id: 12_prepare_tile_config.sh
+      steps: [fov_build_physical_tile_configuration]
+      code: [01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh, 01_upstream_pipeline/02_FovIntegration/p12_leica2Stitching_configuration.py, 01_upstream_pipeline/02_FovIntegration/p12_vsi2Stitching_configuration.py, 01_upstream_pipeline/02_FovIntegration/p12_check_fiji_fusion_size.py]
+      scope: One sample-level source channel directory and one physical-position source.
+      mapping: Generated single job receives cumulative sample position_offset, selects Leica or Olympus implementation, replaces configured TileConfiguration copy, and optionally writes advisory preflight.
+      completion: [Require nonempty configured TileConfiguration and current coordinate-to-image cardinality/identity audit; when enabled require current preflight JSON and inspect fiji_fusion_safe rather than treating file existence as permission to run Fiji.]
+      invocation: sbatch 12_prepare_tile_config.sh <generated flags>
+      resources: Single Slurm job; effective prepare_tile_config_partition/cpus and quota settings; wrapper walltime 24 hours.
+      retry: Generated TileConfiguration, copy, summary and plots use fixed names and are replaced; stale outputs can mask Olympus normal-return errors unless lineage/timestamps are verified.
+    - id: fov_prepare_layout_task
+      native_id: 21_prepare_layout.sh
+      steps: [fov_prepare_channel_layout]
+      code: [01_upstream_pipeline/02_FovIntegration/21_prepare_layout.sh, 01_upstream_pipeline/02_FovIntegration/p21_prepare_noRef_layout.py]
+      scope: Every numeric Position under one raw round and every channel in one fixed mode.
+      mapping: Generated single job derives script_dir from wrapper, activates ashlar, materializes per-channel trees, and writes a manifest.
+      completion: [Require manifest row count equal to Position count times configured channels and every listed current target TIFF with intended dtype; wrapper checks only nonempty manifest.]
+      invocation: sbatch 21_prepare_layout.sh <generated flags>
+      resources: Single Slurm job with effective prepare_layout partition/CPUs; wrapper walltime 4 hours.
+      retry: Each target is unlinked/replaced and manifest is truncated before processing, so failure may leave a partial mixed output tree.
+    - id: fov_fiji_initial_task
+      native_id: 15_fiji_stitch_initial.sh
+      steps: [fov_fiji_stitch]
+      code: [01_upstream_pipeline/02_FovIntegration/15_fiji_stitch_initial.sh, 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.bsh, 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.ijm]
+      scope: One reference channel and initial configuration for one sample mosaic.
+      mapping: Positions_from_file estimates overlap corrections, fuses, max-projects, exports, and copies the registered configuration to the work directory.
+      completion: [Require expected projection and registered configuration plus successful Fiji log; dry-run is not completion and preflight UNSAFE remains a blocker for intended Fiji fusion even though native wrapper does not enforce it.]
+      invocation: sbatch 15_fiji_stitch_initial.sh <generated flags>
+      resources: Single Slurm job with effective fiji_stitch_initial partition/CPUs; wrapper walltime 24 hours.
+      retry: Input layout and configured output config are overwritten; output projection reuse/overwrite is delegated to Fiji/Bio-Formats and must be checked.
+    - id: fov_fiji_mosaic_task
+      native_id: 16_fiji_stitch_mosaic.sh
+      steps: [fov_fiji_stitch]
+      code: [01_upstream_pipeline/02_FovIntegration/16_fiji_stitch_mosaic.sh, 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.bsh, 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.ijm]
+      scope: Every channel selected by one channel_mode for one sample.
+      mapping: Positions_from_file_mosaic copies a shared fixed layout into each channel, directly fuses without overlap computation/subpixel registration, and max-projects.
+      completion: [Require one expected current projection per expanded channel and confirm each copied layout/input image set shares the intended Position identities.]
+      invocation: sbatch 16_fiji_stitch_mosaic.sh <generated flags>
+      resources: Single Slurm job with effective fiji_stitch_mosaic partition/CPUs; wrapper walltime 24 hours.
+      retry: Per-channel layout is replaced; mosaic overwrite behavior is delegated to Fiji.
+    - id: fov_ashlar_initial_task
+      native_id: 22_ashlar_stitch_initial.sh
+      steps: [fov_ashlar_stitch]
+      code: [01_upstream_pipeline/02_FovIntegration/22_ashlar_stitch_initial.sh, 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py]
+      scope: One reference-channel tile set and TileConfiguration.
+      mapping: Runs EdgeAligner on tile MIPs, writes registered coordinates/edge diagnostics, mandatory 2D mosaic, requested slices, and optional 3D mosaic. rotate90 rotates pixels and swaps tile dimensions without changing positions; rotate_positions is forwarded and parsed but never consumed, so it has no effect.
+      completion: [Require registered config, coordinate and edge CSVs, mandatory 2D OME-TIFF, every requested one-based slice product, and optional 3D product; wrapper checks only config and 2D.]
+      invocation: sbatch 22_ashlar_stitch_initial.sh <generated flags>
+      resources: Single Slurm job with effective ashlar_stitch_initial partition/CPUs; wrapper walltime 24 hours.
+      retry: Native code has no explicit overwrite guard for fixed output names; preserve run identity and verify all products are current.
+    - id: fov_prepare_moving_task
+      native_id: 23_prepare_moveImages_tileconfig.sh
+      steps: [fov_apply_position_registration_shifts]
+      code: [01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh, 01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py]
+      scope: Every Position in one registered configuration and each configured moving-round channel.
+      mapping: Reads position-specific dependency logs, adds transformed shifts to x/y/z coordinates, materializes ordered raw channels, and writes config/audit.
+      completion: [Require shifted config and audit rows for exactly all configured Positions plus every expected raw-channel TIFF with correct semantic ordering/dtype; wrapper checks only config and CSV.]
+      invocation: sbatch 23_prepare_moveImages_tileconfig.sh <generated flags>
+      resources: Single Slurm job with effective prepare_moveimages partition/CPUs; wrapper walltime 4 hours.
+      retry: Channel targets and config/audit are replaced incrementally; failure can leave partial new images with old or partial metadata.
+    - id: fov_ashlar_mosaic_task
+      native_id: 24_ashlar_stitch_mosaic.sh
+      steps: [fov_ashlar_stitch]
+      code: [01_upstream_pipeline/02_FovIntegration/24_ashlar_stitch_mosaic.sh, 01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py]
+      scope: Every channel expanded from one channel_mode on one fixed configuration.
+      mapping: Skips alignment and directly writes per-channel Ashlar mosaics, requested slices, and optional 3D stacks.
+      completion: [Require mandatory 2D OME-TIFF and every configured slice/3D product for every channel; wrapper verifies only 2D outputs.]
+      invocation: sbatch 24_ashlar_stitch_mosaic.sh <generated flags>
+      resources: Single Slurm job with effective ashlar_stitch_mosaic partition/CPUs; wrapper walltime 24 hours.
+      retry: No explicit overwrite refusal; fixed names require current-lineage verification.
+    - id: fov_python_registration_task
+      native_id: 25_register_mosaic_python.sh
+      steps: [fov_estimate_mosaic_translation, fov_apply_mosaic_translation]
+      code: [01_upstream_pipeline/02_FovIntegration/25_register_mosaic_python.sh, 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py, 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py]
+      scope: One fixed/moving 2D mosaic pair.
+      mapping: Estimate a Python PASS transform then immediately validate/apply it and render QC.
+      completion: [Require PASS transform JSON with exact current identities, summary and ROI CSV, registered OME-TIFF, application JSON, preview, PNG and PDF; nonempty files alone are insufficient.]
+      invocation: sbatch 25_register_mosaic_python.sh <generated flags>
+      resources: Single Slurm job with effective pyreg partition/CPUs; wrapper walltime 8 hours.
+      retry: overwrite=false refuses any existing estimator/application output; true replaces estimator outputs directly and application files individually from temporaries. A partial prior set must be resolved before retry.
+    - id: fov_matlab_registration_task
+      native_id: 26_register_mosaic_matlab.sh
+      steps: [fov_estimate_mosaic_translation, fov_apply_mosaic_translation]
+      code: [01_upstream_pipeline/02_FovIntegration/26_register_mosaic_matlab.sh, 01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m, 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py]
+      scope: One fixed/moving 2D mosaic pair.
+      mapping: Estimate with MATLAB DFT/circular-correlation, then validate/apply through the shared Python implementation; overview_block_px does not affect estimation.
+      completion: [Require MATLAB PASS transform and current identity/diagnostics plus all five application/QC products; REJECTED MATLAB files can exist after failure.]
+      invocation: sbatch 26_register_mosaic_matlab.sh <generated flags>
+      resources: Single Slurm job with effective matreg partition/CPUs; wrapper walltime 8 hours; loads MATLAB 2023a then ashlar conda.
+      retry: overwrite=false refuses estimator/application outputs; MATLAB can leave a rejected three-file set, and application publishing is per-file rather than set-atomic.
+    - id: fov_compare_registration_task
+      native_id: 28_compare_mosaic_registration.sh
+      steps: [fov_compare_mosaic_translations]
+      code: [01_upstream_pipeline/02_FovIntegration/28_compare_mosaic_registration.sh, 01_upstream_pipeline/02_FovIntegration/p28_compare_mosaic_registration.py]
+      scope: One Python/MATLAB transform pair.
+      mapping: Validates exact input identity and computes backend shift disagreement.
+      completion: [Require both outputs and read agreement_status; PASS is required for agreement, while REVIEW_REQUIRED may return success when fail_on_disagreement=false.]
+      invocation: sbatch 28_compare_mosaic_registration.sh <generated flags>
+      resources: Single Slurm job with effective reg_compare partition/CPUs; wrapper walltime 1 hour.
+      retry: overwrite=false refuses either existing output; outputs are written before strict disagreement failure.
+    - id: fov_apply_transform_task
+      native_id: 29_apply_mosaic_transform.sh
+      steps: [fov_apply_mosaic_translation]
+      code: [01_upstream_pipeline/02_FovIntegration/29_apply_mosaic_transform.sh, 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py, 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py]
+      scope: One validated transform and its exact fixed/moving pair.
+      mapping: Replays the recorded translation without re-estimation on the fixed canvas and writes application/QC artifacts.
+      completion: [Require registered OME-TIFF, application JSON, preview TIFF, PNG and PDF and revalidate exact transform/image identity.]
+      invocation: sbatch 29_apply_mosaic_transform.sh <generated flags>
+      resources: Single Slurm job with effective transform_apply partition/CPUs; wrapper walltime 8 hours.
+      retry: overwrite=false refuses any output; true publishes each file individually and a failed publish can leave a partial set.
+    - id: fov_make_rgb_task
+      native_id: p27_make_rgbTIF_output.py
+      steps: [fov_make_rgb_projection]
+      code: [01_upstream_pipeline/02_FovIntegration/p27_make_rgbTIF_output.py]
+      scope: One equal-shape red/green 2D image pair.
+      mapping: Standalone callable absent from STEP_ORDER; writes one RGB OME-BigTIFF.
+      completion: [Require current RGB output with YXS shape, zero blue channel, intended dtype and recorded rescale settings.]
+      invocation: python p27_make_rgbTIF_output.py --red_image ... --green_image ... --output_image ... [--rescale_to_uint8 ...]
+      retry: tifffile writes the named output directly; no overwrite guard or transaction is implemented.
+    - id: fov_generate_grid_task
+      native_id: generate_tile_position.py
+      steps: [fov_layout_and_symlink_utilities]
+      code: [01_upstream_pipeline/02_FovIntegration/generate_tile_position.py]
+      scope: One synthetic rectangular FOV numbering layout.
+      mapping: Standalone callable absent from STEP_ORDER; generates and prints one raster/snake grid.
+      completion: [Require output CSV dimensions and numbering/order matching requested scan policy.]
+      invocation: python generate_tile_position.py --rows ... --cols ... --scan ... --primary ... --secondary ... [--start ... --output ...]
+      retry: Output CSV is directly replaced without overwrite protection.
+    - id: fov_generate_regular_config_task
+      native_id: generate_TileConfiguration.py
+      steps: [fov_layout_and_symlink_utilities]
+      code: [01_upstream_pipeline/02_FovIntegration/generate_TileConfiguration.py]
+      scope: One FOV-grid CSV.
+      mapping: Standalone callable absent from STEP_ORDER; converts regular grid indices to pixel TileConfiguration positions.
+      completion: [Require every grid identity once and expected x/y spacing from FOV size and overlap.]
+      invocation: python generate_TileConfiguration.py --csv ... --fov-size W,H --overlap ... [--prefix ... --output ...]
+      retry: Output configuration is directly replaced without overwrite protection.
+    - id: fov_raw_symlink_task
+      native_id: p20_prepare_raw_data_symlinks.py
+      steps: [fov_layout_and_symlink_utilities]
+      code: [01_upstream_pipeline/02_FovIntegration/p20_prepare_raw_data_symlinks.py]
+      scope: Configured 01_data entries for one sample.
+      mapping: Standalone callable absent from STEP_ORDER; creates absolute links and never copies raw image data.
+      completion: [Require each exact target symlink resolves to the intended existing absolute source; a normal printout alone is insufficient.]
+      invocation: python p20_prepare_raw_data_symlinks.py --source_project_root ... --target_project_root ... --project_name ... [--entries ... --force]
+      retry: Existing exact absolute links are idempotent; force replaces only differing symlinks and refuses real files/directories.
+
+evidence:
+  - {path: 01_upstream_pipeline/02_FovIntegration/11_nuclei_registration.sh, lines: [1, 157]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh, lines: [1, 190]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/15_fiji_stitch_initial.sh, lines: [1, 199]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/16_fiji_stitch_mosaic.sh, lines: [1, 187]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/21_prepare_layout.sh, lines: [1, 141]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/22_ashlar_stitch_initial.sh, lines: [1, 189]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh, lines: [1, 167]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/24_ashlar_stitch_mosaic.sh, lines: [1, 179]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/25_register_mosaic_python.sh, lines: [1, 230]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/26_register_mosaic_matlab.sh, lines: [1, 226]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/28_compare_mosaic_registration.sh, lines: [1, 152]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/29_apply_mosaic_transform.sh, lines: [1, 183]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.bsh, lines: [1, 116]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.ijm, lines: [1, 250]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/generate_TileConfiguration.py, lines: [1, 162]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/generate_tile_position.py, lines: [1, 158]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p12_check_fiji_fusion_size.py, lines: [1, 91]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p12_leica2Stitching_configuration.py, lines: [1, 304]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p12_vsi2Stitching_configuration.py, lines: [1, 688]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p20_prepare_raw_data_symlinks.py, lines: [1, 70]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p21_prepare_noRef_layout.py, lines: [1, 171]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py, lines: [1, 453]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py, lines: [1, 290]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py, lines: [1, 381]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py, lines: [1, 756]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m, lines: [1, 509]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p27_make_rgbTIF_output.py, lines: [1, 78]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p28_compare_mosaic_registration.py, lines: [1, 188]}
+  - {path: 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py, lines: [1, 613]}
+unknowns:
+  - message: Olympus physical-position numeric units are not checked or converted before division by pixel_size_um, while Leica primary and fallback XML paths apply different unit handling. Acquisition metadata is required to establish physical compatibility; successful configuration generation is not proof.
+    affects: [fov_build_physical_tile_configuration]
+    evidence:
+      - {path: 01_upstream_pipeline/02_FovIntegration/p12_vsi2Stitching_configuration.py, lines: [19, 25]}
+      - {path: 01_upstream_pipeline/02_FovIntegration/p12_vsi2Stitching_configuration.py, lines: [594, 640]}
+      - {path: 01_upstream_pipeline/02_FovIntegration/p12_leica2Stitching_configuration.py, lines: [16, 57]}
+  - message: Fiji Grid/Collection plugin interpolation, blend weighting, and output dtype are external-library behavior not fixed by these native sources; the contract records passed options and native maximum projection but cannot establish exact numeric fusion semantics from repository code.
+    affects: [fov_fiji_stitch]
+    evidence:
+      - {path: 01_upstream_pipeline/02_FovIntegration/fiji_grid_collection_stitch.ijm, lines: [99, 250]}
+  - message: The shared generator has no StepSpec/STEP_ORDER entries for generate_tile_position.py, generate_TileConfiguration.py, p20_prepare_raw_data_symlinks.py, or p27_make_rgbTIF_output.py; they are direct callable surfaces without generated Slurm lifecycle.
+    affects: [fov_layout_and_symlink_utilities, fov_make_rgb_projection]
+    evidence:
+      - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [76, 84]}
+      - {path: 01_upstream_pipeline/generator_upstream_pipeline.py, lines: [197, 410]}
