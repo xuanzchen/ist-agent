@@ -1,0 +1,577 @@
+# Auto_starFinder — target-form pipeline contract (hand-written reference, not agent output)
+# source_revision: 514ce35ed1f4e461deee40989e8266a27893d5e7
+# status: unvalidated — written by reading source only, no execution
+# scope: states only what the source declares. Everything learned about how it misbehaves
+#        lives in auto-starfinder.memory.yaml, so the no-memory condition can be run.
+# scope of this draft: 9 scientific steps covering 5 of 26 native stages, plus the full order graph.
+# Defects, caveats and coverage bookkeeping are NOT in this file. See findings.target.yaml.
+
+pipeline:
+  name: Auto_starFinder
+  assay: STARmap-style in-situ sequencing, 11 rounds x 3 spot channels (+DAPI round), 3-D tiles
+  source:
+    repository: https://github.com/SunWenhao98/Auto_starFinder.git
+    revision: 514ce35ed1f4e461deee40989e8266a27893d5e7
+  runtime: slurm
+  unit_of_work: one PositionNNN directory = one FOV tile; samples are independent [JOB_*] sections
+
+# ---------------------------------------------------------------------------
+# 1. PARAMETERS — declared once, referenced by name from steps
+# ---------------------------------------------------------------------------
+params:
+  project_root:   {native: project_root,   type: dir,  role: path,  note: parent of all sample trees}
+  project_name:   {native: project_name,   type: str,  role: id,    note: one sample; must be a key of ini `samples`}
+  reg_dir_suffix: {native: regDir_suffix,  type: str,  role: id,    default: "", note: separates reprocessing runs}
+  image_width:    {native: image_width,    type: int,  unit: px,    default: 2048, note: square field; xy}
+  image_depth:    {native: image_depth,    type: int,  unit: plane, default: 45}
+  ref_round:      {native: ref_round,      type: int,  default: 1,  note: registration fixed round + spot-finding round}
+  channel_num:    {native: channel_num,    type: int,  default: 3}
+  round_num:      {native: round_num,      type: int,  default: 11}
+  samples:        {native: samples,        type: json, note: '{sample: fov_count}; order defines cumulative position_offset'}
+  sqrt_pieces:    {native: "'sqrt_pieces', 4", type: int, role: scientific, note: literal in every wrapper's matlab -batch line; 16 subtiles per FOV}
+
+  # consumed by a single step, but the source declares one
+  # flat parameter namespace, so they are declared once here too
+  gr_norm_mode:
+    native: gr_norm_mode
+    default: percentile
+    choices:
+    - percentile
+    - fixed
+    - minMax
+  gr_percen_max:
+    native: gr_percen_max
+    default: 99.999
+    unit: percentile
+  gr_hist_round:
+    native: gr_hist_round
+    default: 0
+    note: 0 disables inter-round histogram equalization
+  gr_hist_channel:
+    native: gr_hist_channel
+    default: 0
+    note: 0 disables intra-round histogram equalization
+  gr_radius:
+    native: gr_radius
+    default: 8
+    unit: px
+    note: 0 disables morphological reconstruction
+  gr_erode:
+    native: gr_erode
+    default: 1
+  gr_transform:
+    native: gr_transform
+    default: 1
+  gr_input_format:
+    native: gr_input_format
+    default: uint16
+  gr_norm_out_format:
+    native: gr_norm_out_format
+    default: uint8
+  gr_mode:
+    native: gr_mode
+    default: 1
+    note: 1 registers and splits; 0 only persists preprocessed_tile
+  gr_align_basis:
+    native: gr_align_basis
+    default: maxProjection
+    choices:
+    - maxProjection
+    - dapi
+  lr_subtile_align_basis:
+    native: lr_subtile_align_basis
+    default: maxProjection
+    choices:
+    - maxProjection
+    - dapi
+  gd_spotfinding_method:
+    native: gd_spotfinding_method
+    default: max3d
+    choices:
+    - max3d
+    - log3d
+    - SpotFlow
+  gd_intensity_threshold:
+    native: gd_intensity_threshold
+    default: 0.2
+    note: fraction of the dtype maximum, not an absolute level
+  gd_loading_mode:
+    native: gd_loading_mode
+    default: local_registration
+    choices:
+    - local_registration
+    - global_registration
+    - raw_preprocessed
+    note: names the image source loaded before spot finding
+  gd_voxelsize:
+    native: gd_voxelsize
+    default:
+    - 1
+    - 1
+    - 1
+    unit: px
+    note: half-width per axis; 3x3x3 window at 1,1,1
+  gd_decoding_rounds:
+    native: gd_decoding_rounds
+    default: 11
+  gd_intensity_thresh_pr:
+    native: gd_intensity_thresh_pr
+    default: 0
+    note: reference-round minimum window intensity
+  gd_codemap_mode:
+    native: gd_codemap_mode
+    default: Leica_rj
+    choices:
+    - Olympus
+    - Leica_rj
+  gd_decoding_mode:
+    native: gd_decoding_mode
+    default: normal
+    note: one switch sets barcode_mode, end_bases and split positions together
+    derives:
+    - barcode_mode
+    - end_bases
+    - split_loc
+    table:
+      seqD:
+      - regular
+      - G,A
+      - []
+      seqF:
+      - regular
+      - A,A
+      - []
+      seqF_real:
+      - regular
+      - A,A
+      - []
+      seqDF:
+      - double
+      - G,A,A,A
+      - - 6
+      normal:
+      - tri
+      - G,G,A,A,A
+      - - 6
+        - 12
+      seqD_nc:
+      - single_nc
+      - G,A
+      - - 2
+  egc_target_file:
+    native: egc_target_file
+    default: goodPoints_max3d_0.2_tri.csv
+    note: names the decoded_reads file to aggregate, independently of the gd_* values that actually
+      produced it
+  egc_gene_column:
+    native: egc_gene_column
+    default: Gene
+  egc_suffix_regex:
+    native: egc_suffix_regex
+    default: _(rbRNA|ntRNA)$
+  egc_output_subdir:
+    native: egc_output_subdir
+    default: 00_gene_counts
+  egc_start_pos:
+    native: egc_start_pos
+    default: null
+  egc_end_pos:
+    native: egc_end_pos
+    default: null
+
+scopes:                                  # how many instances of an artifact exist, and how to list them
+  position:
+    unit: one PositionNNN directory = one FOV tile
+    enumerate: {kind: directory_listing, under: "{data_root}/round001",
+                match: "Position*", sort: version}
+    note: the resolved sorted list is run identity; the wrappers index into it by array task.
+  subtile:
+    unit: one overlapped subtile of a tile
+    enumerate: {kind: integer_range, from: 1, count: 16}
+    note: count is sqrt_pieces squared, and the wrappers pass sqrt_pieces=4 as a literal.
+
+paths:                                   # every artifact path below resolves against these
+  data_root: "{project_root}/{project_name}/01_data"
+  reg_root:  "{project_root}/{project_name}/02_registration{reg_dir_suffix}"
+  pos:       "{reg_root}/{position}"     # position = PositionNNN, one FOV
+  interm:    "{pos}/interm"
+  seg:       "{pos}/seg"
+  out_root:  "{project_root}/{project_name}/{cellreads_output_dirname}"
+
+# ---------------------------------------------------------------------------
+# 2. ARTIFACTS — single source of truth for files. Steps reference ids only.
+#    frame: coordinate system. index_base: 1 = MATLAB, 0 = Python.
+# ---------------------------------------------------------------------------
+artifacts:
+
+  raw_tiles:
+    kind: file
+    path: "{data_root}/round{NNN}/{position}/*ch{NN}.tif"
+    format: multipage TIFF, uint16
+    axes: [z, row, col]                  # per file; rounds = round* dirs, channels = ch* files
+    frame: tile-local
+    scope: [position]
+    note: rounds enumerated by `dir(round*)` order; channels sorted by the trailing chNN number,
+          first `channel_num` kept; short z-stacks are zero-padded to image_depth.
+
+  codebook:
+    kind: file
+    path: "{data_root}/genes_tri.csv"    # genes.csv for regular/duo/double; genes_tri.csv for tri
+    format: CSV, 2 columns [gene_name, barcode_bases]
+    scope: []
+    note: file name is selected by barcode_mode, which is derived from gd_decoding_mode.
+
+  preprocessed_stack:
+    kind: file
+    path: "{pos}/rawPreprocessed_image.mat"
+    format: MAT v7.3, variable `full_image`
+    axes: [row, col, z, channel, round]
+    frame: tile-local, index_base 1
+    scope: [position]
+    written_when: gr_mode == 0
+
+  preprocessed_tile:
+    kind: memory
+    held_in: sdata.rawImages
+    format: MATLAB array
+    axes: [row, col, z, channel, round]
+    frame: tile-local, index_base 1
+    scope: [position]
+    note: normalized and background-suppressed stack; only persisted when gr_mode is 0.
+
+  read_matrix:
+    kind: memory
+    held_in: sdata_t.{allReads, allScores, basecsMat, allIntensity}
+    format: MATLAB arrays, one row per surviving spot
+    columns: [colour string, per-round score, per-round base call, per-round intensities]
+    scope: [position]
+    note: base calls before codebook matching; never written to disk.
+
+  registered_stack:
+    kind: file
+    path: "{pos}/globalRegistered_image.mat"
+    format: MAT v7.3, variable `full_image`
+    axes: [row, col, z, channel, round]
+    frame: tile-local reference-round grid, index_base 1
+    scope: [position]
+    written_when: gr_mode == 1
+
+  subtile_coords:
+    kind: file
+    path: "{interm}/coords_mat_16.csv"
+    format: CSV
+    columns: [t, ind_x, ind_y, scoords_x, scoords_y, ecoords_x, ecoords_y,
+              upperleft_x, upperleft_y, inputdim_x, inputdim_y]
+    frame: scoords/ecoords are 1-based inclusive extraction bounds (x=col, y=row);
+           ind_* and upperleft_* are 0-based nominal grid indices/offsets
+    scope: [position]
+
+  subtile_stack:
+    kind: file
+    path: "{interm}/registeredImages_t{subtile}_16.mat"        # t = 1..16
+    format: MAT, variable `t_output`
+    axes: [row, col, z, channel, round]
+    frame: subtile-local, index_base 1; placement given by subtile_coords
+    scope: [position, subtile]
+
+  subtile_locally_registered:
+    kind: file
+    path: "{interm}/local_registeredImages_t{subtile}_16.mat"
+    format: MAT, variable `local_reg_out`
+    axes: [row, col, z, channel, round]
+    frame: subtile-local, index_base 1
+    scope: [position, subtile]
+
+  locally_registered_stack:
+    kind: file
+    path: "{pos}/localRegistered_image.mat"
+    format: MAT v7.3, variable `full_image`
+    axes: [row, col, z, channel, round]
+    frame: tile-local reference-round grid, index_base 1
+    scope: [position]
+
+  spot_cache:
+    kind: file
+    path: "{pos}/allSpots_{gd_spotfinding_method}_{gd_intensity_threshold}.csv"
+    format: CSV
+    columns: [x, y, z, intensity, addition, channel]
+    frame: tile-local, index_base 1 (x=col, y=row, z=plane)
+    scope: [position]
+    note: reused as a cache on rerun when the file already exists.
+
+  decoded_reads:
+    kind: file
+    path: "{pos}/goodPoints_{gd_spotfinding_method}_{gd_intensity_threshold}_{barcode_mode}.csv"
+    format: CSV
+    columns: [x, y, z, intensity, channel, Gene]
+    frame: tile-local, index_base 1 (x=col, y=row, z=plane)
+    scope: [position]
+    note: the file name encodes method/threshold/barcode_mode but NOT codebook identity,
+          voxel size, decoding_rounds or intensity threshold per round.
+
+  gene_counts:
+    kind: file
+    path: "{reg_root}/{egc_output_subdir}/{project_name}_{stem(egc_target_file)}_gene_counts.csv"
+    format: CSV, columns [gene_symbol, gene_counts]
+    scope: []
+    siblings:                            # same prefix, written by the same step
+      - "..._position_summary.csv"       # per-Position row count / status
+      - "..._suffix_summary.csv"         # counts per matched suffix
+      - "..._gene_normalization_report.tsv"
+
+  clustermap_reads:
+    kind: file
+    path: "{seg}/clustermap_{label}/remain_reads_raw.csv"
+    format: CSV
+    columns: [gene_name, spot_location_1, spot_location_2, spot_location_3, gene, is_noise, clustermap]
+    frame: tile-local, ClusterMap orientation (clumap_rotation applied), index_base 0
+    scope: [position]
+
+  clustermap_reads_restored:
+    kind: file
+    path: "{seg}/clustermap_{label}/remain_reads_assigned.csv"
+    format: CSV, same columns as clustermap_reads with gene_name suffix restored
+    scope: [position]
+
+  clustermap_centers:
+    kind: file
+    path: "{seg}/clustermap_{label}/cell_center.csv"
+    format: CSV, columns [cell_barcode, column, row, z_axis]
+    frame: tile-local, index_base 0
+    scope: [position]
+
+  tile_config_initial:
+    kind: file
+    path: "{reg_root}/{cellreads_registration_if_dirname}/TileConfiguration.initial.txt"
+    format: Fiji TileConfiguration text, lines `PositionNNN.tif; ; (x, y)`
+    frame: mosaic px, top-left origin from stage coordinates
+    scope: []
+
+  tile_config_registered:
+    kind: file
+    path: "{reg_root}/{cellreads_registration_if_dirname}/{cellreads_registered_tile_config}"
+    format: Fiji TileConfiguration text
+    frame: mosaic px after stitching refinement
+    scope: []
+
+  tile_summary:
+    kind: file
+    path: "{reg_root}/{cellreads_registration_if_dirname}/tile_summary.csv"
+    format: CSV with id + center_x_px, center_y_px
+    scope: []
+
+  integrated_centers:
+    kind: file
+    path: "{out_root}/cell_centers_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}.csv"
+    format: CSV, columns [cell_barcode, column, row, z, raw_cell_barcode, gridc_gridr_tilenum]
+    frame: zero-origin mosaic px, index_base 0
+    scope: []
+
+  integrated_reads:
+    kind: file
+    path: "{out_root}/remain_reads_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}.csv"
+    format: CSV, columns [gene, gene_name, column, row, z, cell_barcode, raw_cell_barcode,
+             is_noise, gridc_gridr_tilenum]
+    frame: zero-origin mosaic px, index_base 0
+    scope: []
+
+  count_matrix:
+    kind: file
+    path: "{out_root}/adata_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}.h5ad"
+    format: AnnData, dense X
+    axes: "obs = cells keyed by cell_barcode; var = genes keyed by gene"
+    layers: [rbRNA, ntRNA]
+    uns: {points: the filtered molecule table}
+    scope: []
+
+# ---------------------------------------------------------------------------
+# 3. STEPS — one entry per native stage. `stage` is the native STEP_SPECS key.
+#    5 of 26 written in full here; the rest are listed in `order`.
+# ---------------------------------------------------------------------------
+steps:
+
+- id: preprocess_tile
+  stage: gr
+  title: Normalize and background-suppress one tile
+  runs: 01_upstream_pipeline/01_spotDecoding/01_global_registration.sh
+  calls: core_matlab_new.m mode=global_registration (lines 199-377)
+  unit: 1 slurm array task per Position
+  in:  [raw_tiles]
+  out: [preprocessed_tile]
+  algorithm: |
+    Load the 5-D stack. Rescale each channel independently to [0,1] between
+    prctile(0) and prctile(gr_percen_max), then cast to gr_norm_out_format (new_PercenNorm).
+    Optionally equalize histograms across rounds or across channels. Optionally remove
+    background per z slice with a disk of radius gr_radius: opening-by-reconstruction
+    subtraction (erode -> imreconstruct -> subtract) when erode=1, followed by a
+    tophat/bothat contrast transform when transform=1.
+  uses: [gr_norm_mode,
+          gr_percen_max,
+          gr_hist_round,
+          gr_hist_channel,
+          gr_radius,
+          gr_erode,
+          gr_transform,
+          gr_input_format,
+          gr_norm_out_format]
+- id: global_register
+  stage: gr
+  title: Rigid 3-D round alignment by FFT cross-correlation
+  runs: 01_upstream_pipeline/01_spotDecoding/01_global_registration.sh
+  calls: new_STARMapDataset_zf.m test_GlobalRegistration (411-523); DFTRegister3D.m; DFTApply3D.m
+  unit: 1 slurm array task per Position
+  in:  [preprocessed_tile]
+  out: [registered_stack]
+  algorithm: |
+    For each non-reference round, build one 3-D alignment volume: the max over the first
+    `channel_num` spot channels (maxProjection) or the last channel (dapi). Estimate a single
+    integer 3-D shift as the argmax of |ifftn(fftn(fixed) .* conj(fftn(moving)))| — an
+    unnormalized cross-correlation, with no phase normalization and no subpixel refinement.
+    Apply that shift to every channel by Fourier phase multiplication and abs(ifftn), then
+    zero the wrapped border. The reference round is copied unchanged.
+  uses: [gr_mode, gr_align_basis, ref_round]
+  qc: shifts and elapsed time are appended to {pos}/log/log_global.txt; no acceptance threshold.
+
+- id: split_subtiles
+  stage: gr
+  title: Cut the registered tile into overlapped subtiles
+  runs: 01_upstream_pipeline/01_spotDecoding/01_global_registration.sh
+  calls: core_matlab_new.m lines 444-533
+  unit: 1 slurm array task per Position
+  in:  [registered_stack]
+  out: [subtile_coords, subtile_stack]
+  algorithm: |
+    Partition the xy field into sqrt_pieces x sqrt_pieces nominal tiles of
+    floor(image_width/sqrt_pieces), extend each by floor(10% of the nominal size) on interior
+    sides, clamp the outermost rows and columns to the image bounds, and save each overlapped
+    subtile together with its 1-based extraction bounds and 0-based nominal offsets.
+  uses: [sqrt_pieces]
+- id: local_register_subtile
+  stage: lr_subtile
+  title: Non-rigid per-subtile registration
+  runs: 01_upstream_pipeline/01_spotDecoding/02a_local_registration.sh
+  calls: core_matlab_new.m mode=local_registration (534-583)
+  unit: 16 slurm array tasks per Position; subtile = ((task-1) mod 16)+1, position = (task-1) div 16
+  in:  [subtile_coords, subtile_stack]
+  out: [subtile_locally_registered]
+  algorithm: |
+    Run displacement-field registration (imregdemons) of every non-reference round onto the
+    reference round for one subtile, 50 iterations with AccumulatedFieldSmoothing 1, driven by
+    the same alignment-basis choice as global registration, and apply the field to all channels.
+  uses: [lr_subtile_align_basis]
+  mutually_exclusive_with: lr_fov
+
+- id: stitch_subtiles
+  stage: ls
+  title: Reassemble locally registered subtiles
+  runs: 01_upstream_pipeline/01_spotDecoding/03_local_image_stitch.sh
+  calls: core_matlab_new.m mode=local_image_stitch (584-692)
+  unit: 1 slurm array task per Position
+  in:  [subtile_coords, subtile_locally_registered]
+  out: [locally_registered_stack]
+  algorithm: |
+    Allocate an empty full-tile array and copy each subtile into it from its nominal upper-left
+    offset to its recorded end coordinates. Overlap margins are overwritten by the later subtile
+    in t order rather than blended. Per-round and per-channel TIFFs are also written to interm/.
+
+- id: find_spots
+  stage: grd
+  title: 3-D spot detection in the reference round
+  runs: 01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh
+  calls: SpotFindingMax3D.m; new_STARMapDataset_zf.m SpotFinding (769-830)
+  unit: 1 slurm array task per Position
+  in:  [locally_registered_stack]
+  out: [spot_cache]
+  algorithm: |
+    In the reference round only, and per spot channel, take 3-D regional maxima
+    (imregionalmax) whose intensity exceeds gd_intensity_threshold x the dtype maximum, and
+    keep the centroid of each connected component. An existing spot_cache for the same method
+    and threshold is reloaded instead of recomputed, without checking that it came from the
+    current image.
+  uses: [gd_spotfinding_method, gd_intensity_threshold, gd_loading_mode]
+- id: extract_reads
+  stage: grd
+  title: Per-round base calling from voxel windows
+  runs: 01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh
+  calls: ExtractFromLocation_stats.m; new_GetBaseSeq.m
+  unit: 1 slurm array task per Position
+  in:  [locally_registered_stack, spot_cache]
+  out: [read_matrix]
+  algorithm: |
+    For each spot, sum intensity over a (2v+1)^3 voxel window (v = gd_voxelsize per axis,
+    clipped at the image border) in each of the first gd_decoding_rounds rounds, L2-normalize
+    the resulting 3-channel vector, and call the base as the argmax channel with
+    score = -log(max). A tie or NaN yields score Inf and base -1. Keep spots whose scores are
+    all finite AND whose mean score is below 0.5, then keep those whose reference-round window
+    maximum is at least gd_intensity_thresh_pr.
+  uses: [gd_voxelsize, gd_decoding_rounds, gd_intensity_thresh_pr]
+- id: decode_reads
+  stage: grd
+  title: Codebook matching and read filtration
+  runs: 01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh
+  calls: new_LoadCodebook_tri.m; new_FilterReads_tri.m
+  unit: 1 slurm array task per Position
+  in:  [read_matrix, codebook]
+  out: [decoded_reads]
+  algorithm: |
+    Read the codebook, reverse each barcode, encode bases into colour space, delete the
+    characters at the split positions, and move segment 2 in front of segment 1 so the codebook
+    order matches the imaged order. Then check each read's fixed end bases per barcode segment
+    and keep only reads whose complete colour string is present in the codebook. Surviving reads
+    are written with their gene symbol.
+  uses: [gd_codemap_mode, gd_decoding_mode]
+  qc: filtration rates per end-base pattern and the in-codebook fraction are written to
+      {pos}/log/log_globalDecode_*.txt
+
+- id: aggregate_gene_counts
+  stage: egc
+  title: Aggregate decoded gene counts across Positions
+  runs: 01_upstream_pipeline/01_spotDecoding/05_extract_gene_counts.sh
+  calls: 01_upstream_pipeline/01_spotDecoding/p05_extract_gene_counts.py
+  unit: 1 single job per sample
+  in:  [decoded_reads]
+  out: [gene_counts]
+  algorithm: |
+    Enumerate PositionNNN directories under reg_root, optionally restricted to
+    [egc_start_pos, egc_end_pos], read egc_target_file in each, and count values of
+    egc_gene_column. Blank labels are dropped. egc_suffix_regex both classifies the state
+    suffix (first match, capture group 1 when present) and strips it, so rbRNA and ntRNA
+    variants of a gene collapse into one symbol.
+  uses: [egc_target_file,
+          egc_gene_column,
+          egc_suffix_regex,
+          egc_output_subdir,
+          egc_start_pos,
+          egc_end_pos]
+# --- remaining stages: same shape, not expanded in this draft ---------------
+# clumap, rna_restore, cellreads_integration, csv_to_count_matrix are outlined in `order`
+# with their real in/out so the graph stays closed.
+
+# ---------------------------------------------------------------------------
+# 4. ORDER — two different things, kept separate on purpose
+# ---------------------------------------------------------------------------
+invocation:
+  entry: 01_upstream_pipeline/generator_upstream_pipeline.py --config <ini> --output <controller.sh>
+  submit: sbatch <controller.sh>            # generation is preparation; this is the launch
+  config:
+    path: 01_upstream_pipeline/batch_config.upstream.ini
+    format: ini                             # ConfigParser, BasicInterpolation, ';' inline comments
+    units: {kind: section_prefix, prefix: "JOB_"}
+  order:
+    kind: scheduler-chain
+    sequence: [gr, lr_subtile, lr_fov, ls, gspf, grd, egc, atlas, pairwise,
+               dapi_cp, clumap, rna_restore, nuclei_reg, prepare_layout,
+               prepare_tile_config, fiji_stitch_initial, ashlar_stitch_initial,
+               prepare_moveimages, fiji_stitch_mosaic, ashlar_stitch_mosaic,
+               pyreg, matreg, reg_compare, transform_apply,
+               cellreads_integration, csv_to_count_matrix]
+    enabled_by_key: "run_*"                 # per stage, the config switch that includes it
+    dependency: {style: linear-over-enabled, mechanism: afterok}
+  fanout:
+    size: "{fov_count} x {stage}_array_tasks"
+    chunk: "{stage}_chunk_tasks"
+    index_to_scope: position                # array index selects the nth instance of this scope
+    offset_key: "{stage}_offset"
+  lifecycle:
+    submit: The generated controller submits every enabled stage and exits.
+    completion: Judge by the artifacts each scope unit should hold, not by scheduler state.

@@ -1,0 +1,59 @@
+# PIPEFISH — pipeline memory (M1). Companion to pipefish.pipeline.yaml.
+# The core contract states only what the source declares. Everything here was LEARNED by
+# reading that source, and is kept separate so the no-memory condition of the ablation can
+# actually be run. A caution that changes what you are allowed to do carries a `gate`, which
+# preflight executes; one that only changes what an output means does not.
+pipeline: PIPEFISH
+core_version: 4
+observed: 2026-09-21
+kind: M1            # annotation-time memory: learned by reading source
+source_revision: 2e31b8ddd4d509c7bbcb983ad41e401687623ddb
+
+cautions:
+
+- id: parameter-precedence
+  anchor: params
+  severity: blocking
+  what: |
+    Nearly every input is resolved by a four-level first-non-null chain, highest first:
+    values parsed from parameter_json by steps/inputParser.cwl; values derived from an
+    existing pseudosorted directory by steps/psortedDefaultParams.cwl; the direct workflow
+    input of the same name; the CWL default.
+  consequence: Reading the input yml alone does not tell you what a run used.
+  gate: {kind: shadowed_parameters, override: parameter_json}
+  detect: Record parameter_json and whether a pseudosorted directory was supplied, per run.
+  remedy: Set a key in exactly one place. Keep parameter_json authoritative, or drop it.
+
+- id: conditional-steps-fall-through
+  anchor: [steps.filter_and_register, steps.detect_and_decode, steps.assign_targets]
+  severity: correctness
+  what: |
+    Steps carry CWL `when:` guards. A skipped step produces null and the next step's
+    pickValue first_non_null chain silently falls through to the previous artifact.
+  consequence: |
+    With skip_processing true, decoding consumes the unprocessed SpaceTx experiment instead
+    of failing. The output is valid and wrong-by-intent, not absent.
+  gate:
+    kind: selection_fallthrough
+    baseline:                     # the ordinary path; only departures are reported
+      spacetx_convert: [pseudosorted_dir, raw_tiffs]
+      assign_targets: [cellpose_masks, external_roi_masks, external_labeled_masks]
+      quality_control: [baysor_results, segmented]
+  detect: Check which of processed_experiment / spacetx_experiment / external_experiment the
+    run actually consumed, from the runner's provenance.
+  remedy: Intend the fall-through, or enable the producing step. Pass require_preferred to
+    block instead of warn when only the preferred alternative is acceptable.
+
+- id: decoder-exclusivity
+  anchor: params.decoding_blob
+  severity: correctness
+  what: decoding_blob and decoding_pixel are mutually exclusive but supplying both is not rejected.
+  gate: {kind: mutually_exclusive_params, params: [decoding_blob, decoding_pixel]}
+  remedy: Supply exactly one decoding route.
+
+- id: no-checkpoint
+  anchor: order.control
+  severity: operational
+  what: |
+    There is no built-in checkpoint. A failed step re-runs from its declared inputs, and a
+    runner without a cache re-runs everything upstream of it.

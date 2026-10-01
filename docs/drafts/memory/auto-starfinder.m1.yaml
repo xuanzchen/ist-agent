@@ -1,0 +1,129 @@
+# Auto_starFinder — pipeline memory (M1). Companion to auto-starfinder.pipeline.yaml.
+# The core contract states only what the source declares. Everything here was LEARNED by
+# reading that source, and is kept separate so the no-memory condition of the ablation can
+# actually be run. A caution that changes what you are allowed to do carries a `gate`, which
+# preflight executes; one that only changes what an output means does not.
+pipeline: Auto_starFinder
+core_version: 4
+observed: 2026-09-21
+source_revision: 514ce35ed1f4e461deee40989e8266a27893d5e7
+kind: M1            # annotation-time memory: found by reading source, not by running
+cautions:
+- id: F1-multisample-offset
+  anchor: order.control
+
+cautions:
+
+- id: F1-multisample-offset
+  anchor: order.control
+  severity: blocking
+  source: 01_upstream_pipeline/generator_upstream_pipeline.py:897-956
+  what: |
+    render_submission_script binds `sample` in its validation loop and never rebinds it while
+    rendering, so with two or more [JOB_*] sections every section is rendered with the LAST
+    section's fov_count and position_offset.
+  consequence: Wrong Slurm array sizes and wrong Position offsets for every sample but the last.
+  gate: {kind: config_unit_count, max: 1, noun: sample section}
+  remedy: Generate and submit one controller per sample.
+
+- id: F6-section-output-race
+  anchor: order.control
+  severity: blocking
+  source: 01_upstream_pipeline/generator_upstream_pipeline.py:937
+  what: |
+    `dependency` resets to None for each [JOB_*] section, so sections are submitted
+    concurrently. job_suffix separates log directories only, not outputs.
+  consequence: Two sections sharing project_root/project_name/regDir_suffix overwrite the same
+    Position artifacts at the same time.
+  gate: {kind: unique_value, label: registration tree,
+         expression: "{project_root}/{project_name}/02_registration{reg_dir_suffix}"}
+  remedy: Give every section a distinct registration tree, or serialise the sections.
+
+- id: F4-log3d-unusable
+  anchor: params.gd_spotfinding_method
+  severity: blocking
+  source: 01_upstream_pipeline/core_programs/core_matlab_new.m:772
+  what: |
+    The log3d branch passes p.Results.sigma, but only `fsize` and `fsigma` are registered on the
+    input parser, so selecting log3d errors before any spot finding runs. SpotFlow does not
+    detect spots at all; it loads an externally produced allSpots_spotiflow.csv.
+  gate: {kind: param_allowed_values, param: gd_spotfinding_method, allowed: [max3d]}
+  remedy: Use max3d, or supply a SpotFlow spot table produced elsewhere.
+
+- id: F2-loading-mode-global
+  anchor: params.gd_loading_mode
+  severity: blocking
+  source: 01_upstream_pipeline/core_programs/core_matlab_new.m:708-709
+  what: |
+    gd_loading_mode = global_registration takes an empty branch: nothing is loaded, so the
+    following assignment uses an undefined `full_image` and MATLAB errors. The shipped INI sets
+    gspf_loading_mode = global_registration.
+  gate: {kind: param_allowed_values, param: gd_loading_mode,
+         allowed: [local_registration, raw_preprocessed]}
+  remedy: Use local_registration after the stitch stage, or raw_preprocessed after gr_mode 0.
+
+- id: F5-egc-target-unbound
+  anchor: steps.aggregate_gene_counts
+  severity: correctness
+  source: 01_upstream_pipeline/generator_upstream_pipeline.py STEP_SPECS[egc]
+  what: |
+    egc_target_file is forwarded independently of the gd_* values that actually name the decoded
+    file, and the afterok chain only orders the jobs, so a stale or foreign file is aggregated
+    silently.
+  gate: {kind: derived_filename_match, param: egc_target_file,
+         template: "goodPoints_{gd_spotfinding_method}_{gd_intensity_threshold}_{barcode_mode}.csv"}
+  remedy: Set egc_target_file from the effective gd_* values of the same run.
+
+- id: F3-zdepth-pad-loop
+  anchor: artifacts.raw_tiles
+  severity: blocking
+  source: 01_upstream_pipeline/core_programs/starFinder/test_LoadImageStacks_zf.m:55-57
+  what: |
+    Z planes are padded with `while size(curr_img,3) ~= input_dim(3)`. A TIFF with MORE planes
+    than image_depth never satisfies the condition and the array grows until the job dies.
+  gate: {kind: artifact_dimension, artifact: raw_tiles, max_param: image_depth,
+         needs: input_data}
+  remedy: Set image_depth to the true plane count, or reject deeper stacks before submission.
+
+- id: position-set-is-run-identity
+  anchor: order.control
+  severity: correctness
+  source: 01_upstream_pipeline/01_spotDecoding/01_global_registration.sh:110-116
+  what: |
+    Every array task resolves its Position by index into `find -L ... -name 'Position*' | sort -V`,
+    which follows symlinks and accepts non-numeric names. The list, not the names, is run identity.
+  gate: {kind: scope_canonical, scope: position, name_pattern: "Position[0-9]+",
+         needs: input_data}
+  limitation: the declared FOV count lives inside the `samples` JSON blob rather than a
+    scalar key, so this gate cannot cross-check the count; verify it separately.
+  remedy: Enumerate and record the sorted Position list before submitting; reject duplicates such
+    as Position1 and Position01, and any name not matching ^Position[0-9]+$.
+
+# Informational: these change what an output MEANS, not what you are allowed to submit,
+# so they have no gate. They still belong in memory because the source does not declare them.
+- id: F9-empty-table-schema
+  anchor: artifacts.decoded_reads
+  severity: minor
+  source: 01_upstream_pipeline/core_programs/core_matlab_new.m:823
+  what: An empty decoding result is written with only 4 columns (x,y,z,Gene) instead of 6.
+  consequence: A reader assuming the 6-column schema fails on empty Positions.
+
+- id: F8-qscore-hardcoded
+  anchor: steps.extract_reads
+  severity: minor
+  source: 01_upstream_pipeline/core_programs/starFinder/ExtractFromLocation_stats.m:97
+  what: The quality-score cut (mean per-round score < 0.5) is a hard-coded default; core never
+    forwards q_score_thers and the INI has no key for it.
+  consequence: This scientific threshold cannot be changed from configuration.
+
+- id: no-durable-child-manifest
+  anchor: execution
+  severity: blocking
+  source: 01_upstream_pipeline/generator_upstream_pipeline.py render_submission_controller
+  what: |
+    The controller exits after its sbatch calls return parsable receipts; it never waits for
+    children and keeps no durable record of what it submitted. Generated shell variables are lost.
+  consequence: Resume is manual reconciliation of squeue, sacct and stage logs.
+  remedy: The agent must keep its own run ledger of every receipt, array range, Position mapping,
+    INI hash and source revision. Completion must be judged by expected artifacts per Position,
+    not by scheduler state.
