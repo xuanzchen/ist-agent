@@ -104,6 +104,5 @@ must be measured, not assumed.
 - [Bio-Babel annotator](https://github.com/Bio-Babel/bio-babel-annotator/tree/131f3501ae39ce460a89701d694af1a567fc8b89):
   isolated annotation sessions per package invocation, same-session continuation
   from machine gaps, source-derived coverage, layered acceptance and bounded repair.
-  See the [round-state source comparison](../evidence/references/biobabel-round-state.md).
   Source reviewed locally; private development reference,
   not an iST runtime dependency. Static acceptance does not prove semantic correctness.

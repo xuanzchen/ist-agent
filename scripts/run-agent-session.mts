@@ -8,25 +8,15 @@ import { resolve, join, relative, isAbsolute } from "node:path";
 import { homedir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { installation, packagesRoot, hostRoot, sandboxDescriptor, agentProfile, loadAgentResources } from "./magenta-paths.mts";
-import { annotationBudget } from "./annotation-budget.mjs";
 
 if (!process.env.SLURM_JOB_ID) throw new Error("Run inside a Slurm allocation");
 const [taskFile, outputDirectory, explicitResume] = process.argv.slice(2);
 const interactive = taskFile === "--interactive";
 const profile = await agentProfile();
-const annotationRoot = process.env.IST_ANNOTATION_ROOT;
-if (annotationRoot && (profile.role !== "processing" || interactive))
-  throw new Error("Source annotation is a Processing batch task");
-const annotationLimits = annotationRoot ? annotationBudget({resume: process.env.IST_ANNOTATION_RESUME}) : undefined;
-// Long annotation jobs must tolerate short provider/network outages within the
-// same model turn, before falling back to the coordinator's checkpoint recovery.
-const modelRetry = {enabled: true, maxRetries: annotationRoot ? 6 : 1,
-  baseDelayMs: annotationRoot ? 5_000 : 2_000};
+const modelRetry = {enabled: true, maxRetries: 1, baseDelayMs: 2_000};
 const workspace = process.env.IST_WORKSPACE ? resolve(process.env.IST_WORKSPACE) : undefined;
 const inside = (base: string, path: string) => { const r = relative(base, resolve(path)); return !isAbsolute(r) && r !== ".." && !r.startsWith("../"); };
-// Annotation owns fresh task sessions; never consume or replace the user's
-// long-running processing conversation and its old compacted task state.
-const pointer = workspace && !annotationRoot ? join(workspace, ".ist", profile.sessionPointer) : undefined;
+const pointer = workspace ? join(workspace, ".ist", profile.sessionPointer) : undefined;
 let resumeFile = explicitResume;
 if (explicitResume) throw new Error("Resume through the selected agent's workspace pointer");
 if (pointer && existsSync(pointer)) {
@@ -50,16 +40,13 @@ const receipt: Record<string, any> = {
   host_commit: execFileSync("git", ["-C", host, "rev-parse", "HEAD"], {encoding: "utf8"}).trim(),
   started_at: new Date().toISOString(), resumed_from: resumeFile ? resolve(resumeFile) : null,
   package_files: {}, calls: [], assistant_turns: 0, image_reads: [], model_errors: [],
-  annotation_limits: annotationLimits,
   model_retry: modelRetry,
 };
 let session: any;
 let loader: any;
 let hostRuntime: any;
 let observe: ((session: any) => void) | undefined;
-let annotationAfterTool: (() => void) | undefined;
 function persist() {
-  if (!existsSync(output)) return; // Successful annotation may already have pruned its private trace.
   const file = session?.sessionFile;
   if (pointer && file && existsSync(file)) {
     if (!inside(join(workspace!, ".ist/sessions"), file)) throw new Error("Session escaped workspace storage");
@@ -123,8 +110,6 @@ try {
   }
   await fingerprint(join(packagesRoot, "iST"));
   receipt.launcher_sha256 = createHash("sha256").update(await readFile(new URL(import.meta.url))).digest("hex");
-  if (annotationLimits) receipt.budget_helper_sha256 = createHash("sha256")
-    .update(await readFile(new URL("./annotation-budget.mjs", import.meta.url))).digest("hex");
   if (resumeFile) {
     const previous = await readFile(resolve(resumeFile));
     await writeFile(join(output, "session-before-resume.jsonl"), previous, {flag: "wx"});
@@ -238,14 +223,11 @@ try {
       persist();
     }
     if (event.type === "tool_execution_start") {
-      // Native JSONL is the full transcript. Annotation receipts/events are indexes,
-      // not additional copies of every source read and generated YAML body.
-      const args = annotationRoot ? {path: event.args?.path,
-        sha256: createHash("sha256").update(JSON.stringify(event.args ?? {})).digest("hex")} : event.args;
+      const args = event.args;
       receipt.calls.push({id: event.toolCallId, tool: event.toolName, arguments: args});
       log({time: new Date().toISOString(), ...event, args});
       if (!interactive) process.stdout.write(JSON.stringify({event: event.type, tool: event.toolName, arguments: args}) + "\n");
-      const callLimit = annotationLimits?.max_tools ?? 150;
+      const callLimit = 150;
       if (receipt.calls.length > callLimit) { receipt.limit_reached = `${callLimit} tool calls`; void session.abort(); }
     } else if (event.type === "tool_execution_end") {
       const call = receipt.calls.find((c: any) => c.id === event.toolCallId);
@@ -260,12 +242,8 @@ try {
           path: call?.arguments?.path, ...image});
         return image;
       })};
-      const loggedResult = annotationRoot ? {
-        sha256: createHash("sha256").update(JSON.stringify(result)).digest("hex"),
-        content_types: result.content?.map((block: any) => block.type)} : result;
-      log({time: new Date().toISOString(), ...event, result: loggedResult});
-      if (call) { call.result = loggedResult; call.is_error = event.isError; }
-      if (annotationRoot) annotationAfterTool?.();
+      log({time: new Date().toISOString(), ...event, result});
+      if (call) { call.result = result; call.is_error = event.isError; }
       if (stopAfterSubmit && event.toolName === "ist_submit" && !event.isError && !pauseRequested) {
         pauseRequested = true;
         // Native abort after the submission result is durable; numerical Slurm
@@ -301,63 +279,12 @@ try {
     persist();
     await new InteractiveMode(hostRuntime).run();
   } else {
-    const seconds = annotationLimits?.host_seconds ?? 45 * 60;
+    const seconds = 45 * 60;
     abortTimer = setTimeout(() => { receipt.limit_reached = `${seconds} second session deadline`; void session.abort(); }, seconds * 1000);
-    if (annotationRoot) {
-      const {annotatePipeline} = await import("../packages/iST/agents/processing/annotation.mts");
-      let initialSessionAvailable = true;
-      receipt.annotation = await annotatePipeline({root: annotationRoot, output, workspace, resume: process.env.IST_ANNOTATION_RESUME,
-        maxRounds: process.env.IST_ANNOTATION_MAX_ROUNDS ? Number(process.env.IST_ANNOTATION_MAX_ROUNDS) : undefined,
-        maxAttempts: process.env.IST_ANNOTATION_MAX_ATTEMPTS ? Number(process.env.IST_ANNOTATION_MAX_ATTEMPTS) : undefined,
-        maxTools: process.env.IST_ANNOTATION_MAX_TOOLS ? Number(process.env.IST_ANNOTATION_MAX_TOOLS) : undefined,
-        maxSeconds: process.env.IST_ANNOTATION_MAX_SECONDS ? Number(process.env.IST_ANNOTATION_MAX_SECONDS) : undefined,
-        abort: async () => { await session.abort(); },
-        prompt: async (task: string) => {
-          if (receipt.limit_reached) throw new Error(receipt.limit_reached);
-          await session.prompt(task);
-          if (receipt.limit_reached) throw new Error(receipt.limit_reached);
-          if (receipt.model_error) throw Object.assign(new Error(receipt.model_error),
-            {annotationTransient: receipt.model_retryable === true});
-          if (receipt.last_stop_reason !== "stop") throw new Error("Annotation model turn did not complete");
-        },
-        recover: async (error: any, attempt: number) => {
-          if (error?.annotationTransient !== true || receipt.limit_reached) return false;
-          const event = {event: "annotation_recovery", time: new Date().toISOString(), attempt, error: String(error)};
-          (receipt.recoveries ??= []).push(event);
-          log(event);
-          process.stdout.write(JSON.stringify(event) + "\n");
-          persist();
-          await new Promise(resolve => setTimeout(resolve, 2_000 * attempt));
-          return !receipt.limit_reached;
-        },
-        sessionFor: async (_role, previous) => {
-          if (previous && !inside(join(workspace!, ".ist/sessions"), previous))
-            throw new Error("Annotation session escaped its workspace");
-          if (previous && existsSync(previous)) {
-            if (session.sessionFile !== previous && (await hostRuntime.switchSession(previous)).cancelled)
-              throw new Error("Annotation session resumption was cancelled");
-          } else if (!initialSessionAvailable && (await hostRuntime.newSession()).cancelled) {
-            throw new Error("New annotation session was cancelled");
-          }
-          initialSessionAvailable = false;
-          return session.sessionFile;
-        },
-        onToolEnd: handler => { annotationAfterTool = handler; },
-        feedback: message => session.sendCustomMessage({customType: "ist-annotation-check", content: message, display: true},
-          {deliverAs: "steer", triggerTurn: false})});
-    } else {
-      await session.prompt(`Session capability: image input ${model.input.includes("image") ? "supported" : "unavailable"}. ` +
-        "Only claim visual observations after a successful image read. Rendered images and numerical QC alone are not visual review.\n\n" + task);
-    }
+    await session.prompt(`Session capability: image input ${model.input.includes("image") ? "supported" : "unavailable"}. ` +
+      "Only claim visual observations after a successful image read. Rendered images and numerical QC alone are not visual review.\n\n" + task);
     receipt.status = pauseRequested ? "paused_after_submission" : receipt.limit_reached ? "failed" :
-      receipt.annotation ? receipt.annotation.status : receipt.model_error ? "failed" :
-        receipt.last_stop_reason === "stop" ? "completed" : "incomplete";
-    if (receipt.status === "completed" && receipt.annotation) {
-      // Recovery can accept a fully saved review without another model response.
-      // Preserve error history while the deterministic task result owns success.
-      delete receipt.model_error;
-      delete receipt.model_retryable;
-    }
+      receipt.model_error ? "failed" : receipt.last_stop_reason === "stop" ? "completed" : "incomplete";
     if (requireVision && receipt.status === "completed" && receipt.image_reads.length === 0) {
       receipt.status = "failed";
       receipt.error = "Visual session ended without a successful image read";
@@ -371,7 +298,6 @@ try {
   process.stderr.write(String(error) + "\n");
   process.exitCode = 1;
 } finally {
-  annotationAfterTool = undefined;
   if (abortTimer) clearTimeout(abortTimer);
   await hostRuntime?.dispose();
   await loader?.dispose();
@@ -379,20 +305,6 @@ try {
   receipt.finished_at = new Date().toISOString();
   if (finalText) await writeFile(join(output, "answer.md"), finalText + "\n", {flag: "wx"});
   persist();
-  if (annotationRoot && receipt.status === "completed" && receipt.annotation?.status === "completed") {
-    try {
-      const {cleanupAnnotation} = await import("../packages/iST/agents/processing/annotation.mts");
-      receipt.trace_removed = cleanupAnnotation({root: annotationRoot, workspace: workspace!, task: receipt.annotation.task,
-        keepTrace: process.env.IST_ANNOTATION_KEEP_TRACE === "1"});
-    } catch (error) {
-      receipt.cleanup_error = String(error);
-      process.stderr.write(`Contract saved; trace cleanup needs attention: ${String(error)}\n`);
-    }
-    persist();
-  }
   process.stdout.write(JSON.stringify({status: receipt.status, model: receipt.model, calls: receipt.calls.length,
-    rounds: receipt.annotation?.rounds,
-    ...(receipt.trace_removed ? {pipeline: receipt.annotation.published, execution: receipt.annotation.execution,
-      trace_removed: true} : {session_file: receipt.session_file}),
-    error: receipt.error ?? receipt.model_error, cleanup_error: receipt.cleanup_error}) + "\n");
+    session_file: receipt.session_file, error: receipt.error ?? receipt.model_error}) + "\n");
 }

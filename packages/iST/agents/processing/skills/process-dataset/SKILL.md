@@ -4,12 +4,9 @@ description: Understand existing iST pipelines, maintain their scientific and ex
 ---
 
 For a new pipeline, dataset layout, execution environment or incomplete/stale
-contract, read [preparation guidance](references/prepare.md). For autonomous contract
-generation, use the [v3 annotation workflow](references/annotate-v3.md): source
-inventory, scoped module sessions, checked bindings/interfaces and independent
-review. The [v2 reference](references/annotate.md) describes legacy tasks only.
-Keep pipeline.yaml, execution.yaml and explicitly indexed contracts/*.yaml with
-native code; reusable integration gaps go to building.
+contract, read [preparation guidance](references/prepare.md). Automatic contract
+generation is being redesigned; see `docs/DESIGN.md` in the iST repository.
+Reusable integration gaps go to building.
 
 Use Magenta read/write/edit/bash for run-local preparation and Todo for a nontrivial
 plan. `ist_inspect(resources=true)` reports allocation/storage and scheduler facts.

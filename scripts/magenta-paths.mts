@@ -12,9 +12,7 @@ export async function agentProfile() {
   const role = process.env.IST_AGENT_ROLE ?? "building";
   if (!["building", "optimizing", "processing"].includes(role)) throw new Error("Unknown iST agent: " + role);
   const root = join(packagesRoot, "iST/agents", role);
-  const tools = role === "processing" && process.env.IST_ANNOTATION_ROOT
-    ? ["read", "write", "edit", "bash", "todo"]
-    : ["read", "write", "edit", "bash", "todo", "ist_inspect", "ist_submit", "ist_status", "ist_collect", "ist_compare"];
+  const tools = ["read", "write", "edit", "bash", "todo", "ist_inspect", "ist_submit", "ist_status", "ist_collect", "ist_compare"];
   const orchestration = join(hostRoot, "HarnessComponentProtocol/skills/research-orchestration/pi");
   return {
     role, tools, sessionPointer: `session-${role}.json`,

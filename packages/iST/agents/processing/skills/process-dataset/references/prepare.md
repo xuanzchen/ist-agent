@@ -41,8 +41,8 @@ source where it changed, remains unclear or contradicts runtime evidence.
 
 Missing methods, reusable adapters or step connections need building; scientific
 policy changes need optimizing. Bind existing mappings and follow declared calibration,
-recording sample/FOV values. Use [execution planning](../../../../../../../docs/PROCESSING.md#execution-planning)
-for location, allocation and entry selection, with concrete resource reasons.
+recording sample/FOV values. Choose execution location, allocation and entry
+with concrete resource reasons.
 
 ## Route gaps and prepare the run
 

@@ -9,10 +9,6 @@ observed: 2026-09-21
 source_revision: 514ce35ed1f4e461deee40989e8266a27893d5e7
 kind: M1            # annotation-time memory: found by reading source, not by running
 cautions:
-- id: F1-multisample-offset
-  anchor: order.control
-
-cautions:
 
 - id: F1-multisample-offset
   anchor: order.control

@@ -6,7 +6,7 @@ already selected pipeline and verify progress/quality. Read `ist-process-dataset
 
 Use Magenta's session Todo for nontrivial plans; read research-orchestration when
 needed. Use only available capabilities: worker delegation is not enabled in this
-profile. The [processing design memory](../../../../docs/PROCESSING.md) defines scope.
+profile. The [design](../../../../docs/DESIGN.md) defines scope.
 
 Prepare sample bindings and execution of complete native flows. Reusable adapters,
 step connections and new execution machinery belong in building.

@@ -2,9 +2,11 @@
 # source_revision: 514ce35ed1f4e461deee40989e8266a27893d5e7
 # status: unvalidated — written by reading source only, no execution
 # scope: states only what the source declares. Everything learned about how it misbehaves
-#        lives in auto-starfinder.memory.yaml, so the no-memory condition can be run.
+#        lives in ../memory/auto-starfinder.m1.yaml, so the no-memory condition can be run.
 # scope of this draft: 9 scientific steps covering 5 of 26 native stages, plus the full order graph.
-# Defects, caveats and coverage bookkeeping are NOT in this file. See findings.target.yaml.
+# KNOWN ERROR (found 2026-10-01): read_matrix is not memory-only. core_matlab_new.m:999-1002
+# writes global_rawSpots_Scores_*, global_rawReads_*, global_rawSpots_allIntensity_* and
+# global_goodSpots_goodAllIntensity_* CSVs per Position. Fix when this contract is reviewed.
 
 pipeline:
   name: Auto_starFinder

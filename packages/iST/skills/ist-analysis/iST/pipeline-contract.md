@@ -142,6 +142,4 @@ until resumed; publication verifies every member before removing the guard.
 Keep final provenance concise and independent of disposable task logs.
 `ist_inspect.pipeline_path` checks contracts and referenced files without
 executing code. Invocation strings are descriptions, not trusted shell commands.
-See [annotation](../../../agents/processing/skills/process-dataset/references/annotate-v3.md),
-[preparation](../../../agents/processing/skills/process-dataset/references/prepare.md)
-and [integration tiers](../../../../../docs/PROCESSING.md#integration-tiers).
+See [preparation](../../../agents/processing/skills/process-dataset/references/prepare.md).

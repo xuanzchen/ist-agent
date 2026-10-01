@@ -17,8 +17,6 @@ params:
   parameter_json:   {native: parameter_json, type: file, role: path,
                      note: single JSON holding any subset of the inputs below; parsed by steps/inputParser.cwl}
   channel_yml:      {native: channel_yml, type: file, default: null, role: path,
-                     note: describes a non-canonical acquisition layout; presence enables pseudosort}
-  channel_yml:      {native: channel_yml, type: file, default: null, role: path,
                      note: "describes a non-canonical acquisition layout; its presence enables pseudosort"}
   selected_fovs:    {native: selected_fovs, type: "int[]", default: null, role: operational,
                      note: null means all FOVs 0..fov_count-1}
