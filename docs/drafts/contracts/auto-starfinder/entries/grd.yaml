@@ -1,0 +1,31 @@
+id: grd
+file: 01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh
+kind: script
+run: sbatch --array=1-<tasks>%{parallel_tasks} 04_global_reads_decoding.sh --offset {offset} ... (one flag per parameter below)
+per: [position]
+reads: [locally_registered_stack, preprocessed_stack, codebook]
+writes: [spot_table, read_tables, decoded_reads]
+params: [core_matlab_dir, project_root, project_name, regDir_suffix, image_width, image_depth, ref_round, channel_num,
+         round_num, gd_spotfinding_method, gd_intensity_threshold, gd_loading_mode, gd_voxelsize,
+         gd_decoding_rounds, gd_intensityThresh_PR, gd_codeMap_mode, gd_decoding_mode, barcode_mode,
+         offset, array_tasks, chunk_tasks, parallel_tasks, partition, cpus]
+steps:
+  - title: 3-D spot detection in the reference round
+    algorithm: >
+      Load the image named by gd_loading_mode. Per spot channel of the reference round, take
+      3-D regional maxima above gd_intensity_threshold x the dtype maximum and keep each
+      component's centroid. An existing spot_table for the same method and threshold is
+      reloaded instead of recomputed.
+  - title: Per-round base calling
+    algorithm: >
+      Sum intensity in a (2v+1)^3 window (v = gd_voxelsize) in each of the first
+      gd_decoding_rounds rounds, L2-normalize the channel vector and call the argmax channel
+      with score -log(max). Keep spots whose scores are all finite with mean below 0.5, then
+      those whose reference-round window maximum is at least gd_intensityThresh_PR.
+  - title: Codebook matching
+    algorithm: >
+      Reverse each barcode, encode it in colour space, delete the split positions and reorder
+      segments to imaging order. Keep reads whose fixed end bases match and whose colour
+      string is in the codebook, and label them with the gene.
+qc:
+  - filtration rates and in-codebook fraction in {pos}/log/log_globalDecode_{position}_{gd_spotfinding_method}_{gd_intensity_threshold}.txt

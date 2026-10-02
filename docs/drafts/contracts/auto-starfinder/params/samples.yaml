@@ -1,0 +1,4 @@
+id: samples
+meaning: "JSON {sample: fov_count}; its order defines each sample's position offset"
+type: json
+set_in: {file: config_file, key: samples}

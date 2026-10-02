@@ -1,0 +1,5 @@
+id: clip_min
+meaning: lower clipping percentile
+type: float
+unit: percentile
+set_in: [{file: inputs_file, key: clip_min}, {file: parameter_file, key: clip_min}]

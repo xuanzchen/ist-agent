@@ -1,0 +1,13 @@
+id: spot_decoding
+goal: raw tiles of one sample to its decoded reads and gene counts
+launch: [generator, controller]   # one launch submits every enabled stage
+steps:
+  - {entry: gr, when: run_global_reg}
+  - {entry: lr_subtile, when: run_local_reg_subtile}
+  - {entry: ls, when: run_stitch}
+  - {entry: grd, when: run_decoding}
+  - {entry: egc, when: run_extract_gene_counts}
+note: >
+  Within one [JOB_*] section the enabled stages are chained with afterok, which orders the
+  jobs but does not check their outputs. Each stage can also be submitted alone with its
+  own run line.

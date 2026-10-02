@@ -1,0 +1,15 @@
+id: segmentation
+file: steps/segmentation.cwl
+kind: workflow-file
+run: called by pipeline.cwl
+reads: [decoded_spots, processed_experiment, spacetx_experiment, external_experiment, cellpose_masks,
+        external_roi_masks, external_labeled_masks]
+writes: [segmented]
+params: [skip_seg]
+note: image and mask inputs are each the first present of their alternatives
+steps:
+  - title: Masks and spot-to-cell assignment
+    algorithm: >
+      Masks come from ImageJ ROI sets, labeled images, Cellpose labels, or an internal
+      threshold-and-watershed pipeline. starfish AssignTargets attaches each spot to a mask
+      label; FOVs are combined in experiment coordinates into per-cell expression tables.

@@ -1,0 +1,4 @@
+id: high_sigma
+meaning: Gaussian high-pass sigma; unset disables
+type: int
+set_in: [{file: inputs_file, key: high_sigma}, {file: parameter_file, key: high_sigma}]

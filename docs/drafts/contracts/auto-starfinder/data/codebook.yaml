@@ -1,0 +1,5 @@
+id: codebook
+meaning: gene to barcode table
+location: {file: "{data_root}/genes_tri.csv"}
+format: CSV, 2 columns [gene_name, barcode_bases]
+note: genes_tri.csv when barcode_mode is tri, genes.csv otherwise (see rules/decoding_mode_table)

@@ -1,0 +1,7 @@
+id: position_from_array_index
+statement: >
+  Each array task chooses its position by index into the sorted position list (see
+  repeats.position): index = array task ID + offset - 1, divided by 16 for lr_subtile.
+  The generator advances offset per chunk; the list order, not the names, decides which
+  task processes which position.
+applies_to: [entries/gr, entries/lr_subtile, entries/ls, entries/grd, params/offset]

@@ -1,0 +1,6 @@
+id: image_depth
+meaning: z planes per stack
+type: int
+default: 45
+unit: plane
+set_in: {file: config_file, key: image_depth}

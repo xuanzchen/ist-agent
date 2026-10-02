@@ -1,0 +1,5 @@
+id: gr_mode
+meaning: 1 registers and splits into subtiles; 0 only saves preprocessed_stack
+type: int
+default: 1
+set_in: {file: config_file, key: gr_mode}

@@ -1,0 +1,5 @@
+id: save_pdf
+meaning: write a PDF QC report
+type: bool
+default: true
+set_in: [{file: inputs_file, key: save_pdf}, {file: parameter_file, key: save_pdf}]

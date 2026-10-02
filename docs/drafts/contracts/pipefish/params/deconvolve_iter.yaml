@@ -1,0 +1,4 @@
+id: deconvolve_iter
+meaning: Richardson-Lucy iterations
+type: int
+set_in: [{file: inputs_file, key: deconvolve_iter}, {file: parameter_file, key: deconvolve_iter}]

@@ -1,0 +1,4 @@
+id: decoding_pixel
+meaning: PixelSpotDecoder settings; alternative to decoding_blob
+type: record
+set_in: [{file: inputs_file, key: decoding_pixel}, {file: parameter_file, key: decoding_pixel}]

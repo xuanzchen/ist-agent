@@ -1,0 +1,6 @@
+id: raw_tiles
+meaning: raw image stacks, one file per round and channel
+location: {file: "{data_root}/round*/{position}/*ch*.tif"}
+format: multipage TIFF, uint16, pages = z planes
+layout: rounds are round* directories in listing order; channels sorted by trailing chNN, first channel_num kept; stacks shorter than image_depth are zero-padded
+per: [position]

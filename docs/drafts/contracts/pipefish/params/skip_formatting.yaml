@@ -1,0 +1,5 @@
+id: skip_formatting
+meaning: skip pseudosort and SpaceTx conversion
+type: bool
+default: false
+set_in: [{file: inputs_file, key: skip_formatting}, {file: parameter_file, key: skip_formatting}]

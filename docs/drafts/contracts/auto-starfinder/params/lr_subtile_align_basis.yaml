@@ -1,0 +1,6 @@
+id: lr_subtile_align_basis
+meaning: volume used for local alignment
+type: str
+default: maxProjection
+choices: [maxProjection, dapi]
+set_in: {file: config_file, key: lr_subtile_align_basis}

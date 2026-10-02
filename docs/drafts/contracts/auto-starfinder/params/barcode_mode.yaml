@@ -1,0 +1,4 @@
+id: barcode_mode
+meaning: barcode layout derived from gd_decoding_mode
+type: str
+set_in: {derived: rules/decoding_mode_table}

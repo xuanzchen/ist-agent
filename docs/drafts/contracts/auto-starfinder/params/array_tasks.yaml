@@ -1,0 +1,4 @@
+id: array_tasks
+meaning: array tasks per position (lr_subtile 16, others 1)
+type: int
+set_in: {file: config_file, keys: [gr_array_tasks, lr_subtile_array_tasks, ls_array_tasks, gd_array_tasks]}

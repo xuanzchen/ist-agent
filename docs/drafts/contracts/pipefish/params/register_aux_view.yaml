@@ -1,0 +1,4 @@
+id: register_aux_view
+meaning: auxiliary view used as registration reference
+type: str
+set_in: [{file: inputs_file, key: register_aux_view}, {file: parameter_file, key: register_aux_view}]

@@ -1,0 +1,5 @@
+id: egc_output_subdir
+meaning: output directory under reg_root
+type: str
+default: 00_gene_counts
+set_in: {file: config_file, key: egc_output_subdir}

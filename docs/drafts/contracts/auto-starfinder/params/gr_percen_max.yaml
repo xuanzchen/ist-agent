@@ -1,0 +1,6 @@
+id: gr_percen_max
+meaning: upper percentile for normalization
+type: float
+default: 99.999
+unit: percentile
+set_in: {file: config_file, key: gr_percen_max}

@@ -1,0 +1,5 @@
+id: gr_hist_channel
+meaning: 1 equalizes histograms across channels; 0 disables
+type: int
+default: 0
+set_in: {file: config_file, key: gr_hist_channel}

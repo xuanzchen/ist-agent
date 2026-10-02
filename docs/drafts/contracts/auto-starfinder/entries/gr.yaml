@@ -1,0 +1,32 @@
+id: gr
+file: 01_upstream_pipeline/01_spotDecoding/01_global_registration.sh
+kind: script
+run: sbatch --array=1-<tasks>%{parallel_tasks} 01_global_registration.sh --core_matlab_dir {core_matlab_dir} --project_root {project_root} --project_name {project_name} --reg_dir_suffix {regDir_suffix} --offset {offset} ... (one flag per parameter below)
+per: [position]
+reads: [raw_tiles]
+writes: [preprocessed_stack, registered_stack, subtile_coords, subtile_stack]
+params: [core_matlab_dir, project_root, project_name, regDir_suffix, image_width, image_depth, ref_round, channel_num,
+         round_num, gr_norm_mode, gr_percen_max, gr_hist_round, gr_hist_channel, gr_radius, gr_erode,
+         gr_transform, gr_input_format, gr_norm_out_format, gr_mode, gr_align_basis,
+         offset, array_tasks, chunk_tasks, parallel_tasks, partition, cpus]
+steps:
+  - title: Normalize and background-suppress the tile
+    algorithm: >
+      Load the 5-D stack [row, col, z, channel, round]. Rescale each channel to [0,1] between
+      percentile 0 and gr_percen_max and cast to gr_norm_out_format. Optionally equalize
+      histograms across rounds or channels. Optionally remove background per z slice with a
+      disk of radius gr_radius (opening by reconstruction when gr_erode = 1, then a
+      tophat/bothat transform when gr_transform = 1).
+  - title: Rigid 3-D round alignment by FFT cross-correlation
+    algorithm: >
+      For each non-reference round, build one volume from the max over spot channels
+      (maxProjection) or the last channel (dapi), take the integer 3-D shift at the peak of
+      the unnormalized cross-correlation with the reference round, apply it to all channels
+      by Fourier phase shift and zero the wrapped border. No subpixel refinement.
+  - title: Cut into 16 overlapped subtiles
+    algorithm: >
+      Split xy into 4 x 4 nominal tiles of floor(image_width / 4), extend interior sides by
+      10 percent of the tile size, clamp to the image, and save each subtile with its
+      1-based extraction bounds and 0-based nominal offsets.
+qc:
+  - shifts and timing in {pos}/log/log_global.txt; no acceptance threshold

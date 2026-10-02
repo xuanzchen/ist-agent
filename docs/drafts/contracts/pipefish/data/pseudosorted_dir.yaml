@@ -1,0 +1,4 @@
+id: pseudosorted_dir
+meaning: raw images in canonical round/channel layout
+location: {managed: sorter/pseudosorted_dir, published_as: 1_Pseudosort}
+format: directory of symlinked, renamed TIFFs

@@ -1,0 +1,6 @@
+id: gd_voxelsize
+meaning: half-width of the intensity window per axis
+type: int[3]
+default: 1,1,1
+unit: px
+set_in: {file: config_file, key: gd_voxelsize}

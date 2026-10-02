@@ -1,0 +1,5 @@
+id: egc_start_pos
+meaning: first position number to count; none = all
+type: int
+default: none
+set_in: {file: config_file, key: egc_start_pos}

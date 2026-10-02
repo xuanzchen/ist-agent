@@ -1,0 +1,5 @@
+id: gr_erode
+meaning: 1 uses opening by reconstruction for background removal
+type: int
+default: 1
+set_in: {file: config_file, key: gr_erode}

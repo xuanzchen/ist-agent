@@ -1,0 +1,5 @@
+id: skip_qc
+meaning: skip QC
+type: bool
+default: false
+set_in: [{file: inputs_file, key: skip_qc}, {file: parameter_file, key: skip_qc}]

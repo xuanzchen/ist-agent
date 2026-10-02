@@ -1,0 +1,4 @@
+id: core_matlab_dir
+meaning: directory of the MATLAB core programs
+type: dir
+set_in: {file: config_file, key: core_matlab_dir}

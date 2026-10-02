@@ -1,0 +1,18 @@
+# PIPEFISH contract. States only what the source declares; learned pitfalls are in
+# ../../memory/pipefish.yaml. Written by reading source at the revision below; not yet
+# checked by the user.
+id: pipefish
+name: PIPEFISH (HuBMAP spatial-transcriptomics-pipeline)
+purpose: image-based spatial transcriptomics from raw TIFFs to decoded spots, cell assignment and QC
+assay: image-based spatial transcriptomics (MERFISH, ISS, seqFISH via starfish)
+source:
+  repository: https://github.com/hubmapconsortium/spatial-transcriptomics-pipeline.git
+  revision: 2e31b8ddd4d509c7bbcb983ad41e401687623ddb
+requires:
+  - a CWL v1.2 runner, e.g. cwltool
+  - containers hubmap/starfish-custom, hubmap/cellpose, hubmap/baysor
+start: full_run
+repeats:
+  fov:
+    meaning: one field of view
+    listed_by: selected_fovs, or 0..fov_count-1 when selected_fovs is null

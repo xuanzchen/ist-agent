@@ -1,0 +1,5 @@
+id: submit_user_task_limit
+meaning: controller waits while the user's active tasks exceed this
+type: int
+default: 2400
+set_in: {file: config_file, key: submit_user_task_limit}

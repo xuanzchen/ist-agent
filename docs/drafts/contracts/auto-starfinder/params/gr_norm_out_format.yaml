@@ -1,0 +1,5 @@
+id: gr_norm_out_format
+meaning: pixel type after normalization
+type: str
+default: uint8
+set_in: {file: config_file, key: gr_norm_out_format}

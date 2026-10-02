@@ -1,0 +1,5 @@
+id: egc_gene_column
+meaning: gene column in that file
+type: str
+default: Gene
+set_in: {file: config_file, key: egc_gene_column}

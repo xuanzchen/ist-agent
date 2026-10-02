@@ -1,0 +1,26 @@
+# Auto_starFinder contract. States only what the source declares; learned pitfalls are in
+# ../../memory/auto-starfinder.yaml. Written by reading source at the revision below; not yet
+# checked by the user. Covers the spot-decoding stages gr, lr_subtile, ls, grd, egc only.
+id: auto_starfinder
+name: Auto_starFinder
+purpose: STARmap-style 3-D in situ sequencing upstream processing, raw tiles to per-sample gene counts
+assay: STARmap-style in situ sequencing; 11 rounds x 3 spot channels, 3-D tiles
+source:
+  repository: https://github.com/SunWenhao98/Auto_starFinder.git
+  revision: 514ce35ed1f4e461deee40989e8266a27893d5e7
+requires:
+  - Slurm (every stage script is an sbatch script)
+  - MATLAB 2023a as `module load matlab/2023a` (gr, lr_subtile, ls, grd)
+  - conda environment `data_analysis_env` reachable through conda_sh (egc)
+start: spot_decoding
+repeats:
+  position:
+    meaning: one field of view, a PositionNNN directory
+    listed_by: "find -L {data_root}/round001 -maxdepth 1 -type d -name 'Position*' | sort -V"
+  subtile:
+    meaning: one of 16 overlapped subtiles of a position (sqrt_pieces = 4, fixed in the scripts)
+    listed_by: integers 1..16
+paths:
+  data_root: "{project_root}/{project_name}/01_data"
+  reg_root: "{project_root}/{project_name}/02_registration{regDir_suffix}"
+  pos: "{reg_root}/{position}"

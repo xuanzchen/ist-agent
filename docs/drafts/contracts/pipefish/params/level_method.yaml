@@ -1,0 +1,4 @@
+id: level_method
+meaning: starfish Levels rescaling after clipping
+type: str
+set_in: [{file: inputs_file, key: level_method}, {file: parameter_file, key: level_method}]

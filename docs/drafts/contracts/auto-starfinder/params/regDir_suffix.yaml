@@ -1,0 +1,6 @@
+id: regDir_suffix
+meaning: suffix of the registration directory; separates reprocessing runs
+type: str
+default: ""
+note: set per [JOB_*] section
+set_in: {file: config_file, key: regDir_suffix}

@@ -1,0 +1,5 @@
+id: submit_system_task_limit
+meaning: controller waits while all active tasks exceed this
+type: int
+default: 50000
+set_in: {file: config_file, key: submit_system_task_limit}

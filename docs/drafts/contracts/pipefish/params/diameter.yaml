@@ -1,0 +1,4 @@
+id: diameter
+meaning: Cellpose expected cell diameter
+type: float
+set_in: [{file: inputs_file, key: diameter}, {file: parameter_file, key: diameter}]

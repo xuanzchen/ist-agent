@@ -1,0 +1,6 @@
+id: gr_align_basis
+meaning: volume used for global alignment
+type: str
+default: maxProjection
+choices: [maxProjection, dapi]
+set_in: {file: config_file, key: gr_align_basis}

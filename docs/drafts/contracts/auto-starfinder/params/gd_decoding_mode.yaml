@@ -1,0 +1,6 @@
+id: gd_decoding_mode
+meaning: barcode design; sets barcode_mode, end bases and split positions
+type: str
+default: normal
+choices: [seqD, seqF, seqF_real, seqDF, normal, seqD_nc]
+set_in: {file: config_file, key: gd_decoding_mode}

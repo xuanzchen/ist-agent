@@ -1,0 +1,5 @@
+id: project_name
+meaning: sample name; must be a key of samples
+type: str
+note: set per [JOB_*] section
+set_in: {file: config_file, key: project_name}

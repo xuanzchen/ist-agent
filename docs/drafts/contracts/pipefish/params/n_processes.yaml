@@ -1,0 +1,4 @@
+id: n_processes
+meaning: processes per step
+type: int
+set_in: [{file: inputs_file, key: n_processes}, {file: parameter_file, key: n_processes}]

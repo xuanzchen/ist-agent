@@ -1,0 +1,10 @@
+id: gene_counts
+meaning: per-sample gene counts and summaries
+location:
+  file:
+    - "{reg_root}/{egc_output_subdir}/{project_name}_<egc_target_file without .csv>_gene_counts.csv"
+    - "{reg_root}/{egc_output_subdir}/{project_name}_<egc_target_file without .csv>_position_summary.csv"
+    - "{reg_root}/{egc_output_subdir}/{project_name}_<egc_target_file without .csv>_suffix_summary.csv"
+    - "{reg_root}/{egc_output_subdir}/{project_name}_<egc_target_file without .csv>_gene_normalization_report.tsv"
+format: CSV / TSV
+layout: gene_counts has columns gene_symbol, gene_counts

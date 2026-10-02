@@ -1,0 +1,5 @@
+id: channel_num
+meaning: spot channels per round
+type: int
+default: 3
+set_in: {file: config_file, key: channel_num}

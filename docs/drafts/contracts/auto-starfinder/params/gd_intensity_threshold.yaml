@@ -1,0 +1,5 @@
+id: gd_intensity_threshold
+meaning: spot threshold as a fraction of the dtype maximum
+type: float
+default: 0.2
+set_in: {file: config_file, key: gd_intensity_threshold}

@@ -1,0 +1,14 @@
+id: ls
+file: 01_upstream_pipeline/01_spotDecoding/03_local_image_stitch.sh
+kind: script
+run: sbatch --array=1-<tasks>%{parallel_tasks} 03_local_image_stitch.sh --offset {offset} ... (one flag per parameter below)
+per: [position]
+reads: [subtile_coords, subtile_locally_registered]
+writes: [locally_registered_stack]
+params: [core_matlab_dir, project_root, project_name, regDir_suffix, image_width, image_depth, ref_round, channel_num,
+         round_num, offset, array_tasks, chunk_tasks, parallel_tasks, partition, cpus]
+steps:
+  - title: Reassemble the subtiles
+    algorithm: >
+      Copy each subtile into an empty full tile from its nominal upper-left offset to its
+      recorded end coordinates. Overlaps are overwritten by the later subtile, not blended.

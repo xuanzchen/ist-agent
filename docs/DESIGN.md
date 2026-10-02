@@ -24,14 +24,7 @@ MCP tools (written once, shared by all pipelines)
 native pipeline code + Slurm + data (native repository unchanged)
 ```
 
-- **Contract**: only what the source itself declares. One YAML file next to the
-  native repository, in five parts: identity (name, assay, source revision); how to
-  run (entry, config file, step order, how a step becomes Slurm jobs); parameters;
-  files (every input, intermediate and output: path pattern, format, columns/axes,
-  per FOV or not); steps (algorithm, files read and written, parameters, QC output).
-  Every field must be used by a tool or by an agent decision; otherwise remove it.
-  Prose fields have length limits. Starting point: `drafts/contract.schema.json`
-  and `drafts/instances/`.
+- **Contract**: only what the source itself declares (see "Contract format").
 - **Memory**: what was learned beyond the source's declaration — pitfalls found by
   reading code, failures and fixes from runs, problems shared by several pipelines.
   Each entry is attached to a contract name (a step, parameter or file). Entries that
@@ -41,19 +34,59 @@ native pipeline code + Slurm + data (native repository unchanged)
 - **Tools**: a standard MCP server, loadable by Magenta (`runtime = "mcp"`), Claude
   Code and Codex. Code does what code does better; the agent does what needs judgement.
 
+## Contract format
+
+Like a Bio-Babel package contract, it fixes kinds of records, not what a pipeline must
+contain. Bio-Babel describes API functions; our unit is the **entry**: whatever the
+pipeline is run through — a script, a command, a notebook, a workflow file or a function.
+A config file and a scheduler are not part of the format: a config file is data that an
+entry reads and a place where parameters are set; a scheduler is part of how an entry runs.
+
+One folder per pipeline revision, one subfolder per kind, one file per record, each
+with an `id` equal to its file name. Memory refers to a record as `<kind>/<id>`.
+
+| Kind | Each record states |
+|---|---|
+| `pipeline.yaml` (one) | name, purpose, assay, source revision, environment requirements, starting workflow; optionally what work repeats over (`repeats`, e.g. FOV) and reusable path roots (`paths`) |
+| `entries/` | `file`, `kind`, `run` (the native command or call), `reads` / `writes` (data), `params`, `per` (repeat), `steps` (scientific steps inside: title + algorithm), `qc` |
+| `data/` | `meaning`, `location` (a file path pattern, an in-memory object, a workflow input, or a location managed by a workflow engine), `format`, `layout`, `per` |
+| `params/` | `meaning`, `type`, `default`, `choices`, `unit`, `set_in` (config key, command-line flag, variable, notebook cell, function argument, workflow input, or derived by a rule) |
+| `workflows/` | `goal`, `launch` (entries that run the whole workflow at once, if any), `steps` (entries in order, each with an optional `when`) |
+| `rules/` | a constraint the source declares across several records, with `applies_to` |
+
+Principles:
+
+1. Only what the source declares; a kind or field the pipeline does not have stays absent.
+2. Describe the pipeline by its entries, because entries are what the processor runs;
+   the steps inside an entry are for understanding results and failures.
+3. Each fact once; records refer to each other by id. Workflow inputs and outputs, and
+   which entries use a parameter, are derived from these references, not written.
+4. Every record must be traceable to source while it is generated; the trace is not
+   stored in the contract.
+5. Prose has length limits. Every field must be used by a tool or an agent decision.
+
+Instances: `drafts/contracts/auto-starfinder/` (Slurm shell stages driven by a
+generated controller) and `drafts/contracts/pipefish/` (a CWL workflow). Memory:
+`drafts/memory/`.
+
 ## Using a contract (processor workflow)
 
-Overview → pre-run check (fix config until it passes) → submit → progress
-(diagnose failures from logs, adjust and resubmit) → results → record experience.
+Overview → pre-run check (fix settings until it passes) → run → progress
+(diagnose failures from logs, adjust and rerun) → results → record experience.
+Tools know only the six kinds above; everything pipeline-specific comes from the
+contract and memory.
 
-| Tool | Does | Contract part used |
-|---|---|---|
-| read contract | No argument: one-page overview (step order, required inputs, final outputs, key parameters). With a name: that step/parameter/file, plus attached memory | all |
-| pre-run check | Config values, input files (names, counts, z-depth), then memory check rules; returns problems and fixes | parameters, files |
-| submit | Runs the declared entry; records job IDs, config snapshot, code revision, FOV list | how to run |
-| progress | Per step and FOV, which expected output files exist; Slurm state; log location of failures | files, step order |
-| results | Output columns, coordinates and counts against the contract; QC values | files, steps |
-| record experience | The agent writes a memory entry attached to a contract name | names |
+| Tool | Does |
+|---|---|
+| read contract | No argument: the overview and workflow list. With an id: that record, plus the memory attached to it |
+| pre-run check | For a planned run (a workflow or entry, parameter values, input data): values against `type` / `choices`; required input data present and in the declared form; every entry's `reads` available or written by an earlier entry; declared rules; then memory check rules. Returns problems and fixes |
+| run | Executes the entry's declared `run` unchanged and records entry, parameter values, code revision and inputs. Whether it runs directly or through the cluster scheduler is site configuration, not contract |
+| progress | Lists the outputs each started entry should write (expanded over `per`), compares with what exists, adds job state and log locations |
+| results | Checks outputs against their declared `format` / `layout`; reads the entry's declared `qc` outputs |
+| record experience | The agent writes a memory entry attached to a record id |
+
+Pipeline-specific checks, such as "one sample per Auto_starFinder config", are memory
+check rules, not tool logic.
 
 Tool responses stay short; large content is returned as file paths.
 Memory enters only through "read contract" and "pre-run check". With memory off,
@@ -65,23 +98,26 @@ by other means.
 Write → check → fix, like a coding agent with tests. Code checks structure, real
 data checks content. A reviewing model is not the judge.
 
-1. Code scans the repository: files, languages, candidate entries, config files.
-2. The agent writes in a fixed order; later parts may only use names defined earlier:
-   how to run and step list → files → parameters (code lists the config keys first)
-   → each step. Large pipelines are written in step groups, each in a fresh session
-   that receives only the files, parameters and relevant source.
+1. Code scans the repository: files, languages, candidate entries, files that set
+   parameters (config files, workflow input definitions, notebooks).
+2. The agent writes in a fixed order; later records may only use ids defined earlier:
+   `pipeline.yaml` and the list of entries → `data` → `params` (code first lists the
+   parameter names it can read from standard formats) → each entry in full →
+   `workflows` and `rules`. Large pipelines are written in groups of entries, each in a
+   fresh session that receives only the data, parameters and relevant source.
 3. Checks return a list of errors to the agent, which fixes only those:
-   - structure: schema and length limits; every referenced name exists; every
-     intermediate file has a writer and a reader; every config key is covered;
-   - reality: input patterns match the real data directory; predicted outputs match
-     an earlier real output directory of the same code revision; the pre-run check
-     can read the shipped config; where possible, a one-FOV trial run.
+   - structure: allowed fields and length limits; every referenced id exists; every
+     intermediate data record has a writer and a reader; every parameter the scan found
+     is covered;
+   - reality: input locations match the real data; predicted outputs match an earlier
+     real output directory of the same code revision; the pre-run check can read the
+     shipped parameter files; where possible, a trial run on the smallest unit of work.
 4. After all checks pass, a separate pass looks for pitfalls and writes memory only.
 
 Stop when all checks pass, or when the round/token budget runs out; then list the
 unresolved problems for the user.
 
-Quality: compared with a human-checked contract, how many steps, files and
+Quality: compared with a human-checked contract, how many entries, data and
 parameters were found and how many are wrong; and, more importantly, whether the
 processor completes the same tasks with the generated contract as with the human one.
 
@@ -89,12 +125,11 @@ processor completes the same tasks with the generated contract as with the human
 
 1. Clean the repository. Done 2026-10-01; earlier state is in Git tag
    `archive/before-cleanup-20261001`.
-2. Fix the contract format (start from the v4 draft, remove unused fields); the user
-   checks the Auto_starFinder contract for stages gr → lr_subtile → ls → grd → egc.
-3. MCP tools for Slurm-script pipelines like Auto_starFinder. First a minimal server
-   with "read contract" only, called once from Magenta and once from Claude Code,
-   confirming Slurm access from inside the tool. The prototypes in `drafts/processor/`
-   become "pre-run check", "submit" and "progress".
+2. Contract format: done 2026-10-02 (above). The user checks the Auto_starFinder
+   contract for stages gr → lr_subtile → ls → grd → egc.
+3. MCP tools. First a minimal server with "read contract" only, called once from
+   Magenta and once from Claude Code, confirming Slurm access from inside the tool.
+   The prototypes in `drafts/processor/` become "pre-run check", "run" and "progress".
 4. One real run with the human contract on 1–2 GBM FOVs (`module load matlab/2023a`).
 5. Automatic generation, examined against step 2's contract and real outputs.
 6. STATES_analysis (same lineage: does memory transfer?), then PIPEFISH (different
@@ -108,4 +143,7 @@ Builder and optimizer wait; they will reuse the same contract and tools.
   are Magenta-internal and serve the bounded PIPEFISH/PyStar/ClusterMap examples. They,
   the old contract readers (`runtime/ist_runtime/pipeline.py`, `bundle.py`) and the
   old schemas stay until the MCP tools replace them.
-- The v4 Auto_starFinder draft has one known error, noted in its header.
+- The two contract instances have not been checked by the user. The Auto_starFinder one
+  covers gr, lr_subtile, ls, grd and egc only.
+- `drafts/processor/` and the `gate` fields in `drafts/memory/` still follow the earlier
+  single-file draft (in tag `archive/before-cleanup-20261001`); they are rewritten in step 3.

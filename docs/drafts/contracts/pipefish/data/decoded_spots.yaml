@@ -1,0 +1,5 @@
+id: decoded_spots
+meaning: decoded spots
+location: {managed: starfishRunner/decoded, published_as: 4_Decoded}
+format: per-FOV DecodedIntensityTable (netCDF) plus CSV exports
+per: [fov]

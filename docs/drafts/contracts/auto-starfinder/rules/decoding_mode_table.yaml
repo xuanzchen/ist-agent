@@ -1,0 +1,11 @@
+id: decoding_mode_table
+statement: gd_decoding_mode sets three values at once in 04_global_reads_decoding.sh
+applies_to: [params/gd_decoding_mode, params/barcode_mode, data/codebook]
+table:
+  columns: [barcode_mode, end_bases, split_loc]
+  seqD:      [regular,   "G,A",       []]
+  seqF:      [regular,   "A,A",       []]
+  seqF_real: [regular,   "A,A",       []]
+  seqDF:     [double,    "G,A,A,A",   [6]]
+  normal:    [tri,       "G,G,A,A,A", [6, 12]]
+  seqD_nc:   [single_nc, "G,A",       [2]]

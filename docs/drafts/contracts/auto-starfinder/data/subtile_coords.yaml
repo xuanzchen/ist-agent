@@ -1,0 +1,6 @@
+id: subtile_coords
+meaning: placement of the 16 subtiles in the tile
+location: {file: "{pos}/interm/coords_mat_16.csv"}
+format: CSV
+layout: "columns t, ind_x, ind_y, scoords_x, scoords_y, ecoords_x, ecoords_y, upperleft_x, upperleft_y, inputdim_x, inputdim_y; scoords/ecoords are 1-based inclusive bounds (x = col, y = row); ind/upperleft are 0-based"
+per: [position]

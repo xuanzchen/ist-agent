@@ -1,0 +1,4 @@
+id: codebook
+meaning: gene to barcode table
+location: {workflow_input: "codebook_csv or codebook_json"}
+format: starfish codebook, CSV or JSON

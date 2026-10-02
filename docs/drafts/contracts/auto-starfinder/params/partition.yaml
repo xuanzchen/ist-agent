@@ -1,0 +1,4 @@
+id: partition
+meaning: Slurm partition
+type: str
+set_in: {file: config_file, keys: [gr_partition, lr_subtile_partition, ls_partition, gd_partition, egc_partition]}

@@ -1,0 +1,6 @@
+id: gr_radius
+meaning: background-removal disk radius; 0 disables
+type: int
+default: 8
+unit: px
+set_in: {file: config_file, key: gr_radius}

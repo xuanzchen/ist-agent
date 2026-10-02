@@ -1,0 +1,5 @@
+id: run_stitch
+meaning: include stage ls in the generated controller
+type: bool
+default: false
+set_in: {file: config_file, key: run_stitch}

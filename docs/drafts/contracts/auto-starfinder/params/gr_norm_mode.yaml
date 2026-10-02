@@ -1,0 +1,6 @@
+id: gr_norm_mode
+meaning: per-channel intensity normalization
+type: str
+default: percentile
+choices: [percentile, fixed, minMax]
+set_in: {file: config_file, key: gr_norm_mode}

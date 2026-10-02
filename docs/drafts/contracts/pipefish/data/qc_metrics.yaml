@@ -1,0 +1,4 @@
+id: qc_metrics
+meaning: decoding and segmentation QC
+location: {managed: qc/qc_metrics, published_as: 7_QC}
+format: metric tables and an optional PDF

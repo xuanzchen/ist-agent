@@ -1,0 +1,4 @@
+id: parallel_tasks
+meaning: maximum concurrently running tasks of one array
+type: int
+set_in: {file: config_file, keys: [gr_parallel_tasks, lr_subtile_parallel_tasks, ls_parallel_tasks, gd_parallel_tasks]}

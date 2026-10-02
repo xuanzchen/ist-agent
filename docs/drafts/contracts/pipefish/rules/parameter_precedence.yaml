@@ -1,0 +1,6 @@
+id: parameter_precedence
+statement: >
+  Most inputs resolve by first non-null value, highest first: the value parsed from
+  parameter_json; the value derived from pseudosorted_dir; the direct workflow input;
+  the CWL default.
+applies_to: [params/parameter_json, entries/input_parser, entries/sorter, data/inputs_file]

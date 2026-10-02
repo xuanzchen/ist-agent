@@ -1,0 +1,5 @@
+id: min_allowed_size
+meaning: smallest kept mask
+type: int
+unit: px
+set_in: [{file: inputs_file, key: min_allowed_size}, {file: parameter_file, key: min_allowed_size}]

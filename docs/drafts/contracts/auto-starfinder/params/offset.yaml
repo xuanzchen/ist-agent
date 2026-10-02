@@ -1,0 +1,5 @@
+id: offset
+meaning: added to the Slurm array index before choosing a position
+type: int
+default: 0
+set_in: {file: config_file, keys: [gr_offset, lr_subtile_offset, ls_offset, gd_offset]}

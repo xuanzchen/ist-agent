@@ -1,0 +1,6 @@
+id: gd_codeMap_mode
+meaning: channel-to-colour mapping of the microscope
+type: str
+default: Leica_rj
+choices: [Olympus, Leica_rj]
+set_in: {file: config_file, key: gd_codeMap_mode}

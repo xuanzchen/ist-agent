@@ -1,0 +1,13 @@
+id: cellpose
+file: steps/cellpose.cwl
+kind: workflow-file
+run: called by pipeline.cwl
+reads: [processed_experiment, spacetx_experiment, decoded_spots]
+writes: [cellpose_masks]
+params: [run_cellpose, diameter, min_allowed_size, max_allowed_size]
+steps:
+  - title: Cellpose masks
+    algorithm: >
+      Build an input image from the chosen aux views, optionally with an mRNA density channel
+      from decoded_spots, run Cellpose at the given diameter and thresholds, and filter labels
+      by border buffer, expansion and the allowed size range.

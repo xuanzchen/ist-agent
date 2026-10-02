@@ -1,0 +1,4 @@
+id: conda_sh
+meaning: conda profile script sourced by Python stages
+type: file
+set_in: {file: config_file, key: conda_sh}

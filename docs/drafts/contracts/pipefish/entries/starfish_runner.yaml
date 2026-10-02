@@ -1,0 +1,16 @@
+id: starfish_runner
+file: steps/starfishRunner.cwl
+kind: workflow-file
+run: called by pipeline.cwl, scattered over FOV chunks
+per: [fov]
+reads: [processed_experiment, spacetx_experiment, external_experiment, codebook]
+writes: [decoded_spots]
+params: [decoding_blob, decoding_pixel, is_volume, scatter_into_n, selected_fovs, n_processes]
+note: reads the first present of processed_experiment, spacetx_experiment, external_experiment
+steps:
+  - title: Spot detection and decoding
+    algorithm: >
+      decoding_blob: starfish BlobDetector per round and channel, then one decoder
+      (PerRoundMaxChannel, MetricDistance, CheckAll, SimpleLookupDecoder or postcodeDecode).
+      decoding_pixel: PixelSpotDecoder decodes every pixel and merges connected components.
+      is_volume selects 3-D detection. selected_fovs are split into scatter_into_n chunks.

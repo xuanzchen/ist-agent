@@ -1,0 +1,5 @@
+id: run_baysor
+meaning: run the Baysor step
+type: bool
+default: false
+set_in: [{file: inputs_file, key: run_baysor}, {file: parameter_file, key: run_baysor}]

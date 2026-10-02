@@ -1,0 +1,4 @@
+id: segmented
+meaning: spots assigned to cells
+location: {managed: segmentation/segmented, published_as: 5_Segmented}
+format: per-FOV cell x gene tables plus masks

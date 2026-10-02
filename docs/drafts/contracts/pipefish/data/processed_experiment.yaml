@@ -1,0 +1,4 @@
+id: processed_experiment
+meaning: filtered and registered images
+location: {managed: processing/processed_exp, published_as: 3_Processed}
+format: SpaceTx experiment

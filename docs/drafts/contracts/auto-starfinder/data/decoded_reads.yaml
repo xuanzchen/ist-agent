@@ -1,0 +1,7 @@
+id: decoded_reads
+meaning: decoded spots with gene labels
+location: {file: "{pos}/goodPoints_{gd_spotfinding_method}_{gd_intensity_threshold}_{barcode_mode}.csv"}
+format: CSV
+layout: columns x, y, z, intensity, channel, Gene; tile-local, 1-based (x = col, y = row)
+per: [position]
+note: the name encodes method, threshold and barcode_mode, but not the codebook or other decoding settings

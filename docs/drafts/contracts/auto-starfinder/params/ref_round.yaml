@@ -1,0 +1,5 @@
+id: ref_round
+meaning: reference round for registration and spot finding
+type: int
+default: 1
+set_in: {file: config_file, key: ref_round}

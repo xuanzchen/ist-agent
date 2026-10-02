@@ -1,0 +1,6 @@
+id: gd_loading_mode
+meaning: which image is loaded before spot finding
+type: str
+default: local_registration
+choices: [local_registration, global_registration, raw_preprocessed]
+set_in: {file: config_file, key: gd_loading_mode}

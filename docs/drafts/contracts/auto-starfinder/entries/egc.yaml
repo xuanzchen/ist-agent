@@ -1,0 +1,15 @@
+id: egc
+file: 01_upstream_pipeline/01_spotDecoding/05_extract_gene_counts.sh
+kind: script
+run: sbatch 05_extract_gene_counts.sh --script_dir <directory of this script> --conda_sh {conda_sh} ... (one flag per parameter below)
+reads: [decoded_reads]
+writes: [gene_counts]
+params: [conda_sh, project_root, project_name, regDir_suffix, egc_target_file, egc_gene_column,
+         egc_suffix_regex, egc_output_subdir, egc_start_pos, egc_end_pos, partition, cpus]
+steps:
+  - title: Count decoded genes over all positions
+    algorithm: >
+      p05_extract_gene_counts.py lists the PositionNNN directories (optionally only
+      egc_start_pos..egc_end_pos), reads egc_target_file in each and counts egc_gene_column.
+      Blank labels are dropped. egc_suffix_regex classifies and strips the state suffix, so
+      rbRNA and ntRNA variants of a gene are counted under one symbol.

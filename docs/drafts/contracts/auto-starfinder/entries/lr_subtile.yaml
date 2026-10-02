@@ -1,0 +1,19 @@
+id: lr_subtile
+file: 01_upstream_pipeline/01_spotDecoding/02a_local_registration.sh
+kind: script
+run: sbatch --array=1-<tasks>%{parallel_tasks} 02a_local_registration.sh --offset {offset} ... (one flag per parameter below)
+per: [position, subtile]
+note: array task t handles subtile ((t-1) mod 16) + 1 of position number (t-1) div 16
+reads: [subtile_coords, subtile_stack]
+writes: [subtile_locally_registered]
+params: [core_matlab_dir, project_root, project_name, regDir_suffix, image_width, image_depth, ref_round, channel_num,
+         round_num, lr_subtile_align_basis, offset, array_tasks, chunk_tasks,
+         parallel_tasks, partition, cpus]
+steps:
+  - title: Non-rigid registration of one subtile
+    algorithm: >
+      imregdemons of every non-reference round onto the reference round, 50 iterations,
+      AccumulatedFieldSmoothing 1, using the alignment volume chosen by
+      lr_subtile_align_basis; the field is applied to all channels.
+qc:
+  - per-subtile log {pos}/log/log_t{subtile}_16.txt

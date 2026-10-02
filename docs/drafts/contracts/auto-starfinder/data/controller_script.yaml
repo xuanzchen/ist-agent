@@ -1,0 +1,4 @@
+id: controller_script
+meaning: generated shell script that submits the enabled stages
+location: {file: "{controller_script}"}
+format: bash script with #SBATCH header

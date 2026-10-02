@@ -1,0 +1,5 @@
+id: max_allowed_size
+meaning: largest kept mask
+type: int
+unit: px
+set_in: [{file: inputs_file, key: max_allowed_size}, {file: parameter_file, key: max_allowed_size}]
