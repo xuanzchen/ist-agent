@@ -127,9 +127,13 @@ processor completes the same tasks with the generated contract as with the human
    `archive/before-cleanup-20261001`.
 2. Contract format: done 2026-10-02 (above). The user checks the Auto_starFinder
    contract for stages gr → lr_subtile → ls → grd → egc.
-3. MCP tools. First a minimal server with "read contract" only, called once from
-   Magenta and once from Claude Code, confirming Slurm access from inside the tool.
-   The prototypes in `drafts/processor/` become "pre-run check", "run" and "progress".
+3. MCP tools. The server is `packages/iST/mcp/server.py` (start with `mcp/run.sh`;
+   `--with-memory` turns memory on). Done 2026-10-02: "read contract" works from a
+   standard MCP client, from Magenta (as `ist_read_contract`, declared in
+   `tools/ist-processor/`) and from Claude Code; `squeue` and `sbatch --test-only`
+   work inside the tool. Magenta starts a new server process for every call, so tools
+   keep run state on disk. Next: the prototypes in `drafts/processor/` become
+   "pre-run check", "run" and "progress".
 4. One real run with the human contract on 1–2 GBM FOVs (`module load matlab/2023a`).
 5. Automatic generation, examined against step 2's contract and real outputs.
 6. STATES_analysis (same lineage: does memory transfer?), then PIPEFISH (different

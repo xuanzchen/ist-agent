@@ -1,0 +1,11 @@
+kind = "tool"
+name = "ist-processor"
+description = "iST processor tools from the standard MCP server in packages/iST/mcp."
+runtime = "mcp"
+command = "../../../mcp/run.sh"
+args = ["--with-memory"]
+name_prefix = "ist"
+operation = "read"
+read_only = true
+destructive = false
+timeout_ms = 30000

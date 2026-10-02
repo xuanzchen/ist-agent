@@ -9,7 +9,8 @@ Use Slurm for Python, tests, installation and numerical work on this cluster.
   and Slurm resources. Override with `IST_AGENT_SITE_FILE`.
 - Magenta loads from `.local/references/Magenta` or `MAGENTA_REPO_ROOT`.
   Tested revision: `e00f693d409042ff807f1b4c3f8858ef4d21e9ad`.
-  Put Node and Python 3.11+ with PyYAML and jsonschema 4.x on PATH. `IST_MAGENTA_ENV` optionally adds
+  Put Node and Python 3.11+ with PyYAML and jsonschema 4.x on PATH. The MCP server uses
+  `.local/envs/mcp` (Python venv with `mcp` 1.30 and PyYAML; override with `IST_MCP_PYTHON`). `IST_MAGENTA_ENV` optionally adds
   an environment's `bin/`; absent Node, this site falls back to its installed host.
 - Numerical methods use `numerical_python` directly. No particular environment
   manager is required. See [dependencies and pins](../environments/README.md).
