@@ -4,7 +4,7 @@ kind: script
 run: sbatch --array=1-<tasks>%{parallel_tasks} 03_local_image_stitch.sh --offset {offset} ... (one flag per parameter below)
 per: [position]
 reads: [subtile_coords, subtile_locally_registered]
-writes: [locally_registered_stack]
+writes: [locally_registered_stack, local_registered_views]
 params: [core_matlab_dir, project_root, project_name, regDir_suffix, image_width, image_depth, ref_round, channel_num,
          round_num, offset, array_tasks, chunk_tasks, parallel_tasks, partition, cpus]
 steps:

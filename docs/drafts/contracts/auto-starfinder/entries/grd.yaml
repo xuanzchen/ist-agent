@@ -4,7 +4,7 @@ kind: script
 run: sbatch --array=1-<tasks>%{parallel_tasks} 04_global_reads_decoding.sh --offset {offset} ... (one flag per parameter below)
 per: [position]
 reads: [locally_registered_stack, preprocessed_stack, codebook]
-writes: [spot_table, read_tables, decoded_reads]
+writes: [spot_table, read_tables, decoded_reads, read_filter_stats]
 reads_when:
   locally_registered_stack: gd_loading_mode == local_registration
   preprocessed_stack: gd_loading_mode == raw_preprocessed

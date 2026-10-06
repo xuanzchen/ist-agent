@@ -1,0 +1,8 @@
+id: local_registered_views
+meaning: per-round images after local registration and stitching, for inspection
+location:
+  file:
+    - "{pos}/interm/{position}_local_registered_round_*_channel_*.tif"
+    - "{pos}/interm/{position}_local_registered_round*channel-merged.tif"
+format: TIFF, one per round and channel, plus one channel-merged image per round
+per: [position]

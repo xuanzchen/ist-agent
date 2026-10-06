@@ -4,7 +4,7 @@ kind: script
 run: sbatch --array=1-<tasks>%{parallel_tasks} 01_global_registration.sh --core_matlab_dir {core_matlab_dir} --project_root {project_root} --project_name {project_name} --reg_dir_suffix {regDir_suffix} --offset {offset} ... (one flag per parameter below)
 per: [position]
 reads: [raw_tiles]
-writes: [preprocessed_stack, registered_stack, subtile_coords, subtile_stack]
+writes: [preprocessed_stack, registered_stack, subtile_coords, subtile_stack, global_registered_views]
 params: [core_matlab_dir, project_root, project_name, regDir_suffix, image_width, image_depth, ref_round, channel_num,
          round_num, gr_norm_mode, gr_percen_max, gr_hist_round, gr_hist_channel, gr_radius, gr_erode,
          gr_transform, gr_input_format, gr_norm_out_format, gr_mode, gr_align_basis,
