@@ -16,10 +16,10 @@ start: spot_decoding
 repeats:
   position:
     meaning: one field of view, a PositionNNN directory
-    listed_by: "find -L {data_root}/round001 -maxdepth 1 -type d -name 'Position*' | sort -V"
+    listed_by: {command: "find -L {data_root}/round001 -maxdepth 1 -type d -name 'Position*' | sort -V", names: basename}
   subtile:
     meaning: one of 16 overlapped subtiles of a position (sqrt_pieces = 4, fixed in the scripts)
-    listed_by: integers 1..16
+    listed_by: {range: [1, 16]}
 paths:
   data_root: "{project_root}/{project_name}/01_data"
   reg_root: "{project_root}/{project_name}/02_registration{regDir_suffix}"

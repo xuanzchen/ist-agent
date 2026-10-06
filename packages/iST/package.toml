@@ -56,3 +56,9 @@ kind = "tool"
 name = "ist_processor"
 source = "iST"
 path = "tools/ist-processor/iST"
+
+[[components]]
+kind = "tool"
+name = "ist_processor_run"
+source = "iST"
+path = "tools/ist-processor-run/iST"

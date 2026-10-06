@@ -2,43 +2,38 @@
 
 Contracts follow docs/DESIGN.md: one folder per pipeline with pipeline.yaml and one
 file per record under entries/, data/, params/, workflows/, rules/. Memory is optional;
-without --memory no memory is ever returned.
+without --memory no memory is returned and no memory check rule runs.
 
-    python server.py --contracts DIR [--memory DIR]
+    python server.py --contracts DIR [--memory DIR] [--tools read|run]
+
+`read` serves read_contract, check_run and run_progress; `run` serves start_run, which
+writes a run folder and can submit jobs, so hosts can grant it separately.
 """
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import yaml
 from mcp.server.fastmcp import FastMCP
 
-KINDS = ('entries', 'data', 'params', 'workflows', 'rules')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from checks import check_run as _check_run                      # noqa: E402
+from contract import KINDS, load, to_json                       # noqa: E402
+from runs import run_progress as _run_progress, start_run as _start_run  # noqa: E402
 
 
-def load(contracts: Path, pipeline: str) -> dict:
-    folder = contracts / pipeline
-    if not (folder / 'pipeline.yaml').is_file():
-        known = sorted(p.parent.name for p in contracts.glob('*/pipeline.yaml'))
-        raise ValueError(f'unknown pipeline {pipeline!r}; available: {known}')
-    records = {'pipeline': yaml.safe_load((folder / 'pipeline.yaml').read_text())}
-    for kind in KINDS:
-        records[kind] = {p.stem: yaml.safe_load(p.read_text()) for p in sorted((folder / kind).glob('*.yaml'))}
-    return records
+def dump(value) -> str:
+    return yaml.safe_dump(to_json(value), sort_keys=False, allow_unicode=True, width=100)
 
 
 def memory_for(memory: Path | None, pipeline: str, ref: str) -> list:
-    if memory is None:
+    if memory is None or not (memory / f'{pipeline}.yaml').is_file():
         return []
-    found = []
-    path = memory / f'{pipeline}.yaml'
-    if path.is_file():
-        for item in (yaml.safe_load(path.read_text()) or {}).get('cautions') or []:
-            anchors = item.get('anchor')
-            if ref in (anchors if isinstance(anchors, list) else [anchors]):
-                found.append(item)
-    return found
+    doc = yaml.safe_load((memory / f'{pipeline}.yaml').read_text()) or {}
+    return [item for item in doc.get('cautions') or []
+            if ref in (item['anchor'] if isinstance(item.get('anchor'), list) else [item.get('anchor')])]
 
 
 def overview(c: dict) -> dict:
@@ -59,7 +54,7 @@ def overview(c: dict) -> dict:
     }
 
 
-def used_by(c: dict, kind: str, rid: str) -> dict:
+def referenced_by(c: dict, kind: str, rid: str) -> dict:
     fields = {'data': {'reads': 'read_by', 'writes': 'written_by'}, 'params': {'params': 'used_by'}}.get(kind, {})
     links = {}
     for eid, e in c['entries'].items():
@@ -84,31 +79,63 @@ def lookup(c: dict, ident: str) -> tuple[str, dict]:
     return hits[0], c[hits[0]][ident]
 
 
-def build(contracts: Path, memory: Path | None) -> FastMCP:
+def build(contracts: Path, memory: Path | None, tools: str = 'read') -> FastMCP:
     server = FastMCP('ist-processor')
 
-    @server.tool()
-    def read_contract(pipeline: str, id: str | None = None) -> str:
-        """Read a pipeline contract.
+    if tools == 'read':
+        @server.tool()
+        def read_contract(pipeline: str, id: str | None = None) -> str:
+            """Read a pipeline contract.
 
-        Without `id`: the overview (pipeline, workflows, inputs, final outputs, entries and
-        the ids of all other records). With `id` ("entries/gr" or a bare id such as "gr"):
-        that record, which records refer to it, and the memory attached to it.
-        """
-        c = load(contracts, pipeline)
-        if id is None:
-            result = overview(c)
-        else:
+            Without `id`: the overview (pipeline, workflows, inputs, final outputs, entries and
+            the ids of all other records). With `id` ("entries/gr" or a bare id such as "gr"):
+            that record, which records refer to it, and the memory attached to it.
+            """
+            c = load(contracts, pipeline)
+            if id is None:
+                return dump(overview(c))
             kind, record = lookup(c, id)
             ref = f'{kind}/{record["id"]}'
             result = {'record': ref, **record}
-            links = used_by(c, kind, record['id'])
+            links = referenced_by(c, kind, record['id'])
             if links:
                 result['referenced_by'] = links
             notes = memory_for(memory, pipeline, ref)
             if notes:
                 result['memory'] = notes
-        return yaml.safe_dump(result, sort_keys=False, allow_unicode=True, width=100)
+            return dump(result)
+
+        @server.tool()
+        def check_run(pipeline: str, target: str, parameter_files: dict[str, str],
+                      run_unit: str | None = None, pipeline_dir: str | None = None) -> str:
+            """Check a planned run before starting it. Nothing is executed or changed.
+
+            target: a workflow id or an entry id. parameter_files: the files that set this run's
+            parameters, keyed by their data id, e.g. {"config_file": "/path/run.ini"}.
+            run_unit: check only this unit (e.g. one INI section); default all. pipeline_dir: the
+            native checkout, to compare its code revision with the contract.
+            Returns verdict ok/blocked, problems with fixes, enabled entries, input counts.
+            """
+            c = load(contracts, pipeline)
+            return dump(_check_run(c, pipeline, target, parameter_files, run_unit, pipeline_dir, memory))
+
+        @server.tool()
+        def run_progress(pipeline: str, run_id: str) -> str:
+            """Progress of a run started with start_run: for every entry and run unit, how many of
+            the files it should write exist, examples of missing ones, and scheduler job states."""
+            return dump(_run_progress(load(contracts, pipeline), run_id))
+
+    if tools == 'run':
+        @server.tool()
+        def start_run(pipeline: str, target: str, parameter_files: dict[str, str], pipeline_dir: str,
+                      submit: bool = False, allow_blocked: bool = False) -> str:
+            """Start a workflow (through its declared launch entries) or an entry, exactly as the
+            contract's run lines say. Always records a run folder with copies of the parameter
+            files, code revision and the commands. With submit=false (default) nothing is executed:
+            the commands are only shown. With submit=true they are executed; a blocked pre-run
+            check refuses unless allow_blocked=true. Returns the run_id for run_progress."""
+            c = load(contracts, pipeline)
+            return dump(_start_run(c, pipeline, target, parameter_files, pipeline_dir, memory, submit, allow_blocked))
 
     return server
 
@@ -117,8 +144,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--contracts', type=Path, required=True)
     parser.add_argument('--memory', type=Path)
+    parser.add_argument('--tools', choices=('read', 'run'), default='read')
     args = parser.parse_args()
-    build(args.contracts.resolve(), args.memory.resolve() if args.memory else None).run('stdio')
+    build(args.contracts.resolve(), args.memory.resolve() if args.memory else None, args.tools).run('stdio')
 
 
 if __name__ == '__main__':

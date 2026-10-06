@@ -89,7 +89,7 @@ under `/dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/`; MATLAB i
 `module load matlab/2023a`.
 
 Tests are flat files in `tests/`; temporary inputs are generated and removed.
-Within Slurm, use the Magenta host environment for `test_pipeline_contract.py`
+Within Slurm, use `.local/envs/mcp` for `test_mcp_tools.py` and the Magenta host environment for `test_pipeline_contract.py`
 and `test_processing_prepare.py`; these need the
 host's PyYAML/jsonschema dependencies. Use PIPEFISH for `test_decoder_diagnostics.py`,
 ClusterMap for `test_segmentation_chain.py`, and PyStar for the remaining tests.

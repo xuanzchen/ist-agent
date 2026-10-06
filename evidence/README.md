@@ -44,6 +44,6 @@ reports FOV counts 2/5 and offsets 0/2, but `render_submission_script` generates
 task counts 5/5 and offsets 2/2: its rendering loop keeps the last sample from the
 preceding validation loop. Nothing was submitted and upstream sources were unchanged.
 The shipped `batch_config.upstream.ini` has 8 `[JOB_*]` sections, so this defect
-applies to it. On 2026-10-01 the draft pre-submission check
-(`docs/drafts/processor/preflight.py`) blocked that config with memory and passed it
+applies to it. On 2026-10-01 and again on 2026-10-06 the pre-run check
+(now `check_run` in `packages/iST/mcp/checks.py`) blocked that config with memory and passed it
 without memory.

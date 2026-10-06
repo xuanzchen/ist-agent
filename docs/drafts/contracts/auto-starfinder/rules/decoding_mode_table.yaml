@@ -1,11 +1,16 @@
 id: decoding_mode_table
-statement: gd_decoding_mode sets three values at once in 04_global_reads_decoding.sh
-applies_to: [params/gd_decoding_mode, params/barcode_mode, data/codebook]
+statement: >
+  gd_decoding_mode sets barcode_mode, end bases and split positions together
+  (04_global_reads_decoding.sh); barcode_mode tri reads genes_tri.csv, every other
+  mode genes.csv (starFinder/new_LoadCodebook*.m).
+applies_to: [params/gd_decoding_mode, params/barcode_mode, params/codebook_file, data/codebook]
 table:
-  columns: [barcode_mode, end_bases, split_loc]
-  seqD:      [regular,   "G,A",       []]
-  seqF:      [regular,   "A,A",       []]
-  seqF_real: [regular,   "A,A",       []]
-  seqDF:     [double,    "G,A,A,A",   [6]]
-  normal:    [tri,       "G,G,A,A,A", [6, 12]]
-  seqD_nc:   [single_nc, "G,A",       [2]]
+  key: gd_decoding_mode
+  columns: [barcode_mode, end_bases, split_loc, codebook_file]
+  rows:
+    seqD:      [regular,   "G,A",       [],      genes.csv]
+    seqF:      [regular,   "A,A",       [],      genes.csv]
+    seqF_real: [regular,   "A,A",       [],      genes.csv]
+    seqDF:     [double,    "G,A,A,A",   [6],     genes.csv]
+    normal:    [tri,       "G,G,A,A,A", [6, 12], genes_tri.csv]
+    seqD_nc:   [single_nc, "G,A",       [2],     genes.csv]

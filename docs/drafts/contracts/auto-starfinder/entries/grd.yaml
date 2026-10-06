@@ -5,9 +5,12 @@ run: sbatch --array=1-<tasks>%{parallel_tasks} 04_global_reads_decoding.sh --off
 per: [position]
 reads: [locally_registered_stack, preprocessed_stack, codebook]
 writes: [spot_table, read_tables, decoded_reads]
+reads_when:
+  locally_registered_stack: gd_loading_mode == local_registration
+  preprocessed_stack: gd_loading_mode == raw_preprocessed
 params: [core_matlab_dir, project_root, project_name, regDir_suffix, image_width, image_depth, ref_round, channel_num,
          round_num, gd_spotfinding_method, gd_intensity_threshold, gd_loading_mode, gd_voxelsize,
-         gd_decoding_rounds, gd_intensityThresh_PR, gd_codeMap_mode, gd_decoding_mode, barcode_mode,
+         gd_decoding_rounds, gd_intensityThresh_PR, gd_codeMap_mode, gd_decoding_mode, barcode_mode, codebook_file,
          offset, array_tasks, chunk_tasks, parallel_tasks, partition, cpus]
 steps:
   - title: 3-D spot detection in the reference round

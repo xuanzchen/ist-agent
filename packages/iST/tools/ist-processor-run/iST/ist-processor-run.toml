@@ -1,0 +1,11 @@
+kind = "tool"
+name = "ist-processor-run"
+description = "iST start_run: writes a run folder and, when asked, submits the run (standard MCP server in packages/iST/mcp)."
+runtime = "mcp"
+command = "../../../mcp/run.sh"
+args = ["--with-memory", "--tools", "run"]
+name_prefix = "ist"
+operation = "write"
+read_only = false
+destructive = false
+timeout_ms = 30000

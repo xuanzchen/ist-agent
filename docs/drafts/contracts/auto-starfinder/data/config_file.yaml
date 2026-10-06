@@ -2,3 +2,4 @@ id: config_file
 meaning: run configuration; [DEFAULT] holds shared settings, each [JOB_*] section is one sample run
 location: {file: 01_upstream_pipeline/batch_config.upstream.ini}
 format: INI read by Python configparser with BasicInterpolation; ';' starts an inline comment
+sections: "JOB_*"   # each matching section is one run; [DEFAULT] values are inherited

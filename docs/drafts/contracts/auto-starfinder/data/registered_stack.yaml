@@ -4,4 +4,4 @@ location: {file: "{pos}/globalRegistered_image.mat"}
 format: MAT v7.3, variable full_image
 layout: "[row, col, z, channel, round], 1-based"
 per: [position]
-note: written only when gr_mode = 1
+written_when: gr_mode == 1

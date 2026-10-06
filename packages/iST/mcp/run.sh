@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 # Start the iST MCP server with this installation's environment and contracts.
-# --with-memory attaches docs/drafts/memory; without it no memory is returned.
+#   --with-memory   attach docs/drafts/memory (without it no memory is used)
+#   --tools run     serve start_run instead of the read-only tools
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)
 args=(--contracts "$root/docs/drafts/contracts")
-if [[ "${1:-}" == --with-memory ]]; then args+=(--memory "$root/docs/drafts/memory"); fi
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --with-memory) args+=(--memory "$root/docs/drafts/memory"); shift ;;
+    --tools) args+=(--tools "$2"); shift 2 ;;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+done
 exec "${IST_MCP_PYTHON:-$root/.local/envs/mcp/bin/python}" "$root/packages/iST/mcp/server.py" "${args[@]}"

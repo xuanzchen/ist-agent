@@ -1,7 +1,7 @@
 # Auto_starFinder memory. Companion to ../contracts/auto-starfinder/.
 # What was learned beyond the source declaration. Each entry is attached to a contract record
 # (anchor). An entry with a `gate` is a check rule run by the pre-run check; the gate fields
-# still follow the old draft format and are rewritten with the MCP tools.
+# kinds are listed in packages/iST/mcp/checks.py.
 pipeline: Auto_starFinder
 
 observed: 2026-09-21
@@ -18,7 +18,7 @@ cautions:
     rendering, so with two or more [JOB_*] sections every section is rendered with the LAST
     section's fov_count and position_offset.
   consequence: Wrong Slurm array sizes and wrong Position offsets for every sample but the last.
-  gate: {kind: config_unit_count, max: 1, noun: sample section}
+  gate: {kind: max_sections, data: config_file, max: 1}
   remedy: Generate and submit one controller per sample.
 
 - id: F6-section-output-race
@@ -30,8 +30,7 @@ cautions:
     concurrently. job_suffix separates log directories only, not outputs.
   consequence: Two sections sharing project_root/project_name/regDir_suffix overwrite the same
     Position artifacts at the same time.
-  gate: {kind: unique_value, label: registration tree,
-         expression: "{project_root}/{project_name}/02_registration{reg_dir_suffix}"}
+  gate: {kind: distinct_across_sections, template: "{reg_root}", label: registration directory}
   remedy: Give every section a distinct registration tree, or serialise the sections.
 
 - id: F4-log3d-unusable
@@ -42,7 +41,7 @@ cautions:
     The log3d branch passes p.Results.sigma, but only `fsize` and `fsigma` are registered on the
     input parser, so selecting log3d errors before any spot finding runs. SpotFlow does not
     detect spots at all; it loads an externally produced allSpots_spotiflow.csv.
-  gate: {kind: param_allowed_values, param: gd_spotfinding_method, allowed: [max3d]}
+  gate: {kind: allowed_values, param: gd_spotfinding_method, allowed: [max3d]}
   remedy: Use max3d, or supply a SpotFlow spot table produced elsewhere.
 
 - id: F2-loading-mode-global
@@ -53,8 +52,7 @@ cautions:
     gd_loading_mode = global_registration takes an empty branch: nothing is loaded, so the
     following assignment uses an undefined `full_image` and MATLAB errors. The shipped INI sets
     gspf_loading_mode = global_registration.
-  gate: {kind: param_allowed_values, param: gd_loading_mode,
-         allowed: [local_registration, raw_preprocessed]}
+  gate: {kind: allowed_values, param: gd_loading_mode, allowed: [local_registration, raw_preprocessed]}
   remedy: Use local_registration after the stitch stage, or raw_preprocessed after gr_mode 0.
 
 - id: F5-egc-target-unbound
@@ -65,7 +63,7 @@ cautions:
     egc_target_file is forwarded independently of the gd_* values that actually name the decoded
     file, and the afterok chain only orders the jobs, so a stale or foreign file is aggregated
     silently.
-  gate: {kind: derived_filename_match, param: egc_target_file,
+  gate: {kind: equals_template, param: egc_target_file,
          template: "goodPoints_{gd_spotfinding_method}_{gd_intensity_threshold}_{barcode_mode}.csv"}
   remedy: Set egc_target_file from the effective gd_* values of the same run.
 
@@ -76,8 +74,7 @@ cautions:
   what: |
     Z planes are padded with `while size(curr_img,3) ~= input_dim(3)`. A TIFF with MORE planes
     than image_depth never satisfies the condition and the array grows until the job dies.
-  gate: {kind: artifact_dimension, artifact: raw_tiles, max_param: image_depth,
-         needs: input_data}
+  gate: {kind: tiff_planes_at_most, data: raw_tiles, param: image_depth, sample: 8}
   remedy: Set image_depth to the true plane count, or reject deeper stacks before submission.
 
 - id: position-set-is-run-identity
@@ -87,10 +84,7 @@ cautions:
   what: |
     Every array task resolves its Position by index into `find -L ... -name 'Position*' | sort -V`,
     which follows symlinks and accepts non-numeric names. The list, not the names, is run identity.
-  gate: {kind: scope_canonical, scope: position, name_pattern: "Position[0-9]+",
-         needs: input_data}
-  limitation: the declared FOV count lives inside the `samples` JSON blob rather than a
-    scalar key, so this gate cannot cross-check the count; verify it separately.
+  gate: {kind: repeat_names, repeat: position, pattern: "Position[0-9]+", unique_numbers: true}
   remedy: Enumerate and record the sorted Position list before submitting; reject duplicates such
     as Position1 and Position01, and any name not matching ^Position[0-9]+$.
 

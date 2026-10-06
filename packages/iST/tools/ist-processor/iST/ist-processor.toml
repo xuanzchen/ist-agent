@@ -1,6 +1,6 @@
 kind = "tool"
 name = "ist-processor"
-description = "iST processor tools from the standard MCP server in packages/iST/mcp."
+description = "iST read_contract, check_run and run_progress (standard MCP server in packages/iST/mcp)."
 runtime = "mcp"
 command = "../../../mcp/run.sh"
 args = ["--with-memory"]

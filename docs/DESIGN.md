@@ -47,12 +47,12 @@ with an `id` equal to its file name. Memory refers to a record as `<kind>/<id>`.
 
 | Kind | Each record states |
 |---|---|
-| `pipeline.yaml` (one) | name, purpose, assay, source revision, environment requirements, starting workflow; optionally what work repeats over (`repeats`, e.g. FOV) and reusable path roots (`paths`) |
-| `entries/` | `file`, `kind`, `run` (the native command or call), `reads` / `writes` (data), `params`, `per` (repeat), `steps` (scientific steps inside: title + algorithm), `qc` |
-| `data/` | `meaning`, `location` (a file path pattern, an in-memory object, a workflow input, or a location managed by a workflow engine), `format`, `layout`, `per` |
+| `pipeline.yaml` (one) | name, purpose, assay, source revision, environment requirements, starting workflow; optionally what work repeats over (`repeats`, each `listed_by` a command, a `range` or text) and reusable path roots (`paths`) |
+| `entries/` | `file`, `kind`, `run` (the native command or call), `reads` / `writes` (data), `reads_when` (conditions for some reads), `params`, `per` (repeat), `steps` (scientific steps inside: title + algorithm), `qc` |
+| `data/` | `meaning`, `location` (a file path pattern, an in-memory object, a workflow input, or a location managed by a workflow engine), `format`, `layout`, `per`, `written_when`; for a parameter file, `sections` (which INI sections are separate runs) |
 | `params/` | `meaning`, `type`, `default`, `choices`, `unit`, `set_in` (config key, command-line flag, variable, notebook cell, function argument, workflow input, or derived by a rule) |
 | `workflows/` | `goal`, `launch` (entries that run the whole workflow at once, if any), `steps` (entries in order, each with an optional `when`) |
-| `rules/` | a constraint the source declares across several records, with `applies_to` |
+| `rules/` | a constraint the source declares across several records, with `applies_to`; a value table has `key`, `columns`, `rows`, and its columns can be `derived` parameters |
 
 Principles:
 
@@ -85,7 +85,10 @@ contract and memory.
 | results | Checks outputs against their declared `format` / `layout`; reads the entry's declared `qc` outputs |
 | record experience | The agent writes a memory entry attached to a record id |
 
-Pipeline-specific checks, such as "one sample per Auto_starFinder config", are memory
+Conditions (`when`, `reads_when`, `written_when`) are a parameter, `param == value` or
+`param != value`; anything else is reported as not evaluable. Memory check rule kinds
+are listed in `packages/iST/mcp/checks.py`. Pipeline-specific checks, such as "one
+sample per Auto_starFinder config", are memory
 check rules, not tool logic.
 
 Tool responses stay short; large content is returned as file paths.
@@ -127,13 +130,17 @@ processor completes the same tasks with the generated contract as with the human
    `archive/before-cleanup-20261001`.
 2. Contract format: done 2026-10-02 (above). The user checks the Auto_starFinder
    contract for stages gr → lr_subtile → ls → grd → egc.
-3. MCP tools. The server is `packages/iST/mcp/server.py` (start with `mcp/run.sh`;
-   `--with-memory` turns memory on). Done 2026-10-02: "read contract" works from a
-   standard MCP client, from Magenta (as `ist_read_contract`, declared in
-   `tools/ist-processor/`) and from Claude Code; `squeue` and `sbatch --test-only`
-   work inside the tool. Magenta starts a new server process for every call, so tools
-   keep run state on disk. Next: the prototypes in `drafts/processor/` become
-   "pre-run check", "run" and "progress".
+3. MCP tools. The server is `packages/iST/mcp/` (`server.py`, `contract.py`,
+   `checks.py`, `runs.py`; start with `mcp/run.sh`, `--with-memory` turns memory on).
+   Magenta loads two declarations: `tools/ist-processor/` (read only: `ist_read_contract`,
+   `ist_check_run`, `ist_run_progress`) and `tools/ist-processor-run/` (`ist_start_run`,
+   workspace write). Done 2026-10-06: tested with a standard MCP client, Magenta and
+   Claude Code; checks on the real GBM010 config and data; a real Slurm submission of a
+   synthetic pipeline; `tests/test_mcp_tools.py`. Magenta starts a new server process per
+   call, so each run keeps `.ist/runs/<run_id>/run.json`. `start_run` only shows the
+   commands unless `submit=true`. Not yet: "results" and "record experience"; running a
+   single entry needs complete `run` lines (Auto_starFinder's are abbreviated); Magenta
+   always loads memory, so the memory-off condition still needs a switch there.
 4. One real run with the human contract on 1–2 GBM FOVs (`module load matlab/2023a`).
 5. Automatic generation, examined against step 2's contract and real outputs.
 6. STATES_analysis (same lineage: does memory transfer?), then PIPEFISH (different
@@ -149,5 +156,3 @@ Builder and optimizer wait; they will reuse the same contract and tools.
   old schemas stay until the MCP tools replace them.
 - The two contract instances have not been checked by the user. The Auto_starFinder one
   covers gr, lr_subtile, ls, grd and egc only.
-- `drafts/processor/` and the `gate` fields in `drafts/memory/` still follow the earlier
-  single-file draft (in tag `archive/before-cleanup-20261001`); they are rewritten in step 3.
