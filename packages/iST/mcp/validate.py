@@ -134,9 +134,25 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
             if kind == 'params':
                 used.add(target)
     for pid, p in params.items():
+        for place in as_list(p.get('set_in')):
+            ref = place.get('derived') if isinstance(place, dict) else None
+            if ref:
+                rule = recs['rules'].get(str(ref).split('/', 1)[-1])
+                table = (rule or {}).get('table') or {}
+                if pid not in as_list(table.get('columns')):
+                    errors.append(f'params/{pid}: derived from {ref}, but that rule has no table column {pid}')
+                elif table.get('key') not in params:
+                    errors.append(f"{ref}: table key {table.get('key')!r} is not a declared parameter")
         if pid not in used and 'derived' not in str(p.get('set_in')):
             notes.append(f'params/{pid}: no entry, workflow or rule uses it')
     return errors, notes, recs
+
+
+def is_dir(path: str) -> bool:
+    try:
+        return Path(path).is_dir()
+    except OSError:
+        return False
 
 
 def compare_outputs(c: dict, values: Values, instance: dict) -> list:
@@ -174,11 +190,18 @@ def compare_outputs(c: dict, values: Values, instance: dict) -> list:
             findings.append(f'predicted but absent: data/{did} {path}')
     unexplained = {}
     for folder in sorted(folders):
-        if '*' not in folder and not Path(folder).is_dir():
+        if not folder.startswith('/'):
+            continue                            # relative to wherever it runs; nothing fixed to compare
+        if '*' not in folder and not is_dir(folder):
             findings.append(f'predicted folder absent: {folder}')
-        if '*' in folder or not Path(folder).is_dir():
+        if '*' in folder or not is_dir(folder):
             continue
-        for real in sorted(p for p in Path(folder).iterdir() if p.is_file()):
+        try:
+            listing = sorted(p for p in Path(folder).iterdir() if p.is_file())
+        except OSError as error:
+            findings.append(f"cannot list {folder}: {error.strerror}")
+            continue
+        for real in listing:
             if not any(fnmatch.fnmatch(str(real), path) for _, path in patterns):
                 shape = str(real.parent / re.sub(r'\d+', '#', real.name))
                 unexplained.setdefault(shape, []).append(real.name)

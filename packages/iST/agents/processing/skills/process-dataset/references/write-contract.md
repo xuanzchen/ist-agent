@@ -56,7 +56,9 @@ file whose INI sections are separate runs has `sections: "<glob>"`. Describe eve
 writes, including logs, images for inspection and intermediates.
 
 **params/** — `meaning`, `type` (int, float, bool, str, dir, file, json, record, `int[3]`, …),
-`default`, `choices` (only if the source enumerates them), `unit`, `set_in`:
+`default` (the value the code uses when nothing sets the parameter; omit it when the code
+requires a value; a value in a shipped example config is not a default), `choices` (only if
+the source enumerates them), `unit`, `set_in`:
 - `{file: <data id>, key: <key>}` — a key in a parameter file;
 - `{file: <data id>, keys: {<entry id>: <key>, …}}` — one setting with a different key per entry;
 - `{derived: rules/<id>}` — computed from a rule table;

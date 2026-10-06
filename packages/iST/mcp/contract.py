@@ -136,7 +136,10 @@ class Values:
             if name in paths and depth < 8:
                 return PLACEHOLDER.sub(lambda m: fill(m, depth + 1), paths[name])
             if name in self.c['params']:
-                value, _ = self.get(name, entry)
+                try:
+                    value, _ = self.get(name, entry)
+                except (Unsupported, KeyError, ValueError):
+                    value = None
                 if not is_null(value):
                     return str(value)
             missing.append(name)

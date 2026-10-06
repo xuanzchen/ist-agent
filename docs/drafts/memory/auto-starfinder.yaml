@@ -116,3 +116,12 @@ cautions:
   remedy: The agent must keep its own run ledger of every receipt, array range, Position mapping,
     INI hash and source revision. Completion must be judged by expected artifacts per Position,
     not by scheduler state.
+
+- id: F10-fixed-normalization-unusable
+  anchor: params/gr_norm_mode
+  severity: blocking
+  source: 01_upstream_pipeline/core_programs/core_matlab_new.m:262 (parameters commented out at 109-110)
+  what: gr_norm_mode = fixed reads p.Results.fixedMin and fixedMax, whose addParameter lines are commented out, so it errors.
+  gate: {kind: allowed_values, param: gr_norm_mode, allowed: [percentile, minMax]}
+  remedy: Use percentile or minMax.
+  found_by: automatic generation run gen-r1, 2026-10-06; checked by reading the source

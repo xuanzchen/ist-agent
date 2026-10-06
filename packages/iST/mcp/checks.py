@@ -113,7 +113,11 @@ def check_unit(c: dict, target: str, files: dict, unit, memory_rules: list) -> t
     for eid in entries:
         for pid in c['entries'][eid].get('params') or []:
             record = c['params'].get(pid, {})
-            value, where = values.get(pid, eid)
+            try:
+                value, where = values.get(pid, eid)
+            except Exception as error:      # a contract the tools cannot evaluate is a finding
+                found.append(problem(BLOCK, f'params/{pid}', f'cannot evaluate: {error}', unit=unit))
+                continue
             if where is None:
                 found.append(problem(BLOCK, f'params/{pid}', f'no value for {pid} (needed by {eid})',
                                      f"set it in {record.get('set_in')}", unit))
