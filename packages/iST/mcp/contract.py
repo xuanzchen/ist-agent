@@ -19,6 +19,7 @@ import yaml
 KINDS = ('entries', 'data', 'params', 'workflows', 'rules')
 PLACEHOLDER = re.compile(r'\{([A-Za-z_][A-Za-z0-9_]*)\}')
 NULLS = ('', 'none', 'null')
+MISSING = object()       # key absent from a parameter file (an explicit null is a value)
 
 
 class Unsupported(Exception):
@@ -82,20 +83,21 @@ class Values:
     def _from_file(self, did: str, key: str):
         parsed = self.parsed.get(did)
         if parsed is None:
-            return None
+            return MISSING
         if isinstance(parsed, configparser.ConfigParser):
             section = self.unit if self.unit and parsed.has_section(self.unit) else parsed.default_section
             try:
-                return parsed.get(section, key) if parsed.has_option(section, key) else None
+                return parsed.get(section, key) if parsed.has_option(section, key) else MISSING
             except configparser.Error as error:
                 raise ValueError(f'{did}: cannot read {key}: {error}') from error
-        return parsed.get(key) if isinstance(parsed, dict) else None
+        return parsed.get(key, MISSING) if isinstance(parsed, dict) else MISSING
 
     def get(self, pid: str, entry: str | None = None):
         """Return (value, where): where is a file/key, 'derived', 'default' or None."""
         record = self.c['params'].get(pid)
         if record is None:
             raise KeyError(pid)
+        explicit = None
         for place in as_list(record.get('set_in')):
             if 'derived' in place:
                 return self._derived(pid, place['derived'], entry), 'derived'
@@ -104,8 +106,13 @@ class Values:
             if key is None:
                 continue
             value = self._from_file(place.get('file'), key)
+            if value is MISSING:
+                continue
             if not is_null(value):
                 return value, f"{place.get('file')}:{key}"
+            explicit = explicit or (value, f"{place.get('file')}:{key}")
+        if explicit:
+            return explicit
         if 'default' in record:
             return record['default'], 'default'
         return None, None
