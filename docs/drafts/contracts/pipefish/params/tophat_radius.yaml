@@ -1,4 +1,5 @@
 id: tophat_radius
 meaning: white top-hat radius
 type: int
+default: null
 set_in: [{file: inputs_file, key: tophat_radius}, {file: parameter_file, key: tophat_radius}]

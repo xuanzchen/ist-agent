@@ -1,4 +1,5 @@
 id: low_sigma
 meaning: Gaussian low-pass sigma; unset disables
 type: int
+default: null
 set_in: [{file: inputs_file, key: low_sigma}, {file: parameter_file, key: low_sigma}]

@@ -1,4 +1,5 @@
 id: deconvolve_sigma
 meaning: point-spread-function sigma
 type: int
+default: null
 set_in: [{file: inputs_file, key: deconvolve_sigma}, {file: parameter_file, key: deconvolve_sigma}]

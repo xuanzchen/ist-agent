@@ -1,4 +1,5 @@
 id: rolling_radius
 meaning: rolling-ball background radius
 type: int
+default: null
 set_in: [{file: inputs_file, key: rolling_radius}, {file: parameter_file, key: rolling_radius}]

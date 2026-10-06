@@ -54,6 +54,8 @@ def read_parameter_file(path: Path):
                                            inline_comment_prefixes=(';',))
         parser.read(path, encoding='utf-8')
         return parser
+    if path.suffix.lower() == '.json':
+        return json.loads(path.read_text()) or {}
     return yaml.safe_load(path.read_text()) or {}
 
 
@@ -156,17 +158,23 @@ class Values:
         return PLACEHOLDER.sub(fill, template), missing
 
     def condition(self, expression, entry: str | None = None):
-        """Evaluate `param`, `param == value` or `param != value`; None if not evaluable."""
+        """Evaluate `param`, `param == value`, `param != value`, joined by `and`; None if not
+        evaluable. A bare parameter means true for a bool, and "has a value" otherwise."""
         if expression in (None, ''):
             return True
-        match = re.fullmatch(r'\s*([A-Za-z_]\w*)\s*(?:(==|!=)\s*(\S+))?\s*', str(expression))
-        if not match or match.group(1) not in self.c['params']:
-            return None
-        value, _ = self.get(match.group(1), entry)
-        if match.group(2) is None:
-            return truthy(value)
-        equal = str(value).strip().lower() == match.group(3).strip('"\'').lower()
-        return equal if match.group(2) == '==' else not equal
+        results = []
+        for part in re.split(r'\s+and\s+', str(expression).strip()):
+            match = re.fullmatch(r'\s*([A-Za-z_]\w*)\s*(?:(==|!=)\s*(\S+))?\s*', part)
+            if not match or match.group(1) not in self.c['params']:
+                return None
+            value, _ = self.get(match.group(1), entry)
+            if match.group(2) is None:
+                is_bool = str(self.c['params'][match.group(1)].get('type')) == 'bool'
+                results.append(truthy(value) if is_bool else not is_null(value))
+                continue
+            equal = str(value).strip().lower() == match.group(3).strip('"\'').lower()
+            results.append(equal if match.group(2) == '==' else not equal)
+        return all(results)
 
 
 def truthy(value) -> bool:

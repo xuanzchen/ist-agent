@@ -73,7 +73,8 @@ has such a launcher), `steps` (`- {entry: <id>, when: <condition>}` in run order
 `applies_to` (`<kind>/<id>` list), optional `table` (`key: <param id>`, `columns: [..]`,
 `rows: {<key value>: [..]}`) whose columns are parameters with `set_in: {derived: rules/<id>}`.
 
-Conditions are `param`, `param == value` or `param != value`.
+Conditions are `param` (true for a bool, "has a value" otherwise), `param == value` or
+`param != value`, joined by `and`.
 
 ## Example (fictional pipeline)
 
