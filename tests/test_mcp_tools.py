@@ -19,7 +19,7 @@ RECORDS = {
                       'repeats': {'item': {'meaning': 'one item', 'listed_by': {'range': [1, 3]}}}},
     'entries/make.yaml': {'id': 'make', 'file': 'make.sh', 'kind': 'script',
                           'run': 'bash make.sh {out_dir} {mode}', 'per': ['item'],
-                          'reads': ['settings', 'seed'], 'writes': ['parts'], 'params': ['out_dir', 'mode']},
+                          'reads': ['settings', 'seed'], 'writes': ['parts'], 'params': ['out_dir', 'mode', 'job_tag']},
     'data/settings.yaml': {'id': 'settings', 'meaning': 'parameter file', 'location': {'file': '{settings}'},
                            'format': 'YAML'},
     'data/seed.yaml': {'id': 'seed', 'meaning': 'input', 'location': {'file': '{out_dir}/seed.txt'}, 'format': 'text'},
@@ -29,6 +29,8 @@ RECORDS = {
                             'set_in': {'file': 'settings', 'key': 'out_dir'}},
     'params/mode.yaml': {'id': 'mode', 'meaning': 'mode', 'type': 'str', 'default': 'fast',
                          'choices': ['fast', 'slow'], 'set_in': {'file': 'settings', 'key': 'mode'}},
+    'params/job_tag.yaml': {'id': 'job_tag', 'meaning': 'tag the launcher computes', 'type': 'str',
+                            'set_in': {'computed_by': 'entries/make'}},
     'workflows/all.yaml': {'id': 'all', 'goal': 'make parts', 'launch': ['make'], 'steps': [{'entry': 'make'}]},
 }
 SCRIPT = 'for i in 1 2 3; do echo "$2" > "$1/part_$i.txt"; done\n'

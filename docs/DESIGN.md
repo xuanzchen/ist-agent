@@ -50,7 +50,7 @@ with an `id` equal to its file name. Memory refers to a record as `<kind>/<id>`.
 | `pipeline.yaml` (one) | name, purpose, assay, source revision, environment requirements, starting workflow; optionally what work repeats over (`repeats`, each `listed_by` a command, a `range` or text) and reusable path roots (`paths`) |
 | `entries/` | `file`, `kind`, `run` (the native command or call), `reads` / `writes` (data), `reads_when` (conditions for some reads), `params`, `per` (repeat), `steps` (scientific steps inside: title + algorithm), `qc` |
 | `data/` | `meaning`, `location` (a file path pattern, an in-memory object, a workflow input, or a location managed by a workflow engine), `format`, `layout`, `per`, `written_when`; for a parameter file, `sections` (which INI sections are separate runs) |
-| `params/` | `meaning`, `type`, `default`, `choices`, `unit`, `set_in` (config key, command-line flag, variable, notebook cell, function argument, workflow input, or derived by a rule) |
+| `params/` | `meaning`, `type`, `default`, `choices`, `unit`, `set_in` (config key, command-line flag, variable, notebook cell, function argument, workflow input, derived by a rule, or `computed_by` an entry while it runs) |
 | `workflows/` | `goal`, `launch` (entries that run the whole workflow at once, if any), `steps` (entries in order, each with an optional `when`) |
 | `rules/` | a constraint the source declares across several records, with `applies_to`; a value table has `key`, `columns`, `rows`, and its columns can be `derived` parameters |
 

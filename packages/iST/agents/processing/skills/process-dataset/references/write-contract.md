@@ -62,6 +62,8 @@ the source enumerates them), `unit`, `set_in`:
 - `{file: <data id>, key: <key>}` — a key in a parameter file;
 - `{file: <data id>, keys: {<entry id>: <key>, …}}` — one setting with a different key per entry;
 - `{derived: rules/<id>}` — computed from a rule table;
+- `{computed_by: entries/<id>}` — computed by that entry while it runs (e.g. a launcher that
+  works out array sizes, offsets or job names); nobody sets it, and tools do not ask for it;
 - a list of places, first place with a value wins.
 
 **workflows/** — `goal`, `launch` (entries that start the whole workflow at once, if the source

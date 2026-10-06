@@ -99,6 +99,8 @@ class Values:
             raise KeyError(pid)
         explicit = None
         for place in as_list(record.get('set_in')):
+            if 'computed_by' in place:
+                return None, f"computed by {place['computed_by']}"
             if 'derived' in place:
                 return self._derived(pid, place['derived'], entry), 'derived'
             keys = place.get('keys')

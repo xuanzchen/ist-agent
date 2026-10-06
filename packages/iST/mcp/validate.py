@@ -143,7 +143,11 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
                     errors.append(f'params/{pid}: derived from {ref}, but that rule has no table column {pid}')
                 elif table.get('key') not in params:
                     errors.append(f"{ref}: table key {table.get('key')!r} is not a declared parameter")
-        if pid not in used and 'derived' not in str(p.get('set_in')):
+        for place in as_list(p.get('set_in')):
+            source = place.get('computed_by') if isinstance(place, dict) else None
+            if source and str(source).split('/', 1)[-1] not in entries:
+                errors.append(f'params/{pid}: computed_by {source} is not a declared entry')
+        if pid not in used and 'derived' not in str(p.get('set_in')) and 'computed_by' not in str(p.get('set_in')):
             notes.append(f'params/{pid}: no entry, workflow or rule uses it')
     return errors, notes, recs
 
