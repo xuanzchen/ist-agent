@@ -16,7 +16,8 @@ const profile = await agentProfile();
 const modelRetry = {enabled: true, maxRetries: 1, baseDelayMs: 2_000};
 const workspace = process.env.IST_WORKSPACE ? resolve(process.env.IST_WORKSPACE) : undefined;
 const inside = (base: string, path: string) => { const r = relative(base, resolve(path)); return !isAbsolute(r) && r !== ".." && !r.startsWith("../"); };
-const pointer = workspace ? join(workspace, ".ist", profile.sessionPointer) : undefined;
+// IST_FRESH_SESSION=1: an orchestrated round starts a new session and leaves the pointer alone.
+const pointer = workspace && process.env.IST_FRESH_SESSION !== "1" ? join(workspace, ".ist", profile.sessionPointer) : undefined;
 let resumeFile = explicitResume;
 if (explicitResume) throw new Error("Resume through the selected agent's workspace pointer");
 if (pointer && existsSync(pointer)) {
