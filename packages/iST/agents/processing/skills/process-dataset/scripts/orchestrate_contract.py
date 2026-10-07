@@ -154,14 +154,26 @@ You are inside a Slurm job: run the check directly, never through sbatch or srun
 pipeline. Write only inside {self.work}. Finish with one paragraph: what you could not resolve.
 """)
 
-    def repair_prompt(self, gaps: list[dict]) -> str:
-        lines = '\n'.join(f"- [{g['kind']}] {g['text'][:300]}" for g in gaps[:MAX_GAPS])
+    def repair_prompt(self, gaps: list[dict], responses: Path) -> str:
+        lines = '\n'.join(f"- {g['id']} [{g['kind']}] {g['text'][:300]}" for g in gaps[:MAX_GAPS])
         more = f'\n({len(gaps) - MAX_GAPS} more problems will be listed after these are fixed.)' if len(gaps) > MAX_GAPS else ''
         return (f"The contract in {self.contract} for the pipeline in {self.source} follows {GUIDE}. "
-                f"The code check found these problems the contract causes:\n{lines}{more}\n"
-                f"Fix only these, in the contract files. Run the check command in {self.work}/TASK.md to confirm. "
-                f"Do not add records that the source does not support just to silence a problem. "
-                f"Finish with one line per problem: fixed, or why it cannot be fixed.")
+                f"The code check found these problems:\n{lines}{more}\n"
+                f"Fix them in the contract files and run the check command in {self.work}/TASK.md to confirm. "
+                f"Do not add records the source does not support just to silence a problem. If a problem "
+                f"cannot be fixed honestly (outside the scope, a property of the data, a limit of the check), "
+                f"say so instead. Write {responses} as a JSON array: "
+                f"{{\"id\": \"<problem id>\", \"action\": \"fixed|not_applicable\", \"reason\": \"<one line>\"}}.")
+
+    def apply_gap_responses(self, responses: Path):
+        try:
+            answers = json.loads(responses.read_text())
+        except (OSError, ValueError):
+            return
+        waived = self.state.setdefault('waived', {})
+        for a in answers if isinstance(answers, list) else []:
+            if isinstance(a, dict) and a.get('action') == 'not_applicable' and a.get('reason'):
+                waived[str(a.get('id'))] = str(a['reason'])[:300]
 
     def audit_prompt(self, records: list[str]) -> str:
         listing = '\n'.join(f'- {self.contract}/{r}' for r in records)
@@ -284,11 +296,14 @@ pipeline. Write only inside {self.work}. Finish with one paragraph: what you cou
             round_no = max(r['round'] for r in self.state['rounds']) + 1
             if (reason := self.over_budget()):
                 self.state['stop'] = reason; break
-            gaps = self.code_check()
+            found_gaps = self.code_check()
+            gaps = [g for g in found_gaps if g['id'] not in self.state.get('waived', {})]
             self.state['last_gaps'] = gaps
             before = self.hashes()
             if gaps:
-                r = self.session('writer', self.repair_prompt(gaps), self.work / f'sessions/repair-{round_no}', 40)
+                responses = self.work / f'gap-responses-{round_no}.json'
+                r = self.session('writer', self.repair_prompt(gaps, responses), self.work / f'sessions/repair-{round_no}', 40)
+                self.apply_gap_responses(responses)
                 action = 'repair'
             elif not any(x['action'] == 'audit' for x in self.state['rounds']):
                 found = self.audit(round_no, None); self.save()
@@ -323,7 +338,12 @@ pipeline. Write only inside {self.work}. Finish with one paragraph: what you cou
                    'rounds': [(r['round'], r['action'], r.get('tokens')) for r in self.state['rounds']],
                    'findings': {s: sum(f['status'] == s for f in self.state['findings'])
                                 for s in ('fixed', 'disputed', 'unresolved', 'open')},
-                   'remaining_gaps': [g['text'][:200] for g in self.state.get('last_gaps', [])]}
+                   'remaining_gaps': [g['text'][:200] for g in self.state.get('last_gaps', [])],
+                   'waived_by_writer': self.state.get('waived', {}),
+                   'unresolved_findings': [{k: f.get(k) for k in ('id', 'record', 'claim', 'verdict', 'source')}
+                                           for f in self.state['findings'] if f['status'] in ('unresolved', 'open')],
+                   'disputed_findings': [{k: f.get(k) for k in ('id', 'record', 'claim', 'source', 'dispute')}
+                                         for f in self.state['findings'] if f['status'] == 'disputed']}
         (self.work / 'report.yaml').write_text(yaml.safe_dump(summary, sort_keys=False, allow_unicode=True, width=110))
         print(yaml.safe_dump(summary, sort_keys=False, allow_unicode=True, width=110))
 
