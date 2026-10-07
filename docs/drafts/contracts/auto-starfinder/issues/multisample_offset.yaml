@@ -1,0 +1,14 @@
+id: multisample_offset
+about:
+- entries/generate
+severity: blocking
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:897-956
+what: render_submission_script binds `sample` in its validation loop and never rebinds it while rendering,
+  so with two or more [JOB_*] sections every section is rendered with the LAST section's fov_count and
+  position_offset.
+consequence: Wrong Slurm array sizes and wrong Position offsets for every sample but the last.
+remedy: Generate and submit one controller per sample.
+check:
+  kind: max_sections
+  data: run_config
+  max: 1

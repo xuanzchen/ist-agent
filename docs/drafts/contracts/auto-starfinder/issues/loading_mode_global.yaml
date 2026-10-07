@@ -1,0 +1,15 @@
+id: loading_mode_global
+about:
+- params/gd_loading_mode
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:708-709
+what: 'gd_loading_mode = global_registration takes an empty branch: nothing is loaded, so the following
+  assignment uses an undefined `full_image` and MATLAB errors. The shipped INI sets gspf_loading_mode
+  = global_registration.'
+remedy: Use local_registration after the stitch stage, or raw_preprocessed after gr_mode 0.
+check:
+  kind: allowed_values
+  param: gd_loading_mode
+  allowed:
+  - local_registration
+  - raw_preprocessed

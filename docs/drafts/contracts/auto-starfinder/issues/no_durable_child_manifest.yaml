@@ -1,0 +1,11 @@
+id: no_durable_child_manifest
+about:
+- entries/controller
+severity: blocking
+source: 01_upstream_pipeline/generator_upstream_pipeline.py render_submission_controller
+what: The controller exits after its sbatch calls return parsable receipts; it never waits for children
+  and keeps no durable record of what it submitted. Generated shell variables are lost.
+consequence: Resume is manual reconciliation of squeue, sacct and stage logs.
+remedy: The agent must keep its own run ledger of every receipt, array range, Position mapping, INI hash
+  and source revision. Completion must be judged by expected artifacts per Position, not by scheduler
+  state.

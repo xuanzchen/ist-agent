@@ -12,8 +12,10 @@ Work in small tasks. Before starting, state what "done" means as a concrete chec
 (for example: "for the GBM010 config, the pre-run check reports these problems").
 Keep output short; delete what does not help an agent use the pipeline.
 
-Keep contract and memory separate: the contract states only what the source
-declares; anything learned goes to memory, or the memory on/off comparison breaks.
+Keep contract and memory separate: the contract holds what reading the source shows,
+including known issues; memory holds only experience from running, naming native keys,
+files or error text rather than contract ids. Mixing them breaks the memory on/off
+comparison.
 
 Preserve native pipeline code, raw data and source provenance. Changed inputs,
 parameters or code need a new run identity. Python, tests and numerical work run

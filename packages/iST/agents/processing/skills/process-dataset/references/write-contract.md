@@ -6,10 +6,11 @@ write. Write only what helps that; write it once; keep it short.
 
 ## Rules
 
-1. **Only what the source declares.** Read code, scripts, config files, workflow files and
-   notebooks. Do not guess. Do not record bugs, pitfalls or advice here: a declared choice
-   that crashes is still a declared choice. Pitfalls go to the separate pitfalls file (last
-   step).
+1. **Only what the source shows.** Read code, scripts, config files, workflow files and
+   notebooks. Do not guess. Describe what the code does in `entries`, `data`, `params`,
+   `workflows` and `rules`; a declared choice that crashes is still a declared choice there.
+   Problems you find while reading (a choice that crashes, a silent failure, two settings that
+   must agree) go in `issues/` (last step), each pointing at the records it concerns.
 2. **Describe the pipeline by its entries**: whatever a user runs — a script, a command, a
    notebook, a workflow file, a function. Steps inside an entry are explanation. Every script,
    job or workflow step that a launcher submits or calls separately is its own entry with its
@@ -30,7 +31,8 @@ CONTRACT_DIR/
 ├── data/<id>.yaml
 ├── params/<id>.yaml
 ├── workflows/<id>.yaml
-└── rules/<id>.yaml
+├── rules/<id>.yaml
+└── issues/<id>.yaml
 ```
 
 Allowed fields are exactly these; any other field is an error.
@@ -115,9 +117,15 @@ Write in this order. After each step run the check and fix every ERROR before co
 5. `workflows/` and `rules/`.
 6. Reality: run the check with a real parameter file and, if given, a real earlier output
    folder. Fix the contract until predicted outputs and real files agree.
-7. Pitfalls: in a separate file (not in the contract), list what you found while reading that
-   would make a run fail or mislead: `- {id, anchor: <kind>/<id>, severity: blocking|correctness|minor,
-   source: <file:line>, what, remedy}`.
+7. Known issues: one `issues/<id>.yaml` per problem found while reading that would make a run
+   fail, silently produce wrong or partial results, or mislead: `about` (list of `<kind>/<id>`),
+   `severity` (blocking | correctness | operational | minor), `source` (file:line), `what`,
+   `consequence`, `remedy`, and, when a value can be checked before running, `check`, one of:
+   `{kind: allowed_values, param, allowed}`, `{kind: at_most_one_set, params}`,
+   `{kind: equals_template, param, template}`, `{kind: max_sections, data, max}`,
+   `{kind: distinct_across_sections, template, label}`, `{kind: repeat_names, repeat, pattern,
+   unique_numbers}`, `{kind: tiff_planes_at_most, data, param, sample}`,
+   `{kind: not_in_both_files, files}`.
 
 ## Check
 

@@ -1,0 +1,14 @@
+id: position_set_is_run_identity
+about:
+- rules/array_chunks
+severity: correctness
+source: 01_upstream_pipeline/01_spotDecoding/01_global_registration.sh:110-116
+what: Every array task resolves its Position by index into `find -L ... -name 'Position*' | sort -V`,
+  which follows symlinks and accepts non-numeric names. The list, not the names, is run identity.
+remedy: Enumerate and record the sorted Position list before submitting; reject duplicates such as Position1
+  and Position01, and any name not matching ^Position[0-9]+$.
+check:
+  kind: repeat_names
+  repeat: position
+  pattern: Position[0-9]+
+  unique_numbers: true

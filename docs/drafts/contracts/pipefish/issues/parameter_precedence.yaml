@@ -1,0 +1,14 @@
+id: parameter_precedence
+about:
+- rules/parameter_precedence
+severity: blocking
+what: 'Nearly every input is resolved by a four-level first-non-null chain, highest first: values parsed
+  from parameter_json by steps/inputParser.cwl; values derived from an existing pseudosorted directory
+  by steps/psortedDefaultParams.cwl; the direct workflow input of the same name; the CWL default.'
+consequence: Reading the input yml alone does not tell you what a run used.
+remedy: Set a key in exactly one place. Keep parameter_json authoritative, or drop it.
+check:
+  kind: not_in_both_files
+  files:
+  - inputs_file
+  - parameter_file

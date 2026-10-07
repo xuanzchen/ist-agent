@@ -28,9 +28,12 @@ RECORDS = {
     'params/out_dir.yaml': {'id': 'out_dir', 'meaning': 'output folder', 'type': 'dir',
                             'set_in': {'file': 'settings', 'key': 'out_dir'}},
     'params/mode.yaml': {'id': 'mode', 'meaning': 'mode', 'type': 'str', 'default': 'fast',
-                         'choices': ['fast', 'slow'], 'set_in': {'file': 'settings', 'key': 'mode'}},
+                         'choices': ['fast', 'slow', 'bad'], 'set_in': {'file': 'settings', 'key': 'mode'}},
     'params/job_tag.yaml': {'id': 'job_tag', 'meaning': 'tag the launcher computes', 'type': 'str',
                             'set_in': {'computed_by': 'entries/make'}},
+    'issues/no_bad_mode.yaml': {'id': 'no_bad_mode', 'about': ['params/mode'], 'severity': 'blocking',
+                                'what': 'mode bad crashes', 'check': {'kind': 'allowed_values', 'param': 'mode',
+                                                                     'allowed': ['fast', 'slow']}},
     'workflows/all.yaml': {'id': 'all', 'goal': 'make parts', 'launch': ['make'], 'steps': [{'entry': 'make'}]},
 }
 SCRIPT = 'for i in 1 2 3; do echo "$2" > "$1/part_$i.txt"; done\n'
@@ -51,9 +54,9 @@ class Tools(unittest.TestCase):
         self.out.mkdir()
         self.memory = self.tmp / 'memory'
         self.memory.mkdir()
-        (self.memory / 'toy.yaml').write_text(yaml.safe_dump({'cautions': [
-            {'id': 'slow-breaks', 'anchor': 'params/mode', 'severity': 'blocking',
-             'gate': {'kind': 'allowed_values', 'param': 'mode', 'allowed': ['fast']}}]}))
+        (self.memory / 'toy.yaml').write_text(yaml.safe_dump({'experience': [
+            {'id': 'slow-breaks', 'when': [{'key': 'mode', 'equals': 'slow'}], 'severity': 'blocking',
+             'prevent': {'kind': 'allowed_values', 'key': 'mode', 'allowed': ['fast']}}]}))
         os.environ['IST_WORKSPACE'] = str(self.tmp / 'workspace')
         self.c = load(self.contracts, 'toy')
 
@@ -73,6 +76,13 @@ class Tools(unittest.TestCase):
         with_memory = check_run(self.c, 'toy', 'all', slow, memory=self.memory)
         self.assertEqual(with_memory['verdict'], 'blocked')
         self.assertIn('memory/slow-breaks', [p['where'] for p in with_memory['problems']])
+
+
+    def test_known_issue_blocks_without_memory(self):
+        (self.out / 'seed.txt').write_text('x')
+        report = check_run(self.c, 'toy', 'all', self.settings(mode='bad'))
+        self.assertEqual(report['verdict'], 'blocked')
+        self.assertIn('issues/no_bad_mode', [p['where'] for p in report['problems']])
 
     def test_missing_input_blocks(self):
         report = check_run(self.c, 'toy', 'all', self.settings())

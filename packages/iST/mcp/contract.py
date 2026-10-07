@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-KINDS = ('entries', 'data', 'params', 'workflows', 'rules')
+KINDS = ('entries', 'data', 'params', 'workflows', 'rules', 'issues')
 PLACEHOLDER = re.compile(r'\{([A-Za-z_][A-Za-z0-9_]*)\}')
 NULLS = ('', 'none', 'null')
 MISSING = object()       # key absent from a parameter file (an explicit null is a value)

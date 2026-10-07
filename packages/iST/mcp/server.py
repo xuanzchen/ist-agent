@@ -20,7 +20,7 @@ from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from checks import check_run as _check_run                      # noqa: E402
-from contract import KINDS, load, to_json                       # noqa: E402
+from contract import KINDS, as_list, load, to_json              # noqa: E402
 from runs import run_progress as _run_progress, start_run as _start_run  # noqa: E402
 
 
@@ -28,12 +28,40 @@ def dump(value) -> str:
     return yaml.safe_dump(to_json(value), sort_keys=False, allow_unicode=True, width=100)
 
 
-def memory_for(memory: Path | None, pipeline: str, ref: str) -> list:
+def native_names(c: dict, kind: str, record: dict) -> set:
+    """Native names a record stands for: its parameter keys or its entry file."""
+    names = {record.get('id')}
+    if kind == 'params':
+        for place in as_list(record.get('set_in')):
+            if isinstance(place, dict):
+                keys = place.get('keys')
+                names |= set(keys.values()) if isinstance(keys, dict) else {place.get('key')}
+    if kind == 'entries':
+        names.add(record.get('file'))
+    return {str(n).lower() for n in names if n}
+
+
+def memory_for(memory: Path | None, pipeline: str, c: dict, kind: str, record: dict) -> list:
+    """Run experience whose `when` or `prevent` names one of this record's native names."""
     if memory is None or not (memory / f'{pipeline}.yaml').is_file():
         return []
     doc = yaml.safe_load((memory / f'{pipeline}.yaml').read_text()) or {}
-    return [item for item in doc.get('cautions') or []
-            if ref in (item['anchor'] if isinstance(item.get('anchor'), list) else [item.get('anchor')])]
+    names = native_names(c, kind, record)
+    hits = []
+    for item in doc.get('experience') or []:
+        mentioned = set()
+        for part in as_list(item.get('when')) + [item.get('prevent') or {}]:
+            if isinstance(part, dict):
+                for field in ('key', 'keys', 'script'):
+                    mentioned |= {str(v).lower() for v in as_list(part.get(field))}
+        if mentioned & names or any(n.endswith(m) for n in names for m in mentioned if '/' in m):
+            hits.append(item)
+    return hits
+
+
+def issues_for(c: dict, ref: str) -> list:
+    return [{'issue': iid, **issue} for iid, issue in (c.get('issues') or {}).items()
+            if ref in as_list(issue.get('about'))]
 
 
 def overview(c: dict) -> dict:
@@ -49,7 +77,7 @@ def overview(c: dict) -> dict:
         'inputs': sorted(read - written),
         'final_outputs': sorted(written - read),
         'entries': {eid: [s.get('title') for s in e.get('steps') or []] for eid, e in entries.items()},
-        'records': {kind: sorted(c[kind]) for kind in ('data', 'params', 'rules')},
+        'records': {kind: sorted(c[kind]) for kind in ('data', 'params', 'rules', 'issues')},
         'lookup': 'call read_contract again with id, e.g. "entries/<id>" or a bare id',
     }
 
@@ -89,7 +117,8 @@ def build(contracts: Path, memory: Path | None, tools: str = 'read') -> FastMCP:
 
             Without `id`: the overview (pipeline, workflows, inputs, final outputs, entries and
             the ids of all other records). With `id` ("entries/gr" or a bare id such as "gr"):
-            that record, which records refer to it, and the memory attached to it.
+            that record, which records refer to it, its known issues and, when memory is on, the
+            run experience that names it.
             """
             c = load(contracts, pipeline)
             if id is None:
@@ -100,7 +129,10 @@ def build(contracts: Path, memory: Path | None, tools: str = 'read') -> FastMCP:
             links = referenced_by(c, kind, record['id'])
             if links:
                 result['referenced_by'] = links
-            notes = memory_for(memory, pipeline, ref)
+            known = issues_for(c, ref)
+            if known:
+                result['known_issues'] = known
+            notes = memory_for(memory, pipeline, c, kind, record)
             if notes:
                 result['memory'] = notes
             return dump(result)

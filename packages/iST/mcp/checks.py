@@ -1,6 +1,7 @@
-"""Pre-run check: what the contract declares, then the check rules found in memory.
+"""Pre-run check: what the contract declares, then the check rules of its known issues and,
+when memory is on, of memory entries.
 
-Memory check rule kinds (the `gate` of a memory entry):
+Check kinds (the `check` of an issue, the `prevent` of a memory entry):
   allowed_values           {param, allowed}              value must be one of `allowed`
   at_most_one_set          {params}                      at most one of them has a value
   equals_template          {param, template}             value must equal the filled template
@@ -9,7 +10,7 @@ Memory check rule kinds (the `gate` of a memory entry):
   repeat_names             {repeat, pattern, unique_numbers}
   tiff_planes_at_most      {data, param, sample}         TIFF page count <= parameter value
   not_in_both_files        {files}                       no key set in more than one of the files
-Without memory none of these run.
+Memory entries name native keys (`key`, `keys`); they are mapped to parameter ids first.
 """
 from __future__ import annotations
 
@@ -190,7 +191,7 @@ def run_gate(item, c, values, repeats, files, found, unit, entries):
     gate = item.get('gate') or {}
     kind = gate.get('kind')
     level = BLOCK if item.get('severity') == 'blocking' else WARN
-    where = f"memory/{item.get('id')}"
+    where = item['where']
     fix = item.get('remedy')
 
     def fail(text):
@@ -242,10 +243,12 @@ def run_gate(item, c, values, repeats, files, found, unit, entries):
                 pass
         if over:
             fail(f"{over[:3]} have more planes than {gate['param']}={limit}")
+    elif kind == 'unmapped':
+        found.append(problem(WARN, where, f"memory refers to {gate['names']}, which this contract does not declare", unit=unit))
     elif kind in ('max_sections', 'distinct_across_sections', 'not_in_both_files'):
         pass                                    # whole-file rules; see check_file_rules
     else:
-        found.append(problem(WARN, where, f'memory rule kind {kind!r} is not supported by this tool', unit=unit))
+        found.append(problem(WARN, where, f'check kind {kind!r} is not supported by this tool', unit=unit))
 
 
 def check_file_rules(c, files, units, memory_rules) -> list:
@@ -253,7 +256,7 @@ def check_file_rules(c, files, units, memory_rules) -> list:
     for item in memory_rules:
         gate = item.get('gate') or {}
         level = BLOCK if item.get('severity') == 'blocking' else WARN
-        where, fix = f"memory/{item.get('id')}", item.get('remedy')
+        where, fix = item['where'], item.get('remedy')
         if gate.get('kind') == 'max_sections' and gate.get('data') in files and len(units) > gate['max']:
             found.append(problem(level, where, f"{len(units)} runs in one file ({', '.join(map(str, units))}); at most {gate['max']} is safe", fix))
         elif gate.get('kind') == 'distinct_across_sections' and len(units) > 1:
@@ -274,15 +277,49 @@ def check_file_rules(c, files, units, memory_rules) -> list:
     return found
 
 
-def memory_rules(memory: Path | None, pipeline: str) -> list:
+def native_key_to_param(c: dict, key: str) -> str | None:
+    """The contract parameter set by a native key (config key, flag or input name)."""
+    for pid, record in c['params'].items():
+        for place in as_list(record.get('set_in')):
+            if not isinstance(place, dict):
+                continue
+            keys = place.get('keys')
+            names = list(keys.values()) if isinstance(keys, dict) else [place.get('key')]
+            if any(str(n).lower() == str(key).lower() for n in names if n):
+                return pid
+    return key if key in c['params'] else None
+
+
+def check_rules(c: dict, pipeline: str, memory: Path | None) -> list:
+    """Executable checks: the contract's known issues always, memory entries only when given.
+    Memory refers to native keys; they are mapped to this contract's parameter ids here."""
+    rules = [{'where': f'issues/{iid}', 'severity': issue.get('severity'), 'remedy': issue.get('remedy'),
+              'gate': issue['check']} for iid, issue in (c.get('issues') or {}).items() if issue.get('check')]
     if memory is None or not (memory / f'{pipeline}.yaml').is_file():
-        return []
+        return rules
     doc = yaml.safe_load((memory / f'{pipeline}.yaml').read_text()) or {}
-    return [item for item in doc.get('cautions') or [] if item.get('gate')]
+    for item in doc.get('experience') or []:
+        gate = dict(item.get('prevent') or {})
+        if not gate:
+            continue
+        for field in ('key', 'keys'):
+            if field in gate:
+                names = as_list(gate.pop(field))
+                params = [native_key_to_param(c, n) for n in names]
+                if None in params:
+                    rules.append({'where': f"memory/{item.get('id')}", 'severity': 'minor',
+                                  'gate': {'kind': 'unmapped', 'names': names}})
+                    gate = None
+                    break
+                gate['param' if field == 'key' else 'params'] = params[0] if field == 'key' else params
+        if gate:
+            rules.append({'where': f"memory/{item.get('id')}", 'severity': item.get('severity', 'correctness'),
+                          'remedy': item.get('fix'), 'gate': gate})
+    return rules
 
 
 def check_run(c, pipeline, target, files, unit=None, pipeline_dir=None, memory=None) -> dict:
-    rules = memory_rules(memory, pipeline)
+    rules = check_rules(c, pipeline, memory)
     for did, path in files.items():
         if did not in c['data']:
             raise ValueError(f'{did!r} is not a data id of {pipeline}')
@@ -290,7 +327,7 @@ def check_run(c, pipeline, target, files, unit=None, pipeline_dir=None, memory=N
             read_parameter_file(Path(path))
         except Exception as error:              # unreadable parameter file: report, do not crash
             return {'verdict': 'blocked', 'problems': [problem(BLOCK, f'data/{did}', f'cannot read {path}: {error}')],
-                    'runs': {}, 'memory_rules_checked': len(rules), 'rules_to_respect': []}
+                    'runs': {}, 'check_rules': len(rules), 'rules_to_respect': []}
     units = Values.units(c, files)
     if unit is not None:
         if unit not in units:
@@ -304,4 +341,4 @@ def check_run(c, pipeline, target, files, unit=None, pipeline_dir=None, memory=N
     blocked = any(p['level'] == BLOCK for p in found)
     rules_note = [f"rules/{r}: {rec['statement'].strip()}" for r, rec in c['rules'].items() if 'table' not in rec]
     return {'verdict': 'blocked' if blocked else 'ok', 'problems': found, 'runs': details,
-            'memory_rules_checked': len(rules), 'rules_to_respect': rules_note}
+            'check_rules': len(rules), 'rules_to_respect': rules_note}

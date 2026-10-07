@@ -1,0 +1,11 @@
+id: decoder_exclusivity
+about:
+- params/decoding_blob
+severity: correctness
+what: decoding_blob and decoding_pixel are mutually exclusive but supplying both is not rejected.
+remedy: Supply exactly one decoding route.
+check:
+  kind: at_most_one_set
+  params:
+  - decoding_blob
+  - decoding_pixel

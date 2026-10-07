@@ -1,0 +1,6 @@
+id: no_checkpoint
+about:
+- entries/pipeline
+severity: operational
+what: There is no built-in checkpoint. A failed step re-runs from its declared inputs, and a runner without
+  a cache re-runs everything upstream of it.

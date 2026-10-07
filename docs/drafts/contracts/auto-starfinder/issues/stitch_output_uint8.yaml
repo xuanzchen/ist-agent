@@ -1,0 +1,14 @@
+id: stitch_output_uint8
+about:
+- entries/ls
+severity: correctness
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:56,592; 03_local_image_stitch.sh passes no
+  norm_out_format
+what: The stitch stage always allocates uint8 output, so subtiles saved as uint16 (gr_norm_out_format
+  = uint16) are clipped at 255.
+remedy: Keep gr_norm_out_format = uint8, or change the stitch call in a new source revision.
+check:
+  kind: allowed_values
+  param: gr_norm_out_format
+  allowed:
+  - uint8

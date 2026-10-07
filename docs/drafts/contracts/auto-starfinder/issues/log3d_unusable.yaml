@@ -1,0 +1,14 @@
+id: log3d_unusable
+about:
+- params/gd_spotfinding_method
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:772
+what: The log3d branch passes p.Results.sigma, but only `fsize` and `fsigma` are registered on the input
+  parser, so selecting log3d errors before any spot finding runs. SpotFlow does not detect spots at all;
+  it loads an externally produced allSpots_spotiflow.csv.
+remedy: Use max3d, or supply a SpotFlow spot table produced elsewhere.
+check:
+  kind: allowed_values
+  param: gd_spotfinding_method
+  allowed:
+  - max3d

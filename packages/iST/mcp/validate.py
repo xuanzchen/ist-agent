@@ -27,9 +27,14 @@ FIELDS = {
     'params': {'id', 'meaning', 'type', 'default', 'choices', 'unit', 'set_in', 'note'},
     'workflows': {'id', 'goal', 'launch', 'steps', 'note'},
     'rules': {'id', 'statement', 'applies_to', 'table'},
+    'issues': {'id', 'about', 'severity', 'source', 'what', 'consequence', 'remedy', 'check'},
 }
 KINDS = {'script', 'command', 'notebook', 'workflow-file', 'function'}
-LIMITS = {'algorithm': 600, 'meaning': 120, 'note': 300, 'statement': 400, 'goal': 120, 'title': 80}
+LIMITS = {'algorithm': 600, 'meaning': 120, 'note': 300, 'statement': 400, 'goal': 120, 'title': 80,
+          'what': 400, 'consequence': 300, 'remedy': 300}
+SEVERITIES = {'blocking', 'correctness', 'operational', 'minor'}
+CHECK_KINDS = {'allowed_values', 'at_most_one_set', 'equals_template', 'max_sections',
+               'distinct_across_sections', 'repeat_names', 'tiff_planes_at_most', 'not_in_both_files'}
 
 
 def read_folder(folder: Path, errors: list) -> dict:
@@ -133,6 +138,28 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
                 errors.append(f'rules/{rid}: {ref} is not declared')
             if kind == 'params':
                 used.add(target)
+    for iid, issue in recs['issues'].items():
+        for ref in as_list(issue.get('about')):
+            kind, _, target = str(ref).partition('/')
+            if target not in recs.get(kind, {}):
+                errors.append(f'issues/{iid}: about {ref} is not declared')
+        if issue.get('severity') not in SEVERITIES:
+            errors.append(f'issues/{iid}: severity {issue.get("severity")!r} is not one of {sorted(SEVERITIES)}')
+        check = issue.get('check')
+        if check is not None:
+            if not isinstance(check, dict) or check.get('kind') not in CHECK_KINDS:
+                errors.append(f'issues/{iid}: check kind {(check or {}).get("kind")!r} is not one of {sorted(CHECK_KINDS)}')
+            else:
+                for field in ('param',):
+                    if field in check and check[field] not in params:
+                        errors.append(f'issues/{iid}: check param {check[field]!r} is not declared')
+                for p in as_list(check.get('params')):
+                    if p not in params:
+                        errors.append(f'issues/{iid}: check param {p!r} is not declared')
+                if 'data' in check and check['data'] not in data:
+                    errors.append(f'issues/{iid}: check data {check["data"]!r} is not declared')
+                if 'repeat' in check and check['repeat'] not in repeats:
+                    errors.append(f'issues/{iid}: check repeat {check["repeat"]!r} is not declared')
     for pid, p in params.items():
         for place in as_list(p.get('set_in')):
             ref = place.get('derived') if isinstance(place, dict) else None

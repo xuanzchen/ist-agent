@@ -24,13 +24,14 @@ MCP tools (written once, shared by all pipelines)
 native pipeline code + Slurm + data (native repository unchanged)
 ```
 
-- **Contract**: only what the source itself declares (see "Contract format").
-- **Memory**: what was learned beyond the source's declaration — pitfalls found by
-  reading code, failures and fixes from runs, problems shared by several pipelines.
-  Each entry is attached to a contract name (a step, parameter or file). Entries that
-  can be checked automatically are written as check rules. Example: the source declares
-  `gd_spotfinding_method` in {max3d, log3d, SpotFlow} (contract); log3d passes an
-  undefined parameter and always fails (memory).
+- **Contract**: everything learned by reading the source, in one pipeline-independent
+  format (see "Contract format"), including known issues found while reading. Example:
+  `gd_spotfinding_method` in {max3d, log3d, SpotFlow} is a parameter record; "log3d passes
+  an undefined parameter and always fails" is a known issue with a check rule.
+- **Memory**: only what was learned after running — a problem seen, its root cause, the
+  fix and a check that prevents it next time, with evidence. Entries name native things
+  (config keys, script paths, error text), never contract ids, so regenerating a contract
+  does not orphan them. Decided 2026-10-07; run-found issues will later feed the optimizer.
 - **Tools**: a standard MCP server, loadable by Magenta (`runtime = "mcp"`), Claude
   Code and Codex. Code does what code does better; the agent does what needs judgement.
 
@@ -42,8 +43,10 @@ pipeline is run through — a script, a command, a notebook, a workflow file or 
 A config file and a scheduler are not part of the format: a config file is data that an
 entry reads and a place where parameters are set; a scheduler is part of how an entry runs.
 
-One folder per pipeline revision, one subfolder per kind, one file per record, each
-with an `id` equal to its file name. Memory refers to a record as `<kind>/<id>`.
+Format version 1, frozen 2026-10-07; `packages/iST/mcp/validate.py` enforces it and any
+change needs the user's agreement. One folder per pipeline revision, one subfolder per
+kind, one file per record, each with an `id` equal to its file name; records refer to
+each other as `<kind>/<id>`.
 
 | Kind | Each record states |
 |---|---|
@@ -53,10 +56,12 @@ with an `id` equal to its file name. Memory refers to a record as `<kind>/<id>`.
 | `params/` | `meaning`, `type`, `default`, `choices`, `unit`, `set_in` (config key, command-line flag, variable, notebook cell, function argument, workflow input, derived by a rule, or `computed_by` an entry while it runs) |
 | `workflows/` | `goal`, `launch` (entries that run the whole workflow at once, if any), `steps` (entries in order, each with an optional `when`) |
 | `rules/` | a constraint the source declares across several records, with `applies_to`; a value table has `key`, `columns`, `rows`, and its columns can be `derived` parameters |
+| `issues/` | a problem found while reading: `about` (records), `severity`, `source`, `what`, `consequence`, `remedy`, optional executable `check` |
 
 Principles:
 
-1. Only what the source declares; a kind or field the pipeline does not have stays absent.
+1. Only what the source shows; a kind or field the pipeline does not have stays absent.
+   Problems are `issues/`, not edits to the records they concern.
 2. Describe the pipeline by its entries, because entries are what the processor runs;
    the steps inside an entry are for understanding results and failures.
 3. Each fact once; records refer to each other by id. Workflow inputs and outputs, and
@@ -67,28 +72,29 @@ Principles:
 
 Instances: `drafts/contracts/auto-starfinder/` (Slurm shell stages driven by a
 generated controller) and `drafts/contracts/pipefish/` (a CWL workflow). Memory:
-`drafts/memory/`.
+`drafts/memory/<pipeline>.yaml` (`experience:` list; format in the file header; empty
+until real runs).
 
 ## Using a contract (processor workflow)
 
 Overview → pre-run check (fix settings until it passes) → run → progress
 (diagnose failures from logs, adjust and rerun) → results → record experience.
-Tools know only the six kinds above; everything pipeline-specific comes from the
+Tools know only the seven kinds above; everything pipeline-specific comes from the
 contract and memory.
 
 | Tool | Does |
 |---|---|
-| read contract | No argument: the overview and workflow list. With an id: that record, plus the memory attached to it |
-| pre-run check | For a planned run (a workflow or entry, parameter values, input data): values against `type` / `choices`; required input data present and in the declared form; every entry's `reads` available or written by an earlier entry; declared rules; then memory check rules. Returns problems and fixes |
+| read contract | No argument: the overview and workflow list. With an id: that record, its known issues and, with memory on, the run experience naming its native keys or file |
+| pre-run check | For a planned run (a workflow or entry, parameter values, input data): values against `type` / `choices`; required input data present and in the declared form; every entry's `reads` available or written by an earlier entry; declared rules; the known issues' checks; then, with memory on, memory checks. Returns problems and fixes |
 | run | Executes the entry's declared `run` unchanged and records entry, parameter values, code revision and inputs. Whether it runs directly or through the cluster scheduler is site configuration, not contract |
 | progress | Lists the outputs each started entry should write (expanded over `per`), compares with what exists, adds job state and log locations |
 | results | Checks outputs against their declared `format` / `layout`; reads the entry's declared `qc` outputs |
-| record experience | The agent writes a memory entry attached to a record id |
+| record experience | After resolving a run problem, the agent writes a memory entry naming native keys or files (not yet built) |
 
 Conditions (`when`, `reads_when`, `written_when`) are a parameter, `param == value` or
-`param != value`; anything else is reported as not evaluable. Memory check rule kinds
+`param != value`, joined by `and`; anything else is reported as not evaluable. Check kinds
 are listed in `packages/iST/mcp/checks.py`. Pipeline-specific checks, such as "one
-sample per Auto_starFinder config", are memory
+sample per Auto_starFinder config", are known-issue or memory
 check rules, not tool logic.
 
 Tool responses stay short; large content is returned as file paths.
@@ -115,7 +121,7 @@ data checks content. A reviewing model is not the judge.
    - reality: input locations match the real data; predicted outputs match an earlier
      real output directory of the same code revision; the pre-run check can read the
      shipped parameter files; where possible, a trial run on the smallest unit of work.
-4. After all checks pass, a separate pass looks for pitfalls and writes memory only.
+4. After all checks pass, a separate pass writes `issues/` for problems found while reading.
 
 Stop when all checks pass, or when the round/token budget runs out; then list the
 unresolved problems for the user.

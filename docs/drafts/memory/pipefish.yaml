@@ -1,58 +1,14 @@
-# PIPEFISH memory. Companion to ../contracts/pipefish/.
-# What was learned beyond the source declaration. Each entry is attached to a contract record
-# (anchor). An entry with a `gate` is a check rule run by the pre-run check; the gate fields
-# kinds are listed in packages/iST/mcp/checks.py.
-pipeline: PIPEFISH
-
-observed: 2026-09-21
-learned_by: reading source
-source_revision: 2e31b8ddd4d509c7bbcb983ad41e401687623ddb
-
-cautions:
-
-- id: parameter-precedence
-  anchor: rules/parameter_precedence
-  severity: blocking
-  what: |
-    Nearly every input is resolved by a four-level first-non-null chain, highest first:
-    values parsed from parameter_json by steps/inputParser.cwl; values derived from an
-    existing pseudosorted directory by steps/psortedDefaultParams.cwl; the direct workflow
-    input of the same name; the CWL default.
-  consequence: Reading the input yml alone does not tell you what a run used.
-  gate: {kind: not_in_both_files, files: [inputs_file, parameter_file]}
-  detect: Record parameter_json and whether a pseudosorted directory was supplied, per run.
-  remedy: Set a key in exactly one place. Keep parameter_json authoritative, or drop it.
-
-- id: conditional-steps-fall-through
-  anchor: [entries/processing, entries/starfish_runner, entries/segmentation]
-  severity: correctness
-  what: |
-    Steps carry CWL `when:` guards. A skipped step produces null and the next step's
-    pickValue first_non_null chain silently falls through to the previous artifact.
-  consequence: |
-    With skip_processing true, decoding consumes the unprocessed SpaceTx experiment instead
-    of failing. The output is valid and wrong-by-intent, not absent.
-  gate:
-    kind: selection_fallthrough
-    baseline:                     # the ordinary path; only departures are reported
-      spacetx_convert: [pseudosorted_dir, raw_tiffs]
-      assign_targets: [cellpose_masks, external_roi_masks, external_labeled_masks]
-      quality_control: [baysor_results, segmented]
-  detect: Check which of processed_experiment / spacetx_experiment / external_experiment the
-    run actually consumed, from the runner's provenance.
-  remedy: Intend the fall-through, or enable the producing step. Pass require_preferred to
-    block instead of warn when only the preferred alternative is acceptable.
-
-- id: decoder-exclusivity
-  anchor: params/decoding_blob
-  severity: correctness
-  what: decoding_blob and decoding_pixel are mutually exclusive but supplying both is not rejected.
-  gate: {kind: at_most_one_set, params: [decoding_blob, decoding_pixel]}
-  remedy: Supply exactly one decoding route.
-
-- id: no-checkpoint
-  anchor: entries/pipeline
-  severity: operational
-  what: |
-    There is no built-in checkpoint. A failed step re-runs from its declared inputs, and a
-    runner without a cache re-runs everything upstream of it.
+# Run experience for pipefish: problems seen while running it, their cause, the fix and a check
+# that prevents them next time. Problems found by reading source are known issues in the
+# contract, not here. Entries name native things (config keys, script paths, error text),
+# never contract record ids, so they survive regenerating the contract. Format:
+#
+# - id: <short-name>
+#   when: [{key: <config key>, equals: <value>}, {script: <path>}, {error: "<text in a log>"}]
+#   what: <what went wrong>
+#   cause: <root cause, with source file:line>
+#   fix: <what resolved it>
+#   prevent: {kind: <check kind, see packages/iST/mcp/checks.py>, key: <config key>, ...}
+#   evidence: [{run: <run id>, job: <job id>, log: <path>}]
+#   seen: {count: <n>, last: <date>, code_revision: <revision>}
+experience: []
