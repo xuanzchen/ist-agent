@@ -1,0 +1,5 @@
+id: ashlar_stitch_mosaic_channel_panel_values
+meaning: Ordered channel names declared by ashlar_stitch_mosaic
+type: json
+set_in:
+  derived: rules/ashlar_stitch_mosaic_channels

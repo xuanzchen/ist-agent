@@ -1,0 +1,6 @@
+id: pairwise_output_subdir
+meaning: pairwise output subdir
+type: str
+set_in:
+  file: run_config
+  key: pairwise_output_subdir

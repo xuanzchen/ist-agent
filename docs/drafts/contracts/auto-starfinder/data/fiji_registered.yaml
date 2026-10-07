@@ -1,0 +1,7 @@
+id: fiji_registered
+meaning: Named Fiji registered coordinates
+location:
+  file: '{fiji_stitch_initial_root}/{fiji_stitch_initial_output_config}'
+format: Fiji TileConfiguration
+layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.
+written_when: run_fiji_stitch_initial

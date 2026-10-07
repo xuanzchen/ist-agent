@@ -1,0 +1,8 @@
+id: matreg_application
+meaning: Transform replay provenance and canvas bounds
+location:
+  file: '{registration_root}/{matreg_output_workdir}/{matreg_output_label}.matlab.application.json'
+format: JSON
+layout: starfinder_translation_application 1.0; transform, resampling, output shape/dtype, valid bbox,
+  clipped source bounds.
+written_when: run_mosaic_registration_matlab

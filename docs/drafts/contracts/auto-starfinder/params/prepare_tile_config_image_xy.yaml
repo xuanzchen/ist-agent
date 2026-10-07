@@ -1,0 +1,6 @@
+id: prepare_tile_config_image_xy
+meaning: prepare tile config image xy
+type: int
+set_in:
+  file: run_config
+  key: prepare_tile_config_image_xy

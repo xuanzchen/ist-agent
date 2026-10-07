@@ -1,0 +1,52 @@
+id: fiji_stitch_mosaic
+file: 01_upstream_pipeline/02_FovIntegration/16_fiji_stitch_mosaic.sh
+kind: script
+run: sbatch --parsable -J fiji_stitch_mosaic -p {fiji_stitch_mosaic_partition} -c {fiji_stitch_mosaic_cpus}
+  {script_fiji_stitch_mosaic} --script_dir {fiji_stitch_mosaic_script_dir} --fiji_dir {fiji_dir} --project_root
+  {project_root} --project_name {project_name} --reg_dir_suffix {regdir_suffix} --stitching_workdir {fiji_stitch_mosaic_stitching_workdir}
+  --input_config {fiji_stitch_mosaic_input_config} --channel_mode {fiji_stitch_mosaic_channel_mode} --channel_dir_prefix
+  {fiji_stitch_mosaic_channel_dir_prefix} --output_prefix {fiji_stitch_mosaic_output_prefix} --fusion_method
+  {fiji_stitch_mosaic_fusion_method} --image_output {fiji_stitch_mosaic_image_output} --save_format {fiji_stitch_mosaic_save_format}
+  --dry_run {fiji_stitch_mosaic_dry_run} --channel_names {fiji_stitch_mosaic_channel_names}
+writes:
+- fiji_stitch_mosaic_slurm_logs
+- fiji_mosaic_projection_tiff
+- fiji_mosaic_projection_ome_tiff
+- fiji_mosaic_projection_ome_bigtiff
+- fiji_mosaic_layouts
+reads:
+- fiji_stitch_mosaic_input_config
+- fiji_stitch_mosaic_tiles
+steps:
+- title: Fuse configured channels using fixed positions
+  algorithm: For each channel in the declared panel (or direct channel override), copy coordinates to
+    fiji_mosaic_layouts. Invoke Grid/Collection stitching Positions_from_file_mosaic with subpixel accuracy
+    false and configured fusion/image output. Save Z maximum projection in the selected TIFF/OME format;
+    require each nonempty output.
+params:
+- fiji_dir
+- fiji_stitch_mosaic_channel_dir_prefix
+- fiji_stitch_mosaic_channel_mode
+- fiji_stitch_mosaic_channel_names
+- fiji_stitch_mosaic_cpus
+- fiji_stitch_mosaic_dry_run
+- fiji_stitch_mosaic_fusion_method
+- fiji_stitch_mosaic_image_output
+- fiji_stitch_mosaic_input_config
+- fiji_stitch_mosaic_output_prefix
+- fiji_stitch_mosaic_partition
+- fiji_stitch_mosaic_save_format
+- fiji_stitch_mosaic_script_dir
+- fiji_stitch_mosaic_stitching_workdir
+- project_name
+- project_root
+- regdir_suffix
+- script_fiji_stitch_mosaic
+- stitch_log
+- job_suffix
+- fiji_stitch_mosaic_channel_panel_values
+qc:
+- fiji_stitch_mosaic_slurm_logs
+note: Use configured Fiji headless installation. dry_run is a direct wrapper option; generator leaves
+  its native default false. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

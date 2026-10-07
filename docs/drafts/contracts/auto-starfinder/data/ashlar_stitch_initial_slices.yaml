@@ -1,0 +1,8 @@
+id: ashlar_stitch_initial_slices
+meaning: Ashlar selected z-slice mosaics
+location:
+  file: '{ashlar_stitch_initial_root}/{ashlar_stitch_initial_stitch_result_dirname}/{ashlar_stitch_initial_output_prefix}_z*_2d.ome.tif'
+format: Pyramidal OME-TIFF
+layout: Y,X pyramid per requested 1-based slice index; filename zNNN.
+note: Slice list empty/none/false/0 disables slice outputs.
+written_when: run_ashlar_stitch_initial

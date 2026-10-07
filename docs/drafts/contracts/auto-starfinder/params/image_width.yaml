@@ -1,6 +1,7 @@
 id: image_width
-meaning: tile width and height
+meaning: Square field-of-view width and height
 type: int
-default: 2048
-unit: px
-set_in: {file: config_file, key: image_width}
+set_in:
+  file: run_config
+  key: image_width
+unit: pixel

@@ -1,0 +1,10 @@
+id: prepare_moveimages_output_format
+meaning: prepare moveimages output format
+type: str
+set_in:
+  file: run_config
+  key: prepare_moveimages_output_format
+choices:
+- preserve
+- uint8
+- uint16

@@ -1,0 +1,7 @@
+id: ashlar_stitch_initial_mip
+meaning: Ashlar maximum-projection mosaic
+location:
+  file: '{ashlar_stitch_initial_root}/{ashlar_stitch_initial_stitch_result_dirname}/{ashlar_stitch_initial_output_prefix}_2d.ome.tif'
+format: Pyramidal OME-TIFF
+layout: Y,X pyramid; scale 2, tile_size 1024.
+written_when: run_ashlar_stitch_initial

@@ -1,0 +1,8 @@
+id: fiji_initial_projection_tiff
+meaning: Fiji fused mosaic maximum projection
+location:
+  file: '{fiji_stitch_initial_root}/{fiji_stitch_initial_source_channel}/{fiji_stitch_initial_output_name}_2d_Fiji.tif'
+format: TIFF
+written_when: fiji_stitch_initial_save_format == tiff
+layout: Y,X maximum projection of the fused volume; native dtype retained.
+note: When fiji_stitch_initial_output_name is empty, fiji_initial_name supplies stitched_ plus source_channel.

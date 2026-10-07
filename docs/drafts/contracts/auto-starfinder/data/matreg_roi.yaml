@@ -1,0 +1,8 @@
+id: matreg_roi
+meaning: matlab registration ROI diagnostics
+location:
+  file: '{registration_root}/{matreg_output_workdir}/{matreg_output_label}.matlab.roi_diagnostics.csv'
+format: CSV
+layout: ROI index, zero-based origins_yx, size_yx, local/global shifts, validity, texture, inlier and
+  backend correlation diagnostics.
+written_when: run_mosaic_registration_matlab

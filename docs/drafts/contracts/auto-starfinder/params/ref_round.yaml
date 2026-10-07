@@ -1,5 +1,7 @@
 id: ref_round
-meaning: reference round for registration and spot finding
+meaning: One-based reference sequencing round
 type: int
-default: 1
-set_in: {file: config_file, key: ref_round}
+set_in:
+  file: run_config
+  key: ref_round
+unit: round

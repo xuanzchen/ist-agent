@@ -1,0 +1,6 @@
+id: lr_fov_array_tasks
+meaning: Array tasks generated per registry field of view for lr_fov
+type: int
+set_in:
+  file: run_config
+  key: lr_fov_array_tasks

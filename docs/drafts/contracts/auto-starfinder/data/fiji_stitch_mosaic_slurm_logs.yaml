@@ -1,0 +1,9 @@
+id: fiji_stitch_mosaic_slurm_logs
+meaning: fiji_stitch_mosaic stdout and stderr
+location:
+  file:
+  - '{stitch_log}/submit{job_suffix}/logs016_fiji_stitch_mosaic/fiji_stitch_mosaic_*.out'
+  - '{stitch_log}/submit{job_suffix}/logs016_fiji_stitch_mosaic/fiji_stitch_mosaic_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_fiji_stitch_mosaic

@@ -1,0 +1,6 @@
+id: ashlar_stitch_initial_rotate_positions
+meaning: Parsed compatibility flag; native reader ignores position rotation
+type: bool
+set_in:
+  file: run_config
+  key: ashlar_stitch_initial_rotate_positions

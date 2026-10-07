@@ -1,5 +1,6 @@
 id: submit_user_task_limit
-meaning: controller waits while the user's active tasks exceed this
+meaning: Maximum PENDING plus RUNNING array tasks owned by controller user
 type: int
-default: 2400
-set_in: {file: config_file, key: submit_user_task_limit}
+set_in:
+  file: run_config
+  key: submit_user_task_limit

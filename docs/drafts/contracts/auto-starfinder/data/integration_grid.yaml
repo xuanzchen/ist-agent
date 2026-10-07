@@ -1,0 +1,6 @@
+id: integration_grid
+meaning: Tile summary selected for integration
+location:
+  file: '{registration_root}/{cellreads_registration_if_dirname}/tile_summary.csv'
+format: CSV
+layout: real_id,center_x_px,center_y_px used to group logical grid rows and columns.

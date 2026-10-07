@@ -1,0 +1,7 @@
+id: clumap_submit_poll_seconds
+meaning: Subsequent capacity polling wait for clumap
+type: int
+set_in:
+  file: run_config
+  key: clumap_submit_poll_seconds
+unit: s

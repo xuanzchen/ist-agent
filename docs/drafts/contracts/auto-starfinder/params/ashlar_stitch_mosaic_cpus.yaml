@@ -1,0 +1,7 @@
+id: ashlar_stitch_mosaic_cpus
+meaning: Slurm -c allocation for ashlar_stitch_mosaic
+type: int
+set_in:
+  file: run_config
+  key: ashlar_stitch_mosaic_cpus
+unit: CPUs per task

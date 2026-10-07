@@ -1,0 +1,7 @@
+id: prepare_moveimages_cpus
+meaning: Slurm -c allocation for prepare_moveimages
+type: int
+set_in:
+  file: run_config
+  key: prepare_moveimages_cpus
+unit: CPUs per task

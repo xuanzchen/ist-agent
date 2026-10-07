@@ -1,0 +1,9 @@
+id: local_merged_tiffs
+meaning: Local per-round channel-maximum inspection stacks
+location:
+  file: '{position_root}/interm/{position}_local_registered_round*channel-merged.tif'
+format: TIFF
+per:
+- position
+layout: Per-z maximum across spot channels.
+written_when: run_stitch

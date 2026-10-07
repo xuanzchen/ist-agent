@@ -1,0 +1,6 @@
+id: integration_log
+meaning: integration log
+type: dir
+set_in:
+  file: run_config
+  key: integration_log

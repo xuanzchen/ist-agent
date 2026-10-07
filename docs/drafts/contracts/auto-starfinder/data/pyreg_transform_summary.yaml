@@ -1,0 +1,7 @@
+id: pyreg_transform_summary
+meaning: python registration summary
+location:
+  file: '{registration_root}/{pyreg_output_workdir}/{pyreg_output_label}.python.transform.csv'
+format: CSV
+layout: reference_image,moving_image,backend,shift_x_px,shift_y_px,status and ROI/overlap quality summary.
+written_when: run_mosaic_registration_python

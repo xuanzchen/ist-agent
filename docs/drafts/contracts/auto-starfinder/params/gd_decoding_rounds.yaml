@@ -1,5 +1,6 @@
 id: gd_decoding_rounds
-meaning: rounds used for base calling
+meaning: Upper limit on sequencing rounds used during read extraction
 type: int
-default: 11
-set_in: {file: config_file, key: gd_decoding_rounds}
+set_in:
+  file: run_config
+  key: gd_decoding_rounds

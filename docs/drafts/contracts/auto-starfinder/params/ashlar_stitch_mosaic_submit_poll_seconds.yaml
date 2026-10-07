@@ -1,0 +1,7 @@
+id: ashlar_stitch_mosaic_submit_poll_seconds
+meaning: Subsequent capacity polling wait for ashlar_stitch_mosaic
+type: int
+set_in:
+  file: run_config
+  key: ashlar_stitch_mosaic_submit_poll_seconds
+unit: s

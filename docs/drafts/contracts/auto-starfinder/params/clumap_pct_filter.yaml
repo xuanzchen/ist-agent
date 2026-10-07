@@ -1,0 +1,6 @@
+id: clumap_pct_filter
+meaning: ClusterMap preprocess percentile filter
+type: float
+set_in:
+  file: run_config
+  key: clumap_pct_filter

@@ -1,6 +1,0 @@
-id: spot_table
-meaning: detected spots in the reference round
-location: {file: "{pos}/allSpots_{gd_spotfinding_method}_{gd_intensity_threshold}.csv"}
-format: CSV
-layout: columns x, y, z, intensity, addition, channel; tile-local, 1-based (x = col, y = row)
-per: [position]

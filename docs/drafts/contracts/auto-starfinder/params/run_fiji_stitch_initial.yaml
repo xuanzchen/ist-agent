@@ -1,0 +1,7 @@
+id: run_fiji_stitch_initial
+meaning: Enable fiji_stitch_initial in the generated stage chain
+type: bool
+set_in:
+  file: run_config
+  key: run_fiji_stitch_initial
+default: false

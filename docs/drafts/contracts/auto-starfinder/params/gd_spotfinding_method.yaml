@@ -1,7 +1,10 @@
 id: gd_spotfinding_method
-meaning: spot detection method
+meaning: Decoder branch for external spots, regional maxima or 3D LoG
 type: str
-default: max3d
-choices: [max3d, log3d, SpotFlow]
-note: SpotFlow loads an externally produced allSpots_spotiflow.csv
-set_in: {file: config_file, key: gd_spotfinding_method}
+set_in:
+  file: run_config
+  key: gd_spotfinding_method
+choices:
+- SpotFlow
+- max3d
+- log3d

@@ -1,0 +1,6 @@
+id: fiji_stitch_mosaic_input_config
+meaning: fiji stitch mosaic input config
+type: str
+set_in:
+  file: run_config
+  key: fiji_stitch_mosaic_input_config

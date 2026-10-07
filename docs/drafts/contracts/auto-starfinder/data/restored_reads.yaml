@@ -1,0 +1,11 @@
+id: restored_reads
+meaning: ClusterMap reads with RNA suffixes restored
+location:
+  file: '{clumap_root}/{rna_restore_output_csv}'
+format: CSV
+per:
+- position
+layout: Original processed columns; gene becomes clean gene_name, gene_name gets matched raw label; no
+  CSV index.
+note: Only the rna_restore_cluster_dir selected by the wrapper is written within this family.
+written_when: run_rna_restore

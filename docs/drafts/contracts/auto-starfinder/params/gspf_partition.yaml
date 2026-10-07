@@ -1,0 +1,6 @@
+id: gspf_partition
+meaning: Slurm partition for gspf
+type: str
+set_in:
+  file: run_config
+  key: gspf_partition

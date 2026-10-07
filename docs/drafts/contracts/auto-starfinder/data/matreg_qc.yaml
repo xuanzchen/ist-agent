@@ -1,0 +1,8 @@
+id: matreg_qc
+meaning: Before/after registration inspection
+location:
+  file:
+  - '{registration_root}/{matreg_output_workdir}/{matreg_output_label}.matlab.registration_qc.png'
+  - '{registration_root}/{matreg_output_workdir}/{matreg_output_label}.matlab.registration_qc.pdf'
+format: PNG / PDF
+written_when: run_mosaic_registration_matlab

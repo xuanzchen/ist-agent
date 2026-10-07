@@ -1,0 +1,9 @@
+id: nuclei_reg_slurm_logs
+meaning: nuclei_registration stdout and stderr
+location:
+  file:
+  - '{stitch_log}/submit{job_suffix}/logs011_nuclei_registration/nuclei_registration_*_*.out'
+  - '{stitch_log}/submit{job_suffix}/logs011_nuclei_registration/nuclei_registration_*_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_nuclei_registration

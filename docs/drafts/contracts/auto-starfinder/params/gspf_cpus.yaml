@@ -1,0 +1,7 @@
+id: gspf_cpus
+meaning: Slurm -c allocation for gspf
+type: int
+set_in:
+  file: run_config
+  key: gspf_cpus
+unit: CPUs per task

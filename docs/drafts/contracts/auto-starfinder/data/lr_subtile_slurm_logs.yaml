@@ -1,0 +1,9 @@
+id: lr_subtile_slurm_logs
+meaning: LR_subtile stdout and stderr
+location:
+  file:
+  - '{decode_log}/submit{job_suffix}/logs002_local_registration/LR_subtile_*_*.out'
+  - '{decode_log}/submit{job_suffix}/logs002_local_registration/LR_subtile_*_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_local_reg_subtile

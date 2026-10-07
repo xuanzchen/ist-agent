@@ -1,0 +1,5 @@
+id: dapi_cp_script_dir
+meaning: Parent directory of script_dapi_cellpose
+type: dir
+set_in:
+  computed_by: entries/generate

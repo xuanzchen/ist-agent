@@ -1,0 +1,6 @@
+id: rna_restore_raw_csv
+meaning: rna restore raw csv
+type: str
+set_in:
+  file: run_config
+  key: rna_restore_raw_csv

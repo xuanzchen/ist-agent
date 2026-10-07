@@ -1,34 +1,88 @@
 id: grd
 file: 01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh
 kind: script
-run: sbatch --array=1-<tasks>%{parallel_tasks} 04_global_reads_decoding.sh --offset {offset} ... (one flag per parameter below)
-per: [position]
-reads: [locally_registered_stack, preprocessed_stack, codebook]
-writes: [spot_table, read_tables, decoded_reads, read_filter_stats]
+run: sbatch --parsable -J gRD -p {gd_partition} -c {gd_cpus} --array=1-{gd_chunk_size}%{gd_parallel_tasks}
+  {script_decoding} --core_matlab_dir {core_matlab_dir} --project_root {project_root} --project_name {project_name}
+  --reg_dir_suffix {regdir_suffix} --image_width {image_width} --image_depth {image_depth} --ref_round
+  {ref_round} --channel_num {channel_num} --round_num {round_num} --intensity_threshold {gd_intensity_threshold}
+  --spotfinding_method {gd_spotfinding_method} --decoding_mode {gd_decoding_mode} --codeMap_mode {gd_codemap_mode}
+  --loading_mode {gd_loading_mode} --intensityThresh_PR {gd_intensitythresh_pr} --voxelsize {gd_voxelsize}
+  --decoding_rounds {gd_decoding_rounds} --offset {gd_chunk_offset}
+writes:
+- grd_slurm_logs
+- decode_spots
+- good_points
+- raw_scores
+- raw_reads
+- raw_intensity
+- good_intensity
+- decode_stats
+- decoding_log
+reads:
+- position_directories
+- raw_preprocessed
+- local_image
+- genes_tri
+- genes
+- decode_spots
+- spotiflow_spots
 reads_when:
-  locally_registered_stack: gd_loading_mode == local_registration
-  preprocessed_stack: gd_loading_mode == raw_preprocessed
-params: [core_matlab_dir, project_root, project_name, regDir_suffix, image_width, image_depth, ref_round, channel_num,
-         round_num, gd_spotfinding_method, gd_intensity_threshold, gd_loading_mode, gd_voxelsize,
-         gd_decoding_rounds, gd_intensityThresh_PR, gd_codeMap_mode, gd_decoding_mode, barcode_mode, codebook_file,
-         offset, array_tasks, chunk_tasks, parallel_tasks, partition, cpus]
+  local_image: gd_loading_mode == local_registration
+  raw_preprocessed: gd_loading_mode == raw_preprocessed
+  spotiflow_spots: gd_spotfinding_method == SpotFlow
+  decode_spots: decode_cache_hit
+  genes_tri: gd_decoding_mode == normal
+  genes: gd_decoding_mode != normal
 steps:
-  - title: 3-D spot detection in the reference round
-    algorithm: >
-      Load the image named by gd_loading_mode. Per spot channel of the reference round, take
-      3-D regional maxima above gd_intensity_threshold x the dtype maximum and keep each
-      component's centroid. An existing spot_table for the same method and threshold is
-      reloaded instead of recomputed.
-  - title: Per-round base calling
-    algorithm: >
-      Sum intensity in a (2v+1)^3 window (v = gd_voxelsize) in each of the first
-      gd_decoding_rounds rounds, L2-normalize the channel vector and call the argmax channel
-      with score -log(max). Keep spots whose scores are all finite with mean below 0.5, then
-      those whose reference-round window maximum is at least gd_intensityThresh_PR.
-  - title: Codebook matching
-    algorithm: >
-      Reverse each barcode, encode it in colour space, delete the split positions and reorder
-      segments to imaging order. Keep reads whose fixed end bases match and whose colour
-      string is in the codebook, and label them with the gene.
+- title: Select image and spot source
+  algorithm: Dispatch gd_loading_mode. SpotFlow reads spotiflow_spots; max3d reuses existing decode_spots
+    or calls SpotFindingMax3D using regional maxima strictly above dtype-scaled threshold. log3d selects
+    the LoG branch. Apply the gd_decoding_mode table to barcode_mode, end bases and split locations.
+- title: Extract color sequences and filter signal
+  algorithm: ExtractFromLocation_stats sums inclusive neighboring voxels using gd_voxelsize half-widths
+    across min(round_num,gd_decoding_rounds) rounds. Keep first three channels if more exist. L2-normalize
+    with 1e-6, take unique channel maxima, score -log(max); discard nonfinite or mean score >= 0.5, then
+    require reference-round max sum >= gd_intensitythresh_pr.
+- title: Decode and write molecular tables
+  algorithm: Reverse codebook nucleotides, encode native color transitions and remove/reorder split positions.
+    Tri filtering interprets rounds 1:5,6:10,11. Barcode-pattern scores are reported; retention uses exact
+    codebook membership. Write good_points, unfiltered reads/scores/intensities, decoded intensities and
+    appended decode_stats.
+params:
+- barcode_mode
+- channel_num
+- core_matlab_dir
+- decode_cache_hit
+- decode_log
+- end_bases
+- gd_chunk_offset
+- gd_chunk_size
+- gd_codemap_mode
+- gd_cpus
+- gd_decoding_mode
+- gd_decoding_rounds
+- gd_intensity_threshold
+- gd_intensitythresh_pr
+- gd_loading_mode
+- gd_parallel_tasks
+- gd_partition
+- gd_spotfinding_method
+- gd_voxelsize
+- image_depth
+- image_width
+- job_suffix
+- project_name
+- project_root
+- ref_round
+- regdir_suffix
+- round_num
+- script_decoding
+- split_loc
+per:
+- position
 qc:
-  - filtration rates and in-codebook fraction in {pos}/log/log_globalDecode_{position}_{gd_spotfinding_method}_{gd_intensity_threshold}.txt
+- grd_slurm_logs
+- decode_stats
+- decoding_log
+note: Load matlab/2023a. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

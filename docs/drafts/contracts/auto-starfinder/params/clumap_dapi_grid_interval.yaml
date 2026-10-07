@@ -1,0 +1,6 @@
+id: clumap_dapi_grid_interval
+meaning: clumap dapi grid interval
+type: int
+set_in:
+  file: run_config
+  key: clumap_dapi_grid_interval

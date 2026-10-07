@@ -1,0 +1,6 @@
+id: integration_initial
+meaning: Initial coordinates selected for cell/read integration
+location:
+  file: '{registration_root}/{cellreads_registration_if_dirname}/TileConfiguration.initial.txt'
+format: Fiji TileConfiguration
+layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.

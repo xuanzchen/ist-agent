@@ -1,0 +1,8 @@
+id: gene_count_input
+meaning: Per-position gene labels selected for aggregation
+location:
+  file: '{position_root}/{egc_target_file}'
+format: CSV
+per:
+- position
+layout: Column named by egc_gene_column; missing files or gene columns reported and skipped.

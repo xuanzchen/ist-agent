@@ -1,0 +1,5 @@
+id: clumap_script_dir
+meaning: Parent directory of script_clustermap
+type: dir
+set_in:
+  computed_by: entries/generate

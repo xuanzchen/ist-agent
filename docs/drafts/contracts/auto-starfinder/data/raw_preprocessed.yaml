@@ -1,0 +1,9 @@
+id: raw_preprocessed
+meaning: Normalized images when global registration is disabled
+location:
+  file: '{position_root}/rawPreprocessed_image.mat'
+format: MAT v7.3
+per:
+- position
+written_when: gr_mode == 0
+layout: 'full_image: Y,X,Z,channel,round in gr_norm_out_format.'

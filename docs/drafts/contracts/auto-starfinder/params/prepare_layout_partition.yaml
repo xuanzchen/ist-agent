@@ -1,0 +1,6 @@
+id: prepare_layout_partition
+meaning: Slurm partition for prepare_layout
+type: str
+set_in:
+  file: run_config
+  key: prepare_layout_partition

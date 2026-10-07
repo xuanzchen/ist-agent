@@ -1,0 +1,6 @@
+id: pyreg_fixed_path
+meaning: pyreg fixed path
+type: str
+set_in:
+  file: run_config
+  key: pyreg_fixed_path

@@ -1,0 +1,6 @@
+id: transform_apply_preview_downsample
+meaning: Downsampling factor for preview and QC images
+type: int
+set_in:
+  file: run_config
+  key: transform_apply_preview_downsample

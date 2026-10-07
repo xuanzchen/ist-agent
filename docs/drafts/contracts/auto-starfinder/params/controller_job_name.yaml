@@ -1,0 +1,3 @@
+id: controller_job_name
+meaning: Specific Slurm name supplied when submitting the generated controller
+type: str

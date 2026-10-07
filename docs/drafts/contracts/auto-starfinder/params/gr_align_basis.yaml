@@ -1,6 +1,9 @@
 id: gr_align_basis
-meaning: volume used for global alignment
+meaning: Use spot-channel maximum volume or last-channel DAPI for alignment
 type: str
-default: maxProjection
-choices: [maxProjection, dapi]
-set_in: {file: config_file, key: gr_align_basis}
+set_in:
+  file: run_config
+  key: gr_align_basis
+choices:
+- maxProjection
+- dapi

@@ -1,0 +1,37 @@
+id: ashlar_stitch_mosaic_channels
+statement: Map the selected native panel to channel order.
+applies_to:
+- entries/ashlar_stitch_mosaic
+- params/ashlar_stitch_mosaic_channel_mode
+- params/ashlar_stitch_mosaic_channel_panel_values
+table:
+  key: ashlar_stitch_mosaic_channel_mode
+  columns:
+  - ashlar_stitch_mosaic_channel_panel_values
+  rows:
+    LeicaIF:
+    - - 561-CA9
+      - 488-CD144
+      - 647-CD31
+      - DAPI
+    OlympusIF:
+    - - 488-CD144
+      - 561-CA9
+      - 647-CD31
+      - DAPI
+    LeicaSeqE:
+    - - 647-GCnt
+      - 561-GTrb
+      - Padlayer
+      - DAPI
+    LeicaIFIndependent:
+    - - 561-CA9
+      - 488-CD144
+      - 647-CD31
+    OlympusIFIndependent:
+    - - 488-CD144
+      - 561-CA9
+      - 647-CD31
+    LeicaSeqEIndependent:
+    - - 647-GCnt
+      - 561-GTrb

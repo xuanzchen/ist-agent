@@ -1,7 +1,0 @@
-id: preprocessed_stack
-meaning: normalized, background-suppressed stack before registration
-location: {file: "{pos}/rawPreprocessed_image.mat"}
-format: MAT v7.3, variable full_image
-layout: "[row, col, z, channel, round], 1-based"
-per: [position]
-written_when: gr_mode == 0

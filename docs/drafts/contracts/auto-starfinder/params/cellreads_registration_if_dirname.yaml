@@ -1,0 +1,6 @@
+id: cellreads_registration_if_dirname
+meaning: cellreads registration if dirname
+type: str
+set_in:
+  file: run_config
+  key: cellreads_registration_if_dirname

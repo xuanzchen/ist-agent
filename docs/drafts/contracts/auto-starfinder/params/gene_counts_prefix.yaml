@@ -1,0 +1,5 @@
+id: gene_counts_prefix
+meaning: project_name plus underscore plus stem of egc_target_file
+type: str
+set_in:
+  computed_by: entries/egc

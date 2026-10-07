@@ -1,0 +1,70 @@
+id: prepare_tile_config
+file: 01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh
+kind: script
+run: sbatch --parsable -J prepare_tile_config -p {prepare_tile_config_partition} -c {prepare_tile_config_cpus}
+  {script_prepare_tile_config} --script_dir {prepare_tile_config_script_dir} --conda_sh {conda_sh} --project_root
+  {project_root} --project_name {project_name} --reg_dir_suffix {regdir_suffix} --stitching_workdir {prepare_tile_config_stitching_workdir}
+  --source_channel_dir {prepare_tile_config_source_channel_dir} --match_string {prepare_tile_config_match_string}
+  --pixel_size_um {prepare_tile_config_pixel_size_um} --image_xy {prepare_tile_config_image_xy} --overlap_ratio
+  {prepare_tile_config_overlap_ratio} --output_config {prepare_tile_config_output_config} --invert_y {prepare_tile_config_invert_y}
+  --maf_file {prepare_tile_config_maf_file} --microscope {prepare_tile_config_microscope} --run_fiji_fusion_preflight
+  {prepare_tile_config_run_fiji_fusion_preflight} --fiji_fusion_preflight_report {prepare_tile_config_fiji_fusion_preflight_report}
+  --position_offset {position_offset}
+writes:
+- prepare_tile_config_slurm_logs
+- tile_config_generated
+- tile_initial
+- tile_summary
+- tile_leica_qc
+- tile_olympus_qc
+- fiji_fusion_preflight
+reads:
+- tile_source_images
+- tile_source_vsi
+- maf
+reads_when:
+  maf: prepare_tile_config_microscope == Leica
+  tile_source_images: prepare_tile_config_microscope == Leica
+  tile_source_vsi: prepare_tile_config_microscope == Olympus
+steps:
+- title: Generate physical tile coordinates
+  algorithm: 'Leica: parse MAF XYZStagePointDefinition meters into micrometers, skip position_offset,
+    pair numeric-sorted matching TIFFs with remaining positions up to the smaller count. Olympus: read
+    physical plane coordinates from matching VSI files via Bio-Formats/JVM. Subtract physical minima (or
+    reflect Y), divide by pixel size, write initial coordinates, tile summary and layout plots.'
+- title: Copy coordinates and assess Fiji plane size
+  algorithm: Copy tile_config_generated to tile_initial. When enabled, preflight computes ceil(max coordinate
+    + image_xy - min coordinate) per axis, then checks plane area < 2147483647 and writes fiji_fusion_preflight;
+    an UNSAFE report still returns zero.
+params:
+- conda_sh
+- position_offset
+- prepare_tile_config_cpus
+- prepare_tile_config_fiji_fusion_preflight_report
+- prepare_tile_config_image_xy
+- prepare_tile_config_invert_y
+- prepare_tile_config_maf_file
+- prepare_tile_config_match_string
+- prepare_tile_config_microscope
+- prepare_tile_config_output_config
+- prepare_tile_config_overlap_ratio
+- prepare_tile_config_partition
+- prepare_tile_config_pixel_size_um
+- prepare_tile_config_run_fiji_fusion_preflight
+- prepare_tile_config_script_dir
+- prepare_tile_config_source_channel_dir
+- prepare_tile_config_stitching_workdir
+- project_name
+- project_root
+- regdir_suffix
+- script_prepare_tile_config
+- stitch_log
+- job_suffix
+qc:
+- prepare_tile_config_slurm_logs
+- tile_summary
+- tile_leica_qc
+- tile_olympus_qc
+- fiji_fusion_preflight
+note: Activate data_analysis_env. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

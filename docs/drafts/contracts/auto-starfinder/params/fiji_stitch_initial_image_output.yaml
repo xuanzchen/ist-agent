@@ -1,0 +1,6 @@
+id: fiji_stitch_initial_image_output
+meaning: fiji stitch initial image output
+type: str
+set_in:
+  file: run_config
+  key: fiji_stitch_initial_image_output

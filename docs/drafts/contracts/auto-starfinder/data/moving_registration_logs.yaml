@@ -1,0 +1,8 @@
+id: moving_registration_logs
+meaning: Per-position shifts selected for moving-image layout
+location:
+  file: '{position_root}/log/log_protein_registration_{moving_log_tag}.txt'
+format: text
+per:
+- position
+layout: Last parseable Shifted by row,column,z entry; every configured position must have a log.

@@ -1,0 +1,9 @@
+id: gspf_slurm_logs
+meaning: gSPF stdout and stderr
+location:
+  file:
+  - '{decode_log}/submit{job_suffix}/logs004_global_spot_finding/gSPF_*_*.out'
+  - '{decode_log}/submit{job_suffix}/logs004_global_spot_finding/gSPF_*_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_global_spf

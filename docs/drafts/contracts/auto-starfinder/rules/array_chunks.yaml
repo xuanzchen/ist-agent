@@ -1,0 +1,16 @@
+id: array_chunks
+statement: For each array stage, total tasks = sample FOV count times stage array_tasks; array_tasks must
+  exceed zero. Chunks cover 1..total with size min(chunk_tasks,remaining). Each chunk uses local array
+  1..size, parallel_tasks throttle and configured offset + global chunk start - 1.
+applies_to:
+- entries/generate
+- entries/gr
+- entries/lr_subtile
+- entries/lr_fov
+- entries/ls
+- entries/gspf
+- entries/grd
+- entries/dapi_cp
+- entries/clumap
+- entries/rna_restore
+- entries/nuclei_reg

@@ -1,0 +1,6 @@
+id: clumap_reads_filter
+meaning: Minimum reads to process a field or tile and minimum spots per cell
+type: int
+set_in:
+  file: run_config
+  key: clumap_reads_filter

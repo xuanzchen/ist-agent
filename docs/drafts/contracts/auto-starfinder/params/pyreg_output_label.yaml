@@ -1,0 +1,6 @@
+id: pyreg_output_label
+meaning: pyreg output label
+type: str
+set_in:
+  file: run_config
+  key: pyreg_output_label

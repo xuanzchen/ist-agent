@@ -1,0 +1,6 @@
+id: rna_restore_chunk_tasks
+meaning: Maximum task count per submitted array for rna_restore
+type: int
+set_in:
+  file: run_config
+  key: rna_restore_chunk_tasks

@@ -1,0 +1,7 @@
+id: cellreads_submit_poll_seconds
+meaning: Subsequent capacity polling wait for cellreads_integration
+type: int
+set_in:
+  file: run_config
+  key: cellreads_submit_poll_seconds
+unit: s

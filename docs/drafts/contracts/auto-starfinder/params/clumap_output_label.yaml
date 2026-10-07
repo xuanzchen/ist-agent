@@ -1,0 +1,6 @@
+id: clumap_output_label
+meaning: auto creates timestamp/job-ID directory; explicit label must name a new output target
+type: str
+set_in:
+  file: run_config
+  key: clumap_output_label

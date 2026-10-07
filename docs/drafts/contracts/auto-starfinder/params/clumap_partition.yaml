@@ -1,0 +1,6 @@
+id: clumap_partition
+meaning: Slurm partition for clumap
+type: str
+set_in:
+  file: run_config
+  key: clumap_partition

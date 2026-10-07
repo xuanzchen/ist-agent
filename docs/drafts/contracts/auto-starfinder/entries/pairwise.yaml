@@ -1,0 +1,43 @@
+id: pairwise
+file: 01_upstream_pipeline/01_spotDecoding/07_decode_pairwise_correlation.sh
+kind: script
+run: sbatch --parsable -J decode_pairwise_correlation -p {pairwise_partition} -c {pairwise_cpus} {script_decode_pairwise_correlation}
+  --conda_sh {conda_sh} --script_dir {correlation_script_dir} --project_root {project_root} --project_name
+  {project_name} --reg_dir_suffix {regdir_suffix} --gene_counts_dir {pairwise_gene_counts_dir} --gene_counts_files
+  {pairwise_gene_counts_files} --output_subdir {pairwise_output_subdir} --analysis_label {pairwise_analysis_label}
+  --no_plots {pairwise_no_plots}
+writes:
+- pairwise_slurm_logs
+- pairwise_results
+reads:
+- pairwise_runner
+- pairwise_counts
+steps:
+- title: Resolve pairwise inputs
+  algorithm: Validate registration root, count directory, pairwise_runner and conda_sh. Absolute count
+    directories remain absolute; otherwise resolve under registration_root. Split explicit gene-count
+    filenames on commas and trim whitespace; auto omits the filename option.
+- title: Invoke pairwise analysis
+  algorithm: Activate data_analysis_env and call pairwise_runner with sample ID, registration root, configured
+    count directory, output directory and analysis label. Append --no_plots for literal true.
+params:
+- conda_sh
+- correlation_script_dir
+- pairwise_analysis_label
+- pairwise_cpus
+- pairwise_gene_counts_dir
+- pairwise_gene_counts_files
+- pairwise_no_plots
+- pairwise_output_subdir
+- pairwise_partition
+- project_name
+- project_root
+- regdir_suffix
+- script_decode_pairwise_correlation
+- pairwise_resolved_counts_dir
+- decode_log
+- job_suffix
+qc:
+- pairwise_slurm_logs
+note: Activate data_analysis_env. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

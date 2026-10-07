@@ -1,0 +1,9 @@
+id: gd_codemap_mode
+meaning: Native nucleotide-to-color encoding map
+type: str
+set_in:
+  file: run_config
+  key: gd_codemap_mode
+choices:
+- Olympus
+- Leica_rj

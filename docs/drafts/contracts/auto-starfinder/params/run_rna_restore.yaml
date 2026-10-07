@@ -1,0 +1,7 @@
+id: run_rna_restore
+meaning: Enable rna_restore in the generated stage chain
+type: bool
+set_in:
+  file: run_config
+  key: run_rna_restore
+default: false

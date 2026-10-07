@@ -1,0 +1,9 @@
+id: global_merged_tiffs
+meaning: Global per-round channel-maximum inspection stacks
+location:
+  file: '{position_root}/interm/{position}_global_registered_round*channel-merged.tif'
+format: TIFF
+per:
+- position
+written_when: gr_mode == 1
+layout: Per-z maximum over spot channels, excluding fourth channel when channel_num is four.

@@ -154,5 +154,6 @@ Builder and optimizer wait; they will reuse the same contract and tools.
   are Magenta-internal and serve the bounded PIPEFISH/PyStar/ClusterMap examples. They,
   the old contract readers (`runtime/ist_runtime/pipeline.py`, `bundle.py`) and the
   old schemas stay until the MCP tools replace them.
-- The two contract instances have not been checked by the user. The Auto_starFinder one
-  covers gr, lr_subtile, ls, grd and egc only.
+- The Auto_starFinder contract was generated (run gen-r5) and corrected after a source audit on
+  2026-10-07; the audit found it more accurate than the earlier hand-written one (kept in Git). The
+  PIPEFISH contract has not been audited.

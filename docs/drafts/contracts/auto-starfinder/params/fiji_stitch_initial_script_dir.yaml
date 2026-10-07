@@ -1,0 +1,5 @@
+id: fiji_stitch_initial_script_dir
+meaning: Parent directory of script_fiji_stitch_initial
+type: dir
+set_in:
+  computed_by: entries/generate

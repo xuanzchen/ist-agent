@@ -1,5 +1,9 @@
 id: gr_transform
-meaning: 1 applies a tophat/bothat contrast transform
+meaning: Enable top-hat addition and bottom-hat subtraction
 type: int
-default: 1
-set_in: {file: config_file, key: gr_transform}
+set_in:
+  file: run_config
+  key: gr_transform
+choices:
+- 0
+- 1

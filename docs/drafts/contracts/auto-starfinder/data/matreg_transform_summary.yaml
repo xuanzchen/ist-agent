@@ -1,0 +1,7 @@
+id: matreg_transform_summary
+meaning: matlab registration summary
+location:
+  file: '{registration_root}/{matreg_output_workdir}/{matreg_output_label}.matlab.transform.csv'
+format: CSV
+layout: reference_image,moving_image,backend,shift_x_px,shift_y_px,status and ROI/overlap quality summary.
+written_when: run_mosaic_registration_matlab

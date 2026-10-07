@@ -1,0 +1,6 @@
+id: script_ashlar_stitch_initial
+meaning: Native Slurm wrapper selected for ashlar_stitch_initial
+type: file
+set_in:
+  file: run_config
+  key: script_ashlar_stitch_initial

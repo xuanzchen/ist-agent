@@ -1,0 +1,7 @@
+id: matreg_cpus
+meaning: Slurm -c allocation for matreg
+type: int
+set_in:
+  file: run_config
+  key: matreg_cpus
+unit: CPUs per task

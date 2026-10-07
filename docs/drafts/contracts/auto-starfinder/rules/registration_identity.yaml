@@ -1,0 +1,11 @@
+id: registration_identity
+statement: Comparison and application require native schema 1.1, translation_2d, moving_to_reference,
+  the exact declared xy coordinate system and PASS QC. Paths, image dimensions, dtype, byte size and integer-second
+  mtime identify the inputs. Comparison additionally requires independent python and matlab backend labels.
+applies_to:
+- entries/reg_compare
+- entries/transform_apply
+- entries/pyreg
+- entries/matreg
+- data/pyreg_transform
+- data/matreg_transform

@@ -1,14 +1,45 @@
 id: ls
 file: 01_upstream_pipeline/01_spotDecoding/03_local_image_stitch.sh
 kind: script
-run: sbatch --array=1-<tasks>%{parallel_tasks} 03_local_image_stitch.sh --offset {offset} ... (one flag per parameter below)
-per: [position]
-reads: [subtile_coords, subtile_locally_registered]
-writes: [locally_registered_stack, local_registered_views]
-params: [core_matlab_dir, project_root, project_name, regDir_suffix, image_width, image_depth, ref_round, channel_num,
-         round_num, offset, array_tasks, chunk_tasks, parallel_tasks, partition, cpus]
+run: sbatch --parsable -J LS -p {ls_partition} -c {ls_cpus} --array=1-{ls_chunk_size}%{ls_parallel_tasks}
+  {script_stitch} --core_matlab_dir {core_matlab_dir} --project_root {project_root} --project_name {project_name}
+  --reg_dir_suffix {regdir_suffix} --image_width {image_width} --image_depth {image_depth} --ref_round
+  {ref_round} --channel_num {channel_num} --round_num {round_num} --offset {ls_chunk_offset}
+writes:
+- ls_slurm_logs
+- local_image
+- local_channel_tiffs
+- local_merged_tiffs
+reads:
+- position_directories
+- subtile_coords
+- local_subtiles
 steps:
-  - title: Reassemble the subtiles
-    algorithm: >
-      Copy each subtile into an empty full tile from its nominal upper-left offset to its
-      recorded end coordinates. Overlaps are overwritten by the later subtile, not blended.
+- title: Reassemble local subtile arrays
+  algorithm: Read all sixteen local_subtiles and subtile_coords. Allocate uint8 full_image. Copy each
+    tile from its zero-based upper-left core through its overlapping end coordinates; later tiles overwrite
+    overlap. Save local_image and per-round/channel and channel-maximum inspection stacks.
+params:
+- channel_num
+- core_matlab_dir
+- image_depth
+- image_width
+- ls_chunk_offset
+- ls_chunk_size
+- ls_cpus
+- ls_parallel_tasks
+- ls_partition
+- project_name
+- project_root
+- ref_round
+- regdir_suffix
+- round_num
+- script_stitch
+- decode_log
+- job_suffix
+per:
+- position
+qc:
+- ls_slurm_logs
+note: Load matlab/2023a. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

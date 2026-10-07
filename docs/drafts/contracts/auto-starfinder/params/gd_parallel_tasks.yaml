@@ -1,0 +1,6 @@
+id: gd_parallel_tasks
+meaning: Maximum simultaneously running tasks per submitted chunk for grd
+type: int
+set_in:
+  file: run_config
+  key: gd_parallel_tasks

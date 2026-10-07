@@ -1,0 +1,7 @@
+id: matreg_preview
+meaning: Downsampled registered moving mosaic
+location:
+  file: '{registration_root}/{matreg_output_workdir}/{matreg_output_label}.matlab.registered_moving.preview.tif'
+format: TIFF
+layout: Y,X downsampled projection used in QC.
+written_when: run_mosaic_registration_matlab

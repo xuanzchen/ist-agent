@@ -1,4 +1,0 @@
-id: codebook_file
-meaning: codebook file name derived from gd_decoding_mode
-type: str
-set_in: {derived: rules/decoding_mode_table}

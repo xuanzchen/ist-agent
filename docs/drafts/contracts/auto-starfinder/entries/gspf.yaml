@@ -1,0 +1,62 @@
+id: gspf
+file: 01_upstream_pipeline/01_spotDecoding/bak01_global_spot_finding.sh
+kind: script
+run: sbatch --parsable -J gSPF -p {gspf_partition} -c {gspf_cpus} --array=1-{gspf_chunk_size}%{gspf_parallel_tasks}
+  {script_global_spf} --core_matlab_dir {core_matlab_dir} --project_root {project_root} --project_name
+  {project_name} --reg_dir_suffix {regdir_suffix} --intensity_threshold {gspf_intensity_threshold} --spotfinding_method
+  {gspf_spotfinding_method} --loading_mode {gspf_loading_mode} --image_width {image_width} --image_depth
+  {image_depth} --ref_round {ref_round} --channel_num {channel_num} --round_num {round_num} --offset {gspf_chunk_offset}
+writes:
+- gspf_slurm_logs
+- gspf_spots
+- gspf_log
+reads:
+- position_directories
+- raw_preprocessed
+- global_image
+- local_image
+reads_when:
+  local_image: gspf_loading_mode == local_registration
+  raw_preprocessed: gspf_loading_mode == raw_preprocessed
+  global_image: gspf_loading_mode == global_registration
+steps:
+- title: Load selected registered or preprocessed image
+  algorithm: Dispatch gspf_loading_mode to local_image, global_image or raw_preprocessed. SpotFinding
+    dispatches gspf_spotfinding_method on ref_round.
+- title: Find spots
+  algorithm: max3d uses imregionalmax per spot channel, strict intensity > threshold times dtype maximum,
+    regionprops3 centroids cast to int16. Other declared methods include extended maxima, LoG, barcode
+    and will. Save gspf_spots and method/count logs.
+- title: Dispatch alternate native spot finders
+  algorithm: ex_max3d uses first-round imextendedmax height 100 and a fraction of channel maximum. log3d
+    uses fspecial3 LoG size [5,5,3], sigma 1, regional minima and dtype-scaled intensity. barcode/barcode_test
+    use quality factor 0.7 and connected volume >10; will uses new_FindSpots2D with thresholdRel=0.2,
+    ksize=3 and kdims=[5,5].
+params:
+- channel_num
+- core_matlab_dir
+- gspf_chunk_offset
+- gspf_chunk_size
+- gspf_cpus
+- gspf_intensity_threshold
+- gspf_loading_mode
+- gspf_parallel_tasks
+- gspf_partition
+- gspf_spotfinding_method
+- image_depth
+- image_width
+- project_name
+- project_root
+- ref_round
+- regdir_suffix
+- round_num
+- script_global_spf
+- decode_log
+- job_suffix
+per:
+- position
+qc:
+- gspf_slurm_logs
+- gspf_log
+note: Load matlab/2023a. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

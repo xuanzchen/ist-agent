@@ -1,0 +1,6 @@
+id: dapi_cp_parallel_tasks
+meaning: Maximum simultaneously running tasks per submitted chunk for dapi_cp
+type: int
+set_in:
+  file: run_config
+  key: dapi_cp_parallel_tasks

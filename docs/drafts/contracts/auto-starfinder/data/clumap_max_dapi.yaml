@@ -1,0 +1,11 @@
+id: clumap_max_dapi
+meaning: Rotated DAPI maximum projection
+location:
+  file: '{clumap_root}/max_rotated_dapi.tiff'
+format: TIFF
+per:
+- position
+layout: Y,X plane, clockwise clumap_rotation.
+note: Select clumap_output_dir within this family; its basename is an explicit label or timestamp plus
+  Slurm job ID.
+written_when: run_clustermap

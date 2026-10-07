@@ -1,0 +1,7 @@
+id: atlas_results
+meaning: Output directory passed to external atlas analysis
+location:
+  file: '{registration_root}/{atlas_output_subdir}'
+format: directory
+note: The wrapper declares the destination; internal filenames and schemas belong to atlas_runner.
+written_when: run_atlas_correlation

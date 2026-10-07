@@ -1,0 +1,9 @@
+id: decode_spots
+meaning: Decoder spot coordinates, reused if max3d cache exists
+location:
+  file: '{position_root}/allSpots_{gd_spotfinding_method}_{gd_intensity_threshold}.csv'
+format: CSV
+per:
+- position
+written_when: gd_spotfinding_method != SpotFlow
+layout: x,y,z,intensity,addition,channel; 1-based coordinates; addition holds threshold metadata.

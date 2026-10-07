@@ -1,5 +1,9 @@
 id: gr_input_format
-meaning: pixel type of raw tiles
+meaning: gr input format
 type: str
-default: uint16
-set_in: {file: config_file, key: gr_input_format}
+set_in:
+  file: run_config
+  key: gr_input_format
+choices:
+- uint8
+- uint16

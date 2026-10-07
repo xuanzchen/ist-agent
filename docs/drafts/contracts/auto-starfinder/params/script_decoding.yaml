@@ -1,0 +1,6 @@
+id: script_decoding
+meaning: Native Slurm wrapper selected for grd
+type: file
+set_in:
+  file: run_config
+  key: script_decoding

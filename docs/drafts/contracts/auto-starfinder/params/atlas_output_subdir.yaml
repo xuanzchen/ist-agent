@@ -1,0 +1,6 @@
+id: atlas_output_subdir
+meaning: atlas output subdir
+type: str
+set_in:
+  file: run_config
+  key: atlas_output_subdir

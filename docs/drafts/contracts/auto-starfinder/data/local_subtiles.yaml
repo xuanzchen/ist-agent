@@ -1,0 +1,9 @@
+id: local_subtiles
+meaning: Locally registered subtile arrays
+location:
+  file: '{position_root}/interm/local_registeredImages_t{subtile}_16.mat'
+format: MAT
+per:
+- position
+- subtile
+layout: 'local_reg_out: Y,X,Z,channel,round; original subtile bounds.'

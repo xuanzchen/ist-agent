@@ -1,0 +1,7 @@
+id: run_clustermap
+meaning: Enable clumap in the generated stage chain
+type: bool
+set_in:
+  file: run_config
+  key: run_clustermap
+default: false

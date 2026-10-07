@@ -1,0 +1,8 @@
+id: anndata
+meaning: Dense per-cell gene counts and RNA-state layers
+location:
+  file: '{integration_root}/adata_{integration_stem}.h5ad'
+format: H5AD
+layout: 'X: cells x gene; obs_names cell_barcode, var_names clean gene. Dense rbRNA/ntRNA layers, uns.points
+  molecular rows. Excludes cell_barcode 0.'
+written_when: run_csv_to_count_matrix

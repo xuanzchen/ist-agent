@@ -1,0 +1,5 @@
+id: rna_restore_cluster_dir
+meaning: Explicit clumap_output_label or highest version-sorted directory containing both required inputs
+type: dir
+set_in:
+  computed_by: entries/rna_restore

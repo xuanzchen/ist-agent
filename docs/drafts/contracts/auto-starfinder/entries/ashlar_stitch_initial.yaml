@@ -1,0 +1,62 @@
+id: ashlar_stitch_initial
+file: 01_upstream_pipeline/02_FovIntegration/22_ashlar_stitch_initial.sh
+kind: script
+run: sbatch --parsable -J ashlar_stitch_initial -p {ashlar_stitch_initial_partition} -c {ashlar_stitch_initial_cpus}
+  {script_ashlar_stitch_initial} --script_dir {ashlar_stitch_initial_script_dir} --conda_sh {conda_sh}
+  --project_root {project_root} --project_name {project_name} --reg_dir_suffix {regdir_suffix} --stitching_workdir
+  {ashlar_stitch_initial_stitching_workdir} --source_channel_dir {ashlar_stitch_initial_source_channel_dir}
+  --input_config {ashlar_stitch_initial_input_config} --output_config {ashlar_stitch_initial_output_config}
+  --stitch_result_dirname {ashlar_stitch_initial_stitch_result_dirname} --output_prefix {ashlar_stitch_initial_output_prefix}
+  --make_3d {ashlar_stitch_initial_make_3d} --rotate90 {ashlar_stitch_initial_rotate90} --rotate_positions
+  {ashlar_stitch_initial_rotate_positions} --pixel_size_um {ashlar_stitch_initial_pixel_size_um} --max_shift_px
+  {ashlar_stitch_initial_max_shift_px} --filter_sigma {ashlar_stitch_initial_filter_sigma} --stitch_alpha
+  {ashlar_stitch_initial_stitch_alpha} --max_error {ashlar_stitch_initial_max_error} --slice_indices {ashlar_stitch_initial_slice_indices}
+writes:
+- ashlar_stitch_initial_slurm_logs
+- ashlar_registered
+- ashlar_coordinates
+- ashlar_edges
+- ashlar_stitch_initial_mip
+- ashlar_stitch_initial_slices
+- ashlar_stitch_initial_volume
+reads:
+- ashlar_stitch_initial_input_config
+- ashlar_stitch_initial_tiles
+steps:
+- title: Align maximum-projection tiles
+  algorithm: p22_ashlar_stitch_initial reads configured tiles, optionally rotates pixels and builds MIPs.
+    EdgeAligner uses max_shift_px converted by pixel size, filter_sigma, stitch_alpha and auto/explicit
+    max_error; emit pairwise edge diagnostics even on eligible alignment failures.
+- title: Save registered geometry and mosaics
+  algorithm: Write global xy positions and shifts, registered TileConfiguration and pyramidal OME-TIFF
+    MIP using Mosaic/PyramidWriter scale=2,tile_size=1024. Reuse alignment for selected 1-based z slices
+    and optional complete stack.
+params:
+- ashlar_stitch_initial_cpus
+- ashlar_stitch_initial_filter_sigma
+- ashlar_stitch_initial_input_config
+- ashlar_stitch_initial_make_3d
+- ashlar_stitch_initial_max_error
+- ashlar_stitch_initial_max_shift_px
+- ashlar_stitch_initial_output_config
+- ashlar_stitch_initial_output_prefix
+- ashlar_stitch_initial_partition
+- ashlar_stitch_initial_pixel_size_um
+- ashlar_stitch_initial_rotate90
+- ashlar_stitch_initial_rotate_positions
+- ashlar_stitch_initial_script_dir
+- ashlar_stitch_initial_slice_indices
+- ashlar_stitch_initial_source_channel_dir
+- ashlar_stitch_initial_stitch_alpha
+- ashlar_stitch_initial_stitch_result_dirname
+- ashlar_stitch_initial_stitching_workdir
+- conda_sh
+- project_name
+- project_root
+- regdir_suffix
+- script_ashlar_stitch_initial
+- stitch_log
+- job_suffix
+qc:
+- ashlar_stitch_initial_slurm_logs
+note: Activate ashlar. Controller supplies mapped INI values explicitly; run values are shell-quoted individually.

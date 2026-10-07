@@ -1,0 +1,6 @@
+id: matreg_fixed
+meaning: fixed mosaic selected by matreg
+location:
+  file: '{registration_root}/{matreg_fixed_path}'
+format: TIFF
+layout: Exactly one 2D grayscale image; Y,X axes, dtype and canonical file identity checked.

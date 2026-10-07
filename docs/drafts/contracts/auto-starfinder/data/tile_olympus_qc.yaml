@@ -1,0 +1,10 @@
+id: tile_olympus_qc
+meaning: Olympus tile layout and center inspection
+location:
+  file:
+  - '{prepare_tile_config_root}/tile_layout.png'
+  - '{prepare_tile_config_root}/tile_centers_distribution.png'
+  - '{prepare_tile_config_root}/tile_layout_highres.png'
+  - '{prepare_tile_config_root}/tile_centers_distribution_highres.png'
+format: PNG
+written_when: prepare_tile_config_microscope == Olympus

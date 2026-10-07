@@ -1,0 +1,6 @@
+id: atlas_sample_id_column
+meaning: atlas sample id column
+type: str
+set_in:
+  file: run_config
+  key: atlas_sample_id_column

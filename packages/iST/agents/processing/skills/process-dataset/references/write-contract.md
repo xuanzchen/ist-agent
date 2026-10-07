@@ -55,7 +55,8 @@ chosen by the person running it uses its own id: `location: {file: "{this_id}"}`
 file whose INI sections are separate runs has `sections: "<glob>"`. Describe every file an entry
 writes, including logs, images for inspection and intermediates.
 
-**params/** — `meaning`, `type` (int, float, bool, str, dir, file, json, record, `int[3]`, …),
+**params/** — `meaning` (what the value controls and what its values mean, e.g. "index of the
+reference channel; 0 turns matching off"; never just the parameter name in words), `type` (int, float, bool, str, dir, file, json, record, `int[3]`, …),
 `default` (the value the code uses when nothing sets the parameter; omit it when the code
 requires a value; a value in a shipped example config is not a default), `choices` (only if
 the source enumerates them), `unit`, `set_in`:

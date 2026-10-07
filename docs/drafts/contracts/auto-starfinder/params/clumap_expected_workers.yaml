@@ -1,0 +1,6 @@
+id: clumap_expected_workers
+meaning: Parsed expected-worker count; current runner processes tiles sequentially
+type: int
+set_in:
+  file: run_config
+  key: clumap_expected_workers

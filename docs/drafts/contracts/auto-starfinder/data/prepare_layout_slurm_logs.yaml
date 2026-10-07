@@ -1,0 +1,9 @@
+id: prepare_layout_slurm_logs
+meaning: prepare_layout stdout and stderr
+location:
+  file:
+  - '{stitch_log}/submit{job_suffix}/logs021_prepare_layout/prepare_layout_*.out'
+  - '{stitch_log}/submit{job_suffix}/logs021_prepare_layout/prepare_layout_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_prepare_layout

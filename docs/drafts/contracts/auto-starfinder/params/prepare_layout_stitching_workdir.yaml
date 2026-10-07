@@ -1,0 +1,6 @@
+id: prepare_layout_stitching_workdir
+meaning: prepare layout stitching workdir
+type: str
+set_in:
+  file: run_config
+  key: prepare_layout_stitching_workdir

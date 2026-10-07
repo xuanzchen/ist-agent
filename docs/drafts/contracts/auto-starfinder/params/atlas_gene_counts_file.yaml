@@ -1,0 +1,6 @@
+id: atlas_gene_counts_file
+meaning: auto discovers depth-two gene-count CSVs; otherwise absolute or registration-relative path
+type: str
+set_in:
+  file: run_config
+  key: atlas_gene_counts_file

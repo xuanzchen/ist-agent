@@ -1,0 +1,6 @@
+id: script_fiji_stitch_initial
+meaning: Native Slurm wrapper selected for fiji_stitch_initial
+type: file
+set_in:
+  file: run_config
+  key: script_fiji_stitch_initial

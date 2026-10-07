@@ -1,5 +1,6 @@
 id: egc_output_subdir
-meaning: output directory under reg_root
+meaning: Count/report output directory relative to registration_root
 type: str
-default: 00_gene_counts
-set_in: {file: config_file, key: egc_output_subdir}
+set_in:
+  file: run_config
+  key: egc_output_subdir

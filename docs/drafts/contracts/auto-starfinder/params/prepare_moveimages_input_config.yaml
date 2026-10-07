@@ -1,0 +1,6 @@
+id: prepare_moveimages_input_config
+meaning: prepare moveimages input config
+type: str
+set_in:
+  file: run_config
+  key: prepare_moveimages_input_config

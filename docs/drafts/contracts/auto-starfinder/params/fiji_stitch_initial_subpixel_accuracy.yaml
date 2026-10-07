@@ -1,0 +1,6 @@
+id: fiji_stitch_initial_subpixel_accuracy
+meaning: fiji stitch initial subpixel accuracy
+type: bool
+set_in:
+  file: run_config
+  key: fiji_stitch_initial_subpixel_accuracy

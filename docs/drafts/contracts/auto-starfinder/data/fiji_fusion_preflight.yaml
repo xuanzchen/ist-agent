@@ -1,0 +1,7 @@
+id: fiji_fusion_preflight
+meaning: ImageJ fused-plane size assessment
+location:
+  file: '{prepare_tile_config_root}/{prepare_tile_config_fiji_fusion_preflight_report}'
+format: JSON
+written_when: prepare_tile_config_run_fiji_fusion_preflight
+layout: mosaic_width,mosaic_height,pixel_count,imagej_int32_limit,limit_utilization,fiji_fusion_safe,recommendation.

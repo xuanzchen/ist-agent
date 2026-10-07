@@ -1,0 +1,6 @@
+id: genes
+meaning: Regular, double and single_nc codebook
+location:
+  file: '{raw_root}/genes.csv'
+format: CSV
+layout: 'Two string columns: gene label and nucleotide barcode; reverse then native color encoding.'

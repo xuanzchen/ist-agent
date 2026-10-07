@@ -1,0 +1,5 @@
+id: atlas_resolved_counts
+meaning: Explicit count path resolved against registration_root, or depth-two *_gene_counts.csv discovery
+type: file
+set_in:
+  computed_by: entries/atlas

@@ -1,0 +1,6 @@
+id: matreg_moving_path
+meaning: matreg moving path
+type: str
+set_in:
+  file: run_config
+  key: matreg_moving_path

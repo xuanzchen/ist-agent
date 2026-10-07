@@ -1,0 +1,5 @@
+id: fiji_initial_name
+meaning: fiji_stitch_initial_output_name, or stitched_ plus source_channel when empty
+type: str
+set_in:
+  computed_by: entries/fiji_stitch_initial

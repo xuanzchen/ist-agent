@@ -1,0 +1,7 @@
+id: egc_cpus
+meaning: Slurm -c allocation for egc
+type: int
+set_in:
+  file: run_config
+  key: egc_cpus
+unit: CPUs per task

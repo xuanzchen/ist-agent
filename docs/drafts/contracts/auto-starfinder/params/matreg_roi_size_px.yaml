@@ -1,0 +1,7 @@
+id: matreg_roi_size_px
+meaning: Square full-resolution registration ROI edge
+type: int
+set_in:
+  file: run_config
+  key: matreg_roi_size_px
+unit: pixel

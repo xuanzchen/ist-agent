@@ -1,5 +1,6 @@
 id: gr_hist_channel
-meaning: 1 equalizes histograms across channels; 0 disables
+meaning: Histogram reference channel; zero skips intra-round matching
 type: int
-default: 0
-set_in: {file: config_file, key: gr_hist_channel}
+set_in:
+  file: run_config
+  key: gr_hist_channel

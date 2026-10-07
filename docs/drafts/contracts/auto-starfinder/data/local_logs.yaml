@@ -1,0 +1,8 @@
+id: local_logs
+meaning: Local registration subtile logs
+location:
+  file: '{position_root}/log/log_t{subtile}_16.txt'
+format: text
+per:
+- position
+- subtile

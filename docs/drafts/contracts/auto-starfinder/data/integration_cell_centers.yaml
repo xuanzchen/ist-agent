@@ -1,0 +1,8 @@
+id: integration_cell_centers
+meaning: Cell centers selected for integration
+location:
+  file: '{integration_cluster_dir}/cell_center.csv'
+format: CSV
+per:
+- position
+layout: Pandas index,cell_barcode,x,y,z; raw ClusterMap labels.

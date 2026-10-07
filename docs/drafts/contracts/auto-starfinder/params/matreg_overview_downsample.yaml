@@ -1,0 +1,6 @@
+id: matreg_overview_downsample
+meaning: Downsampling factor for coarse mosaic registration
+type: int
+set_in:
+  file: run_config
+  key: matreg_overview_downsample

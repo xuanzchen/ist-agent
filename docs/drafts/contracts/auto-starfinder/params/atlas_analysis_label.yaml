@@ -1,0 +1,6 @@
+id: atlas_analysis_label
+meaning: atlas analysis label
+type: str
+set_in:
+  file: run_config
+  key: atlas_analysis_label

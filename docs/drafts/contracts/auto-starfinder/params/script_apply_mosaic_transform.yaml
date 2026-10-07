@@ -1,0 +1,6 @@
+id: script_apply_mosaic_transform
+meaning: Native Slurm wrapper selected for transform_apply
+type: file
+set_in:
+  file: run_config
+  key: script_apply_mosaic_transform

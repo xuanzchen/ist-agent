@@ -1,0 +1,6 @@
+id: ashlar_stitch_initial_filter_sigma
+meaning: ashlar stitch initial filter sigma
+type: float
+set_in:
+  file: run_config
+  key: ashlar_stitch_initial_filter_sigma

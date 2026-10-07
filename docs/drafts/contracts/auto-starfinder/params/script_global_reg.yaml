@@ -1,0 +1,6 @@
+id: script_global_reg
+meaning: Native Slurm wrapper selected for gr
+type: file
+set_in:
+  file: run_config
+  key: script_global_reg

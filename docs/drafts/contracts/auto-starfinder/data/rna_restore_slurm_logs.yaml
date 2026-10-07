@@ -1,0 +1,9 @@
+id: rna_restore_slurm_logs
+meaning: RNA_restore_suffix stdout and stderr
+location:
+  file:
+  - '{seg_log}/submit{job_suffix}/logs021_RNA_restore_suffix/RNA_restore_suffix_*_*.out'
+  - '{seg_log}/submit{job_suffix}/logs021_RNA_restore_suffix/RNA_restore_suffix_*_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_rna_restore

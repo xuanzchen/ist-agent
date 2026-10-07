@@ -1,0 +1,6 @@
+id: ashlar_stitch_initial_make_3d
+meaning: ashlar stitch initial make 3d
+type: bool
+set_in:
+  file: run_config
+  key: ashlar_stitch_initial_make_3d

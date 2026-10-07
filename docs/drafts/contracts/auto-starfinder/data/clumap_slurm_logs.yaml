@@ -1,0 +1,9 @@
+id: clumap_slurm_logs
+meaning: clustermap_seg stdout and stderr
+location:
+  file:
+  - '{seg_log}/submit{job_suffix}/logs011_clustermap/clustermap_seg_*_*.out'
+  - '{seg_log}/submit{job_suffix}/logs011_clustermap/clustermap_seg_*_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_clustermap

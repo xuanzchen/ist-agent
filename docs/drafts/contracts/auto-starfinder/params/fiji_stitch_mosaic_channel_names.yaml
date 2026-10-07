@@ -1,0 +1,4 @@
+id: fiji_stitch_mosaic_channel_names
+meaning: Optional direct-shell comma-separated channel override; empty uses channel_mode
+type: str
+default: ''

@@ -1,0 +1,9 @@
+id: good_intensity
+meaning: Decoded spot intensity statistics
+location:
+  file: '{position_root}/global_goodSpots_goodAllIntensity_{gd_spotfinding_method}_{gd_intensity_threshold}_NeThresh{gd_intensitythresh_pr}_{barcode_mode}.csv'
+format: CSV
+per:
+- position
+layout: good_points columns plus five intensity statistics per decoding round.
+written_when: run_decoding

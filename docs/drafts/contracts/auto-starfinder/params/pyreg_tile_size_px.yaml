@@ -1,0 +1,7 @@
+id: pyreg_tile_size_px
+meaning: Output tile edge; must be a positive multiple of 16
+type: int
+set_in:
+  file: run_config
+  key: pyreg_tile_size_px
+unit: pixel

@@ -1,0 +1,8 @@
+id: pyreg_registered
+meaning: Moving mosaic translated onto reference canvas
+location:
+  file: '{registration_root}/{pyreg_output_workdir}/{pyreg_output_label}.python.registered_moving.ome.tif'
+format: OME BigTIFF
+layout: Y,X reference canvas, moving dtype; tiled output, constant zero outside source, interpolation
+  order 0 or 1.
+written_when: run_mosaic_registration_python

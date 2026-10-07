@@ -1,0 +1,7 @@
+id: nuclei_reg_cpus
+meaning: Slurm -c allocation for nuclei_reg
+type: int
+set_in:
+  file: run_config
+  key: nuclei_reg_cpus
+unit: CPUs per task

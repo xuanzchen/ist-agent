@@ -1,0 +1,6 @@
+id: dapi_cp_offset
+meaning: Base offset added to each chunk and Slurm task index for dapi_cp
+type: int
+set_in:
+  file: run_config
+  key: dapi_cp_offset

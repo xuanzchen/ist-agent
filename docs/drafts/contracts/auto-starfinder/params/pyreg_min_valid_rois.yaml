@@ -1,0 +1,6 @@
+id: pyreg_min_valid_rois
+meaning: Minimum finite ROI shifts required for consensus
+type: int
+set_in:
+  file: run_config
+  key: pyreg_min_valid_rois

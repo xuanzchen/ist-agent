@@ -1,0 +1,5 @@
+id: tile_source_images
+meaning: Leica source TIFFs selected for coordinate generation
+location:
+  file: '{prepare_tile_config_root}/{prepare_tile_config_source_channel_dir}/**/*{prepare_tile_config_match_string}*.tif'
+format: TIFF

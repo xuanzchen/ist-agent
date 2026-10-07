@@ -1,0 +1,6 @@
+id: pyreg_compression
+meaning: pyreg compression
+type: str
+set_in:
+  file: run_config
+  key: pyreg_compression

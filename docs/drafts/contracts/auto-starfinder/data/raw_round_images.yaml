@@ -1,0 +1,8 @@
+id: raw_round_images
+meaning: Raw sequencing TIFF stacks
+location:
+  file: '{raw_root}/round*/{position}/*.tif'
+format: TIFF
+per:
+- position
+layout: Stacks Z,Y,X; MATLAB array Y,X,Z,channel,round. Round directories and channel tokens sorted ascending.

@@ -1,0 +1,7 @@
+id: dapi_cp_submit_initial_wait_seconds
+meaning: First capacity wait for dapi_cp
+type: int
+set_in:
+  file: run_config
+  key: dapi_cp_submit_initial_wait_seconds
+unit: s

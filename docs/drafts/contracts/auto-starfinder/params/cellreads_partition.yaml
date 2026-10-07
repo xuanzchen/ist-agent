@@ -1,0 +1,6 @@
+id: cellreads_partition
+meaning: Slurm partition for cellreads_integration
+type: str
+set_in:
+  file: run_config
+  key: cellreads_partition

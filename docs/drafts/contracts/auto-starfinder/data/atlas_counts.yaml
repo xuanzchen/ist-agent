@@ -1,0 +1,6 @@
+id: atlas_counts
+meaning: Gene-count files selected by the atlas wrapper
+location:
+  file: '{atlas_resolved_counts}'
+format: CSV
+layout: Native wrapper passes each resolved gene-count file to atlas_runner.

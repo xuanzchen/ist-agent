@@ -1,0 +1,7 @@
+id: dapi_cp_area_threshold
+meaning: Keep nuclei with area greater than or equal to this threshold
+type: int
+set_in:
+  file: run_config
+  key: dapi_cp_area_threshold
+unit: pixel squared

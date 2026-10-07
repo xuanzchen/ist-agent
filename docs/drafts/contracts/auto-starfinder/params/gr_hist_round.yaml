@@ -1,5 +1,6 @@
 id: gr_hist_round
-meaning: 1 equalizes histograms across rounds; 0 disables
+meaning: Histogram reference round; zero skips inter-round histogram matching
 type: int
-default: 0
-set_in: {file: config_file, key: gr_hist_round}
+set_in:
+  file: run_config
+  key: gr_hist_round

@@ -1,0 +1,6 @@
+id: ashlar_stitch_mosaic_partition
+meaning: Slurm partition for ashlar_stitch_mosaic
+type: str
+set_in:
+  file: run_config
+  key: ashlar_stitch_mosaic_partition

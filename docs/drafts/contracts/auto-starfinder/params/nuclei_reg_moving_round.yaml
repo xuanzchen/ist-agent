@@ -1,0 +1,6 @@
+id: nuclei_reg_moving_round
+meaning: nuclei reg moving round
+type: str
+set_in:
+  file: run_config
+  key: nuclei_reg_moving_round

@@ -1,0 +1,8 @@
+id: rna_restore_raw
+meaning: Original gene-labelled spots used for suffix restoration
+location:
+  file: '{position_root}/{rna_restore_raw_csv}'
+format: CSV
+per:
+- position
+layout: x,y,z,Gene; original suffix-bearing gene names.

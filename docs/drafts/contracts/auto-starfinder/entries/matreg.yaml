@@ -1,0 +1,71 @@
+id: matreg
+file: 01_upstream_pipeline/02_FovIntegration/26_register_mosaic_matlab.sh
+kind: script
+run: sbatch --parsable -J mosaic_reg_matlab -p {matreg_partition} -c {matreg_cpus} {script_register_mosaic_matlab}
+  --script_dir {matreg_script_dir} --core_matlab_dir {core_matlab_dir} --conda_sh {conda_sh} --project_root
+  {project_root} --project_name {project_name} --reg_dir_suffix {regdir_suffix} --fixed_path {matreg_fixed_path}
+  --moving_path {matreg_moving_path} --output_workdir {matreg_output_workdir} --output_label {matreg_output_label}
+  --overview_downsample {matreg_overview_downsample} --overview_block_px {matreg_overview_block_px} --roi_size_px
+  {matreg_roi_size_px} --roi_count {matreg_roi_count} --min_valid_rois {matreg_min_valid_rois} --min_overlap_ratio
+  {matreg_min_overlap_ratio} --max_roi_spread_px {matreg_max_roi_spread_px} --tile_size_px {matreg_tile_size_px}
+  --interpolation_order {matreg_interpolation_order} --preview_downsample {matreg_preview_downsample}
+  --compression {matreg_compression} --overwrite {matreg_overwrite} --dry_run {matreg_dry_run}
+writes:
+- matreg_slurm_logs
+- matreg_transform
+- matreg_transform_summary
+- matreg_roi
+- matreg_registered
+- matreg_application
+- matreg_preview
+- matreg_qc
+- matreg_temporary_outputs
+reads:
+- matreg_fixed
+- matreg_moving
+steps:
+- title: Estimate MATLAB coarse and ROI translations
+  algorithm: p26_register_mosaic_matlab reads strided overviews, zero-pads them and calls native DFTRegister2D.
+    Require sufficient overlap. Rank valid ROIs by texture; mean-subtract and window before independent
+    FFT peak registration with subpixel parabolic refinement. Compose local shifts with ROI origins.
+- title: Write consensus and apply transform
+  algorithm: Use median/MAD consensus with max(0.25,3*1.4826*MAD), nearest minimum-count fallback and
+    maximum inlier spread QC. Write native schema 1.1 transform, summary and ROI diagnostics. Invoke shared
+    p29_apply_mosaic_transform for tiled replay, application metadata, preview and QC.
+params:
+- conda_sh
+- core_matlab_dir
+- matreg_compression
+- matreg_cpus
+- matreg_dry_run
+- matreg_fixed_path
+- matreg_interpolation_order
+- matreg_max_roi_spread_px
+- matreg_min_overlap_ratio
+- matreg_min_valid_rois
+- matreg_moving_path
+- matreg_output_label
+- matreg_output_workdir
+- matreg_overview_block_px
+- matreg_overview_downsample
+- matreg_overwrite
+- matreg_partition
+- matreg_preview_downsample
+- matreg_roi_count
+- matreg_roi_size_px
+- matreg_script_dir
+- matreg_tile_size_px
+- project_name
+- project_root
+- regdir_suffix
+- script_register_mosaic_matlab
+- stitch_log
+- job_suffix
+- matreg_application_in_progress
+qc:
+- matreg_slurm_logs
+- matreg_transform_summary
+- matreg_roi
+- matreg_qc
+note: Activate ashlar. dry_run is a direct wrapper option; generator leaves its native default false.
+  Controller supplies mapped INI values explicitly; run values are shell-quoted individually.

@@ -1,0 +1,56 @@
+id: rna_restore
+file: 01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh
+kind: script
+run: sbatch --parsable -J RNA_restore_suffix -p {rna_restore_partition} -c {rna_restore_cpus} --array=1-{rna_restore_chunk_size}%{rna_restore_parallel_tasks}
+  {script_rna_restore} --script_dir {rna_restore_script_dir} --conda_sh {conda_sh} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix} --raw_csv {rna_restore_raw_csv} --processed_csv
+  {rna_restore_processed_csv} --output_csv {rna_restore_output_csv} --img_c {image_width} --img_r {image_width}
+  --rotation_deg {rna_restore_rotation_deg} --tolerance {rna_restore_tolerance} --output_label {clumap_output_label}
+  --offset {rna_restore_chunk_offset}
+writes:
+- rna_restore_slurm_logs
+- restored_reads
+reads:
+- registered_position_directories
+- rna_restore_raw
+- rna_restore_processed
+- rna_restore_clean
+steps:
+- title: Select completed ClusterMap output
+  algorithm: Enumerate registration Position directories in GNU version order. For clumap_output_label=auto
+    choose the highest version-sorted directory containing rna_restore_clean and rna_restore_processed;
+    otherwise validate the explicit directory.
+- title: Match original suffix-bearing labels
+  algorithm: p21_restore_rna_suffix rotates original xy coordinates clockwise around rounded image center.
+    Group processed reads by clean gene and z; query cKDTree in xy with rna_restore_tolerance. Replace
+    gene_name with matched raw Gene, keep unmatched names, store clean name in gene, and write restored_reads
+    without an index.
+params:
+- clumap_output_label
+- conda_sh
+- image_width
+- project_name
+- project_root
+- regdir_suffix
+- rna_restore_chunk_offset
+- rna_restore_chunk_size
+- rna_restore_cpus
+- rna_restore_output_csv
+- rna_restore_parallel_tasks
+- rna_restore_partition
+- rna_restore_processed_csv
+- rna_restore_raw_csv
+- rna_restore_rotation_deg
+- rna_restore_script_dir
+- rna_restore_tolerance
+- script_rna_restore
+- rna_restore_cluster_dir
+- rna_restore_clean_stem
+- seg_log
+- job_suffix
+per:
+- position
+qc:
+- rna_restore_slurm_logs
+note: Activate data_analysis_env. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

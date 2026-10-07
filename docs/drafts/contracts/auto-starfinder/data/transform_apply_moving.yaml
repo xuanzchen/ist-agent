@@ -1,0 +1,6 @@
+id: transform_apply_moving
+meaning: moving mosaic selected by transform_apply
+location:
+  file: '{registration_root}/{transform_apply_moving_path}'
+format: TIFF
+layout: Exactly one 2D grayscale image; Y,X axes, dtype and canonical file identity checked.

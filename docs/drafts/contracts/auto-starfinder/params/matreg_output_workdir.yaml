@@ -1,0 +1,6 @@
+id: matreg_output_workdir
+meaning: matreg output workdir
+type: str
+set_in:
+  file: run_config
+  key: matreg_output_workdir

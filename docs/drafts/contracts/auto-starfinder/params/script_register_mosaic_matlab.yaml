@@ -1,0 +1,6 @@
+id: script_register_mosaic_matlab
+meaning: Native Slurm wrapper selected for matreg
+type: file
+set_in:
+  file: run_config
+  key: script_register_mosaic_matlab

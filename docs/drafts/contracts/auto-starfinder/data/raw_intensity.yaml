@@ -1,0 +1,9 @@
+id: raw_intensity
+meaning: Unfiltered spot intensity statistics
+location:
+  file: '{position_root}/global_rawSpots_allIntensity_{gd_spotfinding_method}_{gd_intensity_threshold}_{barcode_mode}.csv'
+format: CSV
+per:
+- position
+layout: Spot columns plus roundNNN_centerMax, NeighborSum_ch1/ch2/ch3/chMax for each decoding round.
+written_when: run_decoding

@@ -1,0 +1,6 @@
+id: lr_subtile_offset
+meaning: Base offset added to each chunk and Slurm task index for lr_subtile
+type: int
+set_in:
+  file: run_config
+  key: lr_subtile_offset

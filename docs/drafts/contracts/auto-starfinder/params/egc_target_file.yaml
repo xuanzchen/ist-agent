@@ -1,5 +1,6 @@
 id: egc_target_file
-meaning: decoded_reads file name to count in each position
+meaning: CSV basename to aggregate under each selected registration Position
 type: str
-default: goodPoints_max3d_0.2_tri.csv
-set_in: {file: config_file, key: egc_target_file}
+set_in:
+  file: run_config
+  key: egc_target_file

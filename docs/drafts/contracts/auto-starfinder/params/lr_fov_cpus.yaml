@@ -1,0 +1,7 @@
+id: lr_fov_cpus
+meaning: Slurm -c allocation for lr_fov
+type: int
+set_in:
+  file: run_config
+  key: lr_fov_cpus
+unit: CPUs per task

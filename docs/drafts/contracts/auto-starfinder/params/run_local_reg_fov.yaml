@@ -1,5 +1,7 @@
 id: run_local_reg_fov
-meaning: include the whole-tile local registration stage (lr_fov) instead of lr_subtile
+meaning: Enable lr_fov in the generated stage chain
 type: bool
+set_in:
+  file: run_config
+  key: run_local_reg_fov
 default: false
-set_in: {file: config_file, key: run_local_reg_fov}

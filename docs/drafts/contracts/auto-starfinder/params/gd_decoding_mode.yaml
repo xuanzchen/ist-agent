@@ -1,6 +1,13 @@
 id: gd_decoding_mode
-meaning: barcode design; sets barcode_mode, end bases and split positions
+meaning: Wrapper selector for barcode mode, end bases and codebook split positions
 type: str
-default: normal
-choices: [seqD, seqF, seqF_real, seqDF, normal, seqD_nc]
-set_in: {file: config_file, key: gd_decoding_mode}
+set_in:
+  file: run_config
+  key: gd_decoding_mode
+choices:
+- seqD
+- seqF
+- seqF_real
+- seqDF
+- normal
+- seqD_nc

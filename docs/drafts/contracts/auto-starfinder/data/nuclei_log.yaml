@@ -1,0 +1,10 @@
+id: nuclei_log
+meaning: Nuclei translation shifts and target-specific log
+location:
+  file: '{position_root}/log/log_protein_registration_*.txt'
+format: text
+per:
+- position
+layout: Shifted by row,column[,z] plus moving round, channel panel and output target.
+note: The wildcard is nuclei_log_tag, derived by sanitizing nuclei_reg_aligned_round_outdir.
+written_when: run_nuclei_registration

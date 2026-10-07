@@ -1,0 +1,6 @@
+id: rna_restore_offset
+meaning: Base offset added to each chunk and Slurm task index for rna_restore
+type: int
+set_in:
+  file: run_config
+  key: rna_restore_offset

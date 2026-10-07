@@ -1,0 +1,7 @@
+id: ashlar_stitch_initial_max_shift_px
+meaning: Maximum pairwise alignment shift, converted to micrometers for Ashlar
+type: float
+set_in:
+  file: run_config
+  key: ashlar_stitch_initial_max_shift_px
+unit: pixel

@@ -1,0 +1,8 @@
+id: clumap_spots
+meaning: Decoded spots selected for ClusterMap
+location:
+  file: '{position_root}/{clumap_spot_csv_name}'
+format: CSV
+per:
+- position
+layout: Required x,y,z,Gene; input coordinates retained except configured rotation.

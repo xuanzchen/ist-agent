@@ -1,0 +1,7 @@
+id: rna_restore_rotation_deg
+meaning: Clockwise rotation applied to original xy points before matching
+type: float
+set_in:
+  file: run_config
+  key: rna_restore_rotation_deg
+unit: degree

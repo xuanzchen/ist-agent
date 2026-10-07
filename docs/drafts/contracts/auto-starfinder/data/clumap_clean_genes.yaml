@@ -1,0 +1,11 @@
+id: clumap_clean_genes
+meaning: Spot CSV with rbRNA and ntRNA suffix strings removed
+location:
+  file: '{clumap_root}/*_clean_genes.csv'
+format: CSV
+per:
+- position
+layout: Original columns; sed removes _rbRNA and _ntRNA throughout each line.
+note: Select clumap_output_dir within this family; its basename is an explicit label or timestamp plus
+  Slurm job ID.
+written_when: run_clustermap

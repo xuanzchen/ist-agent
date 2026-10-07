@@ -1,0 +1,4 @@
+id: fiji_stitch_mosaic_dry_run
+meaning: Print native commands and paths without executing the stage
+type: bool
+default: false

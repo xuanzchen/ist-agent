@@ -1,0 +1,7 @@
+id: reg_compare_cpus
+meaning: Slurm -c allocation for reg_compare
+type: int
+set_in:
+  file: run_config
+  key: reg_compare_cpus
+unit: CPUs per task

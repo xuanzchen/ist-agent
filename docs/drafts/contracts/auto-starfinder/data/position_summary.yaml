@@ -1,0 +1,9 @@
+id: position_summary
+meaning: position summary
+location:
+  file: '{registration_root}/{egc_output_subdir}/{project_name}_*_position_summary.csv'
+format: CSV
+layout: position,status,file,rows_total,rows_used.
+note: The wildcard is the filename stem of egc_target_file; gene_counts_prefix defines the exact generated
+  prefix.
+written_when: run_extract_gene_counts

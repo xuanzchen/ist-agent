@@ -1,0 +1,6 @@
+id: script_local_reg_fov
+meaning: Native Slurm wrapper selected for lr_fov
+type: file
+set_in:
+  file: run_config
+  key: script_local_reg_fov

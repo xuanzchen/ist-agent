@@ -1,0 +1,7 @@
+id: clumap_rotation
+meaning: Clockwise rotation applied to DAPI and spot xy coordinates
+type: int
+set_in:
+  file: run_config
+  key: clumap_rotation
+unit: degree

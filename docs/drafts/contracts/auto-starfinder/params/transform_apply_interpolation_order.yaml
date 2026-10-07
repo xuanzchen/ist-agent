@@ -1,0 +1,9 @@
+id: transform_apply_interpolation_order
+meaning: Nearest-neighbor or bilinear inverse sampling of the moving mosaic
+type: int
+set_in:
+  file: run_config
+  key: transform_apply_interpolation_order
+choices:
+- 0
+- 1

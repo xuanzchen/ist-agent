@@ -1,0 +1,8 @@
+id: dapi_raw_qc
+meaning: raw Cellpose outline inspection
+location:
+  file: '{position_root}/seg/dapi_cellpose/{position}_dapi2d_cellpose_raw_qc.png'
+format: PNG
+per:
+- position
+written_when: run_dapi_cellpose

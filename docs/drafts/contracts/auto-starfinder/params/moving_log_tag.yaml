@@ -1,0 +1,5 @@
+id: moving_log_tag
+meaning: prepare_moveimages_stitching_workdir sanitized to alphanumeric/dot/underscore/hyphen
+type: str
+set_in:
+  computed_by: entries/prepare_moveimages

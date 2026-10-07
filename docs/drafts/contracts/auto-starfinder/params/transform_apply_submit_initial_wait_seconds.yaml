@@ -1,0 +1,7 @@
+id: transform_apply_submit_initial_wait_seconds
+meaning: First capacity wait for transform_apply
+type: int
+set_in:
+  file: run_config
+  key: transform_apply_submit_initial_wait_seconds
+unit: s

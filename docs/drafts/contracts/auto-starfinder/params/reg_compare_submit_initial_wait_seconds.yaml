@@ -1,0 +1,7 @@
+id: reg_compare_submit_initial_wait_seconds
+meaning: First capacity wait for reg_compare
+type: int
+set_in:
+  file: run_config
+  key: reg_compare_submit_initial_wait_seconds
+unit: s

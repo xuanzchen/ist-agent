@@ -1,0 +1,6 @@
+id: decode_log
+meaning: decode log
+type: dir
+set_in:
+  file: run_config
+  key: decode_log

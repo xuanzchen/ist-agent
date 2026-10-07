@@ -1,0 +1,9 @@
+id: pairwise_slurm_logs
+meaning: decode_pairwise_correlation stdout and stderr
+location:
+  file:
+  - '{decode_log}/submit{job_suffix}/logs007_decode_pairwise_correlation/decode_pairwise_correlation_*.out'
+  - '{decode_log}/submit{job_suffix}/logs007_decode_pairwise_correlation/decode_pairwise_correlation_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_decode_pairwise_correlation

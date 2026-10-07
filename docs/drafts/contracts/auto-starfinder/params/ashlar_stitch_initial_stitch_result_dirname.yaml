@@ -1,0 +1,6 @@
+id: ashlar_stitch_initial_stitch_result_dirname
+meaning: ashlar stitch initial stitch result dirname
+type: str
+set_in:
+  file: run_config
+  key: ashlar_stitch_initial_stitch_result_dirname

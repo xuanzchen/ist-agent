@@ -1,0 +1,6 @@
+id: lr_subtile_parallel_tasks
+meaning: Maximum simultaneously running tasks per submitted chunk for lr_subtile
+type: int
+set_in:
+  file: run_config
+  key: lr_subtile_parallel_tasks

@@ -1,0 +1,10 @@
+id: clumap_dapi
+meaning: Reference-round DAPI stacks selected for ClusterMap
+location:
+  file: '{raw_root}/round[0-9][0-9][0-9]/{position}/*{clumap_dapi_suffix}'
+format: TIFF
+per:
+- position
+layout: Z,Y,X; exactly three dimensions unpacked by runner.
+note: Select only the reference_round_name derived from ref_round; the location describes the formatted
+  round filename family.

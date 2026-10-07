@@ -1,0 +1,7 @@
+id: moving_raw
+meaning: Raw moving-round channel stacks
+location:
+  file: '{raw_root}/{prepare_moveimages_rawdata_round}/{position}/*.tif'
+format: TIFF
+per:
+- position

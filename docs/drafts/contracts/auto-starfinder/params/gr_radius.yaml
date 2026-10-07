@@ -1,6 +1,7 @@
 id: gr_radius
-meaning: background-removal disk radius; 0 disables
+meaning: Disk radius for 2D morphological reconstruction; zero skips it
 type: int
-default: 8
-unit: px
-set_in: {file: config_file, key: gr_radius}
+set_in:
+  file: run_config
+  key: gr_radius
+unit: pixel

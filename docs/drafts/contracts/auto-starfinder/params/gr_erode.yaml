@@ -1,5 +1,9 @@
 id: gr_erode
-meaning: 1 uses opening by reconstruction for background removal
+meaning: Enable eroded-marker reconstruction subtraction
 type: int
-default: 1
-set_in: {file: config_file, key: gr_erode}
+set_in:
+  file: run_config
+  key: gr_erode
+choices:
+- 0
+- 1

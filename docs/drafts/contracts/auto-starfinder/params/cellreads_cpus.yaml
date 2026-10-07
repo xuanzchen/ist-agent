@@ -1,0 +1,7 @@
+id: cellreads_cpus
+meaning: Slurm -c allocation for cellreads_integration
+type: int
+set_in:
+  file: run_config
+  key: cellreads_cpus
+unit: CPUs per task

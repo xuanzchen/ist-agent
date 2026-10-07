@@ -1,0 +1,7 @@
+id: tile_source_vsi
+meaning: Olympus VSI files supplying stage coordinates
+location:
+  file: '{prepare_tile_config_root}/{prepare_tile_config_source_channel_dir}/*{prepare_tile_config_match_string}*.vsi'
+format: VSI
+layout: Bio-Formats first-image first-plane physical X,Y positions; numeric match-string suffix determines
+  order.

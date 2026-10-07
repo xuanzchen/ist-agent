@@ -1,0 +1,10 @@
+id: gspf_loading_mode
+meaning: Image-source branch selected in core_matlab_new
+type: str
+set_in:
+  file: run_config
+  key: gspf_loading_mode
+choices:
+- local_registration
+- global_registration
+- raw_preprocessed

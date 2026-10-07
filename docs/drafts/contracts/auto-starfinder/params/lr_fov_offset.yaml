@@ -1,0 +1,6 @@
+id: lr_fov_offset
+meaning: Base offset added to each chunk and Slurm task index for lr_fov
+type: int
+set_in:
+  file: run_config
+  key: lr_fov_offset

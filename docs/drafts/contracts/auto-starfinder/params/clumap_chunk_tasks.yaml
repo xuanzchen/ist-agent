@@ -1,0 +1,6 @@
+id: clumap_chunk_tasks
+meaning: Maximum task count per submitted array for clumap
+type: int
+set_in:
+  file: run_config
+  key: clumap_chunk_tasks

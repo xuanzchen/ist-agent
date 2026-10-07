@@ -1,0 +1,7 @@
+id: run_mosaic_registration_compare
+meaning: Enable reg_compare in the generated stage chain
+type: bool
+set_in:
+  file: run_config
+  key: run_mosaic_registration_compare
+default: false

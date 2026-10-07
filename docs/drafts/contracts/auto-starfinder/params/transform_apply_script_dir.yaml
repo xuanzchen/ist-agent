@@ -1,0 +1,5 @@
+id: transform_apply_script_dir
+meaning: Parent directory of script_apply_mosaic_transform
+type: dir
+set_in:
+  computed_by: entries/generate

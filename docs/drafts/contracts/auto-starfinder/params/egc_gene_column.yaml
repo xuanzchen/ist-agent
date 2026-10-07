@@ -1,5 +1,6 @@
 id: egc_gene_column
-meaning: gene column in that file
+meaning: CSV column containing decoded gene labels
 type: str
-default: Gene
-set_in: {file: config_file, key: egc_gene_column}
+set_in:
+  file: run_config
+  key: egc_gene_column

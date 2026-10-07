@@ -1,0 +1,9 @@
+id: egc_slurm_logs
+meaning: extract_gene_counts stdout and stderr
+location:
+  file:
+  - '{decode_log}/submit{job_suffix}/logs005_extract_gene_counts/extract_gene_counts_*.out'
+  - '{decode_log}/submit{job_suffix}/logs005_extract_gene_counts/extract_gene_counts_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_extract_gene_counts

@@ -1,6 +1,0 @@
-id: subtile_stack
-meaning: one globally registered subtile
-location: {file: "{pos}/interm/registeredImages_t{subtile}_16.mat"}
-format: MAT, variable t_output
-layout: "[row, col, z, channel, round], subtile-local, 1-based"
-per: [position, subtile]

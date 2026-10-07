@@ -1,0 +1,7 @@
+id: pyreg_overview_block_px
+meaning: Block edge for bounded-memory overview construction
+type: int
+set_in:
+  file: run_config
+  key: pyreg_overview_block_px
+unit: pixel

@@ -1,0 +1,5 @@
+id: nuclei_reg_channel_panel_values
+meaning: Ordered channel names declared by nuclei_reg
+type: json
+set_in:
+  derived: rules/nuclei_reg_channels

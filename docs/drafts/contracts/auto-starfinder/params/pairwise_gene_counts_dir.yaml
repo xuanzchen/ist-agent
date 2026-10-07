@@ -1,0 +1,6 @@
+id: pairwise_gene_counts_dir
+meaning: pairwise gene counts dir
+type: str
+set_in:
+  file: run_config
+  key: pairwise_gene_counts_dir

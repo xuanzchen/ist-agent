@@ -1,0 +1,7 @@
+id: clumap_cpus
+meaning: Slurm -c allocation for clumap
+type: int
+set_in:
+  file: run_config
+  key: clumap_cpus
+unit: CPUs per task

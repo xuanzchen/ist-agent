@@ -1,0 +1,65 @@
+id: fiji_stitch_initial
+file: 01_upstream_pipeline/02_FovIntegration/15_fiji_stitch_initial.sh
+kind: script
+run: sbatch --parsable -J fiji_stitch_initial -p {fiji_stitch_initial_partition} -c {fiji_stitch_initial_cpus}
+  {script_fiji_stitch_initial} --script_dir {fiji_stitch_initial_script_dir} --fiji_dir {fiji_dir} --project_root
+  {project_root} --project_name {project_name} --reg_dir_suffix {regdir_suffix} --stitching_workdir {fiji_stitch_initial_stitching_workdir}
+  --source_channel {fiji_stitch_initial_source_channel} --input_config {fiji_stitch_initial_input_config}
+  --output_config {fiji_stitch_initial_output_config} --output_name {fiji_stitch_initial_output_name}
+  --regression_threshold {fiji_stitch_initial_regression_threshold} --max_avg_displacement_threshold {fiji_stitch_initial_max_avg_displacement_threshold}
+  --absolute_displacement_threshold {fiji_stitch_initial_absolute_displacement_threshold} --fusion_method
+  {fiji_stitch_initial_fusion_method} --compute_overlap {fiji_stitch_initial_compute_overlap} --subpixel_accuracy
+  {fiji_stitch_initial_subpixel_accuracy} --computation_parameters {fiji_stitch_initial_computation_parameters}
+  --image_output {fiji_stitch_initial_image_output} --save_format {fiji_stitch_initial_save_format}
+writes:
+- fiji_stitch_initial_slurm_logs
+- fiji_channel_layout
+- fiji_channel_registered
+- fiji_registered
+- fiji_initial_projection_tiff
+- fiji_initial_projection_ome_tiff
+- fiji_initial_projection_ome_bigtiff
+reads:
+- fiji_stitch_initial_input_config
+- fiji_stitch_initial_tiles
+steps:
+- title: Estimate tile alignment and fuse
+  algorithm: Copy selected input configuration into the source channel. Invoke Fiji headless through BeanShell
+    and IJ macro using Positions_from_file, configured regression/displacement limits, fusion, overlap
+    computation and subpixel accuracy. Grid/Collection stitching writes registered coordinates; take fused-volume
+    maximum projection.
+- title: Save selected image format and coordinates
+  algorithm: Save TIFF directly or delegate OME-TIFF/OME-BigTIFF export to Bio-Formats. Require nonempty
+    projection and registered coordinates, then copy the registered layout to fiji_registered.
+params:
+- fiji_dir
+- fiji_stitch_initial_absolute_displacement_threshold
+- fiji_stitch_initial_computation_parameters
+- fiji_stitch_initial_compute_overlap
+- fiji_stitch_initial_cpus
+- fiji_stitch_initial_dry_run
+- fiji_stitch_initial_fusion_method
+- fiji_stitch_initial_image_output
+- fiji_stitch_initial_input_config
+- fiji_stitch_initial_max_avg_displacement_threshold
+- fiji_stitch_initial_output_config
+- fiji_stitch_initial_output_name
+- fiji_stitch_initial_partition
+- fiji_stitch_initial_regression_threshold
+- fiji_stitch_initial_save_format
+- fiji_stitch_initial_script_dir
+- fiji_stitch_initial_source_channel
+- fiji_stitch_initial_stitching_workdir
+- fiji_stitch_initial_subpixel_accuracy
+- project_name
+- project_root
+- regdir_suffix
+- script_fiji_stitch_initial
+- stitch_log
+- job_suffix
+- fiji_initial_name
+qc:
+- fiji_stitch_initial_slurm_logs
+note: Use configured Fiji headless installation. dry_run is a direct wrapper option; generator leaves
+  its native default false. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

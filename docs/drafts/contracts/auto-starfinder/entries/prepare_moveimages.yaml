@@ -1,0 +1,52 @@
+id: prepare_moveimages
+file: 01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh
+kind: script
+run: sbatch --parsable -J prepare_moveimages -p {prepare_moveimages_partition} -c {prepare_moveimages_cpus}
+  {script_prepare_moveimages} --script_dir {prepare_moveimages_script_dir} --conda_sh {conda_sh} --project_root
+  {project_root} --project_name {project_name} --reg_dir_suffix {regdir_suffix} --stitching_workdir {prepare_moveimages_stitching_workdir}
+  --rawdata_round {prepare_moveimages_rawdata_round} --channel_mode {prepare_moveimages_channel_mode}
+  --input_config {prepare_moveimages_input_config} --output_config {prepare_moveimages_output_config}
+  --output_format {prepare_moveimages_output_format} --rotate_shifts {prepare_moveimages_rotate_shifts}
+  --shift_sign {prepare_moveimages_shift_sign}
+writes:
+- prepare_moveimages_slurm_logs
+- moving_channels
+- moving_config
+- moving_shifts
+reads:
+- prepare_moveimages_input_config
+- moving_raw
+- moving_registration_logs
+steps:
+- title: Extract raw channels and per-field translations
+  algorithm: p23_prepare_moveImages_tileconfig parses registered tile names and last Shifted by row/column/z
+    entry from moving_registration_logs. Each listed position must have a log. Lay out numeric-sorted
+    raw channels using symlinks or dtype conversion.
+- title: Apply shifts to mosaic coordinates
+  algorithm: Multiply by shift_sign; rotate_shifts maps (row,col) to (col,-row). Add xy shifts to reference
+    tile coordinates and signed z shift to z; write bare PositionNNN filenames to moving_config and report
+    original/applied shifts in moving_shifts.
+params:
+- conda_sh
+- prepare_moveimages_channel_mode
+- prepare_moveimages_cpus
+- prepare_moveimages_input_config
+- prepare_moveimages_output_config
+- prepare_moveimages_output_format
+- prepare_moveimages_partition
+- prepare_moveimages_rawdata_round
+- prepare_moveimages_rotate_shifts
+- prepare_moveimages_script_dir
+- prepare_moveimages_shift_sign
+- prepare_moveimages_stitching_workdir
+- project_name
+- project_root
+- regdir_suffix
+- script_prepare_moveimages
+- moving_log_tag
+- stitch_log
+- job_suffix
+- prepare_moveimages_channel_panel_values
+qc:
+- prepare_moveimages_slurm_logs
+note: Activate ashlar. Controller supplies mapped INI values explicitly; run values are shell-quoted individually.

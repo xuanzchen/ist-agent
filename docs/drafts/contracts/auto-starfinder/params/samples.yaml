@@ -1,4 +1,6 @@
 id: samples
-meaning: "JSON {sample: fov_count}; its order defines each sample's position offset"
+meaning: Ordered DEFAULT JSON object mapping unique sample names to positive integer FOV counts
 type: json
-set_in: {file: config_file, key: samples}
+set_in:
+  file: run_config
+  key: samples

@@ -1,0 +1,7 @@
+id: ashlar_stitch_initial_pixel_size_um
+meaning: ashlar stitch initial pixel size um
+type: float
+set_in:
+  file: run_config
+  key: ashlar_stitch_initial_pixel_size_um
+unit: micrometer per pixel

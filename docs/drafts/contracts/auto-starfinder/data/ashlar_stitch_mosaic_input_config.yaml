@@ -1,0 +1,6 @@
+id: ashlar_stitch_mosaic_input_config
+meaning: ashlar stitch mosaic coordinate input
+location:
+  file: '{ashlar_stitch_mosaic_root}/{ashlar_stitch_mosaic_input_config}'
+format: Fiji TileConfiguration
+layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.

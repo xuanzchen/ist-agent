@@ -1,0 +1,7 @@
+id: fiji_stitch_mosaic_submit_poll_seconds
+meaning: Subsequent capacity polling wait for fiji_stitch_mosaic
+type: int
+set_in:
+  file: run_config
+  key: fiji_stitch_mosaic_submit_poll_seconds
+unit: s

@@ -1,4 +1,0 @@
-id: cpus
-meaning: CPUs per task
-type: int
-set_in: {file: config_file, keys: {gr: gr_cpus, lr_subtile: lr_subtile_cpus, ls: ls_cpus, grd: gd_cpus, egc: egc_cpus}}

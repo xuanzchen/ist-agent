@@ -1,0 +1,9 @@
+id: raw_reads
+meaning: Unfiltered color-index sequences
+location:
+  file: '{position_root}/global_rawReads_{gd_spotfinding_method}_{gd_intensity_threshold}_{barcode_mode}.csv'
+format: CSV
+per:
+- position
+layout: 'colorseq: one color-index string per detected spot.'
+written_when: run_decoding

@@ -1,5 +1,7 @@
 id: channel_num
-meaning: spot channels per round
+meaning: Number of TIFF channels loaded per sequencing round
 type: int
-default: 3
-set_in: {file: config_file, key: channel_num}
+set_in:
+  file: run_config
+  key: channel_num
+unit: channel

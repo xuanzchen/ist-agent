@@ -1,0 +1,10 @@
+id: layout_channels
+meaning: Channel-organized raw or converted TIFF files
+location:
+  file: '{prepare_layout_root}/raw-*/{position}.tif'
+format: TIFF / symlink
+per:
+- position
+layout: Z,Y,X, or Y,X; channel mapping chosen by prepare_layout_channel_mode.
+note: preserve creates symlinks; uint8/uint16 uses full dtype-range scaling and writes new TIFFs.
+written_when: run_prepare_layout

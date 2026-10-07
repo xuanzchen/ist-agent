@@ -1,6 +1,10 @@
 id: gd_loading_mode
-meaning: which image is loaded before spot finding
+meaning: Image-source branch selected in core_matlab_new
 type: str
-default: local_registration
-choices: [local_registration, global_registration, raw_preprocessed]
-set_in: {file: config_file, key: gd_loading_mode}
+set_in:
+  file: run_config
+  key: gd_loading_mode
+choices:
+- local_registration
+- global_registration
+- raw_preprocessed

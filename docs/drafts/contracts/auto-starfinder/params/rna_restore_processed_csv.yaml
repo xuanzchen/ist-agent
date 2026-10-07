@@ -1,0 +1,6 @@
+id: rna_restore_processed_csv
+meaning: rna restore processed csv
+type: str
+set_in:
+  file: run_config
+  key: rna_restore_processed_csv

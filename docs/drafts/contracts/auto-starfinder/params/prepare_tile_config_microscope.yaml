@@ -1,0 +1,9 @@
+id: prepare_tile_config_microscope
+meaning: prepare tile config microscope
+type: str
+set_in:
+  file: run_config
+  key: prepare_tile_config_microscope
+choices:
+- Leica
+- Olympus

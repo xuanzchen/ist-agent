@@ -1,0 +1,6 @@
+id: cellreadsintegration
+meaning: cellreadsintegration
+type: dir
+set_in:
+  file: run_config
+  key: cellreadsintegration

@@ -1,0 +1,5 @@
+id: clumap_has_cells
+meaning: ClusterMap reached normal output with cells and all_points_cellid
+type: bool
+set_in:
+  computed_by: entries/clumap

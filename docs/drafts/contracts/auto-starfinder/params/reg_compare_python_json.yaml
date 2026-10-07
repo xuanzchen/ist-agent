@@ -1,0 +1,6 @@
+id: reg_compare_python_json
+meaning: reg compare python json
+type: str
+set_in:
+  file: run_config
+  key: reg_compare_python_json

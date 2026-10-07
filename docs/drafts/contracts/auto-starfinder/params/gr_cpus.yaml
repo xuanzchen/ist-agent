@@ -1,0 +1,7 @@
+id: gr_cpus
+meaning: Slurm -c allocation for gr
+type: int
+set_in:
+  file: run_config
+  key: gr_cpus
+unit: CPUs per task

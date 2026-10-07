@@ -1,0 +1,9 @@
+id: ls_slurm_logs
+meaning: LS stdout and stderr
+location:
+  file:
+  - '{decode_log}/submit{job_suffix}/logs003_local_image_stitch/LS_*_*.out'
+  - '{decode_log}/submit{job_suffix}/logs003_local_image_stitch/LS_*_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_stitch

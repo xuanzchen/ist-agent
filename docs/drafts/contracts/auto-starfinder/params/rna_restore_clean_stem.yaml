@@ -1,0 +1,5 @@
+id: rna_restore_clean_stem
+meaning: Stem of rna_restore_raw_csv
+type: str
+set_in:
+  computed_by: entries/rna_restore

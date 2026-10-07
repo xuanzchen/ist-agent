@@ -1,0 +1,10 @@
+id: good_points
+meaning: Decoded gene-labelled spots
+location:
+  file: '{position_root}/goodPoints_{gd_spotfinding_method}_{gd_intensity_threshold}_{barcode_mode}.csv'
+format: CSV
+per:
+- position
+layout: x,y,z,intensity,channel,Gene; SpotFlow adds probability. Empty result has x,y,z,Gene. Coordinates
+  are 1-based.
+written_when: run_decoding

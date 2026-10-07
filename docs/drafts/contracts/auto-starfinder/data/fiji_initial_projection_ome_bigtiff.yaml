@@ -1,0 +1,7 @@
+id: fiji_initial_projection_ome_bigtiff
+meaning: Fiji fused mosaic maximum projection
+location:
+  file: '{fiji_stitch_initial_root}/{fiji_stitch_initial_source_channel}/{fiji_initial_name}_2d_Fiji.ome.btf'
+format: OME-TIFF
+written_when: fiji_stitch_initial_save_format == ome_bigtiff
+layout: Y,X maximum projection of the fused volume; native dtype retained.

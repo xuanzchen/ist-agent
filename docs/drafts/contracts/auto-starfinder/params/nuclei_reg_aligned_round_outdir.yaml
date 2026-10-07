@@ -1,0 +1,6 @@
+id: nuclei_reg_aligned_round_outdir
+meaning: nuclei reg aligned round outdir
+type: str
+set_in:
+  file: run_config
+  key: nuclei_reg_aligned_round_outdir

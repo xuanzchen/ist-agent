@@ -1,0 +1,7 @@
+id: ashlar_edges
+meaning: Ashlar neighboring-tile alignment diagnostics
+location:
+  file: '{ashlar_stitch_initial_root}/{ashlar_stitch_initial_output_prefix}_edge_alignment.csv'
+format: CSV
+layout: tile1,tile2,nominal_delta_y/x_px,nominal_overlap_y/x_px,shift_y/x_px,raw_error,max_error,filtered_error,accepted,rejected_by_shift,rejected_by_error.
+written_when: run_ashlar_stitch_initial

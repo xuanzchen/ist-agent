@@ -1,0 +1,6 @@
+id: nuclei_reg_parallel_tasks
+meaning: Maximum simultaneously running tasks per submitted chunk for nuclei_reg
+type: int
+set_in:
+  file: run_config
+  key: nuclei_reg_parallel_tasks

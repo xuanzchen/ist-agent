@@ -1,0 +1,7 @@
+id: transform_apply_preview
+meaning: Downsampled registered moving mosaic
+location:
+  file: '{registration_root}/{transform_apply_output_workdir}/{transform_apply_output_label}.registered_moving.preview.tif'
+format: TIFF
+layout: Y,X downsampled projection used in QC.
+written_when: run_apply_mosaic_transform

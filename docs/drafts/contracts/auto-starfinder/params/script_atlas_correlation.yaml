@@ -1,0 +1,6 @@
+id: script_atlas_correlation
+meaning: Native Slurm wrapper selected for atlas
+type: file
+set_in:
+  file: run_config
+  key: script_atlas_correlation

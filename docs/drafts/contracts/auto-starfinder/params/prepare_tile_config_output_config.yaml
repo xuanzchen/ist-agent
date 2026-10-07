@@ -1,0 +1,6 @@
+id: prepare_tile_config_output_config
+meaning: prepare tile config output config
+type: str
+set_in:
+  file: run_config
+  key: prepare_tile_config_output_config

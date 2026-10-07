@@ -1,0 +1,6 @@
+id: ashlar_stitch_initial_output_prefix
+meaning: ashlar stitch initial output prefix
+type: str
+set_in:
+  file: run_config
+  key: ashlar_stitch_initial_output_prefix

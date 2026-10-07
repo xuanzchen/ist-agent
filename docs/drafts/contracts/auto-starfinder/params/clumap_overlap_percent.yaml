@@ -1,0 +1,6 @@
+id: clumap_overlap_percent
+meaning: Fractional tile overlap used to set segmentation window margins
+type: float
+set_in:
+  file: run_config
+  key: clumap_overlap_percent

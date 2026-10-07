@@ -1,0 +1,6 @@
+id: script_compare_mosaic_registration
+meaning: Native Slurm wrapper selected for reg_compare
+type: file
+set_in:
+  file: run_config
+  key: script_compare_mosaic_registration

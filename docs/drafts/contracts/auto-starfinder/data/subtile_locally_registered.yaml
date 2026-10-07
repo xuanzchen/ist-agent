@@ -1,6 +1,0 @@
-id: subtile_locally_registered
-meaning: one subtile after non-rigid registration
-location: {file: "{pos}/interm/local_registeredImages_t{subtile}_16.mat"}
-format: MAT, variable local_reg_out
-layout: "[row, col, z, channel, round], subtile-local, 1-based"
-per: [position, subtile]

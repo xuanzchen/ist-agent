@@ -1,0 +1,6 @@
+id: gspf_intensity_threshold
+meaning: Spot intensity cutoff as a fraction of the image dtype maximum
+type: float
+set_in:
+  file: run_config
+  key: gspf_intensity_threshold

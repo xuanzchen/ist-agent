@@ -1,0 +1,10 @@
+id: coordinate_conventions
+statement: MATLAB image arrays use row,column,z,channel,round; spot CSVs use x=column,y=row,z=slice with
+  1-based voxel coordinates. Subtile grid indices/origins are 0-based and crop bounds are 1-based inclusive.
+  Mosaic transforms explicitly use 0-based xy pixel coordinates.
+applies_to:
+- data/raw_round_images
+- data/subtile_coords
+- data/good_points
+- data/pyreg_transform
+- data/matreg_transform

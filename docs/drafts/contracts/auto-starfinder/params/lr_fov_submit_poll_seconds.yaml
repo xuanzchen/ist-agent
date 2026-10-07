@@ -1,0 +1,7 @@
+id: lr_fov_submit_poll_seconds
+meaning: Subsequent capacity polling wait for lr_fov
+type: int
+set_in:
+  file: run_config
+  key: lr_fov_submit_poll_seconds
+unit: s

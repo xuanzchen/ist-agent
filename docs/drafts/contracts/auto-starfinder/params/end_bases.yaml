@@ -1,0 +1,5 @@
+id: end_bases
+meaning: Nucleotide boundary bases passed by the decoding wrapper
+type: json
+set_in:
+  derived: rules/decoding_modes

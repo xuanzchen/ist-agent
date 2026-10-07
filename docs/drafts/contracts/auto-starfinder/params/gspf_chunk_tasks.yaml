@@ -1,0 +1,6 @@
+id: gspf_chunk_tasks
+meaning: Maximum task count per submitted array for gspf
+type: int
+set_in:
+  file: run_config
+  key: gspf_chunk_tasks

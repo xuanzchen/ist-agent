@@ -1,0 +1,6 @@
+id: clumap_spot_csv_name
+meaning: clumap spot csv name
+type: str
+set_in:
+  file: run_config
+  key: clumap_spot_csv_name

@@ -1,0 +1,6 @@
+id: fiji_stitch_initial_stitching_workdir
+meaning: fiji stitch initial stitching workdir
+type: str
+set_in:
+  file: run_config
+  key: fiji_stitch_initial_stitching_workdir

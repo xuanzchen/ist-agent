@@ -1,0 +1,11 @@
+id: dapi_filtered_masks
+meaning: filtered Cellpose nuclei labels
+location:
+  file:
+  - '{position_root}/seg/dapi_cellpose/{position}_dapi2d_cellpose_filtered.tif'
+  - '{position_root}/seg/dapi_cellpose/{position}_dapi2d_cellpose_filtered.npy'
+format: TIFF / NPY
+per:
+- position
+layout: Y,X integer labels; zero background; filtered retains areas >= dapi_cp_area_threshold.
+written_when: run_dapi_cellpose

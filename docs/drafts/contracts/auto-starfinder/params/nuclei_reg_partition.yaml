@@ -1,0 +1,6 @@
+id: nuclei_reg_partition
+meaning: Slurm partition for nuclei_reg
+type: str
+set_in:
+  file: run_config
+  key: nuclei_reg_partition

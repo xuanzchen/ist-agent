@@ -1,0 +1,35 @@
+id: csv_to_count_matrix
+file: 01_upstream_pipeline/04_CellReadsIntegration/02_csv2CountMatrix.sh
+kind: script
+run: sbatch --parsable -J csv_to_count_matrix -p {count_matrix_partition} -c {count_matrix_cpus} {script_csv_to_count_matrix}
+  --script_dir {csv_to_count_matrix_script_dir} --conda_sh {conda_sh} --project_root {project_root} --project_name
+  {project_name} --output_dirname {cellreads_output_dirname} --seg_method {cellreads_seg_method} --output_suffix
+  {cellreads_output_suffix}
+writes:
+- csv_to_count_matrix_slurm_logs
+- anndata
+reads:
+- integrated_reads
+steps:
+- title: Build dense counts and RNA-state layers
+  algorithm: csv2CountMatrix renames gene_name to feature_name and column/row to x/y. Exclude cell_barcode
+    0, group by cell_barcode and clean gene, count rows, and align rbRNA/ntRNA suffix subset counts to
+    total matrix. Store dense X and layers, string cell/gene names and molecular table in uns.points;
+    write anndata.
+params:
+- cellreads_output_dirname
+- cellreads_output_suffix
+- cellreads_seg_method
+- conda_sh
+- count_matrix_cpus
+- count_matrix_partition
+- csv_to_count_matrix_script_dir
+- project_name
+- project_root
+- script_csv_to_count_matrix
+- integration_log
+- job_suffix
+qc:
+- csv_to_count_matrix_slurm_logs
+note: Activate data_analysis_env. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

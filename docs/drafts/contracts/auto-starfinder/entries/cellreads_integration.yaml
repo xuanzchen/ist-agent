@@ -1,0 +1,63 @@
+id: cellreads_integration
+file: 01_upstream_pipeline/04_CellReadsIntegration/01_segResultsStitch.sh
+kind: script
+run: sbatch --parsable -J cellreads_integration -p {cellreads_partition} -c {cellreads_cpus} {script_cellreads_integration}
+  --script_dir {cellreads_integration_script_dir} --conda_sh {conda_sh} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix} --image_width {image_width} --if_dirname
+  {cellreads_registration_if_dirname} --tile_registered_name {cellreads_registered_tile_config} --output_dirname
+  {cellreads_output_dirname} --seg_method {cellreads_seg_method} --output_suffix {cellreads_output_suffix}
+  --clean_gene_match_string {cellreads_clean_gene_match_string} --clustermap_output_label {cellreads_clustermap_output_label}
+writes:
+- cellreads_integration_slurm_logs
+- integration_coords
+- integration_tuned_coords
+- integrated_reads
+- integrated_centers
+- integration_qc
+reads:
+- integration_initial
+- integration_registered
+- integration_grid
+- integration_clean_genes
+- integration_assigned_reads
+- integration_cell_centers
+steps:
+- title: Build coordinate frames and select segmentation outputs
+  algorithm: segResultsStitch_v1_20260112 merges initial/registered coordinates and tile summary by numeric
+    tile ID, groups pixel centers (center_x_px, center_y_px) with tolerance 200 and subtracts observed minima. Select explicit
+    or highest-version complete ClusterMap directories. Skip tiles displaced >=1.5*image_width from row/column
+    medians.
+- title: Assign overlap ownership and global cell identifiers
+  algorithm: Split overlap at midpoints of direct grid neighbors; keep centers in half-open owned rectangles.
+    Shift reads/centers into mosaic coordinates. Convert raw label -1 to unassigned 0 and offset other
+    labels globally. Retain non-noise assigned reads whose center survived and unassigned reads inside
+    owned rectangle. Drop duplicate rows and cast coordinates to integers.
+- title: Write integrated tables and inspection panels
+  algorithm: Write merged/tuned coordinates, integrated cell centers and molecular rows with Pandas index.
+    Render a composite and four standalone PNG/PDF panels with deterministic colors; plot Y reflected
+    for display.
+params:
+- cellreads_clean_gene_match_string
+- cellreads_clustermap_output_label
+- cellreads_cpus
+- cellreads_integration_script_dir
+- cellreads_output_dirname
+- cellreads_output_suffix
+- cellreads_partition
+- cellreads_registered_tile_config
+- cellreads_registration_if_dirname
+- cellreads_seg_method
+- conda_sh
+- image_width
+- project_name
+- project_root
+- regdir_suffix
+- script_cellreads_integration
+- integration_cluster_dir
+- integration_log
+- job_suffix
+qc:
+- cellreads_integration_slurm_logs
+- integration_qc
+note: Activate data_analysis_env. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

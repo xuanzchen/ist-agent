@@ -1,15 +1,49 @@
 id: egc
 file: 01_upstream_pipeline/01_spotDecoding/05_extract_gene_counts.sh
 kind: script
-run: sbatch 05_extract_gene_counts.sh --script_dir <directory of this script> --conda_sh {conda_sh} ... (one flag per parameter below)
-reads: [decoded_reads]
-writes: [gene_counts]
-params: [conda_sh, project_root, project_name, regDir_suffix, egc_target_file, egc_gene_column,
-         egc_suffix_regex, egc_output_subdir, egc_start_pos, egc_end_pos, partition, cpus]
+run: sbatch --parsable -J extract_gene_counts -p {egc_partition} -c {egc_cpus} {script_extract_gene_counts}
+  --script_dir {egc_script_dir} --conda_sh {conda_sh} --project_root {project_root} --project_name {project_name}
+  --reg_dir_suffix {regdir_suffix} --target_file {egc_target_file} --gene_column {egc_gene_column} --suffix_regex
+  {egc_suffix_regex} --output_subdir {egc_output_subdir} --start_pos {egc_start_pos} --end_pos {egc_end_pos}
+writes:
+- egc_slurm_logs
+- gene_counts
+- position_summary
+- suffix_summary
+- gene_normalization_report
+reads:
+- registered_position_directories
+- gene_count_input
 steps:
-  - title: Count decoded genes over all positions
-    algorithm: >
-      p05_extract_gene_counts.py lists the PositionNNN directories (optionally only
-      egc_start_pos..egc_end_pos), reads egc_target_file in each and counts egc_gene_column.
-      Blank labels are dropped. egc_suffix_regex classifies and strips the state suffix, so
-      rbRNA and ntRNA variants of a gene are counted under one symbol.
+- title: Aggregate gene labels across fields
+  algorithm: p05_extract_gene_counts scans numeric Position directories within inclusive optional bounds.
+    Read gene_count_input; report and skip missing files/columns. Strip labels, skip empty/NaN values
+    and remove egc_suffix_regex, counting normalized labels and suffix categories. Fail if no genes were
+    counted.
+- title: Write count and normalization reports
+  algorithm: Write sorted gene_counts, position_summary, suffix_summary and gene_normalization_report
+    using project_name and target basename stem.
+params:
+- conda_sh
+- egc_cpus
+- egc_end_pos
+- egc_gene_column
+- egc_output_subdir
+- egc_partition
+- egc_script_dir
+- egc_start_pos
+- egc_suffix_regex
+- egc_target_file
+- project_name
+- project_root
+- regdir_suffix
+- script_extract_gene_counts
+- decode_log
+- job_suffix
+- gene_counts_prefix
+qc:
+- egc_slurm_logs
+- position_summary
+- suffix_summary
+note: Activate data_analysis_env. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

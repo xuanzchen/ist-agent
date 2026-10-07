@@ -1,0 +1,5 @@
+id: nuclei_reg_chunk_size
+meaning: Number of tasks in this submitted array chunk
+type: int
+set_in:
+  computed_by: entries/generate

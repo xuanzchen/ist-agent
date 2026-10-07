@@ -1,4 +1,6 @@
 id: conda_sh
-meaning: conda profile script sourced by Python stages
+meaning: Shell initialization script sourced before activating each stage Conda environment
 type: file
-set_in: {file: config_file, key: conda_sh}
+set_in:
+  file: run_config
+  key: conda_sh

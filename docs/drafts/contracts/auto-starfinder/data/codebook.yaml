@@ -1,4 +1,0 @@
-id: codebook
-meaning: gene to barcode table
-location: {file: "{data_root}/{codebook_file}"}
-format: CSV, 2 columns [gene_name, barcode_bases]

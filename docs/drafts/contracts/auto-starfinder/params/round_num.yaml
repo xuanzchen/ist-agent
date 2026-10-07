@@ -1,5 +1,7 @@
 id: round_num
-meaning: sequencing rounds
+meaning: Number of sequencing rounds loaded
 type: int
-default: 11
-set_in: {file: config_file, key: round_num}
+set_in:
+  file: run_config
+  key: round_num
+unit: round

@@ -1,4 +1,6 @@
 id: project_root
-meaning: parent directory of all sample trees
+meaning: project root
 type: dir
-set_in: {file: config_file, key: project_root}
+set_in:
+  file: run_config
+  key: project_root

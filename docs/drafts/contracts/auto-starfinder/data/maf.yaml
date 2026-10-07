@@ -1,0 +1,7 @@
+id: maf
+meaning: Leica acquisition stage coordinates
+location:
+  file: '{prepare_tile_config_maf_file}'
+format: XML MAF
+layout: XYZStagePointDefinition StageXPos/StageYPos meters converted to micrometers; registry position_offset
+  skips entries.

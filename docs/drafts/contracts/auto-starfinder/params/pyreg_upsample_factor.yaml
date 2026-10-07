@@ -1,0 +1,6 @@
+id: pyreg_upsample_factor
+meaning: pyreg upsample factor
+type: int
+set_in:
+  file: run_config
+  key: pyreg_upsample_factor

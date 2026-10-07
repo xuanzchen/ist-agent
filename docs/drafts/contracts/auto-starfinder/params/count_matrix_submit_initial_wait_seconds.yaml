@@ -1,0 +1,7 @@
+id: count_matrix_submit_initial_wait_seconds
+meaning: First capacity wait for csv_to_count_matrix
+type: int
+set_in:
+  file: run_config
+  key: count_matrix_submit_initial_wait_seconds
+unit: s

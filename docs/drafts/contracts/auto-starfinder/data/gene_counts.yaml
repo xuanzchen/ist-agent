@@ -1,10 +1,9 @@
 id: gene_counts
-meaning: per-sample gene counts and summaries
+meaning: gene counts
 location:
-  file:
-    - "{reg_root}/{egc_output_subdir}/{project_name}_<egc_target_file without .csv>_gene_counts.csv"
-    - "{reg_root}/{egc_output_subdir}/{project_name}_<egc_target_file without .csv>_position_summary.csv"
-    - "{reg_root}/{egc_output_subdir}/{project_name}_<egc_target_file without .csv>_suffix_summary.csv"
-    - "{reg_root}/{egc_output_subdir}/{project_name}_<egc_target_file without .csv>_gene_normalization_report.tsv"
-format: CSV / TSV
-layout: gene_counts has columns gene_symbol, gene_counts
+  file: '{registration_root}/{egc_output_subdir}/{project_name}_*_gene_counts.csv'
+format: CSV
+layout: gene_symbol,gene_counts; labels sorted alphabetically.
+note: The wildcard is the filename stem of egc_target_file; gene_counts_prefix defines the exact generated
+  prefix.
+written_when: run_extract_gene_counts

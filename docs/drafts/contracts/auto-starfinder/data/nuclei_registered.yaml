@@ -1,0 +1,11 @@
+id: nuclei_registered
+meaning: Registered protein and reference DAPI stacks
+location:
+  file: '{registration_root}/{nuclei_reg_aligned_round_outdir}/*/{position}.tif'
+format: TIFF
+per:
+- position
+layout: One channel directory per native panel plus ref-DAPI; Z,Y,X stacks.
+note: SaveCellImg saves only available images for named channels; reference DAPI is appended in the 3D
+  branch.
+written_when: run_nuclei_registration

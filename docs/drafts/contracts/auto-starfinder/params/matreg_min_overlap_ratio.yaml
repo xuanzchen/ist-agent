@@ -1,0 +1,6 @@
+id: matreg_min_overlap_ratio
+meaning: Minimum estimated shared area divided by smaller mosaic area
+type: float
+set_in:
+  file: run_config
+  key: matreg_min_overlap_ratio

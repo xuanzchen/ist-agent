@@ -1,0 +1,6 @@
+id: reg_compare_output_workdir
+meaning: reg compare output workdir
+type: str
+set_in:
+  file: run_config
+  key: reg_compare_output_workdir

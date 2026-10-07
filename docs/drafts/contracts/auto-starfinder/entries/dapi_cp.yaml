@@ -1,0 +1,55 @@
+id: dapi_cp
+file: 01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh
+kind: script
+run: sbatch --parsable -J dapi_segmentation -p {dapi_cp_partition} -c {dapi_cp_cpus} --array=1-{dapi_cp_chunk_size}%{dapi_cp_parallel_tasks}
+  {script_dapi_cellpose} --script_dir {dapi_cp_script_dir} --conda_sh {conda_sh} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix} --ref_round {ref_round} --diameter {dapi_cp_diameter}
+  --area_threshold {dapi_cp_area_threshold} --offset {dapi_cp_chunk_offset}
+writes:
+- dapi_cp_slurm_logs
+- dapi_normalized
+- dapi_raw_masks
+- dapi_raw_stats
+- dapi_raw_qc
+- dapi_filtered_masks
+- dapi_filtered_stats
+- dapi_filtered_qc
+reads:
+- dapi_images
+steps:
+- title: Select DAPI and normalize maximum projection
+  algorithm: Version-sort reference-round *ch03.tif files. run_cellpose takes Z maximum when 3D, percentile-normalizes
+    1 to 99.8, clips to [0,1] and saves dapi_normalized.
+- title: Segment nuclei and filter area
+  algorithm: Activate cellpose. Use CellposeModel model_type=nuclei and CUDA when available; diameter
+    0 becomes None. eval uses channels=[0,0], flow_threshold=0.4, cellprob_threshold=0 and do_3D=False.
+    Compute cc3d label areas/centroids, retain area >= dapi_cp_area_threshold; save raw/filtered masks,
+    statistics and outline plots.
+params:
+- conda_sh
+- dapi_cp_area_threshold
+- dapi_cp_chunk_offset
+- dapi_cp_chunk_size
+- dapi_cp_cpus
+- dapi_cp_diameter
+- dapi_cp_parallel_tasks
+- dapi_cp_partition
+- dapi_cp_script_dir
+- project_name
+- project_root
+- ref_round
+- regdir_suffix
+- script_dapi_cellpose
+- reference_round_name
+- seg_log
+- job_suffix
+per:
+- position
+qc:
+- dapi_cp_slurm_logs
+- dapi_raw_stats
+- dapi_raw_qc
+- dapi_filtered_stats
+- dapi_filtered_qc
+note: Activate cellpose. Controller supplies mapped INI values explicitly; run values are shell-quoted
+  individually.

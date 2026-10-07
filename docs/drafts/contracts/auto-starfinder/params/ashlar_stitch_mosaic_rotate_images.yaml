@@ -1,0 +1,6 @@
+id: ashlar_stitch_mosaic_rotate_images
+meaning: ashlar stitch mosaic rotate images
+type: bool
+set_in:
+  file: run_config
+  key: ashlar_stitch_mosaic_rotate_images

@@ -1,0 +1,7 @@
+id: run_nuclei_registration
+meaning: Enable nuclei_reg in the generated stage chain
+type: bool
+set_in:
+  file: run_config
+  key: run_nuclei_registration
+default: false

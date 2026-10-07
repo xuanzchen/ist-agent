@@ -1,0 +1,6 @@
+id: ls_chunk_tasks
+meaning: Maximum task count per submitted array for ls
+type: int
+set_in:
+  file: run_config
+  key: ls_chunk_tasks

@@ -1,0 +1,6 @@
+id: pairwise_partition
+meaning: Slurm partition for pairwise
+type: str
+set_in:
+  file: run_config
+  key: pairwise_partition

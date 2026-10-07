@@ -1,6 +1,9 @@
 id: lr_subtile_align_basis
-meaning: volume used for local alignment
+meaning: Use spot-channel maximum volume or last-channel DAPI for alignment
 type: str
-default: maxProjection
-choices: [maxProjection, dapi]
-set_in: {file: config_file, key: lr_subtile_align_basis}
+set_in:
+  file: run_config
+  key: lr_subtile_align_basis
+choices:
+- maxProjection
+- dapi

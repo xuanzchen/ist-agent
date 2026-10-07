@@ -1,0 +1,6 @@
+id: pairwise_analysis_label
+meaning: pairwise analysis label
+type: str
+set_in:
+  file: run_config
+  key: pairwise_analysis_label

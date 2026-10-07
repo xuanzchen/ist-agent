@@ -1,0 +1,5 @@
+id: pyreg_script_dir
+meaning: Parent directory of script_register_mosaic_python
+type: dir
+set_in:
+  computed_by: entries/generate

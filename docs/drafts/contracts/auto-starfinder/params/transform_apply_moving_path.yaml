@@ -1,0 +1,6 @@
+id: transform_apply_moving_path
+meaning: transform apply moving path
+type: str
+set_in:
+  file: run_config
+  key: transform_apply_moving_path

@@ -1,5 +1,6 @@
 id: egc_suffix_regex
-meaning: state suffix to classify and strip from gene labels
+meaning: Regex removed from gene-label end before counting; first capture labels suffix statistics
 type: str
-default: "_(rbRNA|ntRNA)$"
-set_in: {file: config_file, key: egc_suffix_regex}
+set_in:
+  file: run_config
+  key: egc_suffix_regex

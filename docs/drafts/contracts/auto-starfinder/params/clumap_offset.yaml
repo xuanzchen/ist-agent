@@ -1,0 +1,6 @@
+id: clumap_offset
+meaning: Base offset added to each chunk and Slurm task index for clumap
+type: int
+set_in:
+  file: run_config
+  key: clumap_offset

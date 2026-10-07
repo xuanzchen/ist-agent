@@ -227,7 +227,7 @@ try {
       receipt.calls.push({id: event.toolCallId, tool: event.toolName, arguments: args});
       log({time: new Date().toISOString(), ...event, args});
       if (!interactive) process.stdout.write(JSON.stringify({event: event.type, tool: event.toolName, arguments: args}) + "\n");
-      const callLimit = 150;
+      const callLimit = Number(process.env.IST_MAX_TOOL_CALLS ?? 150);
       if (receipt.calls.length > callLimit) { receipt.limit_reached = `${callLimit} tool calls`; void session.abort(); }
     } else if (event.type === "tool_execution_end") {
       const call = receipt.calls.find((c: any) => c.id === event.toolCallId);
@@ -279,7 +279,7 @@ try {
     persist();
     await new InteractiveMode(hostRuntime).run();
   } else {
-    const seconds = 45 * 60;
+    const seconds = Number(process.env.IST_SESSION_SECONDS ?? 45 * 60);
     abortTimer = setTimeout(() => { receipt.limit_reached = `${seconds} second session deadline`; void session.abort(); }, seconds * 1000);
     await session.prompt(`Session capability: image input ${model.input.includes("image") ? "supported" : "unavailable"}. ` +
       "Only claim visual observations after a successful image read. Rendered images and numerical QC alone are not visual review.\n\n" + task);

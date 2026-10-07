@@ -1,0 +1,7 @@
+id: moving_config
+meaning: Reference mosaic positions adjusted by each nuclei shift
+location:
+  file: '{prepare_moveimages_root}/{prepare_moveimages_output_config}'
+format: Fiji TileConfiguration
+layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.
+written_when: run_prepare_moveimages

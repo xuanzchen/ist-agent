@@ -1,0 +1,6 @@
+id: compare_matlab_transform
+meaning: Transform selected for comparison or replay
+location:
+  file: '{registration_root}/{reg_compare_matlab_json}'
+format: JSON
+layout: Native registration schema 1.1 with PASS QC and matching canonical input identities.

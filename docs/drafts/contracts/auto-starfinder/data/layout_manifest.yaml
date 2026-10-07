@@ -1,0 +1,7 @@
+id: layout_manifest
+meaning: Source-to-channel layout provenance
+location:
+  file: '{prepare_layout_root}/channel_manifest_{prepare_layout_rawdata_round}_{prepare_layout_output_format}.csv'
+format: CSV
+layout: position,raw_channel_token,te_channel,source,target.
+written_when: run_prepare_layout

@@ -1,0 +1,8 @@
+id: local_registration_selection
+statement: A JOB_* section cannot enable both run_local_reg_subtile and run_local_reg_fov.
+applies_to:
+- entries/generate
+- entries/lr_subtile
+- entries/lr_fov
+- params/run_local_reg_subtile
+- params/run_local_reg_fov

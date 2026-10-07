@@ -1,0 +1,5 @@
+id: prepare_moveimages_channel_panel_values
+meaning: Ordered channel names declared by prepare_moveimages
+type: json
+set_in:
+  derived: rules/prepare_moveimages_channels

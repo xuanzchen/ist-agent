@@ -1,0 +1,6 @@
+id: script_register_mosaic_python
+meaning: Native Slurm wrapper selected for pyreg
+type: file
+set_in:
+  file: run_config
+  key: script_register_mosaic_python

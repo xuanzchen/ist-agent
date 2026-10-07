@@ -1,0 +1,6 @@
+id: matreg_roi_count
+meaning: Maximum selected textured ROI pairs
+type: int
+set_in:
+  file: run_config
+  key: matreg_roi_count

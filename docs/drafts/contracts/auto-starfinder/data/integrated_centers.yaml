@@ -1,0 +1,8 @@
+id: integrated_centers
+meaning: Merged cell centers with globally unique labels
+location:
+  file: '{integration_root}/cell_centers_{integration_stem}.csv'
+format: CSV
+layout: Pandas index,cell_barcode,column,row,z,gridc_gridr_tilenum,raw_cell_barcode; integer pixels and
+  positive global cell labels.
+written_when: run_cellreads_integration

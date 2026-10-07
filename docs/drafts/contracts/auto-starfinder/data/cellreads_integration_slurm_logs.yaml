@@ -1,0 +1,9 @@
+id: cellreads_integration_slurm_logs
+meaning: cellreads_integration stdout and stderr
+location:
+  file:
+  - '{integration_log}/submit{job_suffix}/logs001_segResultsStitch/segResultsStitch_*.out'
+  - '{integration_log}/submit{job_suffix}/logs001_segResultsStitch/segResultsStitch_*.err'
+format: text
+layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
+written_when: run_cellreads_integration

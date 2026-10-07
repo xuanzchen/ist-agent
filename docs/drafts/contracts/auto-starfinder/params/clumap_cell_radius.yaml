@@ -1,0 +1,7 @@
+id: clumap_cell_radius
+meaning: Comma-separated integer XY,Z neighborhood radii
+type: str
+set_in:
+  file: run_config
+  key: clumap_cell_radius
+unit: pixel

@@ -1,5 +1,7 @@
 id: run_extract_gene_counts
-meaning: include stage egc in the generated controller
+meaning: Enable egc in the generated stage chain
 type: bool
+set_in:
+  file: run_config
+  key: run_extract_gene_counts
 default: false
-set_in: {file: config_file, key: run_extract_gene_counts}

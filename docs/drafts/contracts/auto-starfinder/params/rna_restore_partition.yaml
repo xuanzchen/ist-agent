@@ -1,0 +1,6 @@
+id: rna_restore_partition
+meaning: Slurm partition for rna_restore
+type: str
+set_in:
+  file: run_config
+  key: rna_restore_partition

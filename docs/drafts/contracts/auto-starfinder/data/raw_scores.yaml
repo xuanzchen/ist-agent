@@ -1,0 +1,10 @@
+id: raw_scores
+meaning: Unfiltered spot quality scores
+location:
+  file: '{position_root}/global_rawSpots_Scores_{gd_spotfinding_method}_{gd_intensity_threshold}_{barcode_mode}.csv'
+format: CSV
+per:
+- position
+layout: x,y,z,intensity,channel, optional probability; round001... scores are -log normalized maximum
+  color.
+written_when: run_decoding

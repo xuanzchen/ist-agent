@@ -1,3 +1,0 @@
-id: local_registration_exclusive
-statement: run_local_reg_subtile and run_local_reg_fov cannot both be true; the generator stops with an error
-applies_to: [params/run_local_reg_subtile, params/run_local_reg_fov, entries/generator]

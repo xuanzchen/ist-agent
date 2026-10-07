@@ -1,0 +1,8 @@
+id: nuclei_moving
+meaning: Raw moving-round nuclei and protein stacks
+location:
+  file: '{raw_root}/{nuclei_reg_moving_round}/{position}/*.tif'
+format: TIFF
+per:
+- position
+layout: MATLAB dir order; DAPI channel fourth for all declared panels.

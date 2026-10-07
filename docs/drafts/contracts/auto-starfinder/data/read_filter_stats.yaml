@@ -1,5 +1,0 @@
-id: read_filter_stats
-meaning: quality-score filtration counts of base calling
-location: {file: "{pos}/interm/stats.txt"}
-format: text, appended on every run
-per: [position]

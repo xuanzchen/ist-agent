@@ -1,0 +1,7 @@
+id: pyreg_max_roi_spread_px
+meaning: Maximum inlier displacement from consensus for QC PASS
+type: float
+set_in:
+  file: run_config
+  key: pyreg_max_roi_spread_px
+unit: pixel

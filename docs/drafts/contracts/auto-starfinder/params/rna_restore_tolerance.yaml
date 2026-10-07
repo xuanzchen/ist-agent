@@ -1,0 +1,7 @@
+id: rna_restore_tolerance
+meaning: Maximum nearest-neighbor xy distance within the same clean gene and z slice
+type: float
+set_in:
+  file: run_config
+  key: rna_restore_tolerance
+unit: pixel
