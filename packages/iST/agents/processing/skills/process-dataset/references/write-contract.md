@@ -11,7 +11,10 @@ write. Write only what helps that; write it once; keep it short.
    that crashes is still a declared choice. Pitfalls go to the separate pitfalls file (last
    step).
 2. **Describe the pipeline by its entries**: whatever a user runs — a script, a command, a
-   notebook, a workflow file, a function. Steps inside an entry are explanation.
+   notebook, a workflow file, a function. Steps inside an entry are explanation. Every script,
+   job or workflow step that a launcher submits or calls separately is its own entry with its
+   own `file`, `run`, `reads` and `writes`; the launcher entry only starts them. An entry's
+   `file` is the file that runs, not the program that generated it.
 3. **One fact once.** Every record has an `id` (file name without `.yaml`, lowercase or the
    native name). Records refer to each other only by id. Never restate a path or a value.
 4. **Absent, not empty.** If the pipeline has no config file, no scheduler or no workflow
