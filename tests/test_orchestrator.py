@@ -51,6 +51,10 @@ FAKE = textwrap.dedent(r'''
         put('params/threshold.yaml', {'id': 'threshold', 'meaning': 'minimum value counted', 'type': 'int',
                                       'set_in': {'file': 'settings', 'key': 'threshold'}})
     elif 'This round: write issues/' in prompt:
+        if os.environ.get('FAKE_STRICT'):
+            put('issues/strict.yaml', {'id': 'strict', 'about': ['params/threshold'], 'severity': 'blocking',
+                                       'source': 'count.sh:2', 'what': 'assumed to fail below 5',
+                                       'check': {'kind': 'at_least', 'param': 'threshold', 'min': 5}})
         if os.environ.get('FAKE_ISSUE'):
             put('issues/low_threshold.yaml', {'id': 'low_threshold', 'about': ['params/threshold'], 'severity': 'blocking',
                                               'source': 'count.sh:2', 'what': 'a threshold below 1 counts every line'})
@@ -121,7 +125,7 @@ class Orchestrator(unittest.TestCase):
         task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
-        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED', 'FAKE_ISSUE'):
+        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED', 'FAKE_ISSUE', 'FAKE_STRICT'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run
@@ -162,6 +166,12 @@ class Orchestrator(unittest.TestCase):
         names = [r.split(':')[0] for r in report['rounds']]
         self.assertIn('repair-3', names)
         self.assertEqual(report['stop'], 'checks clean and no audit finding open', report)
+
+    def test_check_refusing_a_completed_run_is_a_problem(self):
+        report = self.setup_run({'known_good': True}, FAKE_STRICT='1')        # settings has threshold 3
+        self.assertTrue(any('refuses settings that work' in t for t in report['remaining_problems']), report)
+        report = self.setup_run(FAKE_STRICT='1')
+        self.assertFalse(any('refuses settings that work' in t for t in report['remaining_problems']), report)
 
     def test_per_stage_settings_are_found(self):
         from validate import per_entry_families

@@ -119,7 +119,9 @@ produce wrong or partial results, or mislead: `about`* (list of `<kind>/<id>`), 
   `{kind: repeat_names, repeat, pattern, unique_numbers}`,
   `{kind: tiff_planes_at_most, data, param, sample}`, `{kind: not_in_both_files, files}`;
   any check may add `when: <condition>` to apply only then. A check must not refuse settings
-  that work: list every value that works in `allowed`.
+  that work: list every value that works in `allowed`. Add a check only where the source shows
+  the failure; a failure that rests on how an engine or library outside the source behaves is
+  an assumption, stated as one in `consequence`, with no check.
 
 Conditions are `param` (true for a bool, "has a value" otherwise), `param == value` or
 `param != value`, joined by `and`.

@@ -24,7 +24,8 @@ State: WORKDIR/state.json; report: WORKDIR/report.yaml. Running it again resumes
     python orchestrate_contract.py TASK.yaml
 
 TASK.yaml: name (pipeline id), source, workdir, scope, parameter_files ([{path, describes}]),
-outputs ({folder, instance, describes}), budget_usd, budget_minutes, auditors,
+outputs ({folder, instance, describes}), known_good (the parameter files come from a run that
+completed, so an issue check that refuses them is wrong), budget_usd, budget_minutes, auditors,
 audit_records_per_session, entries_per_write_group, max_attempts.
 """
 from __future__ import annotations
@@ -203,8 +204,13 @@ class Run:
             try:
                 report = check_run(c, target, files, None, str(self.source), None, spec.get('values') or {})
                 for p in report['problems']:
-                    if p['level'] != 'block' or p['where'].startswith(('issues/', 'memory/')):
-                        continue                       # an issue check firing on real data is the contract working
+                    if p['level'] != 'block':
+                        continue
+                    if p['where'].startswith(('issues/', 'memory/')):
+                        if self.task.get('known_good') and p['where'].startswith('issues/'):
+                            gaps.append({'kind': 'reality', 'text': f"check_run {p['where']}: {p['problem']}; but the given "
+                                         "files come from a run that completed, so this check refuses settings that work"})
+                        continue                       # otherwise an issue check firing on real data is the contract working
                     reality = re.search(r'expected input location|does not exist|not in \[|no .* found', p['problem'])
                     gaps.append({'kind': 'reality' if reality else 'contract', 'text': f"check_run {p['where']}: {p['problem']}"})
                 if spec.get('outputs'):
@@ -224,9 +230,10 @@ class Run:
         out = self.task.get('outputs') or {}
         outputs = (f"  - an earlier real run wrote {out.get('describes', 'one instance')} to {out['folder']}; "
                    f"compare against instance {out['instance']}") if out else '  - none'
+        good = '  (these files come from a run that completed)\n' if self.task.get('known_good') else ''
         return (f"Pipeline source (read-only): {self.source}\nContract folder: {self.contract}\n"
                 f"Format and rules: {GUIDE} (read it first)\nScope: {self.task['scope']}\n"
-                f"Real parameter files (read-only):\n{files or '  - none'}\nReal outputs (read-only):\n{outputs}\n"
+                f"Real parameter files (read-only):\n{files or '  - none'}\n{good}Real outputs (read-only):\n{outputs}\n"
                 f"Check command: {PYTHON} {VALIDATE} {self.contract} --source {self.source} "
                 f"[--config <data id>=<path> ...] [--outputs <repeat id>=<instance>] [--values <param>=<value> ...]\n"
                 f"Write {self.work}/checks.yaml mapping the real files to your ids: "
