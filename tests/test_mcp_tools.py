@@ -176,6 +176,25 @@ class Tools(unittest.TestCase):
         bad = check_run(self.c, 'all', self.settings(mode=['fast', 'odd']), given={'tag': 't'})
         self.assertIn('params/mode', self.wheres(bad))
 
+    def test_record_experience_needs_a_run_and_native_keys(self):
+        from memory import record_experience
+        run = start_run(self.c, 'all', self.settings(), str(self.native), submit=True, values={'tag': 't'})
+        item = {'id': 'extra-is-slow', 'when': [{'key': 'with_extra', 'equals': True}], 'what': 'the extra step took hours',
+                'cause': 'extra.txt is rewritten for every item', 'source': 'make.sh:2', 'fix': 'set with_extra: false',
+                'run_id': run['run_id'], 'severity': 'operational',
+                'prevent': {'kind': 'allowed_values', 'key': 'with_extra', 'allowed': ['false'], 'when': 'mode == fast'}}
+        self.assertTrue(record_experience(self.c, self.memory, item, str(self.native))['recorded'])
+        self.assertTrue(record_experience(self.c, self.memory, item, str(self.native))['updated'])
+        entry = next(e for e in yaml.safe_load((self.memory / 'toy.yaml').read_text())['experience'] if e['id'] == 'extra-is-slow')
+        self.assertEqual(entry['seen']['count'], 2)
+        report = check_run(self.c, 'all', self.settings(), memory=self.memory, given={'tag': 't'})
+        self.assertIn('memory/extra-is-slow', self.wheres(report, 'warn'))       # operational: a warning
+        bad = record_experience(self.c, self.memory, {**item, 'run_id': 'nope', 'when': [{'key': 'no_such_key'}]})
+        self.assertEqual(len(bad['problems']), 3, bad)                         # key, run, source unchecked
+        dry = start_run(self.c, 'all', self.settings(), str(self.native), values={'tag': 't'})
+        self.assertFalse(record_experience(self.c, self.memory, {**item, 'run_id': dry['run_id']})['recorded'])
+        self.assertFalse(record_experience(self.c, None, item)['recorded'])
+
     def test_dotted_key_reads_a_nested_value(self):
         self.c['params']['mode']['set_in'] = {'file': 'settings', 'key': 'opts.mode'}
         bad = check_run(self.c, 'all', self.settings(opts={'mode': 'bad'}), given={'tag': 't'})

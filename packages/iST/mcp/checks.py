@@ -159,6 +159,14 @@ def translate_memory_check(c: dict, check: dict) -> tuple[dict | None, str | Non
             def swap(match):
                 return '{' + (native_key_to_param(c, match.group(1)) or match.group(1)) + '}'
             out[field] = re.sub(r'\{([A-Za-z_][\w.-]*)\}', swap, str(out[field]))
+    if out.get('when'):                       # `key`, `key == value` parts joined by `and`, with native keys
+        parts = []
+        for part in str(out['when']).split(' and '):
+            name, rest = re.match(r'\s*([A-Za-z_][\w.-]*)(.*)', part).groups()
+            if (pid := native_key_to_param(c, name)) is None:
+                return None, f'this contract sets no parameter by native key {name!r} (in when)'
+            parts.append(pid + rest)
+        out['when'] = ' and '.join(parts)
     return out, None
 
 

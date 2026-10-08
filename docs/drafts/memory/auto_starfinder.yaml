@@ -1,0 +1,5 @@
+# Run experience for auto_starfinder: problems seen while running it, their cause, the fix and a
+# check that prevents them next time. Problems found by reading source are known issues in the
+# contract, not here. Entries name native things (config keys, script paths, error text), never
+# contract record ids, so they survive regenerating the contract. Written by record_experience.
+experience: []

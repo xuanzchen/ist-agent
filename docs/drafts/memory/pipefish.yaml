@@ -1,14 +1,5 @@
-# Run experience for pipefish: problems seen while running it, their cause, the fix and a check
-# that prevents them next time. Problems found by reading source are known issues in the
-# contract, not here. Entries name native things (config keys, script paths, error text),
-# never contract record ids, so they survive regenerating the contract. Format:
-#
-# - id: <short-name>
-#   when: [{key: <config key>, equals: <value>}, {script: <path>}, {error: "<text in a log>"}]
-#   what: <what went wrong>
-#   cause: <root cause, with source file:line>
-#   fix: <what resolved it>
-#   prevent: {kind: <check kind, see packages/iST/mcp/checks.py>, key: <config key>, ...}
-#   evidence: [{run: <run id>, job: <job id>, log: <path>}]
-#   seen: {count: <n>, last: <date>, code_revision: <revision>}
+# Run experience for pipefish: problems seen while running it, their cause, the fix and a
+# check that prevents them next time. Problems found by reading source are known issues in the
+# contract, not here. Entries name native things (config keys, script paths, error text), never
+# contract record ids, so they survive regenerating the contract. Written by record_experience.
 experience: []

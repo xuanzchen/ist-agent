@@ -7,7 +7,8 @@ issues/. Memory is optional; without --memory no memory is returned and no memor
     python server.py --contracts DIR [--memory DIR] [--tools read|run]
 
 `read` serves read_contract, check_run and run_progress; `run` serves start_run, which writes
-a run folder and can execute commands, so hosts can grant it separately.
+a run folder and can execute commands, and record_experience, which writes memory, so hosts can
+grant them separately.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from mcp.server.fastmcp import FastMCP
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from checks import check_run as _check_run                              # noqa: E402
 from contract import KINDS, as_list, load, memory_key, parameter_files, to_json  # noqa: E402
+from memory import record_experience as _record_experience             # noqa: E402
 from runs import run_progress as _run_progress, start_run as _start_run  # noqa: E402
 
 
@@ -182,6 +184,26 @@ def build(contracts: Path, memory: Path | None, tools: str = 'read') -> FastMCP:
             c = load(contracts, pipeline)
             return dump(_start_run(c, target, parameter_files, pipeline_dir, memory, submit, allow_blocked,
                                    reason, values))
+
+        @server.tool()
+        def record_experience(pipeline: str, id: str, when: list[dict], what: str, cause: str, fix: str,
+                              run_id: str, prevent: dict | None = None, source: str | None = None,
+                              severity: str = 'blocking', job: str | None = None, log: str | None = None,
+                              pipeline_dir: str | None = None) -> str:
+            """After resolving a problem in a run, record what it taught so later runs avoid it.
+
+            Name native things only, never contract ids: when = [{"key": "<config key>", "equals": v},
+            {"script": "<path in the checkout>"}, {"error": "<text quoted from a log>"}]. cause: the root
+            cause; source: the code lines that show it ("path:line[-line]"). fix: what resolved it.
+            prevent: a pre-run check written with native keys, e.g. {"kind": "allowed_values",
+            "key": "<config key>", "allowed": [...]}, {"kind": "at_least", "key": ..., "min": n}; it
+            may add "when": "<config key> == value". run_id: the run where it happened (evidence).
+            The same id again counts one more sighting. Refused when memory is off.
+            """
+            c = load(contracts, pipeline)
+            item = {'id': id, 'when': when, 'what': what, 'cause': cause, 'fix': fix, 'run_id': run_id,
+                    'prevent': prevent, 'source': source, 'severity': severity, 'job': job, 'log': log}
+            return dump(_record_experience(c, memory, item, pipeline_dir))
 
     return server
 

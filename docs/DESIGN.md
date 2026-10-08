@@ -109,7 +109,7 @@ seven kinds above; everything pipeline-specific comes from the contract and memo
 | run | Executes the declared `env` and `run` lines from the pipeline checkout, with every filled value quoted; scheduler submissions are recorded with their job ids, other commands start detached with logs in the run folder. Builds every command before creating the run folder; `submit=false` only shows them; a blocked check refuses unless a reason is given |
 | progress | Per entry and run unit: files it should write (expanded over `per`) present, missing or older than the run; job states of this run; log locations of entries with problems |
 | results | Checks outputs against their declared format and layout; reads declared `qc` outputs (not yet built) |
-| record experience | After resolving a run problem, the agent writes a memory entry (not yet built) |
+| record experience | After resolving a run problem: one memory entry in native names (`when` keys, scripts or log text; cause with source lines; fix; optional `prevent` check). Refused without a started run of this workspace as evidence, with keys the contract does not know, with a `prevent` that does not translate into a pre-run check, or with memory off. The same id again counts one more sighting |
 
 Tool responses stay short; large content is returned as file paths. Memory enters only
 through "read contract" and "pre-run check"; with memory off both return the contract
@@ -163,8 +163,9 @@ that must be refused; then one real run.
 1. Clean the repository. Done 2026-10-01 (tag `archive/before-cleanup-20261001`).
 2. Contract format. v1.0 2026-10-07, v1.1 2026-10-08.
 3. MCP tools: read contract, pre-run check, run, progress (done; revised after the
-   2026-10-08 review); results and record experience to do. Magenta loads two declarations,
-   `tools/ist-processor/` (read only) and `tools/ist-processor-run/` (workspace write).
+   2026-10-08 review); record experience (done 2026-10-08); results to do. Magenta loads two
+   declarations, `tools/ist-processor/` (read only) and `tools/ist-processor-run/` (workspace
+   and memory write).
 4. Automatic generation with the orchestrator (revised after the 2026-10-08 review).
 5. Evaluation protocol and repeated experiments.
 6. One real run with a generated contract on 1–2 GBM FOVs (`module load matlab/2023a`).
@@ -178,5 +179,6 @@ Builder and optimizer wait; they will reuse the same contract and tools.
 - Existing tools `ist_inspect`, `ist_submit`, `ist_status`, `ist_collect`, `ist_compare`
   serve the bounded PIPEFISH/PyStar/ClusterMap examples; they and the old contract readers
   (`runtime/ist_runtime/pipeline.py`, `bundle.py`) stay until the MCP tools replace them.
-- Magenta always starts the MCP server with memory on; the memory-off condition still needs
-  a switch there.
+- Memory off: a workspace holding `.ist/memory-off` starts the MCP server without memory;
+  `IST_MEMORY_DIR` gives an experiment its own memory folder. In the off condition the memory
+  folder must also be invisible to the agent's own file tools.
