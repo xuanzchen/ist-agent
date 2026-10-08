@@ -48,8 +48,7 @@ layout. `ist_inspect.pipeline_path` checks the
 [contract](../packages/iST/skills/ist-analysis/iST/pipeline-contract.md) and referenced
 code without requiring example datasets. Add `native_config` and `generated_script`
 to compare Auto_starFinder config with its generated tasks, or use `resources=true`
-alone for allocation/partition/storage observations. See the
-[native preparation reference](../packages/iST/agents/processing/skills/process-dataset/references/autostarfinder.md).
+alone for allocation/partition/storage observations.
 Graph submission, child-job recovery and native output collection remain targets.
 
 The existing example tools accept the collected MERFISH U2-OS and STARmap PLUS
