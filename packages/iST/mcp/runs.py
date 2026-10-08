@@ -65,6 +65,10 @@ def launch_entries(c: dict, target: str) -> list[str]:
     return [target]
 
 
+# A login shell, as in a user's terminal: environment lines such as `module load` need it.
+LOGIN_SHELL = ['/bin/bash', '-lc']
+
+
 def build_command(c, eid, values: Values, chosen: dict) -> str:
     entry = c['entries'][eid]
     parts = []
@@ -135,16 +139,16 @@ def start_run(c, target, files, pipeline_dir, memory=None, submit=False, allow_b
             item['started'] = now().isoformat(timespec='seconds')
             if SCHEDULER_SUBMIT.search(item['command']):
                 try:
-                    result = subprocess.run(item['command'], shell=True, cwd=pipeline_dir, capture_output=True,
-                                            text=True, timeout=300, executable='/bin/bash')
+                    result = subprocess.run(LOGIN_SHELL + [item['command']], cwd=pipeline_dir, capture_output=True,
+                                            text=True, timeout=300)
                     item.update({'returncode': result.returncode, 'stdout': result.stdout[-2000:], 'stderr': result.stderr[-2000:]})
                     record['job_ids'] += JOB_ID.findall(result.stdout)
                 except subprocess.TimeoutExpired:
                     item.update({'returncode': None, 'stderr': 'submission did not return within 300 s'})
             else:
                 with open(folder / f"{item['entry']}.out", "w") as out, open(folder / f"{item['entry']}.err", "w") as err:
-                    process = subprocess.Popen(item["command"], shell=True, cwd=pipeline_dir, stdout=out, stderr=err,
-                                               start_new_session=True, executable="/bin/bash")
+                    process = subprocess.Popen(LOGIN_SHELL + [item["command"]], cwd=pipeline_dir, stdout=out, stderr=err,
+                                               start_new_session=True)
                 item.update({'pid': process.pid, 'stdout': str(folder / f"{item['entry']}.out"),
                              'stderr': str(folder / f"{item['entry']}.err")})
                 record['processes'].append(process.pid)
