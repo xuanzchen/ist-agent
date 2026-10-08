@@ -58,8 +58,9 @@ WRITER_TOOLS = 'read,write,edit,bash,todo'
 READER_TOOLS = 'read,grep,find,ls'
 MAX_GAPS = 12
 MAX_WRITE_GROUPS = 8                     # more entries make larger groups, not more sessions
-WAIVABLE = ('reality', 'size')          # gap kinds the writer may declare not applicable, with a reason
+WAIVABLE = ('reality', 'size', 'check')  # gap kinds the writer may declare not applicable, with a reason
 RESPOND_BATCH = 25                       # audit findings the writer answers in one session
+VERIFY_BATCH = 25                        # claimed fixes one verifier session judges
 UNREACHED_LIMIT = 3                      # sessions in a row with no model reply before the run stops
 
 
@@ -124,6 +125,8 @@ class Run:
                'IST_EGRESS_WRAPPER': os.environ.get('IST_INNER_EGRESS_WRAPPER', os.environ.get('IST_EGRESS_WRAPPER', ''))}
         if role != 'writer':
             env['IST_BARE_PROFILE'] = '1'
+        if role == 'verifier':
+            env['IST_THINKING_LEVEL'] = 'medium'          # a targeted judgement of one diff per finding
         started = time.time()
         try:
             result = subprocess.run([str(IST), 'processing', prompt], cwd=folder, env=env, capture_output=True,
@@ -186,6 +189,11 @@ class Run:
         errors, notes, recs = structure(self.contract, self.source)
         gaps = [{'kind': 'contract', 'text': e} for e in errors]
         gaps += [{'kind': 'size', 'text': n} for n in notes if n.startswith('size: ')]
+        for iid, issue in recs['issues'].items():
+            about = [a for a in as_list(issue.get('about')) if str(a).startswith('params/')]
+            if issue.get('severity') == 'blocking' and about and not issue.get('check'):
+                gaps.append({'kind': 'check', 'text': f"issues/{iid} is blocking and about {', '.join(about[:3])} but has "
+                             "no check; add one if the value can be checked before running"})
         spec, spec_problems = self.check_spec()
         gaps += [{'kind': 'contract', 'text': p} for p in spec_problems]
         if not errors and not spec_problems and spec.get('parameter_files'):
@@ -248,8 +256,9 @@ class Run:
     def issues_prompt(self) -> str:
         return (self.common() + "\nThis round: write issues/ for problems found while reading the source in scope that "
                 "would make a run fail, silently give wrong or partial results, or mislead (choices that crash, silent "
-                "failures, settings that must agree, unsafe defaults). Each cites the source lines. Do not change "
-                "other records except to fix ERROR lines.")
+                "failures, settings that must agree, unsafe defaults). Each cites the source lines. When the value "
+                "that causes a problem can be checked before running, give the issue a `check`. Do not change other "
+                "records except to fix ERROR lines.")
 
     def repair_prompt(self, gaps: list[dict], responses: Path) -> str:
         lines = '\n'.join(f"- {g['id']} [{g['kind']}] {g['text'][:300]}" for g in gaps[:MAX_GAPS])
@@ -257,7 +266,8 @@ class Run:
         return (self.common() + f"\nThe code check found:\n{lines}{more}\nFix them and run the check to confirm. Do "
                 "not add records the source does not support just to silence a problem. A [reality] problem that "
                 "cannot be fixed honestly (outside the scope, a property of the data) may be declared not applicable; "
-                "so may a [size] problem whose parameters are different settings, not one setting per stage. "
+                "so may a [size] problem whose parameters are different settings, not one setting per stage, and a "
+                "[check] problem whose cause cannot be seen in parameter values before running. "
                 f"Write {responses} as a JSON array of {{\"id\": ..., \"action\": \"fixed|not_applicable\", \"reason\": ...}}.")
 
     def audit_prompt(self, records: list[str]) -> str:
@@ -281,8 +291,9 @@ class Run:
         path.write_text(json.dumps(findings, indent=1))
         return (self.common() + f"\nIndependent auditors checked the contract. Their findings are in {path} (some carry "
                 "`feedback` on your earlier answer). For each, read the cited source, then fix the contract (the record "
-                "and field named, or an issues/ record about it), dispute it with your own source citation, or decline it "
-                "with a reason (for example outside the scope). Run the check before finishing. Write "
+                "and field named, or an issues/ record about it), dispute it with your own source citation when the source "
+                "shows the auditor is wrong (auditors make mistakes too), or decline it with a reason (outside the scope, "
+                "or a detail an operator running the pipeline does not need). Run the check before finishing. Write "
                 f"{responses} as a JSON array of {{\"id\": ..., \"action\": \"fixed|disputed|declined\", "
                 "\"source\": \"<path:line, required when disputed>\", \"note\": \"<one line>\"}.")
 
@@ -377,7 +388,7 @@ class Run:
     # ------------------------------------------------------------ audit
     def audit_groups(self) -> list[list[str]]:
         _, _, recs = structure(self.contract, None)
-        limit = self.task.get('audit_records_per_session', 30)
+        limit = self.task.get('audit_records_per_session', 45)
         assigned, groups = set(), []
         for eid, entry in recs['entries'].items():
             files = [f'entries/{eid}.yaml'] + [f'data/{d}.yaml' for d in as_list(entry.get('reads')) + as_list(entry.get('writes'))]
@@ -464,8 +475,8 @@ class Run:
         return to_verify
 
     def verify(self, items: list[dict]):
-        for i in range(0, len(items), 15):
-            batch = items[i:i + 15]
+        for i in range(0, len(items), VERIFY_BATCH):
+            batch = items[i:i + VERIFY_BATCH]
             result = self.session('verifier', self.verify_prompt(batch), f'verify-{len(self.state["rounds"])}', 20, 80)
             verdicts = {str(v.get('id')): v for v in (self.parse_array(result['answer']) or []) if isinstance(v, dict)}
             for item in batch:

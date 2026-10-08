@@ -51,7 +51,13 @@ FAKE = textwrap.dedent(r'''
         put('params/threshold.yaml', {'id': 'threshold', 'meaning': 'minimum value counted', 'type': 'int',
                                       'set_in': {'file': 'settings', 'key': 'threshold'}})
     elif 'This round: write issues/' in prompt:
-        pass
+        if os.environ.get('FAKE_ISSUE'):
+            put('issues/low_threshold.yaml', {'id': 'low_threshold', 'about': ['params/threshold'], 'severity': 'blocking',
+                                              'source': 'count.sh:2', 'what': 'a threshold below 1 counts every line'})
+    elif 'The code check found' in prompt and '[check] issues/low_threshold' in prompt:
+        rec = yaml.safe_load((contract / 'issues/low_threshold.yaml').read_text())
+        rec['check'] = {'kind': 'at_least', 'param': 'threshold', 'min': 1}
+        put('issues/low_threshold.yaml', rec)
     elif 'You audit part of a pipeline contract' in prompt and os.environ.get('FAKE_AUDIT_FAIL'):
         (session / 'events.jsonl').write_text(json.dumps({'event': 'assistant_end', 'usage': {'cost': {'total': 0.01}}}))
         (session / 'receipt.json').write_text(json.dumps({'status': 'failed'})); sys.exit(1)   # reached the model, then failed
@@ -115,7 +121,7 @@ class Orchestrator(unittest.TestCase):
         task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
-        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED'):
+        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED', 'FAKE_ISSUE'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run
@@ -149,6 +155,12 @@ class Orchestrator(unittest.TestCase):
         report = self.setup_run(FAKE_SHARED='1')
         names = [r.split(':')[0] for r in report['rounds']]
         self.assertEqual(names[:3], ['write-skeleton', 'write-skeleton-regroup', 'write-group-1'])
+        self.assertEqual(report['stop'], 'checks clean and no audit finding open', report)
+
+    def test_blocking_issue_without_check_is_sent_back(self):
+        report = self.setup_run(FAKE_ISSUE='1')
+        names = [r.split(':')[0] for r in report['rounds']]
+        self.assertIn('repair-3', names)
         self.assertEqual(report['stop'], 'checks clean and no audit finding open', report)
 
     def test_per_stage_settings_are_found(self):

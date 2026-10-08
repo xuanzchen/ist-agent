@@ -127,19 +127,22 @@ current problem list, never an earlier conversation
    failed writing session is tried once more.
 2. **Check** (code): structure; the pre-run check on the real parameter files given by the
    task; comparison of predicted outputs with an earlier real output folder; size (entries
-   sharing a file, one setting repeated per stage under prefixed keys). The checked files and
-   the source checkout are read-only to the writer. Only reality problems (inputs missing, an
-   output the source cannot explain) and size problems may be declared not applicable, with a
-   reason that goes to the report.
+   sharing a file, one setting repeated per stage under prefixed keys); blocking issues about a
+   parameter without a `check`. The checked files and the source checkout are read-only to the
+   writer. Reality, size and check problems may be declared not applicable, with a reason that
+   goes to the report.
 3. **Repair** rounds receive only the open problems.
 4. **Full audit** once: read-only auditor sessions, each given a group of records and the
    source files they cite, return JSON findings; code keeps only findings whose record
-   exists and whose cited lines lie inside the source tree. A failed audit session is
-   retried and never counts as clean.
+   exists (or, for a missing issue, names a new `issues/` record) and whose cited lines lie
+   inside the source tree. A failed audit session is retried and never counts as clean; a run
+   stopped by the budget resumes the audit where it stopped.
 5. **Respond**, 25 findings per session: the writer fixes each finding (in the record or in
-   `issues/`), disputes it with its own source citation, or declines it with a reason.
-6. **Verify** (one targeted session): given each finding, the writer's change and the cited
-   lines, judge whether it is resolved and whether the change introduced an error.
+   `issues/`), disputes it with its own source citation, or declines it with a reason
+   (outside the scope, or not needed by an operator).
+6. **Verify** (sessions of 25 fixes, medium thinking): given each finding, the writer's change
+   and the cited lines, judge whether it is resolved and whether the change introduced an
+   error.
 7. **Stop** when the checks are clean and every finding is resolved, disputed or left
    unresolved after two attempts; when the open problems stop changing; at the budget (cost
    and active time, checked before every session); or when sessions in a row do not reach
