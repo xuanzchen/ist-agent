@@ -329,7 +329,36 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
         kinds = {next(iter(pl)) for pl in as_list(p.get('set_in')) if isinstance(pl, dict) and pl}
         if pid not in used and not kinds & {'derived', 'computed_by'}:
             notes.append(f'params/{pid}: no entry, workflow, rule, issue or location uses it')
+    for suffix, members in per_entry_families(params):
+        notes.append(f'params: {len(members)} parameters read *_{suffix} per stage ({", ".join(members[:4])}, ...); '
+                     f'if they are one setting, write one parameter with keys')
     return errors, notes, recs
+
+
+def per_entry_families(params: dict, minimum: int = 5) -> list[tuple[str, list[str]]]:
+    """Parameters that look like one setting read per entry under prefixed keys
+    (gr_partition, ls_partition, ...): `minimum` or more single-key parameters sharing a key
+    suffix, whose prefixes (the stages) also share another such suffix (gr_cpus, ls_cpus, ...).
+    The second condition keeps out unrelated settings that merely end alike (*_dir, *_mode)."""
+    keys = {}
+    for pid, p in params.items():
+        places = [pl for pl in as_list(p.get('set_in')) if isinstance(pl, dict) and 'key' in pl]
+        if len(places) == 1 and 'keys' not in places[0]:
+            keys[pid] = str(places[0]['key']).lower().split('_')
+    counts = {}
+    for pid, tokens in keys.items():
+        for n in range(1, len(tokens)):
+            counts.setdefault('_'.join(tokens[-n:]), set()).add(pid)
+    families = {}
+    for pid, tokens in keys.items():
+        for n in range(len(tokens) - 1, 0, -1):
+            if len(counts['_'.join(tokens[-n:])]) >= minimum:
+                families.setdefault('_'.join(tokens[-n:]), {})[pid] = '_'.join(tokens[:-n])
+                break
+    families = {s: m for s, m in families.items() if len(set(m.values())) >= minimum}
+    stages = {s: set(m.values()) for s, m in families.items()}
+    return sorted((s, sorted(m)) for s, m in families.items()
+                  if any(len(stages[s] & stages[t]) >= 3 for t in stages if t != s))
 
 
 def walk_limits(obj, where, errors):

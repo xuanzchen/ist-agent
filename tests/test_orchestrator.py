@@ -12,6 +12,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'packages/iST/agents/processing/skills/process-dataset/scripts'))
+sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
 
 FAKE = textwrap.dedent(r'''
     #!/usr/bin/env python3
@@ -89,7 +90,7 @@ class Orchestrator(unittest.TestCase):
         self.assertEqual(names[:3], ['write-skeleton', 'write-group-1', 'write-issues'])
         self.assertTrue(any(n.startswith('audit-') for n in names) and any(n.startswith('verify-') for n in names))
 
-    def setup_run(self, **env):
+    def setup_run(self, fields=None, **env):
         tmp = Path(tempfile.mkdtemp())
         source = tmp / 'native'
         source.mkdir()
@@ -106,7 +107,7 @@ class Orchestrator(unittest.TestCase):
         task = tmp / 'task.yaml'
         task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
-                                        'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2}))
+                                        'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
         for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
@@ -123,6 +124,21 @@ class Orchestrator(unittest.TestCase):
         report = self.setup_run(FAKE_FIX_NOCHANGE='1')
         self.assertEqual(report['findings']['unresolved'], 1, report)
         self.assertIn('neither', report['for_the_user'][0]['feedback'])
+
+
+    def test_no_session_starts_after_the_budget(self):
+        report = self.setup_run({'budget_usd': 0.015})                # each fake session costs $0.01
+        work = Path(os.environ['FAKE_WORK'])
+        names = [r['name'] for r in json.loads((work / 'state.json').read_text())['rounds']]
+        self.assertEqual(names, ['write-skeleton', 'write-group-1'])
+        self.assertTrue(report['stop'].startswith('budget'), report['stop'])
+
+    def test_per_stage_settings_are_found(self):
+        from validate import per_entry_families
+        params = {f'{s}_{k}': {'set_in': {'file': 'cfg', 'key': f'{s}_{k}'}}
+                  for s in ('gr', 'ls', 'gd', 'lr_fov', 'ash') for k in ('partition', 'cpus')}
+        params.update({f'{p}_dir': {'set_in': {'file': 'cfg', 'key': f'{p}_dir'}} for p in ('fiji', 'out', 'atlas', 'tmp', 'log')})
+        self.assertEqual([s for s, _ in per_entry_families(params)], ['cpus', 'partition'])
 
 
 if __name__ == '__main__':

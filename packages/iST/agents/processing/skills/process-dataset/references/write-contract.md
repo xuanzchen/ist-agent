@@ -12,20 +12,24 @@ write. Write only what helps that; write each fact once; keep it short.
    Problems found while reading (a choice that crashes, a silent failure, two settings that
    must agree) go in `issues/`, each pointing at the records it concerns.
 2. **Describe the pipeline by its entries**: whatever a user runs — a script, a command, a
-   notebook, a workflow file, a function. Every script, job or workflow step that a launcher
-   submits or calls separately is its own entry with its own `file`, `reads` and `writes`.
-   An entry's `file` is the file that runs, not the program that generated it; a generated
-   file is written `generated:<data id>`.
+   notebook, a workflow file, a function — and each step of the pipeline's top-level workflow
+   or launcher: every script or job a launcher submits, every step a workflow file lists at
+   its top level. Plumbing inside one step (reading a schema, staging inputs, making a temp
+   name, splitting work into chunks, restaging outputs) belongs to that step's entry and is
+   described in its `steps`, not as entries of its own. An entry's `file` is the file that
+   runs, not the program that generated it; a generated file is written `generated:<data id>`.
 3. **One fact once.** Every record has an `id`: its file name without `.yaml`, lowercase or
    the native name, unique across all kinds. Records refer to each other only by id.
 4. **Absent, not empty.** If the pipeline has no config file, no scheduler or no engine, the
    related fields do not appear. Never write empty lists or empty strings as placeholders.
 5. **Short.** `meaning` ≤ 120 characters, `title` ≤ 80, `algorithm` ≤ 600, `note` ≤ 300,
    `statement` and `what` ≤ 400, `consequence` and `remedy` ≤ 300.
-6. **Useful to an operator.** A setting repeated per entry (partition, CPUs, array size…)
-   is one parameter with `keys`. A launcher lists only the parameters it uses itself, not
-   every value it passes on. `written_when` only where an output is conditional inside its
-   entry. A parameter's meaning says what its values do, never just its name in words.
+6. **Useful to an operator.** A setting that every stage reads under its own prefixed key
+   (`gr_partition`, `ls_partition`, …; CPUs, array sizes, waits, script paths) is ONE parameter
+   with `keys: {<entry>: <key>, …}`, not one record per stage; the check reports such families.
+   A launcher lists only the parameters it uses itself, not every value it passes on.
+   `written_when` only where an output is conditional inside its entry. A parameter's meaning
+   says what its values do, never just its name in words.
 
 ## Layout
 

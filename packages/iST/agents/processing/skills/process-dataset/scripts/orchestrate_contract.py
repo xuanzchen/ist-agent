@@ -12,8 +12,10 @@ round). Auditors and the verifier have read-only tools and a bare profile; code 
 findings whose record exists and whose cited lines lie inside the source tree. A failed audit
 session is retried once and never counts as clean. The writer answers each finding: fixed (the
 cited field or an issue about the record must change; the verifier then judges it), disputed
-(with its own source citation) or declined (with a reason). Only reality problems may be
-declared not applicable. Stop when the checks are clean and no finding is open; when the open
+(with its own source citation) or declined (with a reason). Reality problems may be
+declared not applicable, and so may a suspected per-stage setting family (one setting read under
+prefixed keys, which should be one parameter with keys). Entries are written in at most
+MAX_WRITE_GROUPS sessions. Stop when the checks are clean and no finding is open; when the open
 problems stop changing for two writer rounds; or at the budget (dollars and active minutes,
 checked before every session). State: WORKDIR/state.json; report: WORKDIR/report.yaml.
 
@@ -53,6 +55,8 @@ VALIDATE = ROOT / 'packages/iST/mcp/validate.py'
 WRITER_TOOLS = 'read,write,edit,bash,todo'
 READER_TOOLS = 'read,grep,find,ls'
 MAX_GAPS = 12
+MAX_WRITE_GROUPS = 8                     # more entries make larger groups, not more sessions
+WAIVABLE = ('reality', 'size')          # gap kinds the writer may declare not applicable, with a reason
 SOURCE_RANGE = re.compile(r'(.+?):(\d+)(?:-(\d+))?')
 
 
@@ -102,7 +106,10 @@ class Run:
 
     # ------------------------------------------------------------ sessions
     def session(self, role: str, prompt: str, name: str, minutes: int, calls: int, count_time: bool = True) -> dict:
-        """Run one fresh Magenta session; return its answer, cost and whether it completed."""
+        """Run one fresh Magenta session; return its answer, cost and whether it completed.
+        Nothing starts once the budget is spent, so queued parallel sessions stop too."""
+        if (reason := self.over_budget()):
+            return {'name': name, 'role': role, 'status': 'skipped', 'error': reason, 'answer': '', 'ok': False}
         folder = self.work / 'sessions' / name
         folder.mkdir(parents=True, exist_ok=True)
         env = {**os.environ, 'IST_FRESH_SESSION': '1', 'IST_SESSION_SECONDS': str(minutes * 60),
@@ -168,8 +175,9 @@ class Run:
         return spec, problems
 
     def code_check(self) -> list[dict]:
-        errors, _, recs = structure(self.contract, self.source)
+        errors, notes, recs = structure(self.contract, self.source)
         gaps = [{'kind': 'contract', 'text': e} for e in errors]
+        gaps += [{'kind': 'size', 'text': n} for n in notes if ' per stage (' in n]
         spec, spec_problems = self.check_spec()
         gaps += [{'kind': 'contract', 'text': p} for p in spec_problems]
         if not errors and not spec_problems and spec.get('parameter_files'):
@@ -192,7 +200,7 @@ class Run:
                 gaps.append({'kind': 'contract', 'text': f'the pre-run check cannot use this contract: {type(error).__name__}: {error}'})
         for g in gaps:
             g['id'] = hashlib.sha256(g['text'].encode()).hexdigest()[:10]
-        return [g for g in gaps if not (g['kind'] == 'reality' and g['id'] in self.state['waived'])]
+        return [g for g in gaps if not (g['kind'] in WAIVABLE and g['id'] in self.state['waived'])]
 
     # ------------------------------------------------------------ prompts
     def common(self) -> str:
@@ -231,7 +239,8 @@ class Run:
         more = f'\n({len(gaps) - MAX_GAPS} more follow once these are fixed.)' if len(gaps) > MAX_GAPS else ''
         return (self.common() + f"\nThe code check found:\n{lines}{more}\nFix them and run the check to confirm. Do "
                 "not add records the source does not support just to silence a problem. A [reality] problem that "
-                "cannot be fixed honestly (outside the scope, a property of the data) may be declared not applicable. "
+                "cannot be fixed honestly (outside the scope, a property of the data) may be declared not applicable; "
+                "so may a [size] problem whose parameters are different settings, not one setting per stage. "
                 f"Write {responses} as a JSON array of {{\"id\": ..., \"action\": \"fixed|not_applicable\", \"reason\": ...}}.")
 
     def audit_prompt(self, records: list[str]) -> str:
@@ -465,7 +474,7 @@ class Run:
         _, _, recs = structure(self.contract, None)
         order = [s.get('entry') for w in recs['workflows'].values() for s in as_list(w.get('steps'))]
         entries = list(dict.fromkeys([e for e in order if e in recs['entries']] + list(recs['entries'])))
-        size = self.task.get('entries_per_write_group', 4)
+        size = max(self.task.get('entries_per_write_group', 4), -(-len(entries) // MAX_WRITE_GROUPS))
         for i in range(0, len(entries), size):
             name = f'write-group-{i // size + 1}'
             if not any(r['name'] == name for r in self.state['rounds']) and not self.over_budget():
@@ -508,7 +517,7 @@ class Run:
                 try:
                     for a in json.loads(responses.read_text()):
                         gap = next((g for g in gaps if g['id'] == str(a.get('id'))), None)
-                        if gap and gap['kind'] == 'reality' and a.get('action') == 'not_applicable' and a.get('reason'):
+                        if gap and gap['kind'] in WAIVABLE and a.get('action') == 'not_applicable' and a.get('reason'):
                             self.state['waived'][gap['id']] = {'text': gap['text'], 'reason': str(a['reason'])[:300]}
                 except (OSError, ValueError, TypeError, AttributeError):
                     pass
