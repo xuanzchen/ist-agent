@@ -19,7 +19,6 @@ from __future__ import annotations
 import concurrent.futures as futures
 import json
 import random
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -29,12 +28,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[7]
 sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
 from checks import check_run                              # noqa: E402
-from contract import KINDS, ContractError, Values, as_list, plan  # noqa: E402
+from contract import KINDS, ContractError, Values, as_list, citations, plan  # noqa: E402
 from runs import build_command, launch_entries             # noqa: E402
 from validate import compare_outputs, structure            # noqa: E402
 
 GUIDE = ROOT / 'packages/iST/agents/processing/skills/process-dataset/references/write-contract.md'
-RANGE = re.compile(r'(.+?):(\d+)(?:-(\d+))?')
 
 
 def load(folder: Path, source: Path) -> tuple[dict, list]:
@@ -99,18 +97,14 @@ def functional(c: dict, suite: dict, source: Path) -> list[dict]:
 
 
 def known_issue_recall(c: dict, suite: dict) -> dict:
+    """A known issue counts as found when an issue cites a line range in the same file within
+    10 lines of it."""
     found, missed = [], []
-    cited = []
-    for issue in c['issues'].values():
-        for part in str(issue.get('source', '')).split(','):
-            if (m := RANGE.fullmatch(part.strip())):
-                cited.append((Path(m.group(1)).name, int(m.group(2)), int(m.group(3) or m.group(2))))
+    cited = [(Path(name).name, a, b) for issue in c['issues'].values()
+             for name, a, b in citations(issue.get('source')) if a is not None]
     for known in as_list(suite.get('known_issues')):
-        m = RANGE.fullmatch(str(known['source']).split(',')[0].strip())
-        if not m:
-            continue
-        name, a, b = Path(m.group(1)).name, int(m.group(2)), int(m.group(3) or m.group(2))
-        hit = any(n == name and x - 10 <= b and a <= y + 10 for n, x, y in cited)
+        name, a, b = citations(known['source'])[0]
+        hit = a is not None and any(n == Path(name).name and x - 10 <= b and a <= y + 10 for n, x, y in cited)
         (found if hit else missed).append(known.get('label', known['source']))
     total = len(found) + len(missed)
     return {'recall': round(len(found) / total, 2) if total else None, 'found': found, 'missed': missed}

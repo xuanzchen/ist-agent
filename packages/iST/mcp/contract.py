@@ -26,6 +26,23 @@ UNSET = ('null', 'none')
 MISSING = object()               # key absent from a parameter file
 
 
+CITATION = re.compile(r'(?:(.+?):)?(\d+)(?:-(\d+))?')
+
+
+def citations(text) -> list[tuple[str, int | None, int | None]]:
+    """Split `a.py:10-12,40, b.sh:7` into (path, first, last). A range without a path belongs
+    to the path before it; a part that is not a range is a bare path (first and last None)."""
+    out, path = [], None
+    for part in [p.strip() for p in str(text or '').split(',') if p.strip()]:
+        match = CITATION.fullmatch(part)
+        if match and (match.group(1) or path):
+            path = match.group(1) or path
+            out.append((path, int(match.group(2)), int(match.group(3) or match.group(2))))
+        else:
+            out.append((part, None, None))
+    return out
+
+
 class Unsupported(Exception):
     """The contract describes something these tools cannot evaluate."""
 

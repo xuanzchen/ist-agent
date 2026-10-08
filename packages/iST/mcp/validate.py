@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from contract import (FORMAT, KINDS, PLACEHOLDER, ContractError, Values, as_list, file_patterns,  # noqa: E402
+from contract import (FORMAT, KINDS, PLACEHOLDER, ContractError, Values, as_list, citations, file_patterns,  # noqa: E402
                       list_repeat, location, plan, writes_now)
 
 FIELDS = {
@@ -53,7 +53,6 @@ LIMITS = {'algorithm': 600, 'meaning': 120, 'note': 300, 'statement': 400, 'goal
           'what': 400, 'consequence': 300, 'remedy': 300}
 TYPE = re.compile(r'(int|float|bool|str|dir|file|json|record)(\[\d*\])?')
 CONDITION_PART = re.compile(r'\s*([A-Za-z_]\w*)\s*(?:(==|!=)\s*(\S+))?\s*')
-SOURCE = re.compile(r'(.+?):(\d+)(?:-(\d+))?')
 
 
 def read_folder(folder: Path, errors: list) -> dict:
@@ -373,13 +372,13 @@ def walk_limits(obj, where, errors):
 
 
 def source_errors(text: str, source: Path, where: str) -> list[str]:
-    """Each comma-separated `path:line[-line]` must lie inside the source tree."""
+    """Each cited `path:line[-line][,line[-line]]` must lie inside the source tree."""
     out = []
-    for part in [p.strip() for p in text.split(',') if p.strip()]:
-        match = SOURCE.fullmatch(part)
-        if not match:
+    for name, first, last in citations(text):
+        if first is None:
             continue                                   # a bare file name is allowed
-        path = (source / match.group(1)).resolve()
+        part = f'{name}:{first}-{last}'
+        path = (source / name).resolve()
         if source.resolve() not in path.parents and path != source.resolve():
             out.append(f'{where}: source {part!r} is outside the source tree')
             continue
@@ -388,7 +387,6 @@ def source_errors(text: str, source: Path, where: str) -> list[str]:
         except OSError:
             out.append(f'{where}: source {part!r} names a file that does not exist')
             continue
-        first, last = int(match.group(2)), int(match.group(3) or match.group(2))
         if not 1 <= first <= last <= n:
             out.append(f'{where}: source {part!r} is outside lines 1-{n}')
     return out

@@ -168,6 +168,11 @@ class Tools(unittest.TestCase):
         bad = check_run(self.c, 'all', self.settings(mode=[0, 'x']), given={'tag': 't'})
         self.assertIn('params/mode', self.wheres(bad))
 
+    def test_citations_with_several_ranges(self):
+        from contract import citations
+        self.assertEqual(citations('a.py:10-12,40, b/c.sh:7, notes.txt'),
+                         [('a.py', 10, 12), ('a.py', 40, 40), ('b/c.sh', 7, 7), ('notes.txt', None, None)])
+
 
 if __name__ == '__main__':
     unittest.main()

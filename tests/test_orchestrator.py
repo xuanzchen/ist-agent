@@ -20,6 +20,8 @@ FAKE = textwrap.dedent(r'''
     import json, os, re, sys, time
     from pathlib import Path
     import yaml
+    if os.environ.get('FAKE_DOWN'):
+        sys.exit(1)                                # no session starts: the model cannot be reached
     prompt = sys.argv[2]
     work = Path(os.environ['FAKE_WORK'])
     contract = work / 'contract'
@@ -52,7 +54,7 @@ FAKE = textwrap.dedent(r'''
         if 'entries/count.yaml' in prompt:
             answer = json.dumps([{'record': 'entries/count.yaml', 'field': 'steps[0].algorithm',
                                   'claim': 'Counts lines above the threshold of 10.', 'verdict': 'wrong',
-                                  'source': 'count.sh:2', 'correction': 'counts lines at or above the threshold'},
+                                  'source': 'count.sh:1-1,2', 'correction': 'counts lines at or above the threshold'},
                                  {'record': 'entries/count.yaml', 'field': 'run', 'claim': 'x', 'verdict': 'wrong',
                                   'source': '../outside.txt:1', 'correction': 'bogus citation'}])
         else:
@@ -108,7 +110,7 @@ class Orchestrator(unittest.TestCase):
         task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
-        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE'):
+        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run
@@ -132,6 +134,11 @@ class Orchestrator(unittest.TestCase):
         names = [r['name'] for r in json.loads((work / 'state.json').read_text())['rounds']]
         self.assertEqual(names, ['write-skeleton', 'write-group-1'])
         self.assertTrue(report['stop'].startswith('budget'), report['stop'])
+
+    def test_unreachable_model_stops_the_run(self):
+        report = self.setup_run(FAKE_DOWN='1')
+        self.assertIn('did not reach the model', report['stop'])
+        self.assertEqual(sum(r.startswith('write-skeleton') for r in report['rounds']), 2)   # tried once more
 
     def test_per_stage_settings_are_found(self):
         from validate import per_entry_families

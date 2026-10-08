@@ -15,9 +15,11 @@ cited field or an issue about the record must change; the verifier then judges i
 (with its own source citation) or declined (with a reason). Reality problems may be
 declared not applicable, and so may a suspected per-stage setting family (one setting read under
 prefixed keys, which should be one parameter with keys). Entries are written in at most
-MAX_WRITE_GROUPS sessions. Stop when the checks are clean and no finding is open; when the open
-problems stop changing for two writer rounds; or at the budget (dollars and active minutes,
-checked before every session). State: WORKDIR/state.json; report: WORKDIR/report.yaml.
+MAX_WRITE_GROUPS sessions; a failed writing round is tried once more. Stop when the checks are
+clean and no finding is open; when the open problems stop changing for two writer rounds; at
+the budget (dollars and active minutes, checked before every session); or when sessions in a
+row end without reaching the model.
+State: WORKDIR/state.json; report: WORKDIR/report.yaml. Running it again resumes.
 
     python orchestrate_contract.py TASK.yaml
 
@@ -45,7 +47,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[7]
 sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
 from checks import check_run                                  # noqa: E402
-from contract import KINDS, ContractError, Values, as_list, plan  # noqa: E402
+from contract import KINDS, ContractError, Values, as_list, citations, plan  # noqa: E402
 from validate import compare_outputs, structure               # noqa: E402
 
 GUIDE = ROOT / 'packages/iST/agents/processing/skills/process-dataset/references/write-contract.md'
@@ -57,7 +59,7 @@ READER_TOOLS = 'read,grep,find,ls'
 MAX_GAPS = 12
 MAX_WRITE_GROUPS = 8                     # more entries make larger groups, not more sessions
 WAIVABLE = ('reality', 'size')          # gap kinds the writer may declare not applicable, with a reason
-SOURCE_RANGE = re.compile(r'(.+?):(\d+)(?:-(\d+))?')
+UNREACHED_LIMIT = 3                      # sessions in a row with no model reply before the run stops
 
 
 def norm(text: str) -> str:
@@ -76,6 +78,7 @@ class Run:
             'phase': 'write', 'rounds': [], 'findings': [], 'rejected': [], 'waived': {}, 'usd': 0.0,
             'active_seconds': 0.0, 'audited': {}, 'stall': {'signature': None, 'count': 0}, 'stop': None}
         self.state['stop'] = None                      # a resumed run continues
+        self.state['unreached'] = 0
         self.source_head = self.git_state()
         self.lock = threading.RLock()          # parallel auditor sessions update the state
 
@@ -92,7 +95,10 @@ class Run:
     def hashes(self) -> dict[str, str]:
         return {k: hashlib.sha256(v.encode()).hexdigest()[:16] for k, v in self.records().items()}
 
-    def over_budget(self) -> str | None:
+    def halt_reason(self) -> str | None:
+        """Why no further session may start: the budget is spent, or the model cannot be reached."""
+        if self.state.get('unreached', 0) >= UNREACHED_LIMIT:
+            return f"{self.state['unreached']} sessions in a row did not reach the model (network or host failure)"
         if self.state['usd'] >= self.task.get('budget_usd', 25):
             return f"budget of ${self.task.get('budget_usd', 25)} spent"
         if self.state['active_seconds'] >= 60 * self.task.get('budget_minutes', 180):
@@ -108,7 +114,7 @@ class Run:
     def session(self, role: str, prompt: str, name: str, minutes: int, calls: int, count_time: bool = True) -> dict:
         """Run one fresh Magenta session; return its answer, cost and whether it completed.
         Nothing starts once the budget is spent, so queued parallel sessions stop too."""
-        if (reason := self.over_budget()):
+        if (reason := self.halt_reason()):
             return {'name': name, 'role': role, 'status': 'skipped', 'error': reason, 'answer': '', 'ok': False}
         folder = self.work / 'sessions' / name
         folder.mkdir(parents=True, exist_ok=True)
@@ -147,6 +153,7 @@ class Run:
         with self.lock:
             self.state['usd'] += usd
             self.state['active_seconds'] += seconds if count_time else 0
+            self.state['unreached'] = 0 if usd or tool_calls else self.state.get('unreached', 0) + 1
         record = {'name': name, 'role': role, 'status': status, 'returncode': returncode, 'usd': round(usd, 3),
                   'tokens': tokens, 'tool_calls': tool_calls, 'seconds': round(seconds), 'error': error}
         with self.lock:
@@ -279,24 +286,24 @@ class Run:
                 "\"source\": \"<path:line for the new error, or empty>\"}.")
 
     # ------------------------------------------------------------ findings
-    def source_ok(self, text: str) -> bool:
-        ok = False
-        for part in [p.strip() for p in str(text).split(',') if p.strip()]:
-            match = SOURCE_RANGE.fullmatch(part)
-            if not match:
-                return False
-            path = (self.source / match.group(1).removeprefix(str(self.source) + '/')).resolve()
-            if self.source not in path.parents:
-                return False
+    def cited(self, text: str) -> list[tuple[Path, int, int]] | None:
+        """The cited line ranges, or None unless every part is a range inside a source file."""
+        out = []
+        for name, first, last in citations(text):
+            path = (self.source / name.removeprefix(str(self.source) + '/')).resolve()
+            if first is None or self.source not in path.parents:
+                return None
             try:
                 n = path.read_text(errors='replace').count('\n') + 1
             except OSError:
-                return False
-            first, last = int(match.group(2)), int(match.group(3) or match.group(2))
+                return None
             if not 1 <= first <= last <= n:
-                return False
-            ok = True
-        return ok
+                return None
+            out.append((path, first, last))
+        return out or None
+
+    def source_ok(self, text: str) -> bool:
+        return self.cited(text) is not None
 
     def record_path(self, record: str) -> str | None:
         text = str(record).removeprefix(str(self.contract) + '/')
@@ -307,13 +314,9 @@ class Run:
 
     def source_lines(self, text: str, pad: int = 2) -> str:
         out = []
-        for part in [p.strip() for p in str(text).split(',') if p.strip()]:
-            match = SOURCE_RANGE.fullmatch(part)
-            if not match:
-                continue
-            lines = (self.source / match.group(1)).read_text(errors='replace').splitlines()
-            a, b = int(match.group(2)), int(match.group(3) or match.group(2))
-            out.append(f'{match.group(1)}:{max(1, a - pad)}-{min(len(lines), b + pad)}\n' +
+        for path, a, b in self.cited(text) or []:
+            lines = path.read_text(errors='replace').splitlines()
+            out.append(f'{path.relative_to(self.source)}:{max(1, a - pad)}-{min(len(lines), b + pad)}\n' +
                        '\n'.join(lines[max(0, a - 1 - pad):b + pad])[:3000])
         return '\n'.join(out)
 
@@ -374,7 +377,7 @@ class Run:
         groups = self.audit_groups()
         pending = list(range(len(groups)))
         for attempt in (1, 2):
-            if not pending or self.over_budget():
+            if not pending or self.halt_reason():
                 break
             results = {}
             with futures.ThreadPoolExecutor(max_workers=self.task.get('auditors', 4)) as pool:
@@ -468,19 +471,23 @@ class Run:
             return False
         return True
 
+    def write_once(self, prompt: str, name: str, minutes: int, calls: int):
+        """A writing round that failed is tried once more."""
+        for _ in range(2):
+            tries = [r for r in self.state['rounds'] if r['name'] == name]
+            if len(tries) >= 2 or any(r['status'] == 'completed' for r in tries) or self.halt_reason():
+                return
+            self.session('writer', prompt, name, minutes, calls)
+
     def write_phase(self):
-        if not any(r['name'] == 'write-skeleton' for r in self.state['rounds']):
-            self.session('writer', self.skeleton_prompt(), 'write-skeleton', 40, 300)
+        self.write_once(self.skeleton_prompt(), 'write-skeleton', 40, 300)
         _, _, recs = structure(self.contract, None)
         order = [s.get('entry') for w in recs['workflows'].values() for s in as_list(w.get('steps'))]
         entries = list(dict.fromkeys([e for e in order if e in recs['entries']] + list(recs['entries'])))
         size = max(self.task.get('entries_per_write_group', 4), -(-len(entries) // MAX_WRITE_GROUPS))
         for i in range(0, len(entries), size):
-            name = f'write-group-{i // size + 1}'
-            if not any(r['name'] == name for r in self.state['rounds']) and not self.over_budget():
-                self.session('writer', self.group_prompt(entries[i:i + size]), name, 40, 300)
-        if not any(r['name'] == 'write-issues' for r in self.state['rounds']) and not self.over_budget():
-            self.session('writer', self.issues_prompt(), 'write-issues', 30, 250)
+            self.write_once(self.group_prompt(entries[i:i + size]), f'write-group-{i // size + 1}', 40, 300)
+        self.write_once(self.issues_prompt(), 'write-issues', 30, 250)
         self.state['phase'] = 'check'
         self.save()
 
@@ -503,7 +510,7 @@ class Run:
             round_no += 1
             if not self.guard_source():
                 break
-            if (reason := self.over_budget()):
+            if (reason := self.halt_reason()):
                 self.state['stop'] = reason
                 break
             gaps = self.code_check()
@@ -528,7 +535,7 @@ class Run:
                     self.state['stop'] = f"audit sessions failed for {len(self.state['never_audited'])} records"
                 continue
             claimed = [f for f in self.state['findings'] if f['status'] == 'claimed']
-            if claimed and not self.over_budget():
+            if claimed and not self.halt_reason():
                 self.verify([x for x in self.state.get('pending_verify', []) if x['id'] in {f['id'] for f in claimed}])
                 continue
             open_findings = [f for f in self.state['findings'] if f['status'] == 'open']
@@ -548,7 +555,7 @@ class Run:
                 break
             to_verify = self.apply_responses(responses, before)
             self.state['pending_verify'] = to_verify
-            if to_verify and not self.over_budget():
+            if to_verify and not self.halt_reason():
                 self.verify(to_verify)
         self.report()
 
