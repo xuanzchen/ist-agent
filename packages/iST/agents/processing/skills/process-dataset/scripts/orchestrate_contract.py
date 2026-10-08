@@ -11,12 +11,11 @@ files are mounted read-only by the launcher, and code checks the checkout after 
 round). Auditors and the verifier have read-only tools and a bare profile; code keeps only
 findings whose record exists and whose cited lines lie inside the source tree. A failed audit
 session is retried once and never counts as clean. The writer answers each finding (RESPOND_BATCH
-per session): fixed (the
-cited field or an issue about the record must change; the verifier then judges it), disputed
-(with its own source citation) or declined (with a reason). Reality problems may be
-declared not applicable, and so may a suspected per-stage setting family (one setting read under
-prefixed keys, which should be one parameter with keys). Entries are written in at most
-MAX_WRITE_GROUPS sessions; a failed writing round is tried once more. Stop when the checks are
+per session): fixed (the cited field or an issue about the record must change; the verifier
+then judges it), disputed (with its own source citation) or declined (with a reason). Reality
+problems may be declared not applicable, and so may a suspected per-stage setting family (one
+setting read under prefixed keys, which should be one parameter with keys). Entries are written
+in at most MAX_WRITE_GROUPS sessions; a failed writing round is tried once more. Stop when the checks are
 clean and no finding is open; when the open problems stop changing for two writer rounds; at
 the budget (dollars and active minutes, checked before every session); or when sessions in a
 row end without reaching the model.
