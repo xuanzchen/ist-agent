@@ -168,6 +168,21 @@ class Tools(unittest.TestCase):
         bad = check_run(self.c, 'all', self.settings(mode=[0, 'x']), given={'tag': 't'})
         self.assertIn('params/mode', self.wheres(bad))
 
+    def test_list_choices_are_checked_per_item(self):
+        self.c['params']['mode']['type'] = 'str[]'
+        self.c['issues'] = {}
+        ok = check_run(self.c, 'all', self.settings(mode=['fast', 'slow']), given={'tag': 't'})
+        self.assertNotIn('params/mode', self.wheres(ok))
+        bad = check_run(self.c, 'all', self.settings(mode=['fast', 'odd']), given={'tag': 't'})
+        self.assertIn('params/mode', self.wheres(bad))
+
+    def test_dotted_key_reads_a_nested_value(self):
+        self.c['params']['mode']['set_in'] = {'file': 'settings', 'key': 'opts.mode'}
+        bad = check_run(self.c, 'all', self.settings(opts={'mode': 'bad'}), given={'tag': 't'})
+        self.assertIn('issues/no_bad_mode', self.wheres(bad))
+        ok = check_run(self.c, 'all', self.settings(opts={'mode': 'slow'}), given={'tag': 't'})
+        self.assertNotIn('issues/no_bad_mode', self.wheres(ok))
+
     def test_citations_with_several_ranges(self):
         from contract import citations
         self.assertEqual(citations('a.py:10-12,40, b/c.sh:7, notes.txt'),

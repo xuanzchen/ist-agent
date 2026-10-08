@@ -113,6 +113,21 @@ def read_parameter_file(path: Path, fmt: str = ''):
         raise ContractError(f'cannot parse {path}: {str(error).splitlines()[0]}') from error
 
 
+def key_value(parsed, key: str):
+    """The value at `key` in a parsed JSON or YAML file: the key itself, else a dotted path
+    into nested maps (`fov_positioning.x_locs`); MISSING when absent."""
+    if not isinstance(parsed, dict):
+        return MISSING
+    if key in parsed:
+        return parsed[key]
+    node = parsed
+    for part in str(key).split('.'):
+        if not isinstance(node, dict) or part not in node:
+            return MISSING
+        node = node[part]
+    return node
+
+
 def is_unset(value) -> bool:
     return value is None or (isinstance(value, str) and value.strip().lower() in UNSET)
 
@@ -182,7 +197,7 @@ class Values:
                 return parsed.get(section, key)
             except configparser.Error as error:
                 raise ContractError(f'data/{did}: cannot read {key}: {error}') from error
-        return parsed.get(key, MISSING) if isinstance(parsed, dict) else MISSING
+        return key_value(parsed, key)
 
     def get(self, pid: str, entry: str | None = None):
         """Return (value, where). `where` is 'file:key', 'given', 'derived', 'default',

@@ -77,11 +77,14 @@ runs: a glob such as `"JOB_*"`), `note`. A file whose location is chosen by whoe
 uses its own id: `location: {file: "{this_id}"}`.
 
 **params/** — `meaning`*, `type`* (int, float, bool, str, dir, file, json, record, or a list
-type `int[]`, `int[3]`, `str[]`), `default` (the value the code uses when nothing sets it; omit
-when the code requires a value; a value in a shipped example config is not a default),
-`choices` (only if the source enumerates them), `unit`, `set_in`* — one place or a list of
-places in native precedence order (the first place that has a value wins):
-- `{file: <data id>, key: <key>}` — a key in a parameter file;
+type `int[]`, `int[3]`, `str[]`), `default` (the value the code uses when nothing sets it;
+`null` when the code treats an absent value as a choice of its own, such as automatic or
+all, which `meaning` then states; omit only when the code requires a value; a value in a
+shipped example config is not a default), `choices` (only if the source enumerates them;
+for a list type, the allowed items), `unit`, `set_in`* — one place or a list of places in
+native precedence order (the first place that has a value wins):
+- `{file: <data id>, key: <key>}` — a key in a parameter file; in a JSON or YAML file a dotted
+  path reaches a nested key (`fov_positioning.x_locs`);
 - `{file: <data id>, keys: {<entry id>: <key>, …}}` — one setting read under a different key
   by each entry;
 - `{given: flag | argument | variable | cell | input, name: <native name>}` — supplied by

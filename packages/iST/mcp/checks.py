@@ -26,8 +26,8 @@ from pathlib import Path
 
 import yaml
 
-from contract import (ContractError, Unsupported, Values, as_list, expected_files, file_patterns,
-                      is_unset, list_repeat, location, memory_key, parameter_files, plan, read_parameter_file,
+from contract import (MISSING, ContractError, Unsupported, Values, as_list, expected_files, file_patterns,
+                      is_unset, key_value, list_repeat, location, memory_key, parameter_files, plan, read_parameter_file,
                       scalar_text, truthy, writes_now)
 
 BLOCK, WARN = 'block', 'warn'
@@ -45,13 +45,20 @@ def problem(level, where, text, fix=None, unit=None):
     return item
 
 
+def list_items(kind, value) -> list:
+    """The items of a value of a list type (`str[]`, `int[3]`), else the value alone."""
+    if '[' not in str(kind or ''):
+        return [value]
+    return value if isinstance(value, list) else [v.strip() for v in str(value).strip('[]').split(',') if v.strip()]
+
+
 def type_error(kind, value) -> str | None:
     if is_unset(value) or not kind:
         return None
     kind = str(kind)
     base, is_list = kind.split('[')[0], '[' in kind
     if is_list:
-        items = value if isinstance(value, list) else [v for v in str(value).strip('[]').split(',') if v.strip()]
+        items = list_items(kind, value)
         size = re.search(r'\[(\d+)\]', kind)
         if size and len(items) != int(size.group(1)):
             return f'not {kind} ({len(items)} values)'
@@ -302,8 +309,8 @@ def check_input(c, did, values, entry, repeats, base) -> tuple[str, list[dict]]:
     if 'workflow_input' in loc:
         name = loc['workflow_input']
         for fid, parsed in values.parsed.items():
-            if isinstance(parsed, dict) and name in parsed:
-                path = Path(scalar_text(parsed[name]))
+            if (value := key_value(parsed, name)) is not MISSING:
+                path = Path(scalar_text(value))
                 if not path.is_absolute():
                     path = values.files[fid].parent / path
                 if path.exists():
@@ -371,8 +378,11 @@ def check_unit(c, target, files, unit, rules, given, base) -> tuple[list, dict]:
         error = type_error(record.get('type'), value)
         if error:
             found.append(problem(BLOCK, f'params/{pid}', f'{pid}={scalar_text(value)!r} is {error}', unit=unit))
-        if record.get('choices') and not is_unset(value) and scalar_text(value) not in map(str, as_list(record['choices'])):
-            found.append(problem(BLOCK, f'params/{pid}', f"{pid}={scalar_text(value)!r} not in {record['choices']}", unit=unit))
+        allowed = list(map(str, as_list(record.get('choices'))))
+        outside = [scalar_text(v) for v in list_items(record.get('type'), value) if scalar_text(v) not in allowed]
+        if allowed and not is_unset(value) and outside:
+            found.append(problem(BLOCK, f'params/{pid}', f"{pid}={scalar_text(value)!r}: {', '.join(outside)} not in {record['choices']}",
+                                 unit=unit))
     # repeats
     repeats = {}
     for name in (c['pipeline'].get('repeats') or {}):

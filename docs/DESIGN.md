@@ -61,9 +61,10 @@ an `id` equal to its file name and unique across kinds; records refer to each ot
 | `rules/` | a constraint the source declares across records: `statement`, `applies_to`; a value `table` (`key`, `columns`, `rows`) can define derived parameters |
 | `issues/` | a problem found while reading: `about`, `severity`, `source`, `what`, `consequence`, `remedy`, optional executable `check` |
 
-`set_in` places: a parameter-file key (`{file, key}`, or `{file, keys: {entry: key}}` when
-each entry reads a different key); a value given when running (`{given: flag | argument |
-variable | cell | input, name}`, supplied to the tools as `values`); a rule table column
+`set_in` places: a parameter-file key (`{file, key}`, a dotted path for a nested key in JSON or
+YAML, or `{file, keys: {entry: key}}` when each entry reads a different key); a value given
+when running (`{given: flag | argument | variable | cell | input, name}`, supplied to the tools
+as `values`); a rule table column
 (`{derived: rules/<id>}`); a value an entry computes and passes on while running
 (`{computed_by: entries/<id>}`, e.g. array sizes, offsets, generated names). Runtime state
 such as "a cache file exists" is not a parameter. An empty string is a value; `null` and
