@@ -1,44 +1,28 @@
 ---
 name: ist-process-dataset
-description: Understand existing iST pipelines, maintain their scientific and execution contracts, and prepare, inspect or recover processing while preserving the measurement policy.
+description: Run a native iST pipeline on a dataset through its contract - check, start, follow, recover and record what the run taught.
 ---
 
-For a new pipeline, dataset layout, execution environment or incomplete/stale
-contract, read [preparation guidance](references/prepare.md). Automatic contract
-generation is being redesigned; see `docs/DESIGN.md` in the iST repository.
-Reusable integration gaps go to building.
-
-Use Magenta read/write/edit/bash for run-local preparation and Todo for a nontrivial
-plan. `ist_inspect(resources=true)` reports allocation/storage and scheduler facts.
-Native submission/recovery is still being connected; do not replay a generated
-controller until its child jobs and ambiguous submissions can be recovered.
-Consume structured observations, choose a supported scoped action, then re-inspect
-its effect. Keep run/task and code/config identity, metrics, artifact references,
-uncertainties and action history available for the next decision. Detailed logs
-and images stay in referenced files; read relevant evidence when diagnosing.
-
-1. Inspect the workspace and the native pipeline's `pipeline.yaml` and `execution.yaml`.
-   Follow the preparation guidance to resolve source identity, algorithm/parameter
-   semantics and file flow for the requested outputs. Update incomplete descriptions
-   in the native working copy and check data compatibility and validation scope.
-2. For Auto_starFinder, read [its execution reference](references/autostarfinder.md).
-   Generate native shell without submitting, then inspect with `pipeline_path`,
-   `native_config` and `generated_script`. Fix operational configuration in a new
-   attempt and regenerate; task mismatches block submission. Missing reusable
-   connections belong to building. Resource/config fixes require fresh observations.
-3. Recover persisted jobs with `ist_status` before submitting. An uncertain
-   scheduler response requires inspecting logs; it is not permission to replay.
-4. For a bounded example that already has `release.json`, use `ist_submit` with
-   `stage=sample`, `sample_action=advance`. This continues its fixed processing
-   plan. Creating, restarting, tuning or selecting a sample is unavailable here.
-   An unfinished calibration/selection belongs in optimizing.
-5. Collect structured artifact/QC evidence with `ist_collect`, and read diagnostic
-   panels when image input is supported. Use failed FOVs, missing frames and drift
-   to decide whether to continue, recover or route a scientific issue to optimizing.
-   Preserve measurement policy; verify every supported action against fresh evidence.
-6. Return verified artifact references, coverage, QC and unresolved limitations as
-   machine-readable results for subsequent agent actions. `stage=delivery` remains
-   an optional example-report export. Partial or diagnostic results remain explicit.
-
-Task/config agreement is not data compatibility, runtime success or scientific QC.
-Auto_starFinder's controller finishing does not mean its children completed.
+1. **Understand the pipeline.** `ist_read_contract(pipeline)` gives the overview: workflows,
+   entries, the parameter files a run needs, values given at run time, inputs, final outputs
+   and known issues. Read a record by id when you need its detail; its known issues and run
+   experience come with it.
+2. **Prepare the run.** Copy the parameter files into the workspace and edit only the copies:
+   point inputs at the user's data and every output at the workspace. Settings the contract
+   marks as given at run time go in `values`.
+3. **Check before starting.** `ist_check_run(pipeline, target, parameter_files, values=...,
+   pipeline_dir=...)`. Fix every blocking problem in your copies and check again; read each
+   warning and decide. Never start a blocked run to see what happens.
+4. **Start.** `ist_start_run(..., submit=false)` shows the exact commands; read them. Then
+   `submit=true` starts them and returns a `run_id`.
+5. **Follow.** `ist_run_progress(pipeline, run_id)` shows, per step, the files written by this
+   run, the missing ones and the job states. Wait between checks in proportion to the work.
+   When a step stalls or fails, read the logs it names and the code they point to, find the
+   root cause, fix the copies (a new run id), check again and restart only what is needed.
+6. **Record what the run taught.** When you resolved a problem that the contract and its
+   known issues did not warn about, call `ist_record_experience` with the native config keys,
+   script or log text that identify it, the cause with its source lines, the fix, the run id
+   and, when a setting can be checked before running, a `prevent` check. Record nothing you
+   did not see in a run.
+7. **Deliver.** Report the outputs and where they are, what ran, what failed or was skipped,
+   what you changed and why, and anything still uncertain.

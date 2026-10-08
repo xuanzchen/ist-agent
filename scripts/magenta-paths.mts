@@ -12,8 +12,13 @@ export async function agentProfile() {
   const role = process.env.IST_AGENT_ROLE ?? "building";
   if (!["building", "optimizing", "processing"].includes(role)) throw new Error("Unknown iST agent: " + role);
   const root = join(packagesRoot, "iST/agents", role);
-  const allTools = ["read", "write", "edit", "bash", "todo", "ist_inspect", "ist_submit", "ist_status", "ist_collect", "ist_compare", "ist_read_contract", "ist_check_run",
-    "ist_run_progress", "ist_start_run"];
+  // The processor works through the contract tools only; the older example tools and the shared
+  // ist-analysis skill (the earlier contract format) stay with building and optimizing.
+  const processing = role === "processing";
+  const allTools = processing
+    ? ["read", "write", "edit", "bash", "todo", "ist_read_contract", "ist_check_run", "ist_run_progress",
+       "ist_start_run", "ist_record_experience"]
+    : ["read", "write", "edit", "bash", "todo", "ist_inspect", "ist_submit", "ist_status", "ist_collect", "ist_compare"];
   // A host orchestrator can narrow one session's tools, e.g. a read-only reviewer.
   const tools = process.env.IST_AGENT_TOOLS ? process.env.IST_AGENT_TOOLS.split(",").map(t => t.trim()).filter(Boolean) : allTools;
   const orchestration = join(hostRoot, "HarnessComponentProtocol/skills/research-orchestration/pi");
@@ -29,7 +34,7 @@ export async function agentProfile() {
       // Do not inherit unrelated user/workspace skills into a specialist agent.
       skillsOverride: (base: any) => ({...base, skills: bare ? [] : base.skills.filter((skill: any) =>
         skill.filePath.startsWith(root + "/") ||
-        skill.filePath.startsWith(join(packagesRoot, "iST/skills") + "/") ||
+        (!processing && skill.filePath.startsWith(join(packagesRoot, "iST/skills") + "/")) ||
         skill.filePath.startsWith(orchestration + "/"))}),
     },
   };

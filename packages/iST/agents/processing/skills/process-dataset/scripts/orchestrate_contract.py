@@ -124,8 +124,7 @@ class Run:
         env = {**os.environ, 'IST_FRESH_SESSION': '1', 'IST_SESSION_SECONDS': str(minutes * 60),
                'IST_MAX_TOOL_CALLS': str(calls), 'IST_AGENT_TOOLS': WRITER_TOOLS if role == 'writer' else READER_TOOLS,
                'IST_EGRESS_WRAPPER': os.environ.get('IST_INNER_EGRESS_WRAPPER', os.environ.get('IST_EGRESS_WRAPPER', ''))}
-        if role != 'writer':
-            env['IST_BARE_PROFILE'] = '1'
+        env['IST_BARE_PROFILE'] = '1'          # the prompt says everything; the processor's instructions do not apply
         if role == 'verifier':
             env['IST_THINKING_LEVEL'] = 'medium'          # a targeted judgement of one diff per finding
         started = time.time()
