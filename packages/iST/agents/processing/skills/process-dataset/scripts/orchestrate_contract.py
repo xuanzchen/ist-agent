@@ -10,7 +10,8 @@ The writer changes only the contract and checks.yaml (the source checkout and th
 files are mounted read-only by the launcher, and code checks the checkout after every writer
 round). Auditors and the verifier have read-only tools and a bare profile; code keeps only
 findings whose record exists and whose cited lines lie inside the source tree. A failed audit
-session is retried once and never counts as clean. The writer answers each finding: fixed (the
+session is retried once and never counts as clean. The writer answers each finding (RESPOND_BATCH
+per session): fixed (the
 cited field or an issue about the record must change; the verifier then judges it), disputed
 (with its own source citation) or declined (with a reason). Reality problems may be
 declared not applicable, and so may a suspected per-stage setting family (one setting read under
@@ -59,6 +60,7 @@ READER_TOOLS = 'read,grep,find,ls'
 MAX_GAPS = 12
 MAX_WRITE_GROUPS = 8                     # more entries make larger groups, not more sessions
 WAIVABLE = ('reality', 'size')          # gap kinds the writer may declare not applicable, with a reason
+RESPOND_BATCH = 25                       # audit findings the writer answers in one session
 UNREACHED_LIMIT = 3                      # sessions in a row with no model reply before the run stops
 
 
@@ -404,7 +406,7 @@ class Run:
         return not pending
 
     # ------------------------------------------------------------ respond and verify
-    def apply_responses(self, responses: Path, before: dict[str, str]) -> list[dict]:
+    def apply_responses(self, responses: Path, before: dict[str, str], batch: set[str]) -> list[dict]:
         answers = {}
         try:
             for item in json.loads(responses.read_text()):
@@ -414,7 +416,7 @@ class Run:
             pass
         after = self.records()
         to_verify = []
-        for f in [f for f in self.state['findings'] if f['status'] == 'open']:
+        for f in [f for f in self.state['findings'] if f['status'] == 'open' and f['id'] in batch]:
             f['attempts'] += 1
             a = answers.get(f['id'])
             if not a:
@@ -547,13 +549,14 @@ class Run:
                 break
             before = self.records()
             responses = self.work / f'responses-{len(self.state["rounds"])}.json'
+            batch = sorted(open_findings, key=lambda f: f['record'])[:RESPOND_BATCH]     # nearby records together
             self.session('writer', self.respond_prompt([{k: f.get(k) for k in ('id', 'record', 'field', 'claim', 'verdict',
                                                                                   'source', 'correction', 'feedback')}
-                                                         for f in open_findings], responses),
+                                                         for f in batch], responses),
                          f'respond-{len(self.state["rounds"])}', 40, 250)
             if not self.guard_source():
                 break
-            to_verify = self.apply_responses(responses, before)
+            to_verify = self.apply_responses(responses, before, {f['id'] for f in batch})
             self.state['pending_verify'] = to_verify
             if to_verify and not self.halt_reason():
                 self.verify(to_verify)
