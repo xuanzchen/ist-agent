@@ -37,6 +37,10 @@ FAKE = textwrap.dedent(r'''
         put('entries/count.yaml', {'id': 'count', 'file': 'count.sh', 'kind': 'script', 'run': 'bash count.sh {threshold}'})
         put('workflows/all.yaml', {'id': 'all', 'goal': 'count', 'launch': ['count'], 'steps': [{'entry': 'count'}]})
         (work / 'checks.yaml').write_text(yaml.safe_dump({'parameter_files': {'settings': os.environ['FAKE_SETTINGS']}}))
+        if os.environ.get('FAKE_SHARED'):
+            put('entries/count_part.yaml', {'id': 'count_part', 'file': 'count.sh', 'kind': 'command'})
+    elif 'The skeleton has entries that share a file' in prompt:
+        (contract / 'entries/count_part.yaml').unlink()
     elif 'This round: complete these entries' in prompt:
         rec = yaml.safe_load((contract / 'entries/count.yaml').read_text())
         rec.update({'reads': ['settings'], 'writes': ['counts'], 'params': ['threshold'],
@@ -110,7 +114,7 @@ class Orchestrator(unittest.TestCase):
         task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
-        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN'):
+        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run
@@ -139,6 +143,12 @@ class Orchestrator(unittest.TestCase):
         report = self.setup_run(FAKE_DOWN='1')
         self.assertIn('did not reach the model', report['stop'])
         self.assertEqual(sum(r.startswith('write-skeleton') for r in report['rounds']), 2)   # tried once more
+
+    def test_entries_sharing_a_file_are_merged_before_writing(self):
+        report = self.setup_run(FAKE_SHARED='1')
+        names = [r.split(':')[0] for r in report['rounds']]
+        self.assertEqual(names[:3], ['write-skeleton', 'write-skeleton-regroup', 'write-group-1'])
+        self.assertEqual(report['stop'], 'checks clean and no audit finding open', report)
 
     def test_per_stage_settings_are_found(self):
         from validate import per_entry_families

@@ -185,7 +185,7 @@ class Run:
     def code_check(self) -> list[dict]:
         errors, notes, recs = structure(self.contract, self.source)
         gaps = [{'kind': 'contract', 'text': e} for e in errors]
-        gaps += [{'kind': 'size', 'text': n} for n in notes if ' per stage (' in n]
+        gaps += [{'kind': 'size', 'text': n} for n in notes if n.startswith('size: ')]
         spec, spec_problems = self.check_spec()
         gaps += [{'kind': 'contract', 'text': p} for p in spec_problems]
         if not errors and not spec_problems and spec.get('parameter_files'):
@@ -227,8 +227,17 @@ class Run:
 
     def skeleton_prompt(self) -> str:
         return (self.common() + "\nThis round: write pipeline.yaml, one entries/ record per entry in scope with only "
-                "file, kind, run and per, the workflows/ records, and checks.yaml. Find every script or step a launcher "
-                "starts. Do not write data, params, steps or issues yet. Finish with the list of entry ids in run order.")
+                "file, kind, run and per, the workflows/ records, and checks.yaml. List every script or job the launcher "
+                "starts and every step of the workflow file the user runs; a step that is itself a workflow is one "
+                "entry. Do not write data, params, steps or issues yet. Finish with the list of entry ids in run order.")
+
+    def regroup_prompt(self, shared: list[str]) -> str:
+        lines = '\n'.join(f'- {n[len("size: "):][:400]}' for n in shared[:MAX_GAPS])
+        return (self.common() + f"\nThe skeleton has entries that share a file:\n{lines}\nRule 2 of the format: the "
+                "parts of one file, and the inner steps of a nested workflow, are one entry described in its steps. "
+                "Merge such entries (delete the extra entries/ records and update workflows/), keeping separate only "
+                "parts a user runs on their own. Do not write data, params, steps or issues yet. Finish with the "
+                "list of entry ids in run order.")
 
     def group_prompt(self, group: list[str]) -> str:
         return (self.common() + f"\nThis round: complete these entries: {', '.join(group)}. For each, read its code and "
@@ -482,6 +491,10 @@ class Run:
 
     def write_phase(self):
         self.write_once(self.skeleton_prompt(), 'write-skeleton', 40, 300)
+        _, notes, _ = structure(self.contract, None)
+        shared = [n for n in notes if n.startswith('size: entries ')]
+        if shared:                                    # settle the entries before paying for their details
+            self.write_once(self.regroup_prompt(shared), 'write-skeleton-regroup', 30, 200)
         _, _, recs = structure(self.contract, None)
         order = [s.get('entry') for w in recs['workflows'].values() for s in as_list(w.get('steps'))]
         entries = list(dict.fromkeys([e for e in order if e in recs['entries']] + list(recs['entries'])))

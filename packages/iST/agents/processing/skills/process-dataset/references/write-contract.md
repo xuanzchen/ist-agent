@@ -12,12 +12,14 @@ write. Write only what helps that; write each fact once; keep it short.
    Problems found while reading (a choice that crashes, a silent failure, two settings that
    must agree) go in `issues/`, each pointing at the records it concerns.
 2. **Describe the pipeline by its entries**: whatever a user runs — a script, a command, a
-   notebook, a workflow file, a function — and each step of the pipeline's top-level workflow
-   or launcher: every script or job a launcher submits, every step a workflow file lists at
-   its top level. Plumbing inside one step (reading a schema, staging inputs, making a temp
-   name, splitting work into chunks, restaging outputs) belongs to that step's entry and is
-   described in its `steps`, not as entries of its own. An entry's `file` is the file that
-   runs, not the program that generated it; a generated file is written `generated:<data id>`.
+   notebook, a workflow file, a function — and each step of the launcher or workflow file the
+   user starts: every script or job the launcher submits, every step that file lists. A step
+   that is itself a workflow (a sub-workflow file, a nested pipeline) is ONE entry: its inner
+   steps and its plumbing (reading a schema, staging inputs, making a temp name, splitting
+   work into chunks, restaging outputs) are described in that entry's `steps`, not as entries
+   or workflows of their own. Two entries rarely share a `file`; the check reports it. An
+   entry's `file` is the file that runs, not the program that generated it; a generated file
+   is written `generated:<data id>`.
 3. **One fact once.** Every record has an `id`: its file name without `.yaml`, lowercase or
    the native name, unique across all kinds. Records refer to each other only by id.
 4. **Absent, not empty.** If the pipeline has no config file, no scheduler or no engine, the

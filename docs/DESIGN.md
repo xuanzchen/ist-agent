@@ -120,25 +120,29 @@ Code controls rounds; every round is a fresh session that receives file paths an
 current problem list, never an earlier conversation
 (`packages/iST/agents/processing/skills/process-dataset/scripts/orchestrate_contract.py`).
 
-1. **Write** in fresh sessions: one for the overview and the list of entries, then one per
-   group of entries for their data, parameters and steps, then one for issues.
+1. **Write** in fresh sessions: one for the overview and the list of entries (if entries share
+   a file, one more to merge them before anything else is written), then one per group of
+   entries (at most 8 groups) for their data, parameters and steps, then one for issues. A
+   failed writing session is tried once more.
 2. **Check** (code): structure; the pre-run check on the real parameter files given by the
-   task; comparison of predicted outputs with an earlier real output folder. The checked
-   files and the source checkout are read-only to the writer. Only reality problems
-   (inputs missing, an output the source cannot explain) may be declared not applicable,
-   with a reason that goes to the report.
+   task; comparison of predicted outputs with an earlier real output folder; size (entries
+   sharing a file, one setting repeated per stage under prefixed keys). The checked files and
+   the source checkout are read-only to the writer. Only reality problems (inputs missing, an
+   output the source cannot explain) and size problems may be declared not applicable, with a
+   reason that goes to the report.
 3. **Repair** rounds receive only the open problems.
 4. **Full audit** once: read-only auditor sessions, each given a group of records and the
    source files they cite, return JSON findings; code keeps only findings whose record
    exists and whose cited lines lie inside the source tree. A failed audit session is
    retried and never counts as clean.
-5. **Respond**: the writer fixes each finding (in the record or in `issues/`) or disputes
-   it with its own source citation.
+5. **Respond**, 25 findings per session: the writer fixes each finding (in the record or in
+   `issues/`), disputes it with its own source citation, or declines it with a reason.
 6. **Verify** (one targeted session): given each finding, the writer's change and the cited
    lines, judge whether it is resolved and whether the change introduced an error.
 7. **Stop** when the checks are clean and every finding is resolved, disputed or left
-   unresolved after two attempts; or when the open problems stop changing; or at the budget
-   (cost and active time, counted per session).
+   unresolved after two attempts; when the open problems stop changing; at the budget (cost
+   and active time, checked before every session); or when sessions in a row do not reach
+   the model.
 
 The report lists waived problems with reasons, disputed and unresolved findings, records
 never audited, and cost per round.

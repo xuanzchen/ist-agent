@@ -329,8 +329,15 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
         if pid not in used and not kinds & {'derived', 'computed_by'}:
             notes.append(f'params/{pid}: no entry, workflow, rule, issue or location uses it')
     for suffix, members in per_entry_families(params):
-        notes.append(f'params: {len(members)} parameters read *_{suffix} per stage ({", ".join(members[:4])}, ...); '
+        notes.append(f'size: {len(members)} parameters read *_{suffix} per stage ({", ".join(members[:4])}, ...); '
                      f'if they are one setting, write one parameter with keys')
+    shared = {}
+    for eid, e in entries.items():
+        shared.setdefault(str(e.get('file')), []).append(eid)
+    for file, ids in shared.items():
+        if len(ids) > 1:
+            notes.append(f'size: entries {", ".join(sorted(ids))} all have file {file}; the parts of one file are one entry '
+                         f'(described in its steps) unless a user runs each part on its own')
     return errors, notes, recs
 
 
