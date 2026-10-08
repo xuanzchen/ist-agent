@@ -1,9 +1,0 @@
-id: gene_normalization_report
-meaning: gene normalization report
-location:
-  file: '{registration_root}/{egc_output_subdir}/{project_name}_*_gene_normalization_report.tsv'
-format: TSV
-layout: position,raw_gene,gene_symbol,suffix.
-note: The wildcard is the filename stem of egc_target_file; gene_counts_prefix defines the exact generated
-  prefix.
-written_when: run_extract_gene_counts

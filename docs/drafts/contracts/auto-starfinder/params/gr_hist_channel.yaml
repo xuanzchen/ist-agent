@@ -1,6 +1,0 @@
-id: gr_hist_channel
-meaning: Histogram reference channel; zero skips intra-round matching
-type: int
-set_in:
-  file: run_config
-  key: gr_hist_channel

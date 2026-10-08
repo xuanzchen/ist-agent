@@ -1,7 +1,0 @@
-id: fiji_channel_layout
-meaning: Initial layout copied into Fiji source channel
-location:
-  file: '{fiji_stitch_initial_root}/{fiji_stitch_initial_source_channel}/TileConfiguration.txt'
-format: Fiji TileConfiguration
-layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.
-written_when: run_fiji_stitch_initial

@@ -1,9 +1,0 @@
-id: atlas_slurm_logs
-meaning: atlas_correlation stdout and stderr
-location:
-  file:
-  - '{decode_log}/submit{job_suffix}/logs006_atlas_correlation/atlas_correlation_*.out'
-  - '{decode_log}/submit{job_suffix}/logs006_atlas_correlation/atlas_correlation_*.err'
-format: text
-layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
-written_when: run_atlas_correlation

@@ -1,6 +1,0 @@
-id: reg_compare_matlab_json
-meaning: reg compare matlab json
-type: str
-set_in:
-  file: run_config
-  key: reg_compare_matlab_json

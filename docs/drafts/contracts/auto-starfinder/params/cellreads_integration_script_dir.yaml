@@ -1,5 +1,0 @@
-id: cellreads_integration_script_dir
-meaning: Parent directory of script_cellreads_integration
-type: dir
-set_in:
-  computed_by: entries/generate

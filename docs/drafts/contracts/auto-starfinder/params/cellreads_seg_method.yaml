@@ -1,9 +1,0 @@
-id: cellreads_seg_method
-meaning: Column-renaming branch and output filename segmentation label
-type: str
-set_in:
-  file: run_config
-  key: cellreads_seg_method
-choices:
-- clustermap
-- watershed

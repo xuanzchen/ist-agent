@@ -1,6 +1,0 @@
-id: atlas_sample_filter_contains
-meaning: atlas sample filter contains
-type: str
-set_in:
-  file: run_config
-  key: atlas_sample_filter_contains

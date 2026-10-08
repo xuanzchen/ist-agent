@@ -1,6 +1,0 @@
-id: transform_apply_compression
-meaning: transform apply compression
-type: str
-set_in:
-  file: run_config
-  key: transform_apply_compression

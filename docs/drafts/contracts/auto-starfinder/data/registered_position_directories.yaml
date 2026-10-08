@@ -1,6 +1,0 @@
-id: registered_position_directories
-meaning: Registration directories used by restoration and count extraction
-location:
-  file: '{registration_root}/Position*'
-format: directory
-layout: Position plus numeric suffix; version-sorted for restoration, numeric order for counts.

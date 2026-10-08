@@ -1,6 +1,0 @@
-id: gspf_offset
-meaning: Base offset added to each chunk and Slurm task index for gspf
-type: int
-set_in:
-  file: run_config
-  key: gspf_offset

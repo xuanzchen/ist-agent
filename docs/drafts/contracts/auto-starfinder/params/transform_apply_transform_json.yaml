@@ -1,6 +1,0 @@
-id: transform_apply_transform_json
-meaning: transform apply transform json
-type: str
-set_in:
-  file: run_config
-  key: transform_apply_transform_json

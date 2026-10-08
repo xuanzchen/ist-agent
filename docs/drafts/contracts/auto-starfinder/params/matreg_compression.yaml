@@ -1,6 +1,0 @@
-id: matreg_compression
-meaning: matreg compression
-type: str
-set_in:
-  file: run_config
-  key: matreg_compression

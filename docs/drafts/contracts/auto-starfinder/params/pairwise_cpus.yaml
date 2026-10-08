@@ -1,7 +1,0 @@
-id: pairwise_cpus
-meaning: Slurm -c allocation for pairwise
-type: int
-set_in:
-  file: run_config
-  key: pairwise_cpus
-unit: CPUs per task

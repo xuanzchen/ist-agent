@@ -1,6 +1,0 @@
-id: prepare_tile_config_source_channel_dir
-meaning: prepare tile config source channel dir
-type: str
-set_in:
-  file: run_config
-  key: prepare_tile_config_source_channel_dir

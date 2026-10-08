@@ -1,6 +1,0 @@
-id: prepare_moveimages_shift_sign
-meaning: prepare moveimages shift sign
-type: float
-set_in:
-  file: run_config
-  key: prepare_moveimages_shift_sign

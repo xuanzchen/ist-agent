@@ -1,0 +1,129 @@
+"""Control flow of the contract-generation orchestrator, with a scripted fake host (no model)."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'packages/iST/agents/processing/skills/process-dataset/scripts'))
+
+FAKE = textwrap.dedent(r'''
+    #!/usr/bin/env python3
+    """Fake `ist processing PROMPT`: acts by the round named in the prompt."""
+    import json, os, re, sys, time
+    from pathlib import Path
+    import yaml
+    prompt = sys.argv[2]
+    work = Path(os.environ['FAKE_WORK'])
+    contract = work / 'contract'
+    session = Path.cwd() / '.ist/sessions' / f'processing-{time.time_ns()}'
+    session.mkdir(parents=True)
+    def put(rel, rec):
+        (contract / rel).parent.mkdir(parents=True, exist_ok=True)
+        (contract / rel).write_text(yaml.safe_dump(rec, sort_keys=False))
+    answer = 'done'
+    if 'This round: write pipeline.yaml' in prompt:
+        put('pipeline.yaml', {'format': '1.1', 'id': 'toy', 'name': 'toy', 'purpose': 'count', 'source': {'repository': 'x'},
+                              'start': 'all'})
+        put('entries/count.yaml', {'id': 'count', 'file': 'count.sh', 'kind': 'script', 'run': 'bash count.sh {threshold}'})
+        put('workflows/all.yaml', {'id': 'all', 'goal': 'count', 'launch': ['count'], 'steps': [{'entry': 'count'}]})
+        (work / 'checks.yaml').write_text(yaml.safe_dump({'parameter_files': {'settings': os.environ['FAKE_SETTINGS']}}))
+    elif 'This round: complete these entries' in prompt:
+        rec = yaml.safe_load((contract / 'entries/count.yaml').read_text())
+        rec.update({'reads': ['settings'], 'writes': ['counts'], 'params': ['threshold'],
+                    'steps': [{'title': 'count', 'algorithm': 'Counts lines above the threshold of 10.'}]})
+        put('entries/count.yaml', rec)
+        put('data/settings.yaml', {'id': 'settings', 'meaning': 'settings', 'location': {'file': '{settings}'}})
+        put('data/counts.yaml', {'id': 'counts', 'meaning': 'counts', 'location': {'file': 'counts.txt'}})
+        put('params/threshold.yaml', {'id': 'threshold', 'meaning': 'minimum value counted', 'type': 'int',
+                                      'set_in': {'file': 'settings', 'key': 'threshold'}})
+    elif 'This round: write issues/' in prompt:
+        pass
+    elif 'You audit part of a pipeline contract' in prompt and os.environ.get('FAKE_AUDIT_FAIL'):
+        (session / 'receipt.json').write_text(json.dumps({'status': 'failed'})); sys.exit(1)
+    elif 'You audit part of a pipeline contract' in prompt:
+        if 'entries/count.yaml' in prompt:
+            answer = json.dumps([{'record': 'entries/count.yaml', 'field': 'steps[0].algorithm',
+                                  'claim': 'Counts lines above the threshold of 10.', 'verdict': 'wrong',
+                                  'source': 'count.sh:2', 'correction': 'counts lines at or above the threshold'},
+                                 {'record': 'entries/count.yaml', 'field': 'run', 'claim': 'x', 'verdict': 'wrong',
+                                  'source': '../outside.txt:1', 'correction': 'bogus citation'}])
+        else:
+            answer = '[]'
+    elif 'Independent auditors checked the contract' in prompt and os.environ.get('FAKE_FIX_NOCHANGE'):
+        out = re.search(r'Write (\S+responses-\d+\.json)', prompt).group(1)
+        findings = json.loads(Path(re.search(r'are in (\S+open-findings\.json)', prompt).group(1)).read_text())
+        Path(out).write_text(json.dumps([{'id': f['id'], 'action': 'fixed', 'note': 'trust me'} for f in findings]))
+    elif 'Independent auditors checked the contract' in prompt:
+        rec = yaml.safe_load((contract / 'entries/count.yaml').read_text())
+        rec['steps'][0]['algorithm'] = 'Counts lines at or above the threshold.'
+        put('entries/count.yaml', rec)
+        out = re.search(r'Write (\S+responses-\d+\.json)', prompt).group(1)
+        findings = json.loads(Path(re.search(r'are in (\S+open-findings\.json)', prompt).group(1)).read_text())
+        Path(out).write_text(json.dumps([{'id': f['id'], 'action': 'fixed', 'note': 'changed to >='} for f in findings]))
+    elif 'A writer changed a pipeline contract' in prompt:
+        items = json.loads(Path(re.search(r'(\S+verify-input\.json)', prompt).group(1)).read_text())
+        answer = json.dumps([{'id': i['id'], 'resolved': '>=' in i['writer_note'], 'reason': 'matches line 2'} for i in items])
+    (session / 'answer.md').write_text(answer)
+    (session / 'receipt.json').write_text(json.dumps({'status': 'completed'}))
+    (session / 'events.jsonl').write_text(json.dumps({'event': 'assistant_end', 'usage': {'input': 10, 'output': 5,
+                                                      'cost': {'total': 0.01}}}) + '\n')
+''').lstrip()
+
+
+class Orchestrator(unittest.TestCase):
+    def test_full_path_write_check_audit_respond_verify(self):
+        report = self.setup_run()
+        work = Path(os.environ['FAKE_WORK'])
+        state = json.loads((work / 'state.json').read_text())
+        self.assertEqual(report['stop'], 'checks clean and no audit finding open', report)
+        self.assertEqual(report['findings']['fixed'], 1)
+        self.assertEqual(report['findings_rejected_by_code'], 1)            # the citation outside the tree
+        names = [r['name'] for r in state['rounds']]
+        self.assertEqual(names[:3], ['write-skeleton', 'write-group-1', 'write-issues'])
+        self.assertTrue(any(n.startswith('audit-') for n in names) and any(n.startswith('verify-') for n in names))
+
+    def setup_run(self, **env):
+        tmp = Path(tempfile.mkdtemp())
+        source = tmp / 'native'
+        source.mkdir()
+        (source / 'count.sh').write_text('#!/bin/bash\nawk -v t="$1" \'$1 >= t\' data.txt | wc -l > counts.txt\n')
+        subprocess.run(['git', 'init', '-q', str(source)], check=True)
+        subprocess.run(['git', '-C', str(source), '-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '.'], check=True)
+        subprocess.run(['git', '-C', str(source), '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'x'], check=True)
+        settings = tmp / 'settings.yaml'
+        settings.write_text('threshold: 3\n')
+        fake = tmp / 'fake-ist'
+        fake.write_text(f'#!{sys.executable}\n' + FAKE)
+        fake.chmod(0o755)
+        work = tmp / 'work'
+        task = tmp / 'task.yaml'
+        task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
+                                        'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
+                                        'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2}))
+        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE'):
+            os.environ.pop(key, None)
+        os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
+        from orchestrate_contract import Run
+        Run(task).run()
+        return yaml.safe_load((work / 'report.yaml').read_text())
+
+    def test_failed_audit_is_not_clean(self):
+        report = self.setup_run(FAKE_AUDIT_FAIL='1')
+        self.assertTrue(report['stop'].startswith('audit sessions failed'), report['stop'])
+        self.assertTrue(report['never_audited'])
+
+    def test_fix_without_change_ends_unresolved(self):
+        report = self.setup_run(FAKE_FIX_NOCHANGE='1')
+        self.assertEqual(report['findings']['unresolved'], 1, report)
+        self.assertIn('neither', report['for_the_user'][0]['feedback'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,7 +1,0 @@
-id: pyreg_preview
-meaning: Downsampled registered moving mosaic
-location:
-  file: '{registration_root}/{pyreg_output_workdir}/{pyreg_output_label}.python.registered_moving.preview.tif'
-format: TIFF
-layout: Y,X downsampled projection used in QC.
-written_when: run_mosaic_registration_python

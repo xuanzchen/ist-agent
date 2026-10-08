@@ -1,6 +1,0 @@
-id: ashlar_stitch_initial_stitching_workdir
-meaning: ashlar stitch initial stitching workdir
-type: str
-set_in:
-  file: run_config
-  key: ashlar_stitch_initial_stitching_workdir

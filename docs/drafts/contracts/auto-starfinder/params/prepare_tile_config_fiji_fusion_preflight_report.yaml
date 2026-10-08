@@ -1,6 +1,0 @@
-id: prepare_tile_config_fiji_fusion_preflight_report
-meaning: prepare tile config fiji fusion preflight report
-type: str
-set_in:
-  file: run_config
-  key: prepare_tile_config_fiji_fusion_preflight_report

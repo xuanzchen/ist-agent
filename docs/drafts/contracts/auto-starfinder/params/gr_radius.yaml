@@ -1,7 +1,0 @@
-id: gr_radius
-meaning: Disk radius for 2D morphological reconstruction; zero skips it
-type: int
-set_in:
-  file: run_config
-  key: gr_radius
-unit: pixel

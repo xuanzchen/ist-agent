@@ -1,6 +1,0 @@
-id: maskgeneration
-meaning: maskgeneration
-type: dir
-set_in:
-  file: run_config
-  key: maskgeneration

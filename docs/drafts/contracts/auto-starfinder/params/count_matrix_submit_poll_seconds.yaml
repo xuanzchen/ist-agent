@@ -1,7 +1,0 @@
-id: count_matrix_submit_poll_seconds
-meaning: Subsequent capacity polling wait for csv_to_count_matrix
-type: int
-set_in:
-  file: run_config
-  key: count_matrix_submit_poll_seconds
-unit: s

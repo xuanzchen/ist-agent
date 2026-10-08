@@ -1,6 +1,0 @@
-id: cellreads_registered_tile_config
-meaning: cellreads registered tile config
-type: str
-set_in:
-  file: run_config
-  key: cellreads_registered_tile_config

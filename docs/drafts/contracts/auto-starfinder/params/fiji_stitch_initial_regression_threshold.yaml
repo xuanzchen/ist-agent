@@ -1,6 +1,0 @@
-id: fiji_stitch_initial_regression_threshold
-meaning: fiji stitch initial regression threshold
-type: float
-set_in:
-  file: run_config
-  key: fiji_stitch_initial_regression_threshold

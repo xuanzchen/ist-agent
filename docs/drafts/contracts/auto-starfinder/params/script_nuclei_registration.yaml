@@ -1,6 +1,0 @@
-id: script_nuclei_registration
-meaning: Native Slurm wrapper selected for nuclei_reg
-type: file
-set_in:
-  file: run_config
-  key: script_nuclei_registration

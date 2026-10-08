@@ -1,6 +1,0 @@
-id: lr_fov_partition
-meaning: Slurm partition for lr_fov
-type: str
-set_in:
-  file: run_config
-  key: lr_fov_partition

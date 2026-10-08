@@ -1,8 +1,0 @@
-id: integrated_reads
-meaning: Merged and overlap-filtered molecular coordinates
-location:
-  file: '{integration_root}/remain_reads_{integration_stem}.csv'
-format: CSV
-layout: Pandas index,gene_name,column,row,z,gene,is_noise,cell_barcode,gridc_gridr_tilenum,raw_cell_barcode;
-  global pixel coordinates cast to int; cell_barcode 0 unassigned.
-written_when: run_cellreads_integration

@@ -1,5 +1,0 @@
-id: reference_round_name
-meaning: round followed by ref_round formatted with three digits
-type: str
-set_in:
-  computed_by: entries/nuclei_reg

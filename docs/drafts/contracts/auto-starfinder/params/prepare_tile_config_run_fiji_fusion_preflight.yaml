@@ -1,6 +1,0 @@
-id: prepare_tile_config_run_fiji_fusion_preflight
-meaning: Write ImageJ pixel-count safety report after initial coordinates
-type: bool
-set_in:
-  file: run_config
-  key: prepare_tile_config_run_fiji_fusion_preflight

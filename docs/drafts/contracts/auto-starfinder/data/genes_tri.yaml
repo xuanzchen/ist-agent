@@ -1,7 +1,0 @@
-id: genes_tri
-meaning: Tri-barcode codebook
-location:
-  file: '{raw_root}/genes_tri.csv'
-format: CSV
-layout: 'Two string columns: gene label and nucleotide barcode; reverse, encode, remove split positions,
-  swap first segments.'

@@ -1,7 +1,0 @@
-id: dapi_cp_submit_poll_seconds
-meaning: Subsequent capacity polling wait for dapi_cp
-type: int
-set_in:
-  file: run_config
-  key: dapi_cp_submit_poll_seconds
-unit: s

@@ -1,6 +1,0 @@
-id: seg_log
-meaning: seg log
-type: dir
-set_in:
-  file: run_config
-  key: seg_log

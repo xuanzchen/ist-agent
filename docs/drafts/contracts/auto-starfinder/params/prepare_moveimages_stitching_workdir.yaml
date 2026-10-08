@@ -1,6 +1,0 @@
-id: prepare_moveimages_stitching_workdir
-meaning: prepare moveimages stitching workdir
-type: str
-set_in:
-  file: run_config
-  key: prepare_moveimages_stitching_workdir

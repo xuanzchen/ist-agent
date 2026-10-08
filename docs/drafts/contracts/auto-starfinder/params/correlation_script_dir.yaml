@@ -1,6 +1,0 @@
-id: correlation_script_dir
-meaning: correlation script dir
-type: dir
-set_in:
-  file: run_config
-  key: correlation_script_dir

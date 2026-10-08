@@ -1,7 +1,0 @@
-id: ashlar_stitch_mosaic_pixel_size_um
-meaning: ashlar stitch mosaic pixel size um
-type: float
-set_in:
-  file: run_config
-  key: ashlar_stitch_mosaic_pixel_size_um
-unit: micrometer per pixel

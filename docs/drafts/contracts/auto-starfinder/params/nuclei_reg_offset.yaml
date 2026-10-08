@@ -1,6 +1,0 @@
-id: nuclei_reg_offset
-meaning: Base offset added to each chunk and Slurm task index for nuclei_reg
-type: int
-set_in:
-  file: run_config
-  key: nuclei_reg_offset

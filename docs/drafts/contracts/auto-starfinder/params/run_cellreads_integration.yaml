@@ -1,7 +1,0 @@
-id: run_cellreads_integration
-meaning: Enable cellreads_integration in the generated stage chain
-type: bool
-set_in:
-  file: run_config
-  key: run_cellreads_integration
-default: false

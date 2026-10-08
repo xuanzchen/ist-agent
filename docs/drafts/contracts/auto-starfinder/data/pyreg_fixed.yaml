@@ -1,6 +1,0 @@
-id: pyreg_fixed
-meaning: fixed mosaic selected by pyreg
-location:
-  file: '{registration_root}/{pyreg_fixed_path}'
-format: TIFF
-layout: Exactly one 2D grayscale image; Y,X axes, dtype and canonical file identity checked.

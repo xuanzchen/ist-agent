@@ -1,6 +1,0 @@
-id: gd_decoding_rounds
-meaning: Upper limit on sequencing rounds used during read extraction
-type: int
-set_in:
-  file: run_config
-  key: gd_decoding_rounds

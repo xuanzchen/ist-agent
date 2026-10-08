@@ -1,6 +1,0 @@
-id: nuclei_reg_input_format
-meaning: nuclei reg input format
-type: str
-set_in:
-  file: run_config
-  key: nuclei_reg_input_format

@@ -1,8 +1,0 @@
-id: ashlar_stitch_mosaic_volume
-meaning: Ashlar optional complete stack mosaic
-location:
-  file: '{ashlar_stitch_mosaic_root}/{ashlar_stitch_mosaic_stitch_result_dirname}/{ashlar_stitch_mosaic_output_prefix}_*_3d.ome.tif'
-format: Pyramidal OME-TIFF
-written_when: ashlar_stitch_mosaic_make_3d
-layout: Stack reader exposes z_depth as Ashlar num_channels; each channel reads one source z plane. Pyramid
-  scale 2, tile_size 1024.

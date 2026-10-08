@@ -1,7 +1,0 @@
-id: lr_subtile_cpus
-meaning: Slurm -c allocation for lr_subtile
-type: int
-set_in:
-  file: run_config
-  key: lr_subtile_cpus
-unit: CPUs per task

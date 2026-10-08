@@ -1,7 +1,0 @@
-id: run_mosaic_registration_python
-meaning: Enable pyreg in the generated stage chain
-type: bool
-set_in:
-  file: run_config
-  key: run_mosaic_registration_python
-default: false

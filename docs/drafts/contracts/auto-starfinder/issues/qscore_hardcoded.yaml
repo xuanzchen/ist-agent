@@ -1,8 +1,0 @@
-id: qscore_hardcoded
-about:
-- entries/grd
-severity: minor
-source: 01_upstream_pipeline/core_programs/starFinder/ExtractFromLocation_stats.m:97
-what: The quality-score cut (mean per-round score < 0.5) is a hard-coded default; core never forwards
-  q_score_thers and the INI has no key for it.
-consequence: This scientific threshold cannot be changed from configuration.

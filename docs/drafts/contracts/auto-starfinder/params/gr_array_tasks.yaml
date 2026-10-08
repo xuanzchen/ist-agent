@@ -1,6 +1,0 @@
-id: gr_array_tasks
-meaning: Array tasks generated per registry field of view for gr
-type: int
-set_in:
-  file: run_config
-  key: gr_array_tasks

@@ -1,6 +1,0 @@
-id: script_dapi_cellpose
-meaning: Native Slurm wrapper selected for dapi_cp
-type: file
-set_in:
-  file: run_config
-  key: script_dapi_cellpose

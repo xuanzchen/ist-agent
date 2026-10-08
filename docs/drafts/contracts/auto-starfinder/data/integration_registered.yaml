@@ -1,6 +1,0 @@
-id: integration_registered
-meaning: Registered coordinates selected for cell/read integration
-location:
-  file: '{registration_root}/{cellreads_registration_if_dirname}/{cellreads_registered_tile_config}'
-format: Fiji TileConfiguration
-layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.

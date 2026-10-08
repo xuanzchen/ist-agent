@@ -1,8 +1,0 @@
-id: transform_apply_application
-meaning: Transform replay provenance and canvas bounds
-location:
-  file: '{registration_root}/{transform_apply_output_workdir}/{transform_apply_output_label}.application.json'
-format: JSON
-layout: starfinder_translation_application 1.0; transform, resampling, output shape/dtype, valid bbox,
-  clipped source bounds.
-written_when: run_apply_mosaic_transform

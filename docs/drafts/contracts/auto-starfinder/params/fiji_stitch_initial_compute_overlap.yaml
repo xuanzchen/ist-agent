@@ -1,6 +1,0 @@
-id: fiji_stitch_initial_compute_overlap
-meaning: fiji stitch initial compute overlap
-type: bool
-set_in:
-  file: run_config
-  key: fiji_stitch_initial_compute_overlap

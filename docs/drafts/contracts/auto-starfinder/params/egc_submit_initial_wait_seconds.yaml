@@ -1,7 +1,0 @@
-id: egc_submit_initial_wait_seconds
-meaning: First capacity wait for egc
-type: int
-set_in:
-  file: run_config
-  key: egc_submit_initial_wait_seconds
-unit: s

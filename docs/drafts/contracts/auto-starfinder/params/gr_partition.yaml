@@ -1,6 +1,0 @@
-id: gr_partition
-meaning: Slurm partition for gr
-type: str
-set_in:
-  file: run_config
-  key: gr_partition

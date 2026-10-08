@@ -1,9 +1,0 @@
-id: gspf_spots
-meaning: Standalone global spot-finding results
-location:
-  file: '{position_root}/allSpots_{gspf_spotfinding_method}_{gspf_intensity_threshold}.csv'
-format: CSV
-per:
-- position
-layout: x,y,z,intensity,channel; x=column,y=row,z=slice, 1-based.
-written_when: run_global_spf

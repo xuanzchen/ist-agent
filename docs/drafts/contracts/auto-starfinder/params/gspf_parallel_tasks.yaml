@@ -1,6 +1,0 @@
-id: gspf_parallel_tasks
-meaning: Maximum simultaneously running tasks per submitted chunk for gspf
-type: int
-set_in:
-  file: run_config
-  key: gspf_parallel_tasks

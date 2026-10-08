@@ -1,7 +1,0 @@
-id: layout_raw
-meaning: Raw round selected for independent channel layout
-location:
-  file: '{raw_root}/{prepare_layout_rawdata_round}/{position}/*.tif'
-format: TIFF
-per:
-- position

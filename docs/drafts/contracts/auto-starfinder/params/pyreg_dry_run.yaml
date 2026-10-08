@@ -1,4 +1,0 @@
-id: pyreg_dry_run
-meaning: Print native commands and paths without executing the stage
-type: bool
-default: false

@@ -1,6 +1,0 @@
-id: stitch_log
-meaning: stitch log
-type: dir
-set_in:
-  file: run_config
-  key: stitch_log

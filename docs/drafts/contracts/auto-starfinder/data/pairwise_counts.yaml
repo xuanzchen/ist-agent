@@ -1,6 +1,0 @@
-id: pairwise_counts
-meaning: Directory containing pairwise input gene counts
-location:
-  file: '{pairwise_resolved_counts_dir}'
-format: directory
-layout: auto delegates file discovery; otherwise comma-separated pairwise_gene_counts_files.

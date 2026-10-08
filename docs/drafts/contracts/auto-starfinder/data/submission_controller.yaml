@@ -1,5 +1,0 @@
-id: submission_controller
-meaning: Generated executable Bash Slurm submission controller
-location:
-  file: '{submission_controller}'
-format: Bash

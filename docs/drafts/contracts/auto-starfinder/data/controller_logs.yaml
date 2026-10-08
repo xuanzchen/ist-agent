@@ -1,9 +1,0 @@
-id: controller_logs
-meaning: Submission-controller stdout and stderr
-location:
-  file:
-  - '{controller_job_name}_*.log'
-  - '{controller_job_name}_*.err'
-format: text
-layout: Stage IDs, quotas, waits, dependency reconciliation and sbatch errors; in controller submission
-  directory.

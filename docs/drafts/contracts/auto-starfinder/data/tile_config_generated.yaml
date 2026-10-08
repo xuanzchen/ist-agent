@@ -1,7 +1,0 @@
-id: tile_config_generated
-meaning: Native coordinate-generator output
-location:
-  file: '{prepare_tile_config_root}/TileConfiguration.txt'
-format: Fiji TileConfiguration
-layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.
-written_when: run_prepare_tile_config

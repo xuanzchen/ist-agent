@@ -1,5 +1,0 @@
-id: atlas_runner
-meaning: External atlas-correlation Python runner
-location:
-  file: '{correlation_script_dir}/run_atlas_correlation.py'
-format: Python

@@ -1,9 +1,0 @@
-id: gr_norm_out_format
-meaning: gr norm out format
-type: str
-set_in:
-  file: run_config
-  key: gr_norm_out_format
-choices:
-- uint8
-- uint16

@@ -1,7 +1,0 @@
-id: prepare_tile_config_submit_initial_wait_seconds
-meaning: First capacity wait for prepare_tile_config
-type: int
-set_in:
-  file: run_config
-  key: prepare_tile_config_submit_initial_wait_seconds
-unit: s

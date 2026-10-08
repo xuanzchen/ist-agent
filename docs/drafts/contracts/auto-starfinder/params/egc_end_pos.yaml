@@ -1,6 +1,0 @@
-id: egc_end_pos
-meaning: Inclusive numeric Position bound; none/null/na/empty means unbounded
-type: str
-set_in:
-  file: run_config
-  key: egc_end_pos

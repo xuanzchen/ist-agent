@@ -1,6 +1,0 @@
-id: transform_apply_output_label
-meaning: transform apply output label
-type: str
-set_in:
-  file: run_config
-  key: transform_apply_output_label

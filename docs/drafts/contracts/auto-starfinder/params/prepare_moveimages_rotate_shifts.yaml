@@ -1,6 +1,0 @@
-id: prepare_moveimages_rotate_shifts
-meaning: prepare moveimages rotate shifts
-type: bool
-set_in:
-  file: run_config
-  key: prepare_moveimages_rotate_shifts

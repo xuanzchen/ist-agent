@@ -1,7 +1,0 @@
-id: gd_voxelsize
-meaning: Comma-separated x,y,z half-widths; neighborhoods include center plus/minus each value
-type: str
-set_in:
-  file: run_config
-  key: gd_voxelsize
-unit: pixel

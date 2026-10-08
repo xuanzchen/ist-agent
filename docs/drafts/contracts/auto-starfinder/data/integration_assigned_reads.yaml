@@ -1,8 +1,0 @@
-id: integration_assigned_reads
-meaning: Suffix-restored reads selected for integration
-location:
-  file: '{integration_cluster_dir}/remain_reads_assigned.csv'
-format: CSV
-per:
-- position
-layout: gene_name,spot_location_1/2/3,gene,is_noise,clustermap; loader uses index_col=0 then reset_index.

@@ -1,8 +1,0 @@
-id: pyreg_qc
-meaning: Before/after registration inspection
-location:
-  file:
-  - '{registration_root}/{pyreg_output_workdir}/{pyreg_output_label}.python.registration_qc.png'
-  - '{registration_root}/{pyreg_output_workdir}/{pyreg_output_label}.python.registration_qc.pdf'
-format: PNG / PDF
-written_when: run_mosaic_registration_python

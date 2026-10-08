@@ -1,6 +1,0 @@
-id: auto_starfinder
-meaning: auto starfinder
-type: dir
-set_in:
-  file: run_config
-  key: auto_starfinder

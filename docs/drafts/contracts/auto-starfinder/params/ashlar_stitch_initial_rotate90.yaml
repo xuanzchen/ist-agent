@@ -1,6 +1,0 @@
-id: ashlar_stitch_initial_rotate90
-meaning: ashlar stitch initial rotate90
-type: bool
-set_in:
-  file: run_config
-  key: ashlar_stitch_initial_rotate90

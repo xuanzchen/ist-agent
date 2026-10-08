@@ -1,6 +1,0 @@
-id: rna_restore_array_tasks
-meaning: Array tasks generated per registry field of view for rna_restore
-type: int
-set_in:
-  file: run_config
-  key: rna_restore_array_tasks

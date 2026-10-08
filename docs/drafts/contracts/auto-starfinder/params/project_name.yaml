@@ -1,6 +1,0 @@
-id: project_name
-meaning: Sample key looked up in DEFAULT samples registry
-type: str
-set_in:
-  file: run_config
-  key: project_name

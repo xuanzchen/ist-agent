@@ -1,7 +1,0 @@
-id: ashlar_stitch_initial_submit_initial_wait_seconds
-meaning: First capacity wait for ashlar_stitch_initial
-type: int
-set_in:
-  file: run_config
-  key: ashlar_stitch_initial_submit_initial_wait_seconds
-unit: s

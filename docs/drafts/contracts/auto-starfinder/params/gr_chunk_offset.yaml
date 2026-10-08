@@ -1,5 +1,0 @@
-id: gr_chunk_offset
-meaning: Configured offset plus the first task index of this chunk minus one
-type: int
-set_in:
-  computed_by: entries/generate

@@ -1,7 +1,0 @@
-id: registration_comparison_csv
-meaning: Python versus MATLAB translation agreement
-location:
-  file: '{registration_root}/{reg_compare_output_workdir}/{reg_compare_output_label}.comparison.csv'
-format: CSV
-layout: Backend x/y shifts, signed deltas, Euclidean delta, agreement_tolerance_px and PASS/REVIEW_REQUIRED.
-written_when: run_mosaic_registration_compare

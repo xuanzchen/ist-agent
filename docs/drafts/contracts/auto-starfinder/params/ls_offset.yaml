@@ -1,6 +1,0 @@
-id: ls_offset
-meaning: Base offset added to each chunk and Slurm task index for ls
-type: int
-set_in:
-  file: run_config
-  key: ls_offset

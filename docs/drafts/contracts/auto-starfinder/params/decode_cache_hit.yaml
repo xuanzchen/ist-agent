@@ -1,5 +1,0 @@
-id: decode_cache_hit
-meaning: max3d branch finds an existing spot table with isfile(target_file)
-type: bool
-set_in:
-  computed_by: entries/grd

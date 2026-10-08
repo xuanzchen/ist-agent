@@ -1,7 +1,0 @@
-id: fiji_stitch_mosaic_cpus
-meaning: Slurm -c allocation for fiji_stitch_mosaic
-type: int
-set_in:
-  file: run_config
-  key: fiji_stitch_mosaic_cpus
-unit: CPUs per task

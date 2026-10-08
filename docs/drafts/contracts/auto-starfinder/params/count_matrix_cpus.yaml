@@ -1,7 +1,0 @@
-id: count_matrix_cpus
-meaning: Slurm -c allocation for csv_to_count_matrix
-type: int
-set_in:
-  file: run_config
-  key: count_matrix_cpus
-unit: CPUs per task

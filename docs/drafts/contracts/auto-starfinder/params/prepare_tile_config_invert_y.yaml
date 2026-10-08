@@ -1,6 +1,0 @@
-id: prepare_tile_config_invert_y
-meaning: prepare tile config invert y
-type: bool
-set_in:
-  file: run_config
-  key: prepare_tile_config_invert_y

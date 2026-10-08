@@ -1,8 +1,0 @@
-id: gspf_log
-meaning: Standalone spot-finding counts and log
-location:
-  file: '{position_root}/log/log_globalspf_{position}_{gspf_spotfinding_method}_{gspf_intensity_threshold}.txt'
-format: text
-per:
-- position
-written_when: run_global_spf

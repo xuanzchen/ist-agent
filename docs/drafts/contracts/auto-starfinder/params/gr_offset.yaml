@@ -1,6 +1,0 @@
-id: gr_offset
-meaning: Base offset added to each chunk and Slurm task index for gr
-type: int
-set_in:
-  file: run_config
-  key: gr_offset

@@ -1,9 +1,0 @@
-id: regular_modes_share_file_names
-about:
-- data/good_points
-severity: minor
-source: 01_upstream_pipeline/core_programs/core_matlab_new.m:841-842,991-994
-what: seqD, seqF and seqF_real all give barcode_mode regular, and output names carry only method, threshold
-  and barcode_mode.
-consequence: Decoding the same positions with two of these modes overwrites the earlier results.
-remedy: Use a different regDir_suffix for each mode.

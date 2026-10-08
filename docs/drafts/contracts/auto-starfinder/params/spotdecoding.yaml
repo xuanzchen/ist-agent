@@ -1,6 +1,0 @@
-id: spotdecoding
-meaning: spotdecoding
-type: dir
-set_in:
-  file: run_config
-  key: spotdecoding

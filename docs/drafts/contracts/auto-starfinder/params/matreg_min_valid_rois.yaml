@@ -1,6 +1,0 @@
-id: matreg_min_valid_rois
-meaning: Minimum finite ROI shifts required for consensus
-type: int
-set_in:
-  file: run_config
-  key: matreg_min_valid_rois

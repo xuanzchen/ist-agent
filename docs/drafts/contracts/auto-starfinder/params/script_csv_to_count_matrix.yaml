@@ -1,6 +1,0 @@
-id: script_csv_to_count_matrix
-meaning: Native Slurm wrapper selected for csv_to_count_matrix
-type: file
-set_in:
-  file: run_config
-  key: script_csv_to_count_matrix

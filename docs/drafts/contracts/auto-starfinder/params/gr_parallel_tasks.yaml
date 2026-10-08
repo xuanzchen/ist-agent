@@ -1,6 +1,0 @@
-id: gr_parallel_tasks
-meaning: Maximum simultaneously running tasks per submitted chunk for gr
-type: int
-set_in:
-  file: run_config
-  key: gr_parallel_tasks

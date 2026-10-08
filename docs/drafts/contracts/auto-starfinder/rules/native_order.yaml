@@ -1,7 +1,0 @@
-id: native_order
-statement: Within each sorted JOB_* section, enabled stages execute in STEP_ORDER. The controller adds
-  only dependencies on the preceding enabled stage; each section begins with no dependencies. The workflow
-  run commands represent native sbatch payloads; controller supplies dependency flags and working directories.
-applies_to:
-- workflows/upstream
-- entries/controller

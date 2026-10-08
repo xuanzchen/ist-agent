@@ -1,6 +1,0 @@
-id: ashlar_stitch_initial_source_channel_dir
-meaning: ashlar stitch initial source channel dir
-type: str
-set_in:
-  file: run_config
-  key: ashlar_stitch_initial_source_channel_dir

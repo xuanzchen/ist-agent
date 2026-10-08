@@ -1,6 +1,0 @@
-id: samples
-meaning: Ordered DEFAULT JSON object mapping unique sample names to positive integer FOV counts
-type: json
-set_in:
-  file: run_config
-  key: samples

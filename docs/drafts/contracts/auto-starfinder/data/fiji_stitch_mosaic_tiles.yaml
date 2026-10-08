@@ -1,8 +1,0 @@
-id: fiji_stitch_mosaic_tiles
-meaning: fiji stitch mosaic channel images
-location:
-  file: '{fiji_stitch_mosaic_root}/{fiji_stitch_mosaic_channel_dir_prefix}*/{position}.tif'
-format: TIFF
-per:
-- position
-layout: Configured channel panel and TileConfiguration filenames; Z,Y,X stacks.

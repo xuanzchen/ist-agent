@@ -1,5 +1,0 @@
-id: barcode_mode
-meaning: MATLAB barcode mode selected by the wrapper
-type: str
-set_in:
-  derived: rules/decoding_modes

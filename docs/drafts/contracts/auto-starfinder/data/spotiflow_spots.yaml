@@ -1,8 +1,0 @@
-id: spotiflow_spots
-meaning: External SpotFlow detections
-location:
-  file: '{position_root}/allSpots_spotiflow.csv'
-format: CSV
-per:
-- position
-layout: 'First six columns: x,y,z,intensity,probability,channel; 1-based coordinates expected.'

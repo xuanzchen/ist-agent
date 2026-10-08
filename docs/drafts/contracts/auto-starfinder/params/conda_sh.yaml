@@ -1,6 +1,0 @@
-id: conda_sh
-meaning: Shell initialization script sourced before activating each stage Conda environment
-type: file
-set_in:
-  file: run_config
-  key: conda_sh

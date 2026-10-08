@@ -1,8 +1,0 @@
-id: clustermap_drops_failed_tiles
-about:
-- entries/clumap
-severity: correctness
-source: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py:96-98
-what: An exception inside one tile is printed and the tile returns None; the job still succeeds.
-consequence: Cells and reads of that tile are silently missing from the segmentation.
-remedy: Search clumap logs for "Error processing tile" before integration.

@@ -1,9 +1,0 @@
-id: global_channel_tiffs
-meaning: Globally registered inspection stacks
-location:
-  file: '{position_root}/interm/{position}_global_registered_round_*_channel_*.tif'
-format: TIFF
-per:
-- position
-written_when: gr_mode == 1
-layout: One stack per 1-based round and channel; Z pages, Y rows, X columns.

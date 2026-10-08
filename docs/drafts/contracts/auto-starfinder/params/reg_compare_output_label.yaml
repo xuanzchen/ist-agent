@@ -1,6 +1,0 @@
-id: reg_compare_output_label
-meaning: reg compare output label
-type: str
-set_in:
-  file: run_config
-  key: reg_compare_output_label

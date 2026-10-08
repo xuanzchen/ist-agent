@@ -1,9 +1,0 @@
-id: gr_slurm_logs
-meaning: GR stdout and stderr
-location:
-  file:
-  - '{decode_log}/submit{job_suffix}/logs001_global_registration/GR_*_*.out'
-  - '{decode_log}/submit{job_suffix}/logs001_global_registration/GR_*_*.err'
-format: text
-layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
-written_when: run_global_reg

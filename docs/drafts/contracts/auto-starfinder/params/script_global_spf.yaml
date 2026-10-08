@@ -1,6 +1,0 @@
-id: script_global_spf
-meaning: Native Slurm wrapper selected for gspf
-type: file
-set_in:
-  file: run_config
-  key: script_global_spf

@@ -1,7 +1,0 @@
-id: dapi_cp_diameter
-meaning: Cellpose nucleus diameter; zero requests automatic diameter
-type: float
-set_in:
-  file: run_config
-  key: dapi_cp_diameter
-unit: pixel

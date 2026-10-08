@@ -1,9 +1,0 @@
-id: gr_erode
-meaning: Enable eroded-marker reconstruction subtraction
-type: int
-set_in:
-  file: run_config
-  key: gr_erode
-choices:
-- 0
-- 1

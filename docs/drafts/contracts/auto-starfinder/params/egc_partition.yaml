@@ -1,6 +1,0 @@
-id: egc_partition
-meaning: Slurm partition for egc
-type: str
-set_in:
-  file: run_config
-  key: egc_partition

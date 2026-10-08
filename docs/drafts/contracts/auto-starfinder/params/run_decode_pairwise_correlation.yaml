@@ -1,7 +1,0 @@
-id: run_decode_pairwise_correlation
-meaning: Enable pairwise in the generated stage chain
-type: bool
-set_in:
-  file: run_config
-  key: run_decode_pairwise_correlation
-default: false

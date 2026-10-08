@@ -1,9 +1,0 @@
-id: local_channel_tiffs
-meaning: Locally registered inspection stacks
-location:
-  file: '{position_root}/interm/{position}_local_registered_round_*_channel_*.tif'
-format: TIFF
-per:
-- position
-layout: One stack per 1-based round and channel; Z pages, Y rows, X columns.
-written_when: run_stitch

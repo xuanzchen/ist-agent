@@ -1,7 +1,0 @@
-id: overwrite_flag
-meaning: Optional --overwrite switch allowing replacement of the generated controller
-type: str
-default: ''
-choices:
-- ''
-- --overwrite

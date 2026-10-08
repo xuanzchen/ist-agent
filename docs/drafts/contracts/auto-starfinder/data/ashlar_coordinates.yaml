@@ -1,7 +1,0 @@
-id: ashlar_coordinates
-meaning: Ashlar global positions and per-tile displacements
-location:
-  file: '{ashlar_stitch_initial_root}/{ashlar_stitch_initial_output_prefix}_coordinates.csv'
-format: CSV
-layout: filename,global_y,global_x,shift_y,shift_x; pixels, Ashlar row/column convention.
-written_when: run_ashlar_stitch_initial

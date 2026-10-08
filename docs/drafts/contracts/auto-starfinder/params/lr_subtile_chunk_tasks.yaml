@@ -1,6 +1,0 @@
-id: lr_subtile_chunk_tasks
-meaning: Maximum task count per submitted array for lr_subtile
-type: int
-set_in:
-  file: run_config
-  key: lr_subtile_chunk_tasks

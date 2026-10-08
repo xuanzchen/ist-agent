@@ -1,7 +1,0 @@
-id: tile_initial
-meaning: Named copy of initial field-of-view coordinates
-location:
-  file: '{prepare_tile_config_root}/{prepare_tile_config_output_config}'
-format: Fiji TileConfiguration
-layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.
-written_when: run_prepare_tile_config

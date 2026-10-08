@@ -1,6 +1,0 @@
-id: project_root
-meaning: project root
-type: dir
-set_in:
-  file: run_config
-  key: project_root

@@ -1,9 +1,0 @@
-id: moving_channels
-meaning: Raw moving channels laid out for mosaic fusion
-location:
-  file: '{prepare_moveimages_root}/raw-*/{position}.tif'
-format: TIFF / symlink
-per:
-- position
-layout: Numeric ch ordering maps to channel panel; preserve links, uint8/uint16 converts.
-written_when: run_prepare_moveimages

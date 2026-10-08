@@ -1,6 +1,0 @@
-id: ashlar_stitch_initial_slice_indices
-meaning: Comma-separated positive 1-based z slices; empty/none/false/0 disables slices
-type: str
-set_in:
-  file: run_config
-  key: ashlar_stitch_initial_slice_indices

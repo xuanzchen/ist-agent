@@ -1,6 +1,0 @@
-id: nuclei_reg_chunk_tasks
-meaning: Maximum task count per submitted array for nuclei_reg
-type: int
-set_in:
-  file: run_config
-  key: nuclei_reg_chunk_tasks

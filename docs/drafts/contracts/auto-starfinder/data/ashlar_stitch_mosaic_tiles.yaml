@@ -1,8 +1,0 @@
-id: ashlar_stitch_mosaic_tiles
-meaning: ashlar stitch mosaic channel images
-location:
-  file: '{ashlar_stitch_mosaic_root}/{ashlar_stitch_mosaic_channel_dir_prefix}*/{position}.tif'
-format: TIFF
-per:
-- position
-layout: Configured channel panel and TileConfiguration filenames; Z,Y,X stacks.

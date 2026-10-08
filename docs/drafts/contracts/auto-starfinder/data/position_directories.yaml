@@ -1,6 +1,0 @@
-id: position_directories
-meaning: Raw round001 directories used to map array tasks
-location:
-  file: '{raw_root}/round001/Position*'
-format: directory
-layout: GNU version-sort directory basenames; logical task index is 1-based.

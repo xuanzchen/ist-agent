@@ -1,6 +1,0 @@
-id: script_ashlar_stitch_mosaic
-meaning: Native Slurm wrapper selected for ashlar_stitch_mosaic
-type: file
-set_in:
-  file: run_config
-  key: script_ashlar_stitch_mosaic

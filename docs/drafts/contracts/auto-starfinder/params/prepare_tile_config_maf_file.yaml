@@ -1,6 +1,0 @@
-id: prepare_tile_config_maf_file
-meaning: Leica MAF XML source for ordered physical stage coordinates
-type: file
-set_in:
-  file: run_config
-  key: prepare_tile_config_maf_file

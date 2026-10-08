@@ -1,6 +1,0 @@
-id: replay_transform
-meaning: Transform selected for comparison or replay
-location:
-  file: '{registration_root}/{transform_apply_transform_json}'
-format: JSON
-layout: Native registration schema 1.1 with PASS QC and matching canonical input identities.

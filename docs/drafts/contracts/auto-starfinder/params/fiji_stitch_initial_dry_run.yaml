@@ -1,4 +1,0 @@
-id: fiji_stitch_initial_dry_run
-meaning: Print native commands and paths without executing the stage
-type: bool
-default: false

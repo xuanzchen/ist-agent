@@ -1,6 +1,0 @@
-id: script_prepare_layout
-meaning: Native Slurm wrapper selected for prepare_layout
-type: file
-set_in:
-  file: run_config
-  key: script_prepare_layout

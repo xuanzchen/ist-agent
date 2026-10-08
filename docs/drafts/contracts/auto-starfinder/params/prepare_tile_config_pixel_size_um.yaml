@@ -1,7 +1,0 @@
-id: prepare_tile_config_pixel_size_um
-meaning: prepare tile config pixel size um
-type: float
-set_in:
-  file: run_config
-  key: prepare_tile_config_pixel_size_um
-unit: micrometer per pixel

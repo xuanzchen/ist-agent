@@ -1,8 +1,0 @@
-id: tile_leica_qc
-meaning: Leica tile layout and center inspection
-location:
-  file:
-  - '{prepare_tile_config_root}/tile_layout_leica.png'
-  - '{prepare_tile_config_root}/tile_centers_distribution_leica.png'
-format: PNG
-written_when: prepare_tile_config_microscope == Leica

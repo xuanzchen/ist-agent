@@ -1,6 +1,0 @@
-id: lr_subtile_partition
-meaning: Slurm partition for lr_subtile
-type: str
-set_in:
-  file: run_config
-  key: lr_subtile_partition

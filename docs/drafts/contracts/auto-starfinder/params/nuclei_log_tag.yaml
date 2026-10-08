@@ -1,6 +1,0 @@
-id: nuclei_log_tag
-meaning: nuclei_reg_aligned_round_outdir with non-alphanumeric/dot/underscore/hyphen characters replaced
-  by underscore
-type: str
-set_in:
-  computed_by: entries/nuclei_reg

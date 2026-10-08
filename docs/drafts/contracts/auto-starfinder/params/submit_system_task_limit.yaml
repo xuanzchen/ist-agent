@@ -1,6 +1,0 @@
-id: submit_system_task_limit
-meaning: Maximum PENDING plus RUNNING array tasks across all users
-type: int
-set_in:
-  file: run_config
-  key: submit_system_task_limit

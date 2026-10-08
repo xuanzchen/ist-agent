@@ -1,6 +1,0 @@
-id: fiji_stitch_initial_computation_parameters
-meaning: fiji stitch initial computation parameters
-type: str
-set_in:
-  file: run_config
-  key: fiji_stitch_initial_computation_parameters

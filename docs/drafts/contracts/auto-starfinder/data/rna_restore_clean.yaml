@@ -1,8 +1,0 @@
-id: rna_restore_clean
-meaning: Cleaned spot CSV required for selecting restoration source
-location:
-  file: '{rna_restore_cluster_dir}/{rna_restore_clean_stem}_clean_genes.csv'
-format: CSV
-per:
-- position
-note: Existence is checked by wrapper; runner matches against rna_restore_raw instead.

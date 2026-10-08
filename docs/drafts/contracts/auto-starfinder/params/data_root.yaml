@@ -1,6 +1,0 @@
-id: data_root
-meaning: data root
-type: dir
-set_in:
-  file: run_config
-  key: data_root

@@ -1,7 +1,0 @@
-id: dapi_cp_cpus
-meaning: Slurm -c allocation for dapi_cp
-type: int
-set_in:
-  file: run_config
-  key: dapi_cp_cpus
-unit: CPUs per task

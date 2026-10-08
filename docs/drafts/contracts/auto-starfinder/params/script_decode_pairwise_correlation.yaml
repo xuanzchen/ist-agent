@@ -1,6 +1,0 @@
-id: script_decode_pairwise_correlation
-meaning: Native Slurm wrapper selected for pairwise
-type: file
-set_in:
-  file: run_config
-  key: script_decode_pairwise_correlation

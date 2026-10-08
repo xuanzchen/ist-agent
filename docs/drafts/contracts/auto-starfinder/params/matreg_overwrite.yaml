@@ -1,6 +1,0 @@
-id: matreg_overwrite
-meaning: matreg overwrite
-type: bool
-set_in:
-  file: run_config
-  key: matreg_overwrite

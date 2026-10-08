@@ -1,7 +1,0 @@
-id: channel_num
-meaning: Number of TIFF channels loaded per sequencing round
-type: int
-set_in:
-  file: run_config
-  key: channel_num
-unit: channel

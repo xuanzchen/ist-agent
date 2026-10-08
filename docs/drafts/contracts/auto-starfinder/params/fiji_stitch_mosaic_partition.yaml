@@ -1,6 +1,0 @@
-id: fiji_stitch_mosaic_partition
-meaning: Slurm partition for fiji_stitch_mosaic
-type: str
-set_in:
-  file: run_config
-  key: fiji_stitch_mosaic_partition

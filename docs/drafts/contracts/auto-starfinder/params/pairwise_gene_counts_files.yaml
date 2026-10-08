@@ -1,6 +1,0 @@
-id: pairwise_gene_counts_files
-meaning: auto delegates discovery; otherwise a comma-separated filename list
-type: str
-set_in:
-  file: run_config
-  key: pairwise_gene_counts_files

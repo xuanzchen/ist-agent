@@ -1,9 +1,0 @@
-id: prepare_moveimages_slurm_logs
-meaning: prepare_moveimages stdout and stderr
-location:
-  file:
-  - '{stitch_log}/submit{job_suffix}/logs023_prepare_moveimages/prepare_moveimages_*.out'
-  - '{stitch_log}/submit{job_suffix}/logs023_prepare_moveimages/prepare_moveimages_*.err'
-format: text
-layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
-written_when: run_prepare_moveimages

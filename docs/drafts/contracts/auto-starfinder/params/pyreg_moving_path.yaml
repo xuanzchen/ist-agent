@@ -1,6 +1,0 @@
-id: pyreg_moving_path
-meaning: pyreg moving path
-type: str
-set_in:
-  file: run_config
-  key: pyreg_moving_path

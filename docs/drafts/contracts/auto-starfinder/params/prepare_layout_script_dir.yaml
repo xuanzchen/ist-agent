@@ -1,5 +1,0 @@
-id: prepare_layout_script_dir
-meaning: Parent directory of script_prepare_layout
-type: dir
-set_in:
-  computed_by: entries/generate

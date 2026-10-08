@@ -1,9 +1,0 @@
-id: prepare_tile_config_slurm_logs
-meaning: prepare_tile_config stdout and stderr
-location:
-  file:
-  - '{stitch_log}/submit{job_suffix}/logs012_prepare_tile_config/prepare_tile_config_*.out'
-  - '{stitch_log}/submit{job_suffix}/logs012_prepare_tile_config/prepare_tile_config_*.err'
-format: text
-layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
-written_when: run_prepare_tile_config

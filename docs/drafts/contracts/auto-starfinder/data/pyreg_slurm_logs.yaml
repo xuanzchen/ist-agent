@@ -1,9 +1,0 @@
-id: pyreg_slurm_logs
-meaning: mosaic_reg_python stdout and stderr
-location:
-  file:
-  - '{stitch_log}/submit{job_suffix}/logs025_mosaic_registration/mosaic_reg_python_*.out'
-  - '{stitch_log}/submit{job_suffix}/logs025_mosaic_registration/mosaic_reg_python_*.err'
-format: text
-layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
-written_when: run_mosaic_registration_python

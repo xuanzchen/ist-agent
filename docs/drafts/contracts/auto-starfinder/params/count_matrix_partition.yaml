@@ -1,6 +1,0 @@
-id: count_matrix_partition
-meaning: Slurm partition for csv_to_count_matrix
-type: str
-set_in:
-  file: run_config
-  key: count_matrix_partition

@@ -1,6 +1,0 @@
-id: ashlar_stitch_initial_partition
-meaning: Slurm partition for ashlar_stitch_initial
-type: str
-set_in:
-  file: run_config
-  key: ashlar_stitch_initial_partition

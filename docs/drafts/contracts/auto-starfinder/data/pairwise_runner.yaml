@@ -1,5 +1,0 @@
-id: pairwise_runner
-meaning: External pairwise-correlation Python runner
-location:
-  file: '{correlation_script_dir}/run_decode_pairwise_correlation.py'
-format: Python

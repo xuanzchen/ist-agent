@@ -1,8 +1,0 @@
-id: integration_coords
-meaning: Merged tile coordinate and grid table
-location:
-  file: '{integration_root}/coords.csv'
-format: CSV
-layout: Pandas index,tile,column_coord_obs,row_coord_obs,column_coord_exp,row_coord_exp,row_index,column_index;
-  tuned subtracts observed minima.
-written_when: run_cellreads_integration

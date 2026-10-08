@@ -1,8 +1,0 @@
-id: run_config
-meaning: INI configuration; each JOB_* section selects one sample and stage chain
-location:
-  file: '{run_config}'
-format: INI
-sections: JOB_*
-layout: ConfigParser BasicInterpolation, case-insensitive keys, semicolon inline comments; inherited DEFAULT
-  settings.

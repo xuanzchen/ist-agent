@@ -1,7 +1,0 @@
-id: nuclei_reg_submit_initial_wait_seconds
-meaning: First capacity wait for nuclei_reg
-type: int
-set_in:
-  file: run_config
-  key: nuclei_reg_submit_initial_wait_seconds
-unit: s

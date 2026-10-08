@@ -1,6 +1,0 @@
-id: script_rna_restore
-meaning: Native Slurm wrapper selected for rna_restore
-type: file
-set_in:
-  file: run_config
-  key: script_rna_restore

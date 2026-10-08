@@ -1,6 +1,0 @@
-id: atlas_no_plots
-meaning: atlas no plots
-type: bool
-set_in:
-  file: run_config
-  key: atlas_no_plots

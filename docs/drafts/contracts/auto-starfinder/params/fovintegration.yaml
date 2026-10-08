@@ -1,6 +1,0 @@
-id: fovintegration
-meaning: fovintegration
-type: dir
-set_in:
-  file: run_config
-  key: fovintegration

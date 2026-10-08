@@ -1,8 +1,0 @@
-id: atlas_auto
-statement: atlas_gene_counts_file=auto requires atlas_analysis_label=auto and at least one depth-two *_gene_counts.csv
-  under registration_root. Explicit paths resolve relative to registration_root unless absolute.
-applies_to:
-- entries/atlas
-- params/atlas_gene_counts_file
-- params/atlas_analysis_label
-- data/atlas_counts

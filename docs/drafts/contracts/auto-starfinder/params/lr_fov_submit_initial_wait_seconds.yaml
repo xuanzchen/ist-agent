@@ -1,7 +1,0 @@
-id: lr_fov_submit_initial_wait_seconds
-meaning: First capacity wait for lr_fov
-type: int
-set_in:
-  file: run_config
-  key: lr_fov_submit_initial_wait_seconds
-unit: s

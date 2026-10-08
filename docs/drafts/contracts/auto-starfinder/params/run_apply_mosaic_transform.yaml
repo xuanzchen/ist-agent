@@ -1,7 +1,0 @@
-id: run_apply_mosaic_transform
-meaning: Enable transform_apply in the generated stage chain
-type: bool
-set_in:
-  file: run_config
-  key: run_apply_mosaic_transform
-default: false

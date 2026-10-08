@@ -1,6 +1,0 @@
-id: user_home
-meaning: user home
-type: dir
-set_in:
-  file: run_config
-  key: user_home

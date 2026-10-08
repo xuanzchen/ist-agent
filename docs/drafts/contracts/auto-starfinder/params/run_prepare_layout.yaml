@@ -1,7 +1,0 @@
-id: run_prepare_layout
-meaning: Enable prepare_layout in the generated stage chain
-type: bool
-set_in:
-  file: run_config
-  key: run_prepare_layout
-default: false

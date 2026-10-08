@@ -1,7 +1,0 @@
-id: atlas_cpus
-meaning: Slurm -c allocation for atlas
-type: int
-set_in:
-  file: run_config
-  key: atlas_cpus
-unit: CPUs per task

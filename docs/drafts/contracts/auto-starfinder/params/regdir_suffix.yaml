@@ -1,6 +1,0 @@
-id: regdir_suffix
-meaning: Suffix appended directly to 02_registration for this job
-type: str
-set_in:
-  file: run_config
-  key: regdir_suffix

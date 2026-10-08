@@ -1,9 +1,0 @@
-id: global_image
-meaning: Globally registered image array
-location:
-  file: '{position_root}/globalRegistered_image.mat'
-format: MAT v7.3
-per:
-- position
-written_when: gr_mode == 1
-layout: 'full_image: Y,X,Z,channel,round in gr_norm_out_format.'

@@ -1,6 +1,0 @@
-id: gr_chunk_tasks
-meaning: Maximum task count per submitted array for gr
-type: int
-set_in:
-  file: run_config
-  key: gr_chunk_tasks

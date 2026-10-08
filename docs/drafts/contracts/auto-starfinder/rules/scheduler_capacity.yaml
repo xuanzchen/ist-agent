@@ -1,9 +1,0 @@
-id: scheduler_capacity
-statement: Each submitted chunk must fit both configured quotas. The generated controller embeds DEFAULT
-  quotas; it counts PENDING/RUNNING tasks, waits on insufficient capacity and retains afterok dependencies
-  on active preceding-stage parents. Departed parents require sacct COMPLETED and ExitCode 0:0.
-applies_to:
-- entries/generate
-- entries/controller
-- params/submit_user_task_limit
-- params/submit_system_task_limit

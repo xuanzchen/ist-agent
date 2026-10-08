@@ -1,6 +1,0 @@
-id: ashlar_stitch_mosaic_stitch_result_dirname
-meaning: ashlar stitch mosaic stitch result dirname
-type: str
-set_in:
-  file: run_config
-  key: ashlar_stitch_mosaic_stitch_result_dirname

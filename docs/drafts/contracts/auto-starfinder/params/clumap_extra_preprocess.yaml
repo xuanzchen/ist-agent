@@ -1,9 +1,0 @@
-id: clumap_extra_preprocess
-meaning: T sets external DAPI mask at intensity > 1; F invokes ClusterMap preprocessing
-type: str
-set_in:
-  file: run_config
-  key: clumap_extra_preprocess
-choices:
-- T
-- F

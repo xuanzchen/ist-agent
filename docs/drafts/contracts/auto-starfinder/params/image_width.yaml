@@ -1,7 +1,0 @@
-id: image_width
-meaning: Square field-of-view width and height
-type: int
-set_in:
-  file: run_config
-  key: image_width
-unit: pixel

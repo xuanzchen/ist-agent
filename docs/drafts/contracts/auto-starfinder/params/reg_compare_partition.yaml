@@ -1,6 +1,0 @@
-id: reg_compare_partition
-meaning: Slurm partition for reg_compare
-type: str
-set_in:
-  file: run_config
-  key: reg_compare_partition

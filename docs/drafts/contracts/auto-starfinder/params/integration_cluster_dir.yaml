@@ -1,6 +1,0 @@
-id: integration_cluster_dir
-meaning: Explicit cellreads_clustermap_output_label or highest version-sorted complete ClusterMap directory
-  per FOV
-type: dir
-set_in:
-  computed_by: entries/cellreads_integration

@@ -1,5 +1,0 @@
-id: split_loc
-meaning: One-based codebook color positions removed before decoding
-type: json
-set_in:
-  derived: rules/decoding_modes

@@ -1,8 +1,0 @@
-id: integration_clean_genes
-meaning: Clean-gene CSV required to select integration source
-location:
-  file: '{integration_cluster_dir}/{cellreads_clean_gene_match_string}_clean_genes.csv'
-format: CSV
-per:
-- position
-note: Existence selects complete output; contents are not loaded.

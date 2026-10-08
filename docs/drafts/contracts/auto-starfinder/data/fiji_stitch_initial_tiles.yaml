@@ -1,8 +1,0 @@
-id: fiji_stitch_initial_tiles
-meaning: fiji stitch initial TIFF inputs
-location:
-  file: '{fiji_stitch_initial_root}/{fiji_stitch_initial_source_channel}/{position}.tif'
-format: TIFF
-per:
-- position
-layout: TileConfiguration filenames are read within selected channel directory; Z,Y,X stacks.

@@ -1,9 +1,0 @@
-id: matreg_slurm_logs
-meaning: mosaic_reg_matlab stdout and stderr
-location:
-  file:
-  - '{stitch_log}/submit{job_suffix}/logs026_mosaic_registration/mosaic_reg_matlab_*.out'
-  - '{stitch_log}/submit{job_suffix}/logs026_mosaic_registration/mosaic_reg_matlab_*.err'
-format: text
-layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
-written_when: run_mosaic_registration_matlab

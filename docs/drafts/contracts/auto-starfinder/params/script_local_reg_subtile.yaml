@@ -1,6 +1,0 @@
-id: script_local_reg_subtile
-meaning: Native Slurm wrapper selected for lr_subtile
-type: file
-set_in:
-  file: run_config
-  key: script_local_reg_subtile

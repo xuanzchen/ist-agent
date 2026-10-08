@@ -1,5 +1,0 @@
-id: atlas_reference
-meaning: Atlas input directory
-location:
-  file: '{atlas_dir}'
-format: directory

@@ -1,5 +1,0 @@
-id: pairwise_resolved_counts_dir
-meaning: Absolute pairwise_gene_counts_dir or that path relative to registration_root
-type: dir
-set_in:
-  computed_by: entries/pairwise

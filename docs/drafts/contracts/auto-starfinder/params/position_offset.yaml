@@ -1,5 +1,0 @@
-id: position_offset
-meaning: Cumulative FOV count of preceding samples in the ordered DEFAULT samples registry
-type: int
-set_in:
-  computed_by: entries/generate

@@ -1,7 +1,0 @@
-id: image_depth
-meaning: Expected z-slice count; shorter raw stacks are zero-padded to it (not used by nuclei_reg)
-type: int
-set_in:
-  file: run_config
-  key: image_depth
-unit: slice

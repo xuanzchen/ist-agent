@@ -17,15 +17,17 @@ export async function agentProfile() {
   // A host orchestrator can narrow one session's tools, e.g. a read-only reviewer.
   const tools = process.env.IST_AGENT_TOOLS ? process.env.IST_AGENT_TOOLS.split(",").map(t => t.trim()).filter(Boolean) : allTools;
   const orchestration = join(hostRoot, "HarnessComponentProtocol/skills/research-orchestration/pi");
+  // IST_BARE_PROFILE=1: no role instructions or skills, e.g. for an orchestrated auditor.
+  const bare = process.env.IST_BARE_PROFILE === "1";
   return {
     role, tools, sessionPointer: `session-${role}.json`,
     capabilityPolicy: {capabilities: {toolSearch: false, teammates: false, experiment: false},
       tools: {allow: tools, runtimeMutable: false}},
     resources: {
-      additionalSkillPaths: [join(root, "skills"), orchestration],
-      appendSystemPrompt: [await readFile(join(root, "AGENT.md"), "utf8")],
+      additionalSkillPaths: bare ? [] : [join(root, "skills"), orchestration],
+      appendSystemPrompt: bare ? [] : [await readFile(join(root, "AGENT.md"), "utf8")],
       // Do not inherit unrelated user/workspace skills into a specialist agent.
-      skillsOverride: (base: any) => ({...base, skills: base.skills.filter((skill: any) =>
+      skillsOverride: (base: any) => ({...base, skills: bare ? [] : base.skills.filter((skill: any) =>
         skill.filePath.startsWith(root + "/") ||
         skill.filePath.startsWith(join(packagesRoot, "iST/skills") + "/") ||
         skill.filePath.startsWith(orchestration + "/"))}),

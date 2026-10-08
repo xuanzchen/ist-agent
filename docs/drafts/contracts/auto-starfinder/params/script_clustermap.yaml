@@ -1,6 +1,0 @@
-id: script_clustermap
-meaning: Native Slurm wrapper selected for clumap
-type: file
-set_in:
-  file: run_config
-  key: script_clustermap

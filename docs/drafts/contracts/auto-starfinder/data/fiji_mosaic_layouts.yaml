@@ -1,7 +1,0 @@
-id: fiji_mosaic_layouts
-meaning: Moving layout copied into each Fiji channel
-location:
-  file: '{fiji_stitch_mosaic_root}/{fiji_stitch_mosaic_channel_dir_prefix}*/TileConfiguration.mosaic.txt'
-format: Fiji TileConfiguration
-layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.
-written_when: run_fiji_stitch_mosaic

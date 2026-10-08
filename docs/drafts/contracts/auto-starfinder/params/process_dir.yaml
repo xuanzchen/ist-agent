@@ -1,6 +1,0 @@
-id: process_dir
-meaning: process dir
-type: dir
-set_in:
-  file: run_config
-  key: process_dir

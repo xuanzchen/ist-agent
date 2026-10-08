@@ -1,7 +1,0 @@
-id: run_ashlar_stitch_initial
-meaning: Enable ashlar_stitch_initial in the generated stage chain
-type: bool
-set_in:
-  file: run_config
-  key: run_ashlar_stitch_initial
-default: false

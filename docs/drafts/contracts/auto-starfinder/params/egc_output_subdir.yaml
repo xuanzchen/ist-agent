@@ -1,6 +1,0 @@
-id: egc_output_subdir
-meaning: Count/report output directory relative to registration_root
-type: str
-set_in:
-  file: run_config
-  key: egc_output_subdir

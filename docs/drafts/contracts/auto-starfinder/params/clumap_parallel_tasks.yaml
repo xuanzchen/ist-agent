@@ -1,6 +1,0 @@
-id: clumap_parallel_tasks
-meaning: Maximum simultaneously running tasks per submitted chunk for clumap
-type: int
-set_in:
-  file: run_config
-  key: clumap_parallel_tasks

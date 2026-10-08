@@ -1,9 +1,0 @@
-id: gene_counts
-meaning: gene counts
-location:
-  file: '{registration_root}/{egc_output_subdir}/{project_name}_*_gene_counts.csv'
-format: CSV
-layout: gene_symbol,gene_counts; labels sorted alphabetically.
-note: The wildcard is the filename stem of egc_target_file; gene_counts_prefix defines the exact generated
-  prefix.
-written_when: run_extract_gene_counts

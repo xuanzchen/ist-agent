@@ -1,6 +1,0 @@
-id: transform_apply_output_workdir
-meaning: transform apply output workdir
-type: str
-set_in:
-  file: run_config
-  key: transform_apply_output_workdir

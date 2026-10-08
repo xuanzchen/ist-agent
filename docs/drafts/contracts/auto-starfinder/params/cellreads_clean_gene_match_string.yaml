@@ -1,6 +1,0 @@
-id: cellreads_clean_gene_match_string
-meaning: Stem of clean-gene CSV required when selecting a complete integration source
-type: str
-set_in:
-  file: run_config
-  key: cellreads_clean_gene_match_string

@@ -1,6 +1,0 @@
-id: gd_intensitythresh_pr
-meaning: Minimum reference-round maximum neighboring-channel intensity sum
-type: float
-set_in:
-  file: run_config
-  key: gd_intensitythresh_pr

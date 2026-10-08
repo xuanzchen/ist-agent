@@ -1,7 +1,0 @@
-id: pyreg_cpus
-meaning: Slurm -c allocation for pyreg
-type: int
-set_in:
-  file: run_config
-  key: pyreg_cpus
-unit: CPUs per task

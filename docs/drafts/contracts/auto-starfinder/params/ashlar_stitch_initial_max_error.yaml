@@ -1,6 +1,0 @@
-id: ashlar_stitch_initial_max_error
-meaning: Explicit Ashlar error threshold; empty/auto/none/nan selects automatic threshold
-type: str
-set_in:
-  file: run_config
-  key: ashlar_stitch_initial_max_error

@@ -1,9 +1,0 @@
-id: gr_mode
-meaning: Zero saves preprocessed raw array; one registers and splits into subtiles
-type: int
-set_in:
-  file: run_config
-  key: gr_mode
-choices:
-- 0
-- 1

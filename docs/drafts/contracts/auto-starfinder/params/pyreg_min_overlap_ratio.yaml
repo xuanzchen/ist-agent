@@ -1,6 +1,0 @@
-id: pyreg_min_overlap_ratio
-meaning: Minimum estimated shared area divided by smaller mosaic area
-type: float
-set_in:
-  file: run_config
-  key: pyreg_min_overlap_ratio

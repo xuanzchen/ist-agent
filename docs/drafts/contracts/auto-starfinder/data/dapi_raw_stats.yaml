@@ -1,9 +1,0 @@
-id: dapi_raw_stats
-meaning: raw Cellpose nucleus statistics
-location:
-  file: '{position_root}/seg/dapi_cellpose/{position}_dapi2d_cellpose_raw.csv'
-format: CSV
-per:
-- position
-layout: label,area,centroid_y,centroid_x; areas in pixels, centroids 0-based.
-written_when: run_dapi_cellpose

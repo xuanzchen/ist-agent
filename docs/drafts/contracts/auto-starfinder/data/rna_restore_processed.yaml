@@ -1,8 +1,0 @@
-id: rna_restore_processed
-meaning: Selected ClusterMap reads for suffix restoration
-location:
-  file: '{rna_restore_cluster_dir}/{rna_restore_processed_csv}'
-format: CSV
-per:
-- position
-layout: gene_name,spot_location_1/2/3 and other ClusterMap columns.

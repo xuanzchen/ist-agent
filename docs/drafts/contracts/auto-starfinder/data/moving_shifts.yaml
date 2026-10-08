@@ -1,7 +1,0 @@
-id: moving_shifts
-meaning: Per-position original and applied registration shifts
-location:
-  file: '{prepare_moveimages_root}/if_registration_shifts.csv'
-format: CSV
-layout: position,ref_x,ref_y,shift_y,shift_x,shift_z,applied_shift_y,applied_shift_x,if_x,if_y,if_z,shift_sign,rotate90.
-written_when: run_prepare_moveimages

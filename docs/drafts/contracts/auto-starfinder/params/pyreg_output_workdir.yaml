@@ -1,6 +1,0 @@
-id: pyreg_output_workdir
-meaning: pyreg output workdir
-type: str
-set_in:
-  file: run_config
-  key: pyreg_output_workdir

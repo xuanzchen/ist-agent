@@ -1,8 +1,0 @@
-id: tile_summary
-meaning: Physical, pixel and center coordinates per field of view
-location:
-  file: '{prepare_tile_config_root}/tile_summary.csv'
-format: CSV
-layout: real_id,phys_x,phys_y,pos_x_px,pos_y_px,center_x_px,center_y_px and source filename/path; center
-  adds half image_xy. width_px,height_px equal image_xy.
-written_when: run_prepare_tile_config

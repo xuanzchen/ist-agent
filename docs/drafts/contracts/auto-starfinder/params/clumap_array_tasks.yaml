@@ -1,6 +1,0 @@
-id: clumap_array_tasks
-meaning: Array tasks generated per registry field of view for clumap
-type: int
-set_in:
-  file: run_config
-  key: clumap_array_tasks

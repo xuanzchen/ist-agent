@@ -1,6 +1,0 @@
-id: fiji_stitch_initial_output_name
-meaning: fiji stitch initial output name
-type: str
-set_in:
-  file: run_config
-  key: fiji_stitch_initial_output_name

@@ -1,9 +1,0 @@
-id: gr_transform
-meaning: Enable top-hat addition and bottom-hat subtraction
-type: int
-set_in:
-  file: run_config
-  key: gr_transform
-choices:
-- 0
-- 1

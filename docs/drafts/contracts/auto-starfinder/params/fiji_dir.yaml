@@ -1,6 +1,0 @@
-id: fiji_dir
-meaning: fiji dir
-type: dir
-set_in:
-  file: run_config
-  key: fiji_dir

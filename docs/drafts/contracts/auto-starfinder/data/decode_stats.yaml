@@ -1,9 +1,0 @@
-id: decode_stats
-meaning: Appended read-quality pass statistics
-location:
-  file: '{position_root}/interm/stats.txt'
-format: text
-per:
-- position
-layout: Appended fractions of finite reads whose mean quality score is below 0.5.
-written_when: run_decoding

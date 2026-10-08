@@ -1,31 +1,40 @@
 """Generate a pipeline contract in code-controlled rounds (docs/DESIGN.md, "Generating a contract").
 
-Every round is a fresh Magenta session that receives file paths and the current list of
-problems, never an earlier conversation. Code decides what happens next:
+Every round is a fresh Magenta session that receives file paths and the open problems, never an
+earlier conversation. Code decides what happens next:
 
-  write -> check -> (repair -> check)* -> full audit -> (respond -> check -> audit changed)* -> stop
+  write (skeleton, entry groups, issues) -> check -> repair* -> full audit
+      -> (respond -> check -> repair* -> verify)* -> stop
 
-The writer may change only the contract; auditors get read-only tools and return JSON
-findings that code verifies (the cited record and source line must exist). The writer
-answers each finding: fixed (the record must change) or disputed (with a source citation).
-Stop: no contract-caused check problems and every audit finding closed; or two writer rounds
-without any change; or the token / time budget is spent. State lives in WORKDIR/state.json.
+The writer changes only the contract and checks.yaml (the source checkout and the real input
+files are mounted read-only by the launcher, and code checks the checkout after every writer
+round). Auditors and the verifier have read-only tools and a bare profile; code keeps only
+findings whose record exists and whose cited lines lie inside the source tree. A failed audit
+session is retried once and never counts as clean. The writer answers each finding: fixed (the
+cited field or an issue about the record must change; the verifier then judges it), disputed
+(with its own source citation) or declined (with a reason). Only reality problems may be
+declared not applicable. Stop when the checks are clean and no finding is open; when the open
+problems stop changing for two writer rounds; or at the budget (dollars and active minutes,
+checked before every session). State: WORKDIR/state.json; report: WORKDIR/report.yaml.
 
     python orchestrate_contract.py TASK.yaml
 
-TASK.yaml: name, source, workdir, scope (text for the writer), real_files (optional: what the
-writer may use to check against reality, as text), budget_tokens, budget_minutes,
-auditors (parallel sessions), audit_entries_per_session.
+TASK.yaml: name (pipeline id), source, workdir, scope, parameter_files ([{path, describes}]),
+outputs ({folder, instance, describes}), budget_usd, budget_minutes, auditors,
+audit_records_per_session, entries_per_write_group, max_attempts.
 """
 from __future__ import annotations
 
 import concurrent.futures as futures
+import difflib
 import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -33,20 +42,22 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[7]
 sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
-from checks import check_run                          # noqa: E402
-from contract import Values, as_list                  # noqa: E402
-from validate import compare_outputs, structure       # noqa: E402
+from checks import check_run                                  # noqa: E402
+from contract import KINDS, ContractError, Values, as_list, plan  # noqa: E402
+from validate import compare_outputs, structure               # noqa: E402
 
 GUIDE = ROOT / 'packages/iST/agents/processing/skills/process-dataset/references/write-contract.md'
-IST = ROOT / 'scripts/ist'
+IST = Path(os.environ.get('IST_ORCH_IST') or ROOT / 'scripts/ist')   # a test can substitute a fake host
+PYTHON = ROOT / '.local/envs/mcp/bin/python'
+VALIDATE = ROOT / 'packages/iST/mcp/validate.py'
 WRITER_TOOLS = 'read,write,edit,bash,todo'
-AUDITOR_TOOLS = 'read,grep,find,ls'
+READER_TOOLS = 'read,grep,find,ls'
 MAX_GAPS = 12
-CONTRACT_DEFECT = re.compile(r'no value for|cannot evaluate|unresolved|not a declared|not declared|cannot resolve')
+SOURCE_RANGE = re.compile(r'(.+?):(\d+)(?:-(\d+))?')
 
 
-def now() -> float:
-    return time.time()
+def norm(text: str) -> str:
+    return re.sub(r'\s+', ' ', str(text)).strip().lower()
 
 
 class Run:
@@ -56,296 +67,500 @@ class Run:
         self.contract = self.work / 'contract'
         self.source = Path(self.task['source']).resolve()
         self.state_file = self.work / 'state.json'
-        self.work.mkdir(parents=True, exist_ok=True)
-        self.contract.mkdir(exist_ok=True)
+        self.contract.mkdir(parents=True, exist_ok=True)
         self.state = json.loads(self.state_file.read_text()) if self.state_file.exists() else {
-            'started': now(), 'rounds': [], 'findings': [], 'audited_hashes': {}, 'tokens': 0, 'stop': None}
+            'phase': 'write', 'rounds': [], 'findings': [], 'rejected': [], 'waived': {}, 'usd': 0.0,
+            'active_seconds': 0.0, 'audited': {}, 'stall': {'signature': None, 'count': 0}, 'stop': None}
+        self.state['stop'] = None                      # a resumed run continues
+        self.source_head = self.git_state()
+        self.lock = threading.RLock()          # parallel auditor sessions update the state
 
-    # ---------- bookkeeping
+    # ------------------------------------------------------------ bookkeeping
     def save(self):
-        self.state_file.write_text(json.dumps(self.state, indent=1))
+        with self.lock:
+            tmp = self.state_file.with_name(f'state.{threading.get_ident()}.tmp')
+            tmp.write_text(json.dumps(self.state, indent=1))
+            tmp.replace(self.state_file)
 
-    def hashes(self) -> dict:
-        return {str(p.relative_to(self.contract)): hashlib.sha256(p.read_bytes()).hexdigest()[:16]
-                for p in sorted(self.contract.rglob('*.yaml'))}
+    def records(self) -> dict[str, str]:
+        return {str(p.relative_to(self.contract)): p.read_text() for p in sorted(self.contract.rglob('*.yaml'))}
+
+    def hashes(self) -> dict[str, str]:
+        return {k: hashlib.sha256(v.encode()).hexdigest()[:16] for k, v in self.records().items()}
 
     def over_budget(self) -> str | None:
-        if self.state['tokens'] > self.task.get('budget_tokens', 15_000_000):
-            return 'token budget spent'
-        if now() - self.state['started'] > 60 * self.task.get('budget_minutes', 150):
-            return 'time budget spent'
+        if self.state['usd'] >= self.task.get('budget_usd', 25):
+            return f"budget of ${self.task.get('budget_usd', 25)} spent"
+        if self.state['active_seconds'] >= 60 * self.task.get('budget_minutes', 180):
+            return f"active-time budget of {self.task.get('budget_minutes', 180)} min spent"
         return None
 
-    # ---------- sessions
-    def session(self, role: str, prompt: str, folder: Path, minutes: int) -> dict:
-        """Run one fresh Magenta session in `folder`; return its answer and token use."""
+    def git_state(self) -> str:
+        head = subprocess.run(['git', '-C', str(self.source), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(['git', '-C', str(self.source), 'status', '--porcelain'], capture_output=True, text=True).stdout
+        return head + ('+dirty:' + hashlib.sha256(dirty.encode()).hexdigest()[:8] if dirty.strip() else '')
+
+    # ------------------------------------------------------------ sessions
+    def session(self, role: str, prompt: str, name: str, minutes: int, calls: int, count_time: bool = True) -> dict:
+        """Run one fresh Magenta session; return its answer, cost and whether it completed."""
+        folder = self.work / 'sessions' / name
         folder.mkdir(parents=True, exist_ok=True)
-        env = {**os.environ, "IST_FRESH_SESSION": "1", "IST_SESSION_SECONDS": str(minutes * 60),
-               "IST_EGRESS_WRAPPER": os.environ.get("IST_INNER_EGRESS_WRAPPER", os.environ.get("IST_EGRESS_WRAPPER", "")),
-               'IST_MAX_TOOL_CALLS': '400' if role == 'writer' else '150',
-               'IST_AGENT_TOOLS': WRITER_TOOLS if role == 'writer' else AUDITOR_TOOLS}
-        started = now()
-        result = subprocess.run([str(IST), 'processing', prompt], cwd=folder, env=env,
-                                capture_output=True, text=True, timeout=minutes * 60 + 600)
-        sessions = sorted((folder / '.ist/sessions').glob('processing-*'), key=lambda p: p.stat().st_mtime)
-        last = sessions[-1] if sessions else None
-        tokens = calls = 0
-        if last and (last / 'events.jsonl').exists():
-            for line in (last / 'events.jsonl').read_text().splitlines():
+        env = {**os.environ, 'IST_FRESH_SESSION': '1', 'IST_SESSION_SECONDS': str(minutes * 60),
+               'IST_MAX_TOOL_CALLS': str(calls), 'IST_AGENT_TOOLS': WRITER_TOOLS if role == 'writer' else READER_TOOLS,
+               'IST_EGRESS_WRAPPER': os.environ.get('IST_INNER_EGRESS_WRAPPER', os.environ.get('IST_EGRESS_WRAPPER', ''))}
+        if role != 'writer':
+            env['IST_BARE_PROFILE'] = '1'
+        started = time.time()
+        try:
+            result = subprocess.run([str(IST), 'processing', prompt], cwd=folder, env=env, capture_output=True,
+                                    text=True, timeout=minutes * 60 + 600)
+            returncode, error = result.returncode, result.stderr[-400:] if result.returncode else ''
+        except subprocess.TimeoutExpired:
+            returncode, error = None, 'session did not end in time'
+        seconds = time.time() - started
+        sessions = [p for p in (folder / '.ist/sessions').glob('processing-*') if p.stat().st_mtime >= started - 5]
+        last = max(sessions, key=lambda p: p.stat().st_mtime) if sessions else None
+        usd = tokens = tool_calls = 0
+        status = 'missing'
+        if last:
+            for line in ((last / 'events.jsonl').read_text().splitlines() if (last / 'events.jsonl').exists() else []):
                 try:
                     event = json.loads(line)
                 except ValueError:
                     continue
                 if event.get('event') == 'assistant_end':
                     u = event.get('usage') or {}
+                    usd += float((u.get('cost') or {}).get('total') or 0)
                     tokens += (u.get('input') or 0) + (u.get('cacheRead') or 0) + (u.get('output') or 0)
                 elif event.get('type') == 'tool_execution_start':
-                    calls += 1
+                    tool_calls += 1
+            if (last / 'receipt.json').exists():
+                status = json.loads((last / 'receipt.json').read_text()).get('status', 'unknown')
         answer = (last / 'answer.md').read_text() if last and (last / 'answer.md').exists() else ''
-        self.state['tokens'] += tokens
-        return {'role': role, 'returncode': result.returncode, 'tokens': tokens, 'tool_calls': calls,
-                'seconds': round(now() - started), 'answer': answer, 'folder': str(folder),
-                'error': result.stderr[-400:] if result.returncode else ''}
+        with self.lock:
+            self.state['usd'] += usd
+            self.state['active_seconds'] += seconds if count_time else 0
+        record = {'name': name, 'role': role, 'status': status, 'returncode': returncode, 'usd': round(usd, 3),
+                  'tokens': tokens, 'tool_calls': tool_calls, 'seconds': round(seconds), 'error': error}
+        with self.lock:
+            self.state['rounds'].append(record)
+        self.save()
+        return {**record, 'answer': answer, 'ok': status == 'completed' and returncode == 0}
 
-    # ---------- code checks
+    # ------------------------------------------------------------ code checks
+    def check_spec(self) -> tuple[dict, list[str]]:
+        """checks.yaml written by the writer maps data ids; code checks it names the task's files."""
+        path = self.work / 'checks.yaml'
+        problems, spec = [], {}
+        try:
+            spec = yaml.safe_load(path.read_text()) or {}
+        except (OSError, yaml.YAMLError):
+            problems.append(f'{path} is missing or not YAML; it must map the given files to data ids')
+        given = {str(Path(f['path']).resolve()) for f in as_list(self.task.get('parameter_files'))}
+        mapped = {str(Path(p).resolve()) for p in (spec.get('parameter_files') or {}).values()}
+        if given - mapped:
+            problems.append(f'checks.yaml parameter_files must map every given file to its data id; missing {sorted(given - mapped)}')
+        if mapped - given:
+            problems.append(f'checks.yaml names files the task did not give: {sorted(mapped - given)}')
+        outputs = self.task.get('outputs') or {}
+        if outputs and list((spec.get('outputs') or {}).values()) != [outputs.get('instance')]:
+            problems.append(f"checks.yaml outputs must be {{<repeat id>: {outputs.get('instance')}}}")
+        return spec, problems
+
     def code_check(self) -> list[dict]:
-        """Problems the contract causes, as short gaps with stable ids."""
         errors, _, recs = structure(self.contract, self.source)
-        gaps = [{'kind': 'structure', 'text': e} for e in errors]
-        checks_file = self.work / 'checks.yaml'
-        if not errors and checks_file.exists():
-            spec = yaml.safe_load(checks_file.read_text()) or {}
-            c = {'pipeline': recs['pipeline'], **{k: v for k, v in recs.items() if k != 'pipeline'}}
-            files = {k: str((self.work / v).resolve()) for k, v in (spec.get('parameter_files') or {}).items()}
+        gaps = [{'kind': 'contract', 'text': e} for e in errors]
+        spec, spec_problems = self.check_spec()
+        gaps += [{'kind': 'contract', 'text': p} for p in spec_problems]
+        if not errors and not spec_problems and spec.get('parameter_files'):
+            c = {'pipeline': recs['pipeline'], 'folder': self.contract.name, **{k: recs[k] for k in KINDS}}
+            files = {k: str(Path(v).resolve()) for k, v in spec['parameter_files'].items()}
+            target = c['pipeline'].get('start')
             try:
-                report = check_run(c, self.task['name'], c['pipeline'].get('start'), files, None, str(self.source), None)
+                report = check_run(c, target, files, None, str(self.source), None, spec.get('values') or {})
                 for p in report['problems']:
-                    if p['level'] == 'block' and CONTRACT_DEFECT.search(p['problem']):
-                        gaps.append({'kind': 'check_run', 'text': f"{p['where']}: {p['problem']}"})
+                    if p['level'] != 'block' or p['where'].startswith(('issues/', 'memory/')):
+                        continue                       # an issue check firing on real data is the contract working
+                    reality = re.search(r'expected input location|does not exist|not in \[|no .* found', p['problem'])
+                    gaps.append({'kind': 'reality' if reality else 'contract', 'text': f"check_run {p['where']}: {p['problem']}"})
                 if spec.get('outputs'):
-                    values = Values(c, files, Values.units(c, files)[0])
-                    for finding in compare_outputs(c, values, spec['outputs']):
-                        if finding.startswith(('present but not described', 'predicted but absent')):
-                            gaps.append({'kind': 'reality', 'text': finding})
-            except Exception as error:                    # the contract cannot be used at all
-                gaps.append({'kind': 'check_run', 'text': f'check_run failed: {type(error).__name__}: {error}'})
+                    values = Values(c, files, Values.units(c, files)[0], spec.get('values') or {})
+                    _, enabled, _ = plan(c, target, values)
+                    for f in compare_outputs(c, values, spec['outputs'], enabled, self.source):
+                        gaps.append({'kind': 'contract' if f.startswith('cannot place') else 'reality', 'text': f})
+            except (ContractError, KeyError, ValueError, TypeError) as error:
+                gaps.append({'kind': 'contract', 'text': f'the pre-run check cannot use this contract: {type(error).__name__}: {error}'})
         for g in gaps:
             g['id'] = hashlib.sha256(g['text'].encode()).hexdigest()[:10]
-        return gaps
+        return [g for g in gaps if not (g['kind'] == 'reality' and g['id'] in self.state['waived'])]
 
-    # ---------- prompts
-    def write_task(self):
-        (self.work / 'TASK.md').write_text(f"""# Task: write the contract for the pipeline in {self.source}
+    # ------------------------------------------------------------ prompts
+    def common(self) -> str:
+        files = '\n'.join(f"  - {f['path']}: {f.get('describes', '')}" for f in as_list(self.task.get('parameter_files')))
+        out = self.task.get('outputs') or {}
+        outputs = (f"  - an earlier real run wrote {out.get('describes', 'one instance')} to {out['folder']}; "
+                   f"compare against instance {out['instance']}") if out else '  - none'
+        return (f"Pipeline source (read-only): {self.source}\nContract folder: {self.contract}\n"
+                f"Format and rules: {GUIDE} (read it first)\nScope: {self.task['scope']}\n"
+                f"Real parameter files (read-only):\n{files or '  - none'}\nReal outputs (read-only):\n{outputs}\n"
+                f"Check command: {PYTHON} {VALIDATE} {self.contract} --source {self.source} "
+                f"[--config <data id>=<path> ...] [--outputs <repeat id>=<instance>] [--values <param>=<value> ...]\n"
+                f"Write {self.work}/checks.yaml mapping the real files to your ids: "
+                f"{{parameter_files: {{<data id>: <path>}}, outputs: {{<repeat id>: <instance>}}, values: {{<param>: <value>}}}}.\n"
+                f"You are inside a Slurm job: run the check directly, never through sbatch or srun. Do not run the pipeline.\n")
 
-Follow {GUIDE} exactly. Write the contract, including its issues/, into {self.contract}.
+    def skeleton_prompt(self) -> str:
+        return (self.common() + "\nThis round: write pipeline.yaml, one entries/ record per entry in scope with only "
+                "file, kind, run and per, the workflows/ records, and checks.yaml. Find every script or step a launcher "
+                "starts. Do not write data, params, steps or issues yet. Finish with the list of entry ids in run order.")
 
-Scope: {self.task['scope']}
+    def group_prompt(self, group: list[str]) -> str:
+        return (self.common() + f"\nThis round: complete these entries: {', '.join(group)}. For each, read its code and "
+                "write its reads, writes, reads_when, params, steps, qc, log, resources and env, and the data/ and params/ "
+                "records they name. Reuse records other entries already wrote; keep ids unique across kinds. Do not "
+                "edit other entries. Run the check and fix its ERROR lines that concern these entries.")
 
-{self.task.get('real_files', '')}
-
-Also write {self.work}/checks.yaml naming what the check should use:
-  parameter_files: {{<your data id>: <path>}}   # real parameter files given above, if any
-  outputs: {{<your repeat id>: <instance>}}      # an earlier real output instance, if given
-
-Check command:
-  {ROOT}/.local/envs/mcp/bin/python {ROOT}/packages/iST/mcp/validate.py {self.contract} --source {self.source} [--config ID=PATH ...] [--outputs REPEAT=NAME]
-
-You are inside a Slurm job: run the check directly, never through sbatch or srun. Do not run the
-pipeline. Write only inside {self.work}. Finish with one paragraph: what you could not resolve.
-""")
+    def issues_prompt(self) -> str:
+        return (self.common() + "\nThis round: write issues/ for problems found while reading the source in scope that "
+                "would make a run fail, silently give wrong or partial results, or mislead (choices that crash, silent "
+                "failures, settings that must agree, unsafe defaults). Each cites the source lines. Do not change "
+                "other records except to fix ERROR lines.")
 
     def repair_prompt(self, gaps: list[dict], responses: Path) -> str:
         lines = '\n'.join(f"- {g['id']} [{g['kind']}] {g['text'][:300]}" for g in gaps[:MAX_GAPS])
-        more = f'\n({len(gaps) - MAX_GAPS} more problems will be listed after these are fixed.)' if len(gaps) > MAX_GAPS else ''
-        return (f"The contract in {self.contract} for the pipeline in {self.source} follows {GUIDE}. "
-                f"The code check found these problems:\n{lines}{more}\n"
-                f"Fix them in the contract files and run the check command in {self.work}/TASK.md to confirm. "
-                f"Do not add records the source does not support just to silence a problem. If a problem "
-                f"cannot be fixed honestly (outside the scope, a property of the data, a limit of the check), "
-                f"say so instead. Write {responses} as a JSON array: "
-                f"{{\"id\": \"<problem id>\", \"action\": \"fixed|not_applicable\", \"reason\": \"<one line>\"}}.")
-
-    def apply_gap_responses(self, responses: Path):
-        try:
-            answers = json.loads(responses.read_text())
-        except (OSError, ValueError):
-            return
-        waived = self.state.setdefault('waived', {})
-        for a in answers if isinstance(answers, list) else []:
-            if isinstance(a, dict) and a.get('action') == 'not_applicable' and a.get('reason'):
-                waived[str(a.get('id'))] = str(a['reason'])[:300]
+        more = f'\n({len(gaps) - MAX_GAPS} more follow once these are fixed.)' if len(gaps) > MAX_GAPS else ''
+        return (self.common() + f"\nThe code check found:\n{lines}{more}\nFix them and run the check to confirm. Do "
+                "not add records the source does not support just to silence a problem. A [reality] problem that "
+                "cannot be fixed honestly (outside the scope, a property of the data) may be declared not applicable. "
+                f"Write {responses} as a JSON array of {{\"id\": ..., \"action\": \"fixed|not_applicable\", \"reason\": ...}}.")
 
     def audit_prompt(self, records: list[str]) -> str:
+        hints = sorted({str(yaml.safe_load((self.contract / r).read_text()).get('file', ''))
+                        for r in records if r.startswith('entries/')} - {''})
         listing = '\n'.join(f'- {self.contract}/{r}' for r in records)
-        return (f"You audit part of a pipeline contract against its source code. Format: {GUIDE}. "
-                f"Source: {self.source}. Records to audit:\n{listing}\n"
-                f"Check every factual claim in these records against the source: algorithm statements, "
-                f"run lines, data locations/formats/layouts, parameter meanings/types/defaults/choices/where set, "
-                f"known issues. A declared choice that crashes is not an error in a parameter record. "
-                f"Report only real errors, unsupported claims, and facts an operator needs that are missing. "
-                f"Reply with ONLY a JSON array, each item: {{\"record\": \"<kind>/<file>.yaml\", \"field\": \"...\", "
-                f"\"claim\": \"<quoted or 'missing'>\", \"verdict\": \"wrong|unsupported|missing\", "
-                f"\"source\": \"<path relative to source>:<line or line-line>\", \"correction\": \"...\"}}. "
-                f"Every item must cite a source line you read. Reply [] if there is nothing.")
+        return (f"You audit part of a pipeline contract against its source code. Format: {GUIDE}. Source: {self.source}. "
+                f"Scope of the contract: {self.task['scope']}\nRecords to audit:\n{listing}\n"
+                f"Start from these source files: {hints or 'whatever the records cite'} and the code they call.\n"
+                "Check every factual claim in the records: algorithm statements, run lines, data locations, formats and "
+                "layouts, parameter meanings, types, defaults, choices and where they are set, known issues. A declared "
+                "choice that crashes is not an error in a parameter record (it belongs in issues/). Report only errors, "
+                "unsupported claims, and missing facts an operator would need, within the scope. Reply with ONLY a JSON "
+                "array; each item {\"record\": \"<kind>/<id>.yaml\", \"field\": \"...\", \"claim\": \"<quoted text, or "
+                "missing>\", \"verdict\": \"wrong|unsupported|missing\", \"source\": \"<path relative to the source>:<line>"
+                "[-<line>][, more ranges]\", \"correction\": \"...\"}. Cite lines you read. Reply [] if nothing.")
 
-    def respond_prompt(self, open_findings: list[dict], responses: Path) -> str:
+    def respond_prompt(self, findings: list[dict], responses: Path) -> str:
         path = self.work / 'open-findings.json'
-        path.write_text(json.dumps(open_findings, indent=1))
-        return (f"Independent auditors checked the contract in {self.contract} (format {GUIDE}) against the source "
-                f"in {self.source}. Their verified findings are in {path}. For each finding read the cited source, "
-                f"then either fix the contract or dispute the finding with a source citation of your own. "
-                f"Problems found by reading that would make a run fail or mislead belong in issues/. "
-                f"Write {responses} as a JSON array: {{\"id\": ..., \"action\": \"fixed|disputed\", "
-                f"\"source\": \"<path:line, required when disputed>\", \"note\": \"<one line>\"}}. "
-                f"Run the check command in {self.work}/TASK.md before finishing.")
+        path.write_text(json.dumps(findings, indent=1))
+        return (self.common() + f"\nIndependent auditors checked the contract. Their findings are in {path} (some carry "
+                "`feedback` on your earlier answer). For each, read the cited source, then fix the contract (the record "
+                "and field named, or an issues/ record about it), dispute it with your own source citation, or decline it "
+                "with a reason (for example outside the scope). Run the check before finishing. Write "
+                f"{responses} as a JSON array of {{\"id\": ..., \"action\": \"fixed|disputed|declined\", "
+                "\"source\": \"<path:line, required when disputed>\", \"note\": \"<one line>\"}.")
 
-    # ---------- audit
-    def audit_units(self, only: set[str] | None) -> list[list[str]]:
-        """Groups of record files, one group per auditor session, grouped by entry."""
-        _, _, recs = structure(self.contract, None)
-        assigned, units = set(), []
-        for eid, entry in recs['entries'].items():
-            files = [f'entries/{eid}.yaml']
-            files += [f'data/{d}.yaml' for d in as_list(entry.get('reads')) + as_list(entry.get('writes'))]
-            files += [f'params/{p}.yaml' for p in as_list(entry.get('params'))]
-            files = [f for f in dict.fromkeys(files) if f not in assigned and (self.contract / f).exists()]
-            assigned.update(files)
-            units.append(files)
-        rest = ['pipeline.yaml'] + [str(p.relative_to(self.contract)) for k in ('workflows', 'rules', 'issues', 'data', 'params')
-                                    for p in sorted((self.contract / k).glob('*.yaml'))]
-        units.append([f for f in rest if f not in assigned])
-        if only is not None:
-            units = [[f for f in u if f in only] for u in units]
-        units = [u for u in units if u]
-        size = self.task.get('audit_entries_per_session', 3)
-        groups = []
-        for i in range(0, len(units), size):
-            groups.append([f for u in units[i:i + size] for f in u])
-        return groups
+    def verify_prompt(self, items: list[dict]) -> str:
+        path = self.work / 'verify-input.json'
+        path.write_text(json.dumps(items, indent=1))
+        return (f"A writer changed a pipeline contract (format {GUIDE}) to answer audit findings. {path} lists, per finding, "
+                f"the finding, the writer's note, the diff of the records it changed, and the cited source lines; the "
+                f"source is {self.source}. For each finding decide whether the change resolves it correctly, and whether "
+                "the changed lines state anything wrong. Reply with ONLY a JSON array of {\"id\": ..., \"resolved\": true|false, "
+                "\"reason\": \"<one line>\", \"new_error\": \"<a wrong claim in the changed lines, or empty>\", "
+                "\"source\": \"<path:line for the new error, or empty>\"}.")
 
-    def verify_finding(self, item: dict) -> bool:
-        if not isinstance(item, dict) or item.get('verdict') not in ('wrong', 'unsupported', 'missing'):
-            return False
-        record = str(item.get('record', '')).removeprefix(str(self.contract) + '/')
-        if not (self.contract / record).exists() and not (self.contract / f'{record}.yaml').exists():
-            return False
-        match = re.fullmatch(r'(.+?):(\d+)(?:-(\d+))?', str(item.get('source', '')).strip())
-        if not match:
-            return False
-        path = self.source / match.group(1).removeprefix(str(self.source) + '/')
-        try:
-            lines = path.read_text(errors='replace').count('\n') + 1
-        except OSError:
-            return False
-        return int(match.group(2)) <= lines
+    # ------------------------------------------------------------ findings
+    def source_ok(self, text: str) -> bool:
+        ok = False
+        for part in [p.strip() for p in str(text).split(',') if p.strip()]:
+            match = SOURCE_RANGE.fullmatch(part)
+            if not match:
+                return False
+            path = (self.source / match.group(1).removeprefix(str(self.source) + '/')).resolve()
+            if self.source not in path.parents:
+                return False
+            try:
+                n = path.read_text(errors='replace').count('\n') + 1
+            except OSError:
+                return False
+            first, last = int(match.group(2)), int(match.group(3) or match.group(2))
+            if not 1 <= first <= last <= n:
+                return False
+            ok = True
+        return ok
 
-    def audit(self, round_no: int, only: set[str] | None) -> list[dict]:
-        groups = self.audit_units(only)
+    def record_path(self, record: str) -> str | None:
+        text = str(record).removeprefix(str(self.contract) + '/')
+        for candidate in (text, f'{text}.yaml'):
+            if candidate.split('/')[0] in KINDS + ('pipeline.yaml',) and (self.contract / candidate).is_file():
+                return candidate
+        return None
+
+    def source_lines(self, text: str, pad: int = 2) -> str:
+        out = []
+        for part in [p.strip() for p in str(text).split(',') if p.strip()]:
+            match = SOURCE_RANGE.fullmatch(part)
+            if not match:
+                continue
+            lines = (self.source / match.group(1)).read_text(errors='replace').splitlines()
+            a, b = int(match.group(2)), int(match.group(3) or match.group(2))
+            out.append(f'{match.group(1)}:{max(1, a - pad)}-{min(len(lines), b + pad)}\n' +
+                       '\n'.join(lines[max(0, a - 1 - pad):b + pad])[:3000])
+        return '\n'.join(out)
+
+    def accept_findings(self, items, tag: str) -> list[dict]:
         new = []
-        with futures.ThreadPoolExecutor(max_workers=self.task.get('auditors', 4)) as pool:
-            jobs = {pool.submit(self.session, 'auditor', self.audit_prompt(g),
-                                self.work / f'sessions/audit-{round_no}-{i}', 30): i for i, g in enumerate(groups)}
-            for job in futures.as_completed(jobs):
-                result = job.result()
-                text = result.pop('answer')
-                start, end = text.find('['), text.rfind(']')
-                try:
-                    items = json.loads(text[start:end + 1]) if start >= 0 else []
-                except ValueError:
-                    items = []
-                kept = [i for i in items if self.verify_finding(i)]
-                result.update({'returned': len(items), 'verified': len(kept)})
-                self.state['rounds'].append({'round': round_no, 'action': 'audit', **result})
-                for item in kept:
-                    item.update({'id': f'A{round_no}-{len(self.state["findings"]) + len(new) + 1}',
-                                 'round': round_no, 'status': 'open'})
-                    new.append(item)
+        for item in items if isinstance(items, list) else []:
+            reason = None
+            if not isinstance(item, dict) or item.get('verdict') not in ('wrong', 'unsupported', 'missing'):
+                reason = 'not a finding'
+            elif not (record := self.record_path(item.get('record', ''))):
+                reason = 'record does not exist'
+            elif not self.source_ok(item.get('source', '')):
+                reason = 'source citation outside the tree or the file'
+            if reason:
+                self.state['rejected'].append({'item': item, 'reason': reason, 'from': tag})
+                continue
+            item['record'] = record
+            text = (self.contract / record).read_text()
+            item['claim_found'] = item['verdict'] == 'missing' or norm(item.get('claim', ''))[:40] in norm(text)
+            key = (record, str(item.get('field', '')))
+            previous = [f for f in self.state['findings'] if (f['record'], str(f.get('field', ''))) == key]
+            if previous:
+                previous[-1].setdefault('raised_again', 0)
+                previous[-1]['raised_again'] += 1
+                if previous[-1]['status'] in ('fixed',):
+                    previous[-1]['status'] = 'open'          # an accepted fix was audited as still wrong
+                continue
+            item.update({'id': f'F{len(self.state["findings"]) + len(new) + 1}', 'status': 'open', 'attempts': 0, 'from': tag})
+            new.append(item)
         self.state['findings'] += new
-        self.state['audited_hashes'] = self.hashes()
         return new
 
-    def apply_responses(self, responses: Path, before: dict):
+    def parse_array(self, text: str):
+        start, end = text.find('['), text.rfind(']')
         try:
-            answers = {a['id']: a for a in json.loads(responses.read_text())}
-        except (OSError, ValueError, KeyError, TypeError):
-            answers = {}
-        after = self.hashes()
-        for f in self.state['findings']:
-            if f['status'] != 'open' or f['id'] not in answers:
-                continue
-            a = answers[f['id']]
-            record = str(f['record']).removeprefix(str(self.contract) + '/')
-            if a.get('action') == 'fixed' and before.get(record) != after.get(record):
-                f['status'] = 'fixed'
-            elif a.get('action') == 'disputed' and self.verify_finding({**f, 'source': a.get('source', '')}):
-                f['status'], f['dispute'] = 'disputed', {'source': a.get('source'), 'note': a.get('note')}
-            f.setdefault('attempts', 0)
-            f['attempts'] += 1
-            if f['status'] == 'open' and f['attempts'] >= 2:
-                f['status'] = 'unresolved'          # left for the user
+            return json.loads(text[start:end + 1]) if start >= 0 and end > start else None
+        except ValueError:
+            return None
 
-    # ---------- main loop
-    def run(self):
-        round_no = len(self.state['rounds'])
-        if round_no == 0:
-            self.write_task()
-            r = self.session('writer', f'Read {self.work}/TASK.md and do it.', self.work / 'sessions/write-1', 75)
-            self.state['rounds'].append({'round': 1, 'action': 'write', **r}); self.save()
-        unchanged = 0
-        while True:
-            round_no = max(r['round'] for r in self.state['rounds']) + 1
-            if (reason := self.over_budget()):
-                self.state['stop'] = reason; break
-            found_gaps = self.code_check()
-            gaps = [g for g in found_gaps if g['id'] not in self.state.get('waived', {})]
-            self.state['last_gaps'] = gaps
-            before = self.hashes()
-            if gaps:
-                responses = self.work / f'gap-responses-{round_no}.json'
-                r = self.session('writer', self.repair_prompt(gaps, responses), self.work / f'sessions/repair-{round_no}', 40)
-                self.apply_gap_responses(responses)
-                action = 'repair'
-            elif not any(x['action'] == 'audit' for x in self.state['rounds']):
-                found = self.audit(round_no, None); self.save()
-                if not found:
-                    self.state['stop'] = 'checks clean and the full audit found nothing'; break
-                continue
-            elif (open_f := [f for f in self.state['findings'] if f['status'] == 'open']):
-                responses = self.work / f'responses-{round_no}.json'
-                r = self.session('writer', self.respond_prompt(open_f, responses), self.work / f'sessions/respond-{round_no}', 40)
-                action = 'respond'
-                self.apply_responses(responses, before)
-            else:
-                changed = {k for k, v in self.hashes().items() if self.state['audited_hashes'].get(k) != v}
-                audits = len({x['round'] for x in self.state['rounds'] if x['action'] == 'audit'})
-                if changed and audits >= self.task.get('max_audits', 3):
-                    self.state['stop'] = 'audit limit reached; changed records left unaudited'; break
-                if not changed:
-                    self.state['stop'] = 'checks clean and every audit finding closed'; break
-                found = self.audit(round_no, changed); self.save()
-                if not found:
-                    self.state['stop'] = 'checks clean, every finding closed, changed records re-audited clean'; break
-                continue
-            self.state['rounds'].append({'round': round_no, 'action': action, 'gaps': len(gaps), **r})
-            unchanged = unchanged + 1 if self.hashes() == before else 0
-            self.save()
-            if unchanged >= 2:
-                self.state['stop'] = 'two writer rounds without any change'; break
-        self.state['finished'] = now()
+    # ------------------------------------------------------------ audit
+    def audit_groups(self) -> list[list[str]]:
+        _, _, recs = structure(self.contract, None)
+        limit = self.task.get('audit_records_per_session', 30)
+        assigned, groups = set(), []
+        for eid, entry in recs['entries'].items():
+            files = [f'entries/{eid}.yaml'] + [f'data/{d}.yaml' for d in as_list(entry.get('reads')) + as_list(entry.get('writes'))]
+            files += [f'params/{p}.yaml' for p in as_list(entry.get('params'))]
+            files = [f for f in dict.fromkeys(files) if f not in assigned and (self.contract / f).is_file()]
+            assigned.update(files)
+            for i in range(0, len(files), limit):
+                groups.append(files[i:i + limit])
+        rest = [r for r in self.records() if r not in assigned]
+        for i in range(0, len(rest), limit):
+            groups.append(rest[i:i + limit])
+        return groups
+
+    def full_audit(self) -> bool:
+        groups = self.audit_groups()
+        pending = list(range(len(groups)))
+        for attempt in (1, 2):
+            if not pending or self.over_budget():
+                break
+            results = {}
+            with futures.ThreadPoolExecutor(max_workers=self.task.get('auditors', 4)) as pool:
+                block = time.time()
+                jobs = {pool.submit(self.session, 'auditor', self.audit_prompt(groups[i]), f'audit-{i}-try{attempt}', 25, 120, False): i
+                        for i in pending}
+                for job in futures.as_completed(jobs):
+                    results[jobs[job]] = job.result()
+            with self.lock:
+                self.state['active_seconds'] += time.time() - block       # parallel sessions count once
+            retry, hashes = [], self.hashes()
+            for i, result in sorted(results.items()):
+                items = self.parse_array(result['answer'])
+                if not result['ok'] or items is None:
+                    retry.append(i)
+                    continue
+                self.accept_findings(items, f'audit-{i}')
+                for r in groups[i]:
+                    self.state['audited'][r] = hashes.get(r)
+            pending = retry
+        self.state['never_audited'] = [r for i in pending for r in groups[i]]
+        self.state['phase'] = 'respond'
         self.save()
-        summary = {'stop': self.state['stop'], 'tokens': self.state['tokens'],
-                   'minutes': round((self.state['finished'] - self.state['started']) / 60),
-                   'rounds': [(r['round'], r['action'], r.get('tokens')) for r in self.state['rounds']],
-                   'findings': {s: sum(f['status'] == s for f in self.state['findings'])
-                                for s in ('fixed', 'disputed', 'unresolved', 'open')},
-                   'remaining_gaps': [g['text'][:200] for g in self.state.get('last_gaps', [])],
-                   'waived_by_writer': self.state.get('waived', {}),
-                   'unresolved_findings': [{k: f.get(k) for k in ('id', 'record', 'claim', 'verdict', 'source')}
-                                           for f in self.state['findings'] if f['status'] in ('unresolved', 'open')],
-                   'disputed_findings': [{k: f.get(k) for k in ('id', 'record', 'claim', 'source', 'dispute')}
-                                         for f in self.state['findings'] if f['status'] == 'disputed']}
+        return not pending
+
+    # ------------------------------------------------------------ respond and verify
+    def apply_responses(self, responses: Path, before: dict[str, str]) -> list[dict]:
+        answers = {}
+        try:
+            for item in json.loads(responses.read_text()):
+                if isinstance(item, dict) and item.get('id'):
+                    answers[str(item['id'])] = item
+        except (OSError, ValueError, TypeError):
+            pass
+        after = self.records()
+        to_verify = []
+        for f in [f for f in self.state['findings'] if f['status'] == 'open']:
+            f['attempts'] += 1
+            a = answers.get(f['id'])
+            if not a:
+                f['feedback'] = 'no answer was given for this finding'
+            elif a.get('action') == 'disputed':
+                if self.source_ok(a.get('source', '')):
+                    f['status'], f['dispute'] = 'disputed', {'source': a.get('source'), 'note': a.get('note')}
+                else:
+                    f['feedback'] = 'a dispute needs a valid source citation inside the source tree'
+            elif a.get('action') == 'declined':
+                f['status'], f['declined'] = 'declined', a.get('note')
+            elif a.get('action') == 'fixed':
+                changed = [r for r in set(before) | set(after) if before.get(r) != after.get(r)]
+                related = [r for r in changed if r == f['record'] or (r.startswith('issues/') and
+                           f['record'].rsplit('.', 1)[0] in after.get(r, ''))]
+                if not related:
+                    f['feedback'] = f"marked fixed, but neither {f['record']} nor an issue about it changed"
+                else:
+                    diff = '\n'.join(''.join(difflib.unified_diff(before.get(r, '').splitlines(True), after.get(r, '').splitlines(True),
+                                                                  f'before/{r}', f'after/{r}')) for r in related)[:6000]
+                    f['status'] = 'claimed'
+                    to_verify.append({'id': f['id'], 'finding': {k: f.get(k) for k in ('record', 'field', 'claim', 'verdict', 'correction')},
+                                      'writer_note': a.get('note'), 'diff': diff, 'cited_source': self.source_lines(f['source'])})
+            if f['status'] == 'open' and f['attempts'] >= self.task.get('max_attempts', 2):
+                f['status'] = 'unresolved'
+        self.save()
+        return to_verify
+
+    def verify(self, items: list[dict]):
+        for i in range(0, len(items), 15):
+            batch = items[i:i + 15]
+            result = self.session('verifier', self.verify_prompt(batch), f'verify-{len(self.state["rounds"])}', 20, 80)
+            verdicts = {str(v.get('id')): v for v in (self.parse_array(result['answer']) or []) if isinstance(v, dict)}
+            for item in batch:
+                f = next(x for x in self.state['findings'] if x['id'] == item['id'])
+                v = verdicts.get(item['id'])
+                if v is None:
+                    f['status'] = 'fixed_unverified'
+                elif v.get('resolved') is True:
+                    f['status'] = 'fixed'
+                else:
+                    f['status'] = 'open' if f['attempts'] < self.task.get('max_attempts', 2) else 'unresolved'
+                    f['feedback'] = f"verifier: {v.get('reason')}"
+                if v and v.get('new_error') and self.source_ok(v.get('source', '')):
+                    self.accept_findings([{'record': f['record'], 'field': f.get('field'), 'claim': v['new_error'],
+                                           'verdict': 'wrong', 'source': v['source'], 'correction': v.get('reason', '')}],
+                                         'verify')
+        self.save()
+
+    # ------------------------------------------------------------ main loop
+    def guard_source(self) -> bool:
+        if self.git_state() != self.source_head:
+            self.state['stop'] = 'the source checkout changed during the run; results cannot be trusted'
+            return False
+        return True
+
+    def write_phase(self):
+        if not any(r['name'] == 'write-skeleton' for r in self.state['rounds']):
+            self.session('writer', self.skeleton_prompt(), 'write-skeleton', 40, 300)
+        _, _, recs = structure(self.contract, None)
+        order = [s.get('entry') for w in recs['workflows'].values() for s in as_list(w.get('steps'))]
+        entries = list(dict.fromkeys([e for e in order if e in recs['entries']] + list(recs['entries'])))
+        size = self.task.get('entries_per_write_group', 4)
+        for i in range(0, len(entries), size):
+            name = f'write-group-{i // size + 1}'
+            if not any(r['name'] == name for r in self.state['rounds']) and not self.over_budget():
+                self.session('writer', self.group_prompt(entries[i:i + size]), name, 40, 300)
+        if not any(r['name'] == 'write-issues' for r in self.state['rounds']) and not self.over_budget():
+            self.session('writer', self.issues_prompt(), 'write-issues', 30, 250)
+        self.state['phase'] = 'check'
+        self.save()
+
+    def open_signature(self, gaps) -> str:
+        items = sorted(g['id'] for g in gaps) + sorted(f['id'] for f in self.state['findings'] if f['status'] == 'open')
+        return hashlib.sha256(json.dumps(items).encode()).hexdigest()[:12]
+
+    def stalled(self, gaps) -> bool:
+        signature = self.open_signature(gaps)
+        stall = self.state['stall']
+        stall['count'] = stall['count'] + 1 if signature == stall['signature'] else 0
+        stall['signature'] = signature
+        return stall['count'] >= 2
+
+    def run(self):
+        if self.state['phase'] == 'write':
+            self.write_phase()
+        round_no = 0
+        while not self.state['stop']:
+            round_no += 1
+            if not self.guard_source():
+                break
+            if (reason := self.over_budget()):
+                self.state['stop'] = reason
+                break
+            gaps = self.code_check()
+            self.state['last_gaps'] = gaps
+            if gaps:
+                if self.stalled(gaps):
+                    self.state['stop'] = 'the open problems did not change for two writer rounds'
+                    break
+                responses = self.work / f'gap-responses-{len(self.state["rounds"])}.json'
+                self.session('writer', self.repair_prompt(gaps, responses), f'repair-{len(self.state["rounds"])}', 40, 250)
+                try:
+                    for a in json.loads(responses.read_text()):
+                        gap = next((g for g in gaps if g['id'] == str(a.get('id'))), None)
+                        if gap and gap['kind'] == 'reality' and a.get('action') == 'not_applicable' and a.get('reason'):
+                            self.state['waived'][gap['id']] = {'text': gap['text'], 'reason': str(a['reason'])[:300]}
+                except (OSError, ValueError, TypeError, AttributeError):
+                    pass
+                self.save()
+                continue
+            if self.state['phase'] == 'check':
+                if not self.full_audit() and not self.state['findings']:
+                    self.state['stop'] = f"audit sessions failed for {len(self.state['never_audited'])} records"
+                continue
+            claimed = [f for f in self.state['findings'] if f['status'] == 'claimed']
+            if claimed and not self.over_budget():
+                self.verify([x for x in self.state.get('pending_verify', []) if x['id'] in {f['id'] for f in claimed}])
+                continue
+            open_findings = [f for f in self.state['findings'] if f['status'] == 'open']
+            if not open_findings:
+                self.state['stop'] = 'checks clean and no audit finding open'
+                break
+            if self.stalled(gaps):
+                self.state['stop'] = 'the open findings did not change for two writer rounds'
+                break
+            before = self.records()
+            responses = self.work / f'responses-{len(self.state["rounds"])}.json'
+            self.session('writer', self.respond_prompt([{k: f.get(k) for k in ('id', 'record', 'field', 'claim', 'verdict',
+                                                                                  'source', 'correction', 'feedback')}
+                                                         for f in open_findings], responses),
+                         f'respond-{len(self.state["rounds"])}', 40, 250)
+            if not self.guard_source():
+                break
+            to_verify = self.apply_responses(responses, before)
+            self.state['pending_verify'] = to_verify
+            if to_verify and not self.over_budget():
+                self.verify(to_verify)
+        self.report()
+
+    def report(self):
+        findings = self.state['findings']
+        summary = {
+            'stop': self.state['stop'], 'usd': round(self.state['usd'], 2),
+            'active_minutes': round(self.state['active_seconds'] / 60),
+            'rounds': [f"{r['name']}: {r['status']}, ${r['usd']}, {r['tool_calls']} calls, {r['seconds']}s" for r in self.state['rounds']],
+            'findings': {s: sum(f['status'] == s for f in findings) for s in
+                         ('fixed', 'fixed_unverified', 'disputed', 'declined', 'unresolved', 'open', 'claimed')},
+            'findings_rejected_by_code': len(self.state['rejected']),
+            'remaining_problems': [g['text'][:200] for g in self.state.get('last_gaps', [])],
+            'waived_by_writer': list(self.state['waived'].values()),
+            'never_audited': self.state.get('never_audited', []),
+            'for_the_user': [{k: f.get(k) for k in ('id', 'status', 'record', 'field', 'claim', 'source', 'dispute', 'declined', 'feedback')}
+                             for f in findings if f['status'] in ('disputed', 'declined', 'unresolved', 'fixed_unverified', 'open')],
+        }
         (self.work / 'report.yaml').write_text(yaml.safe_dump(summary, sort_keys=False, allow_unicode=True, width=110))
-        print(yaml.safe_dump(summary, sort_keys=False, allow_unicode=True, width=110))
+        self.save()
+        print(yaml.safe_dump({k: summary[k] for k in ('stop', 'usd', 'active_minutes', 'findings')}, sort_keys=False))
 
 
 if __name__ == '__main__':

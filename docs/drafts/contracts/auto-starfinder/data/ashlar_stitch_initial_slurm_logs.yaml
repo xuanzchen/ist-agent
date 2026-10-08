@@ -1,9 +1,0 @@
-id: ashlar_stitch_initial_slurm_logs
-meaning: ashlar_stitch_initial stdout and stderr
-location:
-  file:
-  - '{stitch_log}/submit{job_suffix}/logs022_ashlar_stitch_initial/ashlar_stitch_initial_*.out'
-  - '{stitch_log}/submit{job_suffix}/logs022_ashlar_stitch_initial/ashlar_stitch_initial_*.err'
-format: text
-layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
-written_when: run_ashlar_stitch_initial

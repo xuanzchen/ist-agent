@@ -1,6 +1,0 @@
-id: transform_apply_fixed_path
-meaning: transform apply fixed path
-type: str
-set_in:
-  file: run_config
-  key: transform_apply_fixed_path

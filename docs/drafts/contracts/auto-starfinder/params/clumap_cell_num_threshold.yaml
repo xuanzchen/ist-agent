@@ -1,6 +1,0 @@
-id: clumap_cell_num_threshold
-meaning: ClusterMap segmentation cell-number threshold
-type: float
-set_in:
-  file: run_config
-  key: clumap_cell_num_threshold

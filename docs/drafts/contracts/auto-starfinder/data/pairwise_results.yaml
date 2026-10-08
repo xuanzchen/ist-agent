@@ -1,7 +1,0 @@
-id: pairwise_results
-meaning: Output directory passed to external pairwise analysis
-location:
-  file: '{registration_root}/{pairwise_output_subdir}'
-format: directory
-note: The wrapper declares the destination; internal filenames and schemas belong to pairwise_runner.
-written_when: run_decode_pairwise_correlation

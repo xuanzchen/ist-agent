@@ -1,8 +1,0 @@
-id: dapi_filtered_qc
-meaning: filtered Cellpose outline inspection
-location:
-  file: '{position_root}/seg/dapi_cellpose/{position}_dapi2d_cellpose_filtered_qc.png'
-format: PNG
-per:
-- position
-written_when: run_dapi_cellpose

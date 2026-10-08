@@ -1,6 +1,0 @@
-id: rna_restore_parallel_tasks
-meaning: Maximum simultaneously running tasks per submitted chunk for rna_restore
-type: int
-set_in:
-  file: run_config
-  key: rna_restore_parallel_tasks

@@ -1,8 +1,0 @@
-id: matreg_transform
-meaning: matlab estimated translation and QC
-location:
-  file: '{registration_root}/{matreg_output_workdir}/{matreg_output_label}.matlab.transform.json'
-format: JSON
-layout: starfinder_translation_registration 1.1; moving_to_reference, translation_2d; zero-based xy pixels,
-  x_ref=x_moving+shift_x_px, y_ref=y_moving+shift_y_px; identities, method, quality, roi_results.
-written_when: run_mosaic_registration_matlab

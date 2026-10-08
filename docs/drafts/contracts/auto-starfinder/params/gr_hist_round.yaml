@@ -1,6 +1,0 @@
-id: gr_hist_round
-meaning: Histogram reference round; zero skips inter-round histogram matching
-type: int
-set_in:
-  file: run_config
-  key: gr_hist_round

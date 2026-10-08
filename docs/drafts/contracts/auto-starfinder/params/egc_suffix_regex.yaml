@@ -1,6 +1,0 @@
-id: egc_suffix_regex
-meaning: Regex removed from gene-label end before counting; first capture labels suffix statistics
-type: str
-set_in:
-  file: run_config
-  key: egc_suffix_regex

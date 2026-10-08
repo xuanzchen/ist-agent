@@ -1,6 +1,0 @@
-id: egc_target_file
-meaning: CSV basename to aggregate under each selected registration Position
-type: str
-set_in:
-  file: run_config
-  key: egc_target_file

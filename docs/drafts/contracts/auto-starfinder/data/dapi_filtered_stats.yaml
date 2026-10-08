@@ -1,9 +1,0 @@
-id: dapi_filtered_stats
-meaning: filtered Cellpose nucleus statistics
-location:
-  file: '{position_root}/seg/dapi_cellpose/{position}_dapi2d_cellpose_filtered.csv'
-format: CSV
-per:
-- position
-layout: label,area,centroid_y,centroid_x; areas in pixels, centroids 0-based.
-written_when: run_dapi_cellpose

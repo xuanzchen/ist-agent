@@ -1,9 +1,0 @@
-id: csv_to_count_matrix_slurm_logs
-meaning: csv_to_count_matrix stdout and stderr
-location:
-  file:
-  - '{integration_log}/submit{job_suffix}/logs002_csv2CountMatrix/csv2CountMatrix_*.out'
-  - '{integration_log}/submit{job_suffix}/logs002_csv2CountMatrix/csv2CountMatrix_*.err'
-format: text
-layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
-written_when: run_csv_to_count_matrix

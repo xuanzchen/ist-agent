@@ -1,8 +1,0 @@
-id: decoding_log
-meaning: Decoder counts and barcode-quality log
-location:
-  file: '{position_root}/log/log_globalDecode_{position}_{gd_spotfinding_method}_{gd_intensity_threshold}.txt'
-format: text
-per:
-- position
-written_when: run_decoding

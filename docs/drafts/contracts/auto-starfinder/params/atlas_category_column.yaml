@@ -1,6 +1,0 @@
-id: atlas_category_column
-meaning: atlas category column
-type: str
-set_in:
-  file: run_config
-  key: atlas_category_column

@@ -1,6 +1,0 @@
-id: pairwise_no_plots
-meaning: pairwise no plots
-type: bool
-set_in:
-  file: run_config
-  key: pairwise_no_plots

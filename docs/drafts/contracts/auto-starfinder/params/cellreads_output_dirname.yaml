@@ -1,6 +1,0 @@
-id: cellreads_output_dirname
-meaning: cellreads output dirname
-type: str
-set_in:
-  file: run_config
-  key: cellreads_output_dirname

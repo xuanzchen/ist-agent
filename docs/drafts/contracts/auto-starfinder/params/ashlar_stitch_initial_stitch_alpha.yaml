@@ -1,6 +1,0 @@
-id: ashlar_stitch_initial_stitch_alpha
-meaning: ashlar stitch initial stitch alpha
-type: float
-set_in:
-  file: run_config
-  key: ashlar_stitch_initial_stitch_alpha

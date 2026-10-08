@@ -1,5 +1,0 @@
-id: clumap_clean_stem
-meaning: clumap_spot_csv_name with its last extension removed
-type: str
-set_in:
-  computed_by: entries/clumap

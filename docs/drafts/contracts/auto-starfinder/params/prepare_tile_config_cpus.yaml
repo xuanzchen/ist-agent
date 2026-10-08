@@ -1,7 +1,0 @@
-id: prepare_tile_config_cpus
-meaning: Slurm -c allocation for prepare_tile_config
-type: int
-set_in:
-  file: run_config
-  key: prepare_tile_config_cpus
-unit: CPUs per task

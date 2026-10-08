@@ -1,7 +1,0 @@
-id: fiji_channel_registered
-meaning: Fiji registered source-channel coordinates
-location:
-  file: '{fiji_stitch_initial_root}/{fiji_stitch_initial_source_channel}/TileConfiguration.registered.txt'
-format: Fiji TileConfiguration
-layout: dim = 3; filename; ; (x,y,z) in pixels, x=column,y=row; two-decimal coordinate text.
-written_when: run_fiji_stitch_initial

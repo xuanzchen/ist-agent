@@ -1,6 +1,0 @@
-id: reg_compare_overwrite
-meaning: reg compare overwrite
-type: bool
-set_in:
-  file: run_config
-  key: reg_compare_overwrite

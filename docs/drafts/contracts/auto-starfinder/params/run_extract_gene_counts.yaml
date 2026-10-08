@@ -1,7 +1,0 @@
-id: run_extract_gene_counts
-meaning: Enable egc in the generated stage chain
-type: bool
-set_in:
-  file: run_config
-  key: run_extract_gene_counts
-default: false

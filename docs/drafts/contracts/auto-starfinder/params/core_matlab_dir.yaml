@@ -1,6 +1,0 @@
-id: core_matlab_dir
-meaning: core matlab dir
-type: dir
-set_in:
-  file: run_config
-  key: core_matlab_dir

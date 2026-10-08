@@ -1,7 +1,0 @@
-id: gr_percen_max
-meaning: Upper percentile used independently per channel and round; lower percentile is zero
-type: float
-set_in:
-  file: run_config
-  key: gr_percen_max
-unit: percentile

@@ -1,9 +1,0 @@
-id: local_image
-meaning: Stitched locally registered full field of view
-location:
-  file: '{position_root}/localRegistered_image.mat'
-format: MAT v7.3
-per:
-- position
-layout: 'full_image: Y,X,Z,channel,round; uint8 allocation in local_image_stitch.'
-written_when: run_stitch

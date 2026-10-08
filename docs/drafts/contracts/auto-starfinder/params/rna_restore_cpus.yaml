@@ -1,7 +1,0 @@
-id: rna_restore_cpus
-meaning: Slurm -c allocation for rna_restore
-type: int
-set_in:
-  file: run_config
-  key: rna_restore_cpus
-unit: CPUs per task

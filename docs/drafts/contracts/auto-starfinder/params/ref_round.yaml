@@ -1,7 +1,0 @@
-id: ref_round
-meaning: One-based reference sequencing round
-type: int
-set_in:
-  file: run_config
-  key: ref_round
-unit: round

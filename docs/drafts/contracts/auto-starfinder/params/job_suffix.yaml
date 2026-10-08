@@ -1,6 +1,0 @@
-id: job_suffix
-meaning: Suffix appended directly to submit under each stage log root
-type: str
-set_in:
-  file: run_config
-  key: job_suffix

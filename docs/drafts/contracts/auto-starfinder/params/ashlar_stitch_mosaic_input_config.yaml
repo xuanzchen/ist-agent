@@ -1,6 +1,0 @@
-id: ashlar_stitch_mosaic_input_config
-meaning: ashlar stitch mosaic input config
-type: str
-set_in:
-  file: run_config
-  key: ashlar_stitch_mosaic_input_config

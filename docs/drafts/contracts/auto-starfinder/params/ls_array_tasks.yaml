@@ -1,6 +1,0 @@
-id: ls_array_tasks
-meaning: Array tasks generated per registry field of view for ls
-type: int
-set_in:
-  file: run_config
-  key: ls_array_tasks

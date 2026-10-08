@@ -1,5 +1,0 @@
-id: pyreg_application_in_progress
-meaning: Temporary application outputs exist before publication or exception cleanup
-type: bool
-set_in:
-  computed_by: entries/pyreg

@@ -1,6 +1,0 @@
-id: egc_gene_column
-meaning: CSV column containing decoded gene labels
-type: str
-set_in:
-  file: run_config
-  key: egc_gene_column

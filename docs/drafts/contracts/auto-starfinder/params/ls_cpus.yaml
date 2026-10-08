@@ -1,7 +1,0 @@
-id: ls_cpus
-meaning: Slurm -c allocation for ls
-type: int
-set_in:
-  file: run_config
-  key: ls_cpus
-unit: CPUs per task

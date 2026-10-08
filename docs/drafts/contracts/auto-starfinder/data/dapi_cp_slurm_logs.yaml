@@ -1,9 +1,0 @@
-id: dapi_cp_slurm_logs
-meaning: dapi_segmentation stdout and stderr
-location:
-  file:
-  - '{seg_log}/submit{job_suffix}/logs008_dapi_segmentation/dapi_segmentation_*_*.out'
-  - '{seg_log}/submit{job_suffix}/logs008_dapi_segmentation/dapi_segmentation_*_*.err'
-format: text
-layout: Slurm job logs; wrapper parameters, command output, timing and exit status.
-written_when: run_dapi_cellpose

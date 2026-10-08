@@ -1,9 +1,0 @@
-id: gr_input_format
-meaning: gr input format
-type: str
-set_in:
-  file: run_config
-  key: gr_input_format
-choices:
-- uint8
-- uint16

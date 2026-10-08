@@ -1,6 +1,0 @@
-id: transform_apply_partition
-meaning: Slurm partition for transform_apply
-type: str
-set_in:
-  file: run_config
-  key: transform_apply_partition

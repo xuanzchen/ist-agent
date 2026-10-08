@@ -1,6 +1,0 @@
-id: script_cellreads_integration
-meaning: Native Slurm wrapper selected for cellreads_integration
-type: file
-set_in:
-  file: run_config
-  key: script_cellreads_integration

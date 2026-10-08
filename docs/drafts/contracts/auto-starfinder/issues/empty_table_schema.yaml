@@ -1,7 +1,0 @@
-id: empty_table_schema
-about:
-- data/good_points
-severity: minor
-source: 01_upstream_pipeline/core_programs/core_matlab_new.m:823
-what: An empty decoding result is written with only 4 columns (x,y,z,Gene) instead of 6.
-consequence: A reader assuming the 6-column schema fails on empty Positions.

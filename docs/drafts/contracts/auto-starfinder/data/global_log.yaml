@@ -1,8 +1,0 @@
-id: global_log
-meaning: Global registration shifts and processing log
-location:
-  file: '{position_root}/log/log_global.txt'
-format: text
-per:
-- position
-written_when: run_global_reg

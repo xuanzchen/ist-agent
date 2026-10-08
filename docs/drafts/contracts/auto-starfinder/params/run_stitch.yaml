@@ -1,7 +1,0 @@
-id: run_stitch
-meaning: Enable ls in the generated stage chain
-type: bool
-set_in:
-  file: run_config
-  key: run_stitch
-default: false

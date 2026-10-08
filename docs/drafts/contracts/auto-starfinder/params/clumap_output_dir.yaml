@@ -1,5 +1,0 @@
-id: clumap_output_dir
-meaning: seg/clustermap label or timestamp plus SLURM_JOB_ID under position_root
-type: dir
-set_in:
-  computed_by: entries/clumap
