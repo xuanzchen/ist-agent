@@ -385,7 +385,8 @@ class Run:
 
     def full_audit(self) -> bool:
         groups = self.audit_groups()
-        pending = list(range(len(groups)))
+        hashes = self.hashes()                 # a resumed run audits only groups not yet audited as they are
+        pending = [i for i, g in enumerate(groups) if any(self.state['audited'].get(r) != hashes.get(r) for r in g)]
         for attempt in (1, 2):
             if not pending or self.halt_reason():
                 break
@@ -409,7 +410,8 @@ class Run:
                     self.state['audited'][r] = hashes.get(r)
             pending = retry
         self.state['never_audited'] = [r for i in pending for r in groups[i]]
-        self.state['phase'] = 'respond'
+        if not (pending and self.halt_reason()):     # stopped by the budget: a resumed run continues the audit
+            self.state['phase'] = 'respond'
         self.save()
         return not pending
 
@@ -545,7 +547,7 @@ class Run:
                 self.save()
                 continue
             if self.state['phase'] == 'check':
-                if not self.full_audit() and not self.state['findings']:
+                if not self.full_audit() and not self.state['findings'] and not self.halt_reason():
                     self.state['stop'] = f"audit sessions failed for {len(self.state['never_audited'])} records"
                 continue
             claimed = [f for f in self.state['findings'] if f['status'] == 'claimed']
