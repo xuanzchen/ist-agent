@@ -53,7 +53,8 @@ FAKE = textwrap.dedent(r'''
     elif 'This round: write issues/' in prompt:
         pass
     elif 'You audit part of a pipeline contract' in prompt and os.environ.get('FAKE_AUDIT_FAIL'):
-        (session / 'receipt.json').write_text(json.dumps({'status': 'failed'})); sys.exit(1)
+        (session / 'events.jsonl').write_text(json.dumps({'event': 'assistant_end', 'usage': {'cost': {'total': 0.01}}}))
+        (session / 'receipt.json').write_text(json.dumps({'status': 'failed'})); sys.exit(1)   # reached the model, then failed
     elif 'You audit part of a pipeline contract' in prompt:
         if 'entries/count.yaml' in prompt:
             answer = json.dumps([{'record': 'entries/count.yaml', 'field': 'steps[0].algorithm',
