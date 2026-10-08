@@ -195,6 +195,19 @@ class Tools(unittest.TestCase):
         self.assertFalse(record_experience(self.c, self.memory, {**item, 'run_id': dry['run_id']})['recorded'])
         self.assertFalse(record_experience(self.c, None, item)['recorded'])
 
+    def test_writing_outside_the_allowed_folders_is_refused(self):
+        os.environ['IST_WRITE_ROOTS'] = str(self.tmp / 'elsewhere')
+        try:
+            report = check_run(self.c, 'all', self.settings(), given={'tag': 't'})
+            self.assertIn('entries/make', self.wheres(report))
+            forced = start_run(self.c, 'all', self.settings(), str(self.native), submit=True, allow_blocked=True,
+                               reason='try anyway', values={'tag': 't'})
+            self.assertEqual(forced['status'], 'refused')
+            os.environ['IST_WRITE_ROOTS'] = str(self.out)
+            self.assertNotIn('entries/make', self.wheres(check_run(self.c, 'all', self.settings(), given={'tag': 't'})))
+        finally:
+            os.environ.pop('IST_WRITE_ROOTS')
+
     def test_dotted_key_reads_a_nested_value(self):
         self.c['params']['mode']['set_in'] = {'file': 'settings', 'key': 'opts.mode'}
         bad = check_run(self.c, 'all', self.settings(opts={'mode': 'bad'}), given={'tag': 't'})

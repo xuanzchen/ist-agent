@@ -6,6 +6,7 @@
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)
 export IST_WORKSPACE="${IST_WORKSPACE:-$PWD}"
+export IST_WRITE_ROOTS="${IST_WRITE_ROOTS:-$IST_WORKSPACE}"   # runs may write only here unless widened
 args=(--contracts "$root/docs/drafts/contracts")
 while [[ $# -gt 0 ]]; do
   case "$1" in

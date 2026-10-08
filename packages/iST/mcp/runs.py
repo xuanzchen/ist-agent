@@ -19,7 +19,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-from checks import check_run, glob_of
+from checks import OUTSIDE, check_run, glob_of
 from contract import ContractError, Values, as_list, expected_files, list_repeat, location, plan, to_json
 
 JOB_ID = re.compile(r'^(?:Submitted batch job\s+)?(\d+)(?:;\S+)?\s*$', re.M)
@@ -87,6 +87,9 @@ def start_run(c, target, files, pipeline_dir, memory=None, submit=False, allow_b
         raise ContractError(f'pipeline_dir {pipeline_dir} does not exist')
     given = dict(values or {})
     report = check_run(c, target, files, None, str(pipeline_dir), memory, given)
+    if submit and any(OUTSIDE in p['problem'] for p in report['problems']):
+        return {'status': 'refused', 'reason': 'the run would write outside the allowed folders; this cannot be '
+                                                'forced', 'problems': [p for p in report['problems'] if OUTSIDE in p['problem']]}
     if report['verdict'] == 'blocked' and submit and not (allow_blocked and reason):
         return {'status': 'refused', 'reason': 'the pre-run check is blocked; fix the problems, or pass '
                                                 'allow_blocked with a reason', 'problems': report['problems']}

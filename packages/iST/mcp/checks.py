@@ -19,6 +19,7 @@ from __future__ import annotations
 import glob
 import itertools
 import json
+import os
 import re
 import struct
 import subprocess
@@ -31,6 +32,18 @@ from contract import (MISSING, ContractError, Unsupported, Values, as_list, expe
                       scalar_text, truthy, writes_now)
 
 BLOCK, WARN = 'block', 'warn'
+OUTSIDE = 'would write outside the allowed folders'      # start_run refuses this even when forced
+
+
+def write_roots() -> list[Path]:
+    """Folders a run may write to (IST_WRITE_ROOTS, colon-separated); none means unchecked."""
+    return [Path(r).resolve() for r in os.environ.get('IST_WRITE_ROOTS', '').split(':') if r.strip()]
+
+
+def is_outside(path: str, roots: list[Path]) -> bool:
+    fixed = Path(re.split(r'[*?\[]', path, maxsplit=1)[0] or '/')
+    target = fixed.resolve()
+    return not any(target == r or r in target.parents for r in roots)
 CHECK_KINDS = ('allowed_values', 'at_least', 'at_most_one_set', 'equals_template', 'max_sections',
                'distinct_across_sections', 'repeat_names', 'tiff_planes_at_most', 'not_in_both_files')
 NUMBER = {'int': int, 'float': float}
@@ -426,6 +439,17 @@ def check_unit(c, target, files, unit, rules, given, base) -> tuple[list, dict]:
         if present:
             found.append(problem(WARN, f'entries/{eid}', f'{present} of {total} outputs already exist; this run would '
                                                          f'overwrite or reuse them', unit=unit))
+    if (roots := write_roots()):
+        for eid in entries:
+            paths = [p for _, p, _ in expected_files(c, eid, values, repeats, base) if p]
+            for pattern in as_list(c['entries'][eid].get('log')):
+                text, lost = values.text(str(pattern).replace('*', '0'), eid)
+                paths += [] if lost else [text if Path(text).is_absolute() or base is None else str(base / text)]
+            away = sorted({p for p in paths if is_outside(p, roots)})
+            if away:
+                found.append(problem(BLOCK, f'entries/{eid}', f"{OUTSIDE}: {', '.join(away[:3])}"
+                                     f"{f' and {len(away) - 3} more' if len(away) > 3 else ''}",
+                                     f'point its outputs into {roots[0]}', unit=unit))
     for rule in rules:
         found += run_rule(rule, c, values, repeats, files, launch + entries, unit)
     return found, info
