@@ -42,15 +42,20 @@ def load(folder: Path, source: Path) -> tuple[dict, list]:
 
 def map_files(c: dict, files: dict) -> dict:
     """Give each role's file the parameter-file data id that fits it best (file name in the
-    location, then file type in the format or location); each data id is used once."""
+    location, then read by the start workflow's launch entries, then file type in the format
+    or location); each data id is used once."""
     ids = sorted({pl.get('file') for p in c['params'].values() for pl in as_list(p.get('set_in')) if isinstance(pl, dict) and pl.get('file')})
+    try:
+        started = {d for e in launch_entries(c, c['pipeline'].get('start')) for d in as_list(c['entries'][e].get('reads'))}
+    except (ContractError, KeyError):
+        started = set()
     kinds = {'.yml': ('yaml', 'yml', 'cwl'), '.yaml': ('yaml', 'yml', 'cwl'), '.json': ('json',), '.ini': ('ini',), '.cfg': ('ini', 'cfg')}
     scored = []
     for role, path in files.items():
         name, suffix = Path(path).name, Path(path).suffix.lower()
         for did in ids:
             text = (str((c['data'].get(did) or {}).get('location')) + ' ' + str((c['data'].get(did) or {}).get('format'))).lower()
-            score = 2 * (name.lower() in text) + any(k in text for k in kinds.get(suffix, ()))
+            score = 4 * (name.lower() in text) + 2 * (did in started) + any(k in text for k in kinds.get(suffix, ()))
             scored.append((score, role, did))
     out, used, placed = {}, set(), set()
     for score, role, did in sorted(scored, reverse=True):
