@@ -2,4 +2,8 @@ id: find_ripley
 meaning: compute Ripley's K in QC
 type: bool
 default: false
-set_in: [{file: inputs_file, key: find_ripley}, {file: parameter_file, key: find_ripley}]
+set_in:
+- file: parameter_file
+  key: find_ripley
+- file: inputs_file
+  key: find_ripley

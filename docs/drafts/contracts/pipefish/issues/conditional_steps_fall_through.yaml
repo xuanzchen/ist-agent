@@ -8,5 +8,5 @@ what: Steps carry CWL `when:` guards. A skipped step produces null and the next 
   chain silently falls through to the previous artifact.
 consequence: With skip_processing true, decoding consumes the unprocessed SpaceTx experiment instead of
   failing. The output is valid and wrong-by-intent, not absent.
-remedy: Intend the fall-through, or enable the producing step. Pass require_preferred to block instead
-  of warn when only the preferred alternative is acceptable.
+remedy: Intend the fall-through, or enable the producing step.
+source: pipeline.cwl:1079-1102

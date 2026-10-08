@@ -1,5 +1,6 @@
 id: raw_tiffs
 meaning: raw images
-location: {workflow_input: tiffs}
+location:
+  workflow_input: tiffs
 format: TIFF directory in a vendor or custom layout
 note: layout described by file_format, file_vars and cache_read_order

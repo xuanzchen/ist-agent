@@ -1,4 +1,5 @@
 id: parameter_file
 meaning: optional file holding any subset of the workflow inputs
-location: {file: "{parameter_json}"}
+location:
+  file: '{parameter_json}'
 format: JSON

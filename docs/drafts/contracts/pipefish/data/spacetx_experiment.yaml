@@ -1,4 +1,6 @@
 id: spacetx_experiment
 meaning: converted experiment
-location: {managed: spaceTxConversion/spaceTx_converted, published_as: 2_tx_converted}
+location:
+  managed: spaceTxConversion/spaceTx_converted
+  published: '{outdir}/2_tx_converted'
 format: SpaceTx experiment (experiment.json, tile manifests, TIFFs)

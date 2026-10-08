@@ -1,11 +1,20 @@
 id: qc
 file: steps/qc.cwl
 kind: workflow-file
-run: called by pipeline.cwl
-reads: [decoded_spots, baysor_results, segmented, codebook]
-writes: [qc_metrics]
-params: [skip_qc, skip_seg, find_ripley, save_pdf]
+reads:
+- decoded_spots
+- baysor_results
+- segmented
+- codebook
+writes:
+- qc_metrics
+params:
+- skip_qc
+- skip_seg
+- find_ripley
+- save_pdf
 note: reads baysor_results when present, otherwise segmented
 steps:
-  - title: Decoding and segmentation QC
-    algorithm: Per-gene and per-FOV counts, real-to-blank barcode ratio, spots per cell and cell sizes; optional Ripley's K and a PDF report.
+- title: Decoding and segmentation QC
+  algorithm: Per-gene and per-FOV counts, real-to-blank barcode ratio, spots per cell and cell sizes;
+    optional Ripley's K and a PDF report.

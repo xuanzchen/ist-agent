@@ -1,21 +1,37 @@
 id: processing
 file: steps/processing.cwl
 kind: workflow-file
-run: called by pipeline.cwl
-reads: [spacetx_experiment, external_experiment]
-writes: [processed_experiment]
-params: [skip_processing, n_processes, high_sigma, low_sigma, deconvolve_iter, deconvolve_sigma,
-         rolling_radius, tophat_radius, clip_min, clip_max, level_method, register_aux_view, register_to_primary]
+reads:
+- spacetx_experiment
+- external_experiment
+writes:
+- processed_experiment
+params:
+- skip_processing
+- n_processes
+- high_sigma
+- low_sigma
+- deconvolve_iter
+- deconvolve_sigma
+- rolling_radius
+- tophat_radius
+- clip_min
+- clip_max
+- level_method
+- register_aux_view
+- register_to_primary
 note: reads spacetx_experiment when present, otherwise external_experiment
 steps:
-  - title: Background removal and filtering
-    algorithm: >
-      Per FOV: subtract a supplied or estimated background (opening or rolling ball of
-      rolling_radius); optional Gaussian high-pass (high_sigma), Richardson-Lucy
-      deconvolution (deconvolve_iter at deconvolve_sigma), Gaussian low-pass (low_sigma),
-      white top-hat (tophat_radius); optional histogram matching to the dimmest image.
-  - title: Round registration and clipping
-    algorithm: >
-      phase_cross_correlation with upsample_factor 100 gives a sub-pixel shift applied by an
-      inverse affine transform; register_to_primary aligns primary rounds to one aux image.
-      Then ClipPercentileToZero between clip_min and clip_max with level_method.
+- title: Background removal and filtering
+  algorithm: 'Per FOV: subtract a supplied or estimated background (opening or rolling ball of rolling_radius);
+    optional Gaussian high-pass (high_sigma), Richardson-Lucy deconvolution (deconvolve_iter at deconvolve_sigma),
+    Gaussian low-pass (low_sigma), white top-hat (tophat_radius); optional histogram matching to the dimmest
+    image.
+
+    '
+- title: Round registration and clipping
+  algorithm: 'phase_cross_correlation with upsample_factor 100 gives a sub-pixel shift applied by an inverse
+    affine transform; register_to_primary aligns primary rounds to one aux image. Then ClipPercentileToZero
+    between clip_min and clip_max with level_method.
+
+    '

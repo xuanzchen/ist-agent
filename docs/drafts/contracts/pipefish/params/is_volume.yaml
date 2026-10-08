@@ -2,4 +2,8 @@ id: is_volume
 meaning: detect spots in 3-D instead of per plane
 type: bool
 default: null
-set_in: [{file: inputs_file, key: is_volume}, {file: parameter_file, key: is_volume}]
+set_in:
+- file: parameter_file
+  key: is_volume
+- file: inputs_file
+  key: is_volume

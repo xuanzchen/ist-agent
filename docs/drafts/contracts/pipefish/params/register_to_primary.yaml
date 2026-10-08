@@ -2,4 +2,8 @@ id: register_to_primary
 meaning: align primary rounds to one single-round aux image
 type: bool
 default: false
-set_in: [{file: inputs_file, key: register_to_primary}, {file: parameter_file, key: register_to_primary}]
+set_in:
+- file: parameter_file
+  key: register_to_primary
+- file: inputs_file
+  key: register_to_primary

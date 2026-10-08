@@ -2,4 +2,8 @@ id: skip_processing
 meaning: skip filtering and registration
 type: bool
 default: false
-set_in: [{file: inputs_file, key: skip_processing}, {file: parameter_file, key: skip_processing}]
+set_in:
+- file: parameter_file
+  key: skip_processing
+- file: inputs_file
+  key: skip_processing

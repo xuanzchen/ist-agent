@@ -2,4 +2,8 @@ id: deconvolve_iter
 meaning: Richardson-Lucy iterations
 type: int
 default: null
-set_in: [{file: inputs_file, key: deconvolve_iter}, {file: parameter_file, key: deconvolve_iter}]
+set_in:
+- file: parameter_file
+  key: deconvolve_iter
+- file: inputs_file
+  key: deconvolve_iter

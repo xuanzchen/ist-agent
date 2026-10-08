@@ -1,4 +1,4 @@
-id: parameter_precedence
+id: parameter_json_shadows
 about:
 - rules/parameter_precedence
 severity: blocking
@@ -12,3 +12,4 @@ check:
   files:
   - inputs_file
   - parameter_file
+source: steps/spaceTxConversion.cwl:459-465

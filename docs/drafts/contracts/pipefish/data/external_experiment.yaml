@@ -1,4 +1,5 @@
 id: external_experiment
 meaning: an already converted experiment; lets a run start after conversion
-location: {workflow_input: exp_loc}
+location:
+  workflow_input: exp_loc
 format: SpaceTx experiment

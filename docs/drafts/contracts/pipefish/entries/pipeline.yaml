@@ -1,11 +1,15 @@
 id: pipeline
 file: pipeline.cwl
 kind: workflow-file
-run: cwltool pipeline.cwl {inputs_file}
-reads: [inputs_file]
-writes: []
+run: cwltool --outdir {outdir} pipeline.cwl {inputs_file}
+reads:
+- inputs_file
 steps:
-  - title: Run the whole workflow
-    algorithm: >
-      The CWL runner builds the step graph from pipeline.cwl, skips steps whose `when`
-      condition is false, scatters decoding over FOV chunks and places every output itself.
+- title: Run the whole workflow
+  algorithm: 'The CWL runner builds the step graph from pipeline.cwl, skips steps whose `when` condition
+    is false, scatters decoding over FOV chunks and places every output itself.
+
+    '
+params:
+- outdir
+note: Starts every step below through the CWL runner, which places all outputs under outdir.

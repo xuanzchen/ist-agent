@@ -1,13 +1,13 @@
 """iST processor tools as a standard MCP server (stdio).
 
-Contracts follow docs/DESIGN.md: one folder per pipeline with pipeline.yaml and one
-file per record under entries/, data/, params/, workflows/, rules/. Memory is optional;
-without --memory no memory is returned and no memory check rule runs.
+Contracts follow docs/DESIGN.md (format 1.1): one folder per pipeline revision with
+pipeline.yaml and one file per record under entries/, data/, params/, workflows/, rules/,
+issues/. Memory is optional; without --memory no memory is returned and no memory check runs.
 
     python server.py --contracts DIR [--memory DIR] [--tools read|run]
 
-`read` serves read_contract, check_run and run_progress; `run` serves start_run, which
-writes a run folder and can submit jobs, so hosts can grant it separately.
+`read` serves read_contract, check_run and run_progress; `run` serves start_run, which writes
+a run folder and can execute commands, so hosts can grant it separately.
 """
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ import yaml
 from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from checks import check_run as _check_run                      # noqa: E402
-from contract import KINDS, as_list, load, to_json              # noqa: E402
+from checks import check_run as _check_run                              # noqa: E402
+from contract import KINDS, as_list, load, memory_key, parameter_files, to_json  # noqa: E402
 from runs import run_progress as _run_progress, start_run as _start_run  # noqa: E402
 
 
@@ -29,26 +29,28 @@ def dump(value) -> str:
 
 
 def native_names(c: dict, kind: str, record: dict) -> set:
-    """Native names a record stands for: its parameter keys or its entry file."""
     names = {record.get('id')}
     if kind == 'params':
         for place in as_list(record.get('set_in')):
             if isinstance(place, dict):
                 keys = place.get('keys')
-                names |= set(keys.values()) if isinstance(keys, dict) else {place.get('key')}
+                names |= set(keys.values()) if isinstance(keys, dict) else {place.get('key'), place.get('name')}
     if kind == 'entries':
         names.add(record.get('file'))
     return {str(n).lower() for n in names if n}
 
 
-def memory_for(memory: Path | None, pipeline: str, c: dict, kind: str, record: dict) -> list:
+def memory_for(memory: Path | None, c: dict, kind: str, record: dict) -> list:
     """Run experience whose `when` or `prevent` names one of this record's native names."""
-    if memory is None or not (memory / f'{pipeline}.yaml').is_file():
+    path = memory / f'{memory_key(c)}.yaml' if memory else None
+    if not path or not path.is_file():
         return []
-    doc = yaml.safe_load((memory / f'{pipeline}.yaml').read_text()) or {}
+    doc = yaml.safe_load(path.read_text()) or {}
     names = native_names(c, kind, record)
     hits = []
-    for item in doc.get('experience') or []:
+    for item in as_list(doc.get('experience')):
+        if not isinstance(item, dict):
+            continue
         mentioned = set()
         for part in as_list(item.get('when')) + [item.get('prevent') or {}]:
             if isinstance(part, dict):
@@ -60,25 +62,32 @@ def memory_for(memory: Path | None, pipeline: str, c: dict, kind: str, record: d
 
 
 def issues_for(c: dict, ref: str) -> list:
-    return [{'issue': iid, **issue} for iid, issue in (c.get('issues') or {}).items()
-            if ref in as_list(issue.get('about'))]
+    return [{'issue': iid, **issue} for iid, issue in c['issues'].items() if ref in as_list(issue.get('about'))]
 
 
 def overview(c: dict) -> dict:
     entries = c['entries']
-    written = {d for e in entries.values() for d in e.get('writes') or []}
-    read = {d for e in entries.values() for d in e.get('reads') or []}
+    written = {d for e in entries.values() for d in as_list(e.get('writes'))}
+    read = {d for e in entries.values() for d in as_list(e.get('reads'))}
+    finals = sorted(written - read)
+    given = sorted(p for p, r in c['params'].items()
+                   if any(isinstance(pl, dict) and 'given' in pl for pl in as_list(r.get('set_in'))))
     return {
-        'pipeline': c['pipeline'],
+        'pipeline': {k: c['pipeline'].get(k) for k in ('id', 'name', 'purpose', 'assay', 'source', 'requires', 'start', 'format')},
+        'repeats': {k: v.get('meaning') for k, v in (c['pipeline'].get('repeats') or {}).items()},
         'workflows': {wid: {'goal': w.get('goal'), 'launch': w.get('launch'),
                             'steps': [s['entry'] + (f" (when {s['when']})" if s.get('when') else '')
-                                      for s in w.get('steps') or []]}
+                                      for s in as_list(w.get('steps'))]}
                       for wid, w in c['workflows'].items()},
+        'entries': {eid: {'file': e.get('file'), 'runs_alone': bool(e.get('run')),
+                          'steps': [s.get('title') for s in as_list(e.get('steps'))]} for eid, e in entries.items()},
+        'parameter_files': parameter_files(c),
+        'given_at_run': given,
         'inputs': sorted(read - written),
-        'final_outputs': sorted(written - read),
-        'entries': {eid: [s.get('title') for s in e.get('steps') or []] for eid, e in entries.items()},
-        'records': {kind: sorted(c[kind]) for kind in ('data', 'params', 'rules', 'issues')},
-        'lookup': 'call read_contract again with id, e.g. "entries/<id>" or a bare id',
+        'final_outputs': finals if len(finals) <= 30 else finals[:30] + [f'... {len(finals) - 30} more'],
+        'issues': {iid: f"{i.get('severity')}: {str(i.get('what', ''))[:100]}" for iid, i in c['issues'].items()},
+        'record_counts': {kind: len(c[kind]) for kind in KINDS},
+        'lookup': 'call read_contract with id, e.g. "entries/<id>", "params/<id>" or a bare id',
     }
 
 
@@ -87,11 +96,14 @@ def referenced_by(c: dict, kind: str, rid: str) -> dict:
     links = {}
     for eid, e in c['entries'].items():
         for field, label in fields.items():
-            if rid in (e.get(field) or []):
+            if rid in as_list(e.get(field)):
                 links.setdefault(label, []).append(f'entries/{eid}')
-    rules = [f'rules/{r}' for r, rec in c['rules'].items() if f'{kind}/{rid}' in (rec.get('applies_to') or [])]
+    rules = [f'rules/{r}' for r, rec in c['rules'].items() if f'{kind}/{rid}' in as_list(rec.get('applies_to'))]
     if rules:
         links['rules'] = rules
+    for label, items in links.items():
+        if len(items) > 20:
+            links[label] = items[:20] + [f'... {len(items) - 20} more']
     return links
 
 
@@ -115,59 +127,61 @@ def build(contracts: Path, memory: Path | None, tools: str = 'read') -> FastMCP:
         def read_contract(pipeline: str, id: str | None = None) -> str:
             """Read a pipeline contract.
 
-            Without `id`: the overview (pipeline, workflows, inputs, final outputs, entries and
-            the ids of all other records). With `id` ("entries/gr" or a bare id such as "gr"):
-            that record, which records refer to it, its known issues and, when memory is on, the
-            run experience that names it.
+            Without `id`: the overview (workflows, entries, parameter files, values given at run,
+            inputs, final outputs, known issues, record counts). With `id` ("entries/gr" or a bare
+            id): that record, which records refer to it, its known issues and, when memory is on,
+            the run experience that names it.
             """
             c = load(contracts, pipeline)
             if id is None:
                 return dump(overview(c))
             kind, record = lookup(c, id)
-            ref = f'{kind}/{record["id"]}'
+            ref = f'{kind}/{record.get("id", id.split("/")[-1])}'
             result = {'record': ref, **record}
-            links = referenced_by(c, kind, record['id'])
+            links = referenced_by(c, kind, ref.split('/', 1)[1])
             if links:
                 result['referenced_by'] = links
-            known = issues_for(c, ref)
-            if known:
+            if (known := issues_for(c, ref)):
                 result['known_issues'] = known
-            notes = memory_for(memory, pipeline, c, kind, record)
-            if notes:
-                result['memory'] = notes
+            if (notes := memory_for(memory, c, kind, record)):
+                result['run_experience'] = notes
             return dump(result)
 
         @server.tool()
-        def check_run(pipeline: str, target: str, parameter_files: dict[str, str],
-                      run_unit: str | None = None, pipeline_dir: str | None = None) -> str:
+        def check_run(pipeline: str, target: str, parameter_files: dict[str, str], run_unit: str | None = None,
+                      pipeline_dir: str | None = None, values: dict | None = None) -> str:
             """Check a planned run before starting it. Nothing is executed or changed.
 
             target: a workflow id or an entry id. parameter_files: the files that set this run's
-            parameters, keyed by their data id, e.g. {"config_file": "/path/run.ini"}.
-            run_unit: check only this unit (e.g. one INI section); default all. pipeline_dir: the
-            native checkout, to compare its code revision with the contract.
-            Returns verdict ok/blocked, problems with fixes, enabled entries, input counts.
+            parameters, keyed by their data id (see read_contract's `parameter_files`).
+            values: parameter values given at run time, e.g. {"controller_job_name": "gbm010"}.
+            run_unit: check one INI section only. pipeline_dir: the native checkout (enables the
+            code-revision check and resolves relative paths).
+            Returns verdict ok/blocked, problems with fixes, entries that would run, input counts.
             """
             c = load(contracts, pipeline)
-            return dump(_check_run(c, pipeline, target, parameter_files, run_unit, pipeline_dir, memory))
+            return dump(_check_run(c, target, parameter_files, run_unit, pipeline_dir, memory, values))
 
         @server.tool()
         def run_progress(pipeline: str, run_id: str) -> str:
-            """Progress of a run started with start_run: for every entry and run unit, how many of
-            the files it should write exist, examples of missing ones, and scheduler job states."""
+            """Progress of a run started with start_run: per entry and run unit, how many of the files
+            it should write were written by this run, are missing, or are older than the run; recent
+            logs of unfinished entries; job states of this run."""
             return dump(_run_progress(load(contracts, pipeline), run_id))
 
     if tools == 'run':
         @server.tool()
         def start_run(pipeline: str, target: str, parameter_files: dict[str, str], pipeline_dir: str,
-                      submit: bool = False, allow_blocked: bool = False) -> str:
-            """Start a workflow (through its declared launch entries) or an entry, exactly as the
-            contract's run lines say. Always records a run folder with copies of the parameter
-            files, code revision and the commands. With submit=false (default) nothing is executed:
-            the commands are only shown. With submit=true they are executed; a blocked pre-run
-            check refuses unless allow_blocked=true. Returns the run_id for run_progress."""
+                      submit: bool = False, values: dict | None = None, allow_blocked: bool = False,
+                      reason: str | None = None) -> str:
+            """Start a workflow (through its declared launch entries) or an entry that can run alone,
+            exactly as the contract's env and run lines say, from pipeline_dir. With submit=false
+            (default) nothing is executed: the commands are only shown. With submit=true they run;
+            a blocked pre-run check refuses unless allow_blocked=true and a reason is given.
+            values: parameter values given at run time. Returns the run_id for run_progress."""
             c = load(contracts, pipeline)
-            return dump(_start_run(c, pipeline, target, parameter_files, pipeline_dir, memory, submit, allow_blocked))
+            return dump(_start_run(c, target, parameter_files, pipeline_dir, memory, submit, allow_blocked,
+                                   reason, values))
 
     return server
 

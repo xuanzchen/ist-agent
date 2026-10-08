@@ -1,10 +1,11 @@
 id: input_parser
 file: steps/inputParser.cwl
 kind: workflow-file
-run: called by pipeline.cwl when parameter_json is set
-reads: [parameter_file]
-writes: []
-params: [parameter_json]
+reads:
+- parameter_file
+params:
+- parameter_json
 steps:
-  - title: Read workflow inputs from one JSON file
-    algorithm: Parse parameter_json and expose each key as a value that takes precedence over the direct workflow input (see rules/parameter_precedence).
+- title: Read workflow inputs from one JSON file
+  algorithm: Parse parameter_json and expose each key as a value that takes precedence over the direct
+    workflow input (see rules/parameter_precedence).

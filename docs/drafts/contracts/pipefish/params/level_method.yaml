@@ -2,4 +2,8 @@ id: level_method
 meaning: starfish Levels rescaling after clipping
 type: str
 default: null
-set_in: [{file: inputs_file, key: level_method}, {file: parameter_file, key: level_method}]
+set_in:
+- file: parameter_file
+  key: level_method
+- file: inputs_file
+  key: level_method

@@ -2,4 +2,8 @@ id: scatter_into_n
 meaning: number of parallel decoding chunks; null runs all FOVs in one job
 type: int
 default: null
-set_in: [{file: inputs_file, key: scatter_into_n}, {file: parameter_file, key: scatter_into_n}]
+set_in:
+- file: parameter_file
+  key: scatter_into_n
+- file: inputs_file
+  key: scatter_into_n

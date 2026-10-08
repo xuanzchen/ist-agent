@@ -1,10 +1,13 @@
 id: baysor
 file: steps/baysorStaged.cwl
 kind: workflow-file
-run: called by pipeline.cwl
-reads: [segmented]
-writes: [baysor_results]
-params: [run_baysor]
+reads:
+- segmented
+writes:
+- baysor_results
+params:
+- run_baysor
 steps:
-  - title: Baysor re-segmentation
-    algorithm: Stage assigned spots for Baysor, re-partition transcripts into cells with the existing segmentation as a prior, and restage the result; the upstream segmentation is kept.
+- title: Baysor re-segmentation
+  algorithm: Stage assigned spots for Baysor, re-partition transcripts into cells with the existing segmentation
+    as a prior, and restage the result; the upstream segmentation is kept.

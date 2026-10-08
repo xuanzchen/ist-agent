@@ -2,4 +2,8 @@ id: selected_fovs
 meaning: FOVs to decode; null means all
 type: int[]
 default: null
-set_in: [{file: inputs_file, key: selected_fovs}, {file: parameter_file, key: selected_fovs}]
+set_in:
+- file: parameter_file
+  key: selected_fovs
+- file: inputs_file
+  key: selected_fovs

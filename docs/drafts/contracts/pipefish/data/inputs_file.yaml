@@ -1,4 +1,5 @@
 id: inputs_file
 meaning: values for the workflow inputs; the user writes it
-location: {file: "{inputs_file}"}
+location:
+  file: '{inputs_file}'
 format: CWL job file (YAML)

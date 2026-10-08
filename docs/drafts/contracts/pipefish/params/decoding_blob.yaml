@@ -2,4 +2,8 @@ id: decoding_blob
 meaning: BlobDetector settings plus one decoder; alternative to decoding_pixel
 type: record
 default: null
-set_in: [{file: inputs_file, key: decoding_blob}, {file: parameter_file, key: decoding_blob}]
+set_in:
+- file: parameter_file
+  key: decoding_blob
+- file: inputs_file
+  key: decoding_blob

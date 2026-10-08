@@ -1,5 +1,7 @@
 id: external_roi_masks
 meaning: externally drawn cell masks
-location: {workflow_input: mask_roi_files}
+location:
+  workflow_input: mask_roi_files
 format: ImageJ ROI set directory
-per: [fov]
+per:
+- fov

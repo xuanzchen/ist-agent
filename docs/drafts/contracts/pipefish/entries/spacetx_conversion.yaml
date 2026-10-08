@@ -1,14 +1,19 @@
 id: spacetx_conversion
 file: steps/spaceTxConversion.cwl
 kind: workflow-file
-run: called by pipeline.cwl
-reads: [raw_tiffs, pseudosorted_dir, codebook]
-writes: [spacetx_experiment]
-params: [skip_formatting]
+reads:
+- raw_tiffs
+- pseudosorted_dir
+- codebook
+writes:
+- spacetx_experiment
+params:
+- skip_formatting
 note: reads pseudosorted_dir when present, otherwise raw_tiffs
 steps:
-  - title: Convert to a SpaceTx experiment
-    algorithm: >
-      Address each tile by round, channel, z-plane and FOV using file_format, file_vars and
-      cache_read_order; attach physical coordinates and the codebook; optionally add blank
-      barcodes. Offsets shift acquired indices to the zero-based axes starfish expects.
+- title: Convert to a SpaceTx experiment
+  algorithm: 'Address each tile by round, channel, z-plane and FOV using file_format, file_vars and cache_read_order;
+    attach physical coordinates and the codebook; optionally add blank barcodes. Offsets shift acquired
+    indices to the zero-based axes starfish expects.
+
+    '

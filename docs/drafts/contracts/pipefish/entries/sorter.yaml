@@ -1,13 +1,17 @@
 id: sorter
 file: steps/sorter.cwl
 kind: workflow-file
-run: called by pipeline.cwl
-reads: [raw_tiffs]
-writes: [pseudosorted_dir]
-params: [channel_yml, skip_formatting]
+reads:
+- raw_tiffs
+writes:
+- pseudosorted_dir
+params:
+- channel_yml
+- skip_formatting
 steps:
-  - title: Relabel a non-canonical TIFF layout into round/channel order
-    algorithm: >
-      Read the channel and cycle yml descriptions and build a directory of symlinks that
-      presents the data in the canonical round/channel naming. No pixel is changed. Round,
-      channel, z-plane and FOV counts, offsets and file formats are then derived from it.
+- title: Relabel a non-canonical TIFF layout into round/channel order
+  algorithm: 'Read the channel and cycle yml descriptions and build a directory of symlinks that presents
+    the data in the canonical round/channel naming. No pixel is changed. Round, channel, z-plane and FOV
+    counts, offsets and file formats are then derived from it.
+
+    '

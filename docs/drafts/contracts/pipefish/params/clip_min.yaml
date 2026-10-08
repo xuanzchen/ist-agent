@@ -3,4 +3,8 @@ meaning: lower clipping percentile
 type: float
 default: null
 unit: percentile
-set_in: [{file: inputs_file, key: clip_min}, {file: parameter_file, key: clip_min}]
+set_in:
+- file: parameter_file
+  key: clip_min
+- file: inputs_file
+  key: clip_min

@@ -1,8 +1,9 @@
-"""Processor MCP tools on a small synthetic pipeline (no scheduler needed)."""
+"""Processor MCP tools on small synthetic pipelines (no scheduler needed)."""
 import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -10,40 +11,46 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'packages/iST/mcp'))
 from checks import check_run          # noqa: E402
-from contract import load             # noqa: E402
+from contract import ContractError, Values, load  # noqa: E402
 from runs import run_progress, start_run   # noqa: E402
+from validate import structure        # noqa: E402
 
-RECORDS = {
-    'pipeline.yaml': {'id': 'toy', 'name': 'toy', 'purpose': 'test', 'assay': 'none',
-                      'source': {'repository': 'local'}, 'start': 'all',
-                      'repeats': {'item': {'meaning': 'one item', 'listed_by': {'range': [1, 3]}}}},
+TOY = {
+    'pipeline.yaml': {'format': '1.1', 'id': 'toy', 'name': 'toy', 'purpose': 'test', 'source': {'repository': 'local'},
+                      'start': 'all', 'repeats': {'item': {'meaning': 'one item', 'listed_by': {'range': [1, 3]}}}},
     'entries/make.yaml': {'id': 'make', 'file': 'make.sh', 'kind': 'script',
-                          'run': 'bash make.sh {out_dir} {mode}', 'per': ['item'],
-                          'reads': ['settings', 'seed'], 'writes': ['parts'], 'params': ['out_dir', 'mode', 'job_tag']},
-    'data/settings.yaml': {'id': 'settings', 'meaning': 'parameter file', 'location': {'file': '{settings}'},
-                           'format': 'YAML'},
+                          'run': 'bash make.sh {out_dir} {mode} {tag}', 'per': ['item'], 'log': '{out_dir}/make.log',
+                          'reads': ['settings', 'seed'], 'writes': ['parts', 'extra'], 'params': ['out_dir', 'mode', 'tag', 'with_extra']},
+    'entries/use.yaml': {'id': 'use', 'file': 'make.sh', 'kind': 'script', 'reads': ['extra'], 'writes': ['final']},
+    'data/settings.yaml': {'id': 'settings', 'meaning': 'parameter file', 'location': {'file': '{settings}'}, 'format': 'YAML'},
     'data/seed.yaml': {'id': 'seed', 'meaning': 'input', 'location': {'file': '{out_dir}/seed.txt'}, 'format': 'text'},
     'data/parts.yaml': {'id': 'parts', 'meaning': 'output per item', 'per': ['item'],
                         'location': {'file': '{out_dir}/part_{item}.txt'}, 'format': 'text'},
+    'data/extra.yaml': {'id': 'extra', 'meaning': 'optional output', 'location': {'file': '{out_dir}/extra.txt'},
+                        'written_when': 'with_extra'},
+    'data/final.yaml': {'id': 'final', 'meaning': 'final output', 'location': {'file': '{out_dir}/final.txt'}},
     'params/out_dir.yaml': {'id': 'out_dir', 'meaning': 'output folder', 'type': 'dir',
                             'set_in': {'file': 'settings', 'key': 'out_dir'}},
     'params/mode.yaml': {'id': 'mode', 'meaning': 'mode', 'type': 'str', 'default': 'fast',
                          'choices': ['fast', 'slow', 'bad'], 'set_in': {'file': 'settings', 'key': 'mode'}},
-    'params/job_tag.yaml': {'id': 'job_tag', 'meaning': 'tag the launcher computes', 'type': 'str',
-                            'set_in': {'computed_by': 'entries/make'}},
+    'params/tag.yaml': {'id': 'tag', 'meaning': 'label given when running', 'type': 'str',
+                        'set_in': {'given': 'argument', 'name': 'tag'}},
+    'params/with_extra.yaml': {'id': 'with_extra', 'meaning': 'also write extra.txt', 'type': 'bool', 'default': True,
+                               'set_in': {'file': 'settings', 'key': 'with_extra'}},
+    'workflows/all.yaml': {'id': 'all', 'goal': 'make parts', 'launch': ['make'],
+                           'steps': [{'entry': 'make'}, {'entry': 'use'}]},
     'issues/no_bad_mode.yaml': {'id': 'no_bad_mode', 'about': ['params/mode'], 'severity': 'blocking',
-                                'what': 'mode bad crashes', 'check': {'kind': 'allowed_values', 'param': 'mode',
-                                                                     'allowed': ['fast', 'slow']}},
-    'workflows/all.yaml': {'id': 'all', 'goal': 'make parts', 'launch': ['make'], 'steps': [{'entry': 'make'}]},
+                                'source': 'make.sh:1', 'what': 'mode bad crashes',
+                                'check': {'kind': 'allowed_values', 'param': 'mode', 'allowed': ['fast', 'slow']}},
 }
-SCRIPT = 'for i in 1 2 3; do echo "$2" > "$1/part_$i.txt"; done\n'
+SCRIPT = 'for i in 1 2 3; do echo "$2 $3" > "$1/part_$i.txt"; done\necho x > "$1/extra.txt"\n'
 
 
 class Tools(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.contracts = self.tmp / 'contracts'
-        for name, record in RECORDS.items():
+        for name, record in TOY.items():
             path = self.contracts / 'toy' / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(yaml.safe_dump(record))
@@ -52,63 +59,114 @@ class Tools(unittest.TestCase):
         (self.native / 'make.sh').write_text(SCRIPT)
         self.out = self.tmp / 'out'
         self.out.mkdir()
+        (self.out / 'seed.txt').write_text('x')
         self.memory = self.tmp / 'memory'
         self.memory.mkdir()
         (self.memory / 'toy.yaml').write_text(yaml.safe_dump({'experience': [
-            {'id': 'slow-breaks', 'when': [{'key': 'mode', 'equals': 'slow'}], 'severity': 'blocking',
+            {'id': 'slow-breaks', 'when': [{'key': 'mode', 'equals': 'slow'}], 'what': 'slow failed', 'fix': 'use fast',
              'prevent': {'kind': 'allowed_values', 'key': 'mode', 'allowed': ['fast']}}]}))
         os.environ['IST_WORKSPACE'] = str(self.tmp / 'workspace')
         self.c = load(self.contracts, 'toy')
 
     def settings(self, **values):
-        path = self.tmp / f'settings-{len(values)}-{values.get("mode", "")}.yaml'
+        path = self.tmp / f'settings-{time.time_ns()}.yaml'
         path.write_text(yaml.safe_dump({'out_dir': str(self.out), **values}))
         return {'settings': str(path)}
 
-    def test_check_reports_contract_and_memory_problems(self):
-        (self.out / 'seed.txt').write_text('x')
-        self.assertEqual(check_run(self.c, 'toy', 'all', self.settings())['verdict'], 'ok')
-        typo = check_run(self.c, 'toy', 'all', self.settings(mode='fsat'))
-        self.assertEqual(typo['verdict'], 'blocked')
-        self.assertIn('params/mode', [p['where'] for p in typo['problems']])
+    def wheres(self, report, level='block'):
+        return [p['where'] for p in report['problems'] if p['level'] == level]
+
+    def test_contract_is_valid(self):
+        errors, _, _ = structure(self.contracts / 'toy', self.native)
+        self.assertEqual(errors, [])
+
+    def test_contract_issue_and_memory(self):
+        ok = check_run(self.c, 'all', self.settings(), given={'tag': 't'})
+        self.assertEqual(ok['verdict'], 'ok', ok['problems'])
+        self.assertIn('issues/no_bad_mode', self.wheres(check_run(self.c, 'all', self.settings(mode='bad'), given={'tag': 't'})))
         slow = self.settings(mode='slow')
-        self.assertEqual(check_run(self.c, 'toy', 'all', slow)['verdict'], 'ok')
-        with_memory = check_run(self.c, 'toy', 'all', slow, memory=self.memory)
-        self.assertEqual(with_memory['verdict'], 'blocked')
-        self.assertIn('memory/slow-breaks', [p['where'] for p in with_memory['problems']])
+        self.assertEqual(check_run(self.c, 'all', slow, given={'tag': 't'})['verdict'], 'ok')
+        self.assertIn('memory/slow-breaks', self.wheres(check_run(self.c, 'all', slow, memory=self.memory, given={'tag': 't'})))
 
+    def test_given_value_required_and_used(self):
+        self.assertIn('params/tag', self.wheres(check_run(self.c, 'all', self.settings())))
+        dry = start_run(self.c, 'all', self.settings(), str(self.native), values={'tag': 'my tag'})
+        self.assertIn("'my tag'", dry['commands'][0]['command'])
 
-    def test_known_issue_blocks_without_memory(self):
-        (self.out / 'seed.txt').write_text('x')
-        report = check_run(self.c, 'toy', 'all', self.settings(mode='bad'))
+    def test_missing_or_unmatched_parameter_file_blocks(self):
+        report = check_run(self.c, 'all', {'settings': str(self.tmp / 'nope.yaml')}, given={'tag': 't'})
         self.assertEqual(report['verdict'], 'blocked')
-        self.assertIn('issues/no_bad_mode', [p['where'] for p in report['problems']])
+        ini = self.tmp / 'run.ini'
+        ini.write_text('[other]\nout_dir = x\n')
+        self.c['data']['settings']['sections'] = 'JOB_*'
+        with self.assertRaises(ContractError):
+            Values.units(self.c, {'settings': str(ini)})
+        ini.write_text('[job_1]\nout_dir = x\n')
+        self.assertEqual(Values.units(self.c, {'settings': str(ini)}), ['job_1'])
 
-    def test_missing_input_blocks(self):
-        report = check_run(self.c, 'toy', 'all', self.settings())
-        self.assertEqual(report['verdict'], 'blocked')
-        self.assertIn('data/seed', [p['where'] for p in report['problems']])
+    def test_values_are_quoted_not_executed(self):
+        evil = self.settings(mode='fast"; touch PWNED; "')
+        dry = start_run(self.c, 'all', evil, str(self.native), values={'tag': '$(touch PWNED2)'})
+        self.assertIn("'$(touch PWNED2)'", dry['commands'][0]['command'])
+        run = start_run(self.c, 'all', evil, str(self.native), submit=True, allow_blocked=True, reason='test',
+                        values={'tag': '$(touch PWNED2)'})
+        time.sleep(1)
+        self.assertFalse((self.native / 'PWNED').exists() or (self.native / 'PWNED2').exists())
+        self.assertTrue(run['submitted'])
 
-    def test_dry_run_then_submit_then_progress(self):
-        (self.out / 'seed.txt').write_text('x')
+    def test_conditional_output_counts_for_later_inputs(self):
+        report = check_run(self.c, 'all', self.settings(with_extra=False), given={'tag': 't'})
+        self.assertIn('data/extra', self.wheres(report))     # use reads extra, which make no longer writes
+        report = check_run(self.c, 'all', self.settings(with_extra=True), given={'tag': 't'})
+        self.assertNotIn('data/extra', self.wheres(report))
+
+    def test_dry_run_then_detached_run_then_progress(self):
         files = self.settings()
-        dry = start_run(self.c, 'toy', 'all', files, str(self.native), run_id='dry')
+        dry = start_run(self.c, 'all', files, str(self.native), values={'tag': 't'})
         self.assertFalse(dry['submitted'])
         self.assertFalse(list(self.out.glob('part_*')))
-        self.assertIn(str(self.native / 'make.sh'), dry['commands'][0]['command'])
-        before = run_progress(self.c, 'dry')['by_run']['None']['make']
-        self.assertEqual((before['expected'], before['present'], before['state']), (3, 0, 'not started'))
-        done = start_run(self.c, 'toy', 'all', files, str(self.native), submit=True, run_id='real')
+        before = run_progress(self.c, dry['run_id'])['by_run']['None']['make']
+        self.assertEqual((before['expected'], before['state']), (4, 'not started'))
+        (self.out / 'part_1.txt').write_text('old')
+        old = time.time() - 3600
+        os.utime(self.out / 'part_1.txt', (old, old))
+        done = start_run(self.c, 'all', files, str(self.native), submit=True, values={'tag': 't'})
         self.assertTrue(done['submitted'])
-        self.assertEqual(done['commands'][0]['returncode'], 0)
-        after = run_progress(self.c, 'real')['by_run']['None']['make']
-        self.assertEqual((after['present'], after['state']), (3, 'done'))
-        record = json.loads((self.tmp / 'workspace/.ist/runs/real/run.json').read_text())
+        for _ in range(50):
+            if len(list(self.out.glob('part_*'))) == 3 and (self.out / 'extra.txt').exists():
+                break
+            time.sleep(0.1)
+        time.sleep(0.3)
+        after = run_progress(self.c, done['run_id'])['by_run']['None']['make']
+        self.assertEqual((after['written_by_this_run'], after['state']), (4, 'done'))
+        record = json.loads((self.tmp / 'workspace/.ist/runs' / done['run_id'] / 'run.json').read_text())
         self.assertEqual(len(record['parameter_files']['settings']['sha256']), 64)
 
-    def test_blocked_check_refuses_submission(self):
-        result = start_run(self.c, 'toy', 'all', self.settings(), str(self.native), submit=True, run_id='x')
+    def test_blocked_check_refuses_without_reason(self):
+        result = start_run(self.c, 'all', self.settings(mode='bad'), str(self.native), submit=True,
+                           allow_blocked=True, values={'tag': 't'})
         self.assertEqual(result['status'], 'refused')
+
+    def test_existing_outputs_warn(self):
+        (self.out / 'part_2.txt').write_text('x')
+        report = check_run(self.c, 'all', self.settings(), given={'tag': 't'})
+        self.assertIn('entries/make', self.wheres(report, 'warn'))
+
+    def test_workflow_input_checked_from_job_file(self):
+        self.c['data']['seed']['location'] = {'workflow_input': 'seed_dir'}
+        files = self.settings(seed_dir={'class': 'Directory', 'path': str(self.tmp / 'nowhere')})
+        self.assertIn('data/seed', self.wheres(check_run(self.c, 'all', files, given={'tag': 't'})))
+        files = self.settings(seed_dir={'class': 'Directory', 'path': str(self.out)})
+        self.assertNotIn('data/seed', self.wheres(check_run(self.c, 'all', files, given={'tag': 't'})))
+
+    def test_list_types(self):
+        self.c['params']['mode']['type'] = 'int[]'
+        self.c['params']['mode'].pop('choices')
+        self.c['issues'] = {}
+        ok = check_run(self.c, 'all', self.settings(mode=[0, 1]), given={'tag': 't'})
+        self.assertNotIn('params/mode', self.wheres(ok))
+        bad = check_run(self.c, 'all', self.settings(mode=[0, 'x']), given={'tag': 't'})
+        self.assertIn('params/mode', self.wheres(bad))
 
 
 if __name__ == '__main__':

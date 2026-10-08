@@ -9,3 +9,4 @@ check:
   params:
   - decoding_blob
   - decoding_pixel
+source: pipeline.cwl:306-411

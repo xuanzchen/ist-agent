@@ -1,10 +1,11 @@
-"""Check a contract folder (docs/DESIGN.md format); optionally compare it with reality.
+"""Check a contract folder against format 1.1 (docs/DESIGN.md); optionally against reality.
 
     python validate.py CONTRACT_DIR --source NATIVE_DIR
-        [--config DATA_ID=PATH [--unit SECTION]]      check_run on a real parameter file
-        [--outputs REPEAT=NAME ...]                   predicted outputs of that instance vs disk
+        [--config DATA_ID=PATH ...] [--unit SECTION] [--target WORKFLOW]   pre-run check on real files
+        [--outputs REPEAT=NAME ...]                    predicted outputs of that instance vs disk
+        [--values PARAM=VALUE ...]                     values given at run time
 
-Structure errors and reality findings are printed one per line; exit 1 on any ERROR.
+ERROR lines must be fixed; note lines are for review; exit status 1 on any ERROR.
 """
 from __future__ import annotations
 
@@ -18,23 +19,41 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from contract import PLACEHOLDER, Values, as_list, file_patterns, list_repeat  # noqa: E402
+from contract import (FORMAT, KINDS, PLACEHOLDER, ContractError, Values, as_list, file_patterns,  # noqa: E402
+                      list_repeat, location, plan, writes_now)
 
 FIELDS = {
-    'pipeline': {'id', 'name', 'purpose', 'assay', 'source', 'requires', 'start', 'repeats', 'paths'},
-    'entries': {'id', 'file', 'kind', 'run', 'per', 'reads', 'reads_when', 'writes', 'params', 'steps', 'qc', 'note'},
+    'pipeline': {'format', 'id', 'name', 'purpose', 'assay', 'source', 'requires', 'start', 'repeats', 'paths'},
+    'entries': {'id', 'file', 'kind', 'run', 'reads', 'reads_when', 'writes', 'params', 'per', 'steps', 'qc',
+                'log', 'resources', 'env', 'note'},
     'data': {'id', 'meaning', 'location', 'format', 'layout', 'per', 'written_when', 'sections', 'note'},
     'params': {'id', 'meaning', 'type', 'default', 'choices', 'unit', 'set_in', 'note'},
     'workflows': {'id', 'goal', 'launch', 'steps', 'note'},
     'rules': {'id', 'statement', 'applies_to', 'table'},
     'issues': {'id', 'about', 'severity', 'source', 'what', 'consequence', 'remedy', 'check'},
 }
-KINDS = {'script', 'command', 'notebook', 'workflow-file', 'function'}
+REQUIRED = {
+    'pipeline': {'format', 'id', 'name', 'purpose', 'source', 'start'},
+    'entries': {'file', 'kind'}, 'data': {'meaning', 'location'}, 'params': {'meaning', 'type', 'set_in'},
+    'workflows': {'goal', 'steps'}, 'rules': {'statement', 'applies_to'},
+    'issues': {'about', 'severity', 'source', 'what'},
+}
+ENTRY_KINDS = {'script', 'command', 'notebook', 'workflow-file', 'function'}
+LOCATION_KINDS = {'file', 'object', 'workflow_input', 'managed'}
+GIVEN_KINDS = {'flag', 'argument', 'variable', 'cell', 'input'}
+RESOURCES = {'time', 'cpus', 'memory', 'gpus', 'partition'}
+SEVERITIES = {'blocking', 'correctness', 'operational', 'minor'}
+CHECK_FIELDS = {
+    'allowed_values': {'param', 'allowed'}, 'at_least': {'param', 'min'}, 'at_most_one_set': {'params'},
+    'equals_template': {'param', 'template'}, 'max_sections': {'data', 'max'},
+    'distinct_across_sections': {'template'}, 'repeat_names': {'repeat', 'pattern'},
+    'tiff_planes_at_most': {'data', 'param'}, 'not_in_both_files': {'files'},
+}
 LIMITS = {'algorithm': 600, 'meaning': 120, 'note': 300, 'statement': 400, 'goal': 120, 'title': 80,
           'what': 400, 'consequence': 300, 'remedy': 300}
-SEVERITIES = {'blocking', 'correctness', 'operational', 'minor'}
-CHECK_KINDS = {'allowed_values', 'at_most_one_set', 'equals_template', 'max_sections',
-               'distinct_across_sections', 'repeat_names', 'tiff_planes_at_most', 'not_in_both_files'}
+TYPE = re.compile(r'(int|float|bool|str|dir|file|json|record)(\[\d*\])?')
+CONDITION_PART = re.compile(r'\s*([A-Za-z_]\w*)\s*(?:(==|!=)\s*(\S+))?\s*')
+SOURCE = re.compile(r'(.+?):(\d+)(?:-(\d+))?')
 
 
 def read_folder(folder: Path, errors: list) -> dict:
@@ -42,10 +61,8 @@ def read_folder(folder: Path, errors: list) -> dict:
     try:
         recs['pipeline'] = yaml.safe_load((folder / 'pipeline.yaml').read_text()) or {}
     except (OSError, yaml.YAMLError) as error:
-        errors.append(f'pipeline.yaml: {error}')
-    for kind in FIELDS:
-        if kind == 'pipeline':
-            continue
+        errors.append(f'pipeline.yaml: {str(error).splitlines()[0]}')
+    for kind in KINDS:
         recs[kind] = {}
         for path in sorted((folder / kind).glob('*.yaml')):
             try:
@@ -53,130 +70,299 @@ def read_folder(folder: Path, errors: list) -> dict:
             except yaml.YAMLError as error:
                 errors.append(f'{kind}/{path.name}: not valid YAML: {str(error).splitlines()[-1]}')
                 continue
+            if not isinstance(rec, dict):
+                errors.append(f'{kind}/{path.name}: not a mapping')
+                continue
             if rec.get('id') != path.stem:
-                errors.append(f'{kind}/{path.name}: id {rec.get("id")!r} differs from file name')
+                errors.append(f'{kind}/{path.name}: id {rec.get("id")!r} differs from the file name')
             recs[kind][path.stem] = rec
+    for path in folder.glob('*/'):
+        if path.is_dir() and path.name not in KINDS:
+            errors.append(f'{path.name}/: not a record kind; kinds are {list(KINDS)}')
     return recs
+
+
+def condition_errors(expr, params: set, where: str) -> list[str]:
+    if expr in (None, ''):
+        return []
+    out = []
+    for part in re.split(r'\s+and\s+', str(expr).strip()):
+        match = CONDITION_PART.fullmatch(part)
+        if not match:
+            out.append(f'{where}: condition {expr!r} is not `param`, `param == value` or `param != value` joined by and')
+        elif match.group(1) not in params:
+            out.append(f'{where}: condition names {match.group(1)!r}, which is not a declared parameter')
+    return out
 
 
 def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
     errors, notes = [], []
     recs = read_folder(folder, errors)
     pipeline = recs['pipeline']
-    for kind, items in recs.items():
-        for rid, rec in ({'pipeline': pipeline}.items() if kind == 'pipeline' else items.items()):
-            extra = set(rec) - FIELDS[kind]
-            if extra:
-                errors.append(f'{kind}/{rid}: unknown fields {sorted(extra)}')
-
-    def walk(obj, where):
-        if isinstance(obj, dict):
-            for key, value in obj.items():
-                if key in LIMITS and isinstance(value, str) and len(value) > LIMITS[key]:
-                    errors.append(f'{where}: {key} has {len(value)} characters; limit {LIMITS[key]}')
-                walk(value, where)
-        elif isinstance(obj, list):
-            for value in obj:
-                walk(value, where)
-    for kind in FIELDS:
-        for rid, rec in ({'pipeline': pipeline} if kind == 'pipeline' else recs[kind]).items():
-            walk(rec, f'{kind}/{rid}')
-
-    data, params, entries = recs['data'], recs['params'], recs['entries']
+    data, params, entries, rules, issues = (recs[k] for k in ('data', 'params', 'entries', 'rules', 'issues'))
     repeats = pipeline.get('repeats') or {}
-    names = set(data) | set(params) | set(pipeline.get('paths') or {}) | set(repeats)
+    paths = pipeline.get('paths') or {}
+
+    # fields, required fields, empty values, length limits, unique ids
+    for kind in ('pipeline',) + KINDS:
+        items = {'pipeline': pipeline} if kind == 'pipeline' else recs[kind]
+        for rid, rec in items.items():
+            where = 'pipeline.yaml' if kind == 'pipeline' else f'{kind}/{rid}'
+            if extra := set(rec) - FIELDS[kind]:
+                errors.append(f'{where}: unknown fields {sorted(extra)}')
+            if lost := REQUIRED[kind] - set(rec):
+                errors.append(f'{where}: missing required fields {sorted(lost)}')
+            for field, value in rec.items():
+                if field != 'default' and value in ([], '', {}):
+                    errors.append(f'{where}: {field} is empty; leave the field out instead')
+            walk_limits(rec, where, errors)
+    if pipeline and str(pipeline.get('format')) != FORMAT:
+        errors.append(f'pipeline.yaml: format is {pipeline.get("format")!r}; this checker reads format {FORMAT}')
+    seen = {}
+    for kind in KINDS:
+        for rid in recs[kind]:
+            if rid in seen:
+                errors.append(f'{kind}/{rid}: id also used by {seen[rid]}/{rid}; ids must be unique across kinds')
+            seen.setdefault(rid, kind)
+    names = set(data) | set(params) | set(paths) | set(repeats)
+
+    def refs_ok(where, text):
+        for token in PLACEHOLDER.findall(str(text)):
+            if token not in names:
+                errors.append(f'{where}: placeholder {{{token}}} is not a declared parameter, data, path or repeat')
+
+    # pipeline
+    if pipeline.get('start') not in recs['workflows']:
+        errors.append(f'pipeline.yaml: start {pipeline.get("start")!r} is not a workflow')
+    for k, v in paths.items():
+        refs_ok(f'pipeline.paths.{k}', v)
+    for k, rep in repeats.items():
+        spec = (rep or {}).get('listed_by') if isinstance(rep, dict) else None
+        if isinstance(spec, dict) and 'command' in spec:
+            refs_ok(f'pipeline.repeats.{k}', spec['command'])
+
+    # entries
     readers, writers, used = {}, {}, set()
     for eid, e in entries.items():
-        if e.get('kind') not in KINDS:
-            errors.append(f'entries/{eid}: kind {e.get("kind")!r} is not one of {sorted(KINDS)}')
+        where = f'entries/{eid}'
+        if e.get('kind') not in ENTRY_KINDS:
+            errors.append(f'{where}: kind {e.get("kind")!r} is not one of {sorted(ENTRY_KINDS)}')
         f = str(e.get('file', ''))
-        if source and not f.startswith(('generated', 'called')) and not (source / f).exists():
-            errors.append(f'entries/{eid}: file {f!r} does not exist in the source')
+        if f.startswith('generated:'):
+            if f.split(':', 1)[1] not in data:
+                errors.append(f'{where}: file {f!r} names no data record')
+        elif source and f and not (source / f).exists():
+            errors.append(f'{where}: file {f!r} does not exist in the source')
         for d in as_list(e.get('reads')):
             readers.setdefault(d, []).append(eid)
         for d in as_list(e.get('writes')):
             writers.setdefault(d, []).append(eid)
-        for d in as_list(e.get('reads')) + as_list(e.get('writes')) + list((e.get('reads_when') or {})):
-            if d not in data:
-                errors.append(f'entries/{eid}: data {d!r} is not declared in data/')
+        for field in ('reads', 'writes', 'qc'):
+            for d in as_list(e.get(field)):
+                if d not in data:
+                    errors.append(f'{where}: {field} names {d!r}, which is not in data/')
+        for d, cond in (e.get('reads_when') or {}).items():
+            if d not in as_list(e.get('reads')):
+                errors.append(f'{where}: reads_when names {d!r}, which is not in its reads')
+            errors += condition_errors(cond, set(params), f'{where}.reads_when.{d}')
         for p in as_list(e.get('params')):
             used.add(p)
             if p not in params:
-                errors.append(f'entries/{eid}: parameter {p!r} is not declared in params/')
+                errors.append(f'{where}: parameter {p!r} is not declared in params/')
         for r in as_list(e.get('per')):
             if r not in repeats:
-                errors.append(f'entries/{eid}: repeat {r!r} is not declared in pipeline.yaml repeats')
+                errors.append(f'{where}: repeat {r!r} is not declared in pipeline.yaml repeats')
+        for line in as_list(e.get('env')) + as_list(e.get('run')):
+            refs_ok(where, line)
+            for token in PLACEHOLDER.findall(str(line)):
+                if token in params and token not in as_list(e.get('params')):
+                    errors.append(f'{where}: its run or env uses {{{token}}} but params does not list it')
+        for line in as_list(e.get('log')):
+            refs_ok(f'{where}.log', line)
+        if isinstance(e.get('resources'), dict):
+            if extra := set(e['resources']) - RESOURCES:
+                errors.append(f'{where}: resources has unknown keys {sorted(extra)}; allowed {sorted(RESOURCES)}')
+            refs_ok(f'{where}.resources', yaml.safe_dump(e['resources']))
+        elif e.get('resources') is not None:
+            errors.append(f'{where}: resources must be a mapping')
+
+    # data
+    patterns = {}
     for did, d in data.items():
+        where = f'data/{did}'
+        loc = location(d)
+        kinds = LOCATION_KINDS & set(loc)
+        if len(kinds) != 1:
+            errors.append(f'{where}: location needs exactly one of {sorted(LOCATION_KINDS)}')
+        if extra := set(loc) - LOCATION_KINDS - {'published'}:
+            errors.append(f'{where}: location has unknown keys {sorted(extra)}')
+        refs_ok(where, yaml.safe_dump(loc))
         for r in as_list(d.get('per')):
             if r not in repeats:
-                errors.append(f'data/{did}: repeat {r!r} is not declared in pipeline.yaml repeats')
-        if did not in readers and did not in writers:
-            errors.append(f'data/{did}: no entry reads or writes it')
+                errors.append(f'{where}: repeat {r!r} is not declared in pipeline.yaml repeats')
+        errors += condition_errors(d.get('written_when'), set(params), f'{where}.written_when')
+        for p in file_patterns(d):
+            if p == '{' + did + '}':
+                continue
+            shape = PLACEHOLDER.sub('*', p)
+            if shape in patterns and patterns[shape] != did:
+                errors.append(f'{where}: its location {p!r} is the same file as data/{patterns[shape]}')
+            patterns.setdefault(shape, did)
+        if did not in readers and did not in writers and not any(
+                isinstance(pl, dict) and pl.get('file') == did for r in params.values() for pl in as_list(r.get('set_in'))):
+            errors.append(f'{where}: no entry reads or writes it')
         elif did not in writers:
-            notes.append(f'data/{did}: external input (no entry writes it)')
+            notes.append(f'{where}: external input (no entry writes it)')
         elif did not in readers:
-            notes.append(f'data/{did}: final output (no entry reads it)')
-    texts = [(f'entries/{eid}', str(e.get('run', ''))) for eid, e in entries.items()]
-    texts += [(f'data/{did}', yaml.safe_dump(d.get('location', ''))) for did, d in data.items()]
-    texts += [(f'pipeline.paths.{k}', str(v)) for k, v in (pipeline.get('paths') or {}).items()]
-    for where, text in texts:
-        for token in PLACEHOLDER.findall(text):
-            if token not in names:
-                errors.append(f'{where}: placeholder {{{token}}} is not a declared parameter, data, path or repeat')
+            notes.append(f'{where}: final output (no entry reads it)')
+
+    # params
+    for pid, p in params.items():
+        where = f'params/{pid}'
+        if p.get('type') and not TYPE.fullmatch(str(p['type'])):
+            errors.append(f'{where}: type {p["type"]!r} is not a known type')
+        for place in as_list(p.get('set_in')):
+            if not isinstance(place, dict):
+                errors.append(f'{where}: set_in place {place!r} is not a mapping')
+                continue
+            if 'file' in place:
+                if place['file'] not in data:
+                    errors.append(f'{where}: set_in file {place["file"]!r} is not in data/')
+                if ('key' in place) == ('keys' in place):
+                    errors.append(f'{where}: a file place needs exactly one of key or keys')
+                if isinstance(place.get('keys'), dict):
+                    for e in place['keys']:
+                        if e not in entries:
+                            errors.append(f'{where}: keys names entry {e!r}, which is not declared')
+            elif 'given' in place:
+                if place['given'] not in GIVEN_KINDS or not place.get('name'):
+                    errors.append(f'{where}: a given place needs given in {sorted(GIVEN_KINDS)} and a name')
+            elif 'derived' in place:
+                rule = rules.get(str(place['derived']).removeprefix('rules/'))
+                if not str(place['derived']).startswith('rules/') or rule is None:
+                    errors.append(f'{where}: derived {place["derived"]!r} must be rules/<id> of a declared rule')
+                elif pid not in as_list((rule.get('table') or {}).get('columns')):
+                    errors.append(f'{where}: derived from {place["derived"]}, whose table has no column {pid}')
+            elif 'computed_by' in place:
+                if str(place['computed_by']).removeprefix('entries/') not in entries:
+                    errors.append(f'{where}: computed_by {place["computed_by"]!r} is not a declared entry')
+            else:
+                errors.append(f'{where}: set_in place {place} is not file/key, file/keys, given, derived or computed_by')
+
+    # workflows
     for wid, w in recs['workflows'].items():
-        for eid in as_list(w.get('launch')) + [s.get('entry') for s in as_list(w.get('steps'))]:
+        where = f'workflows/{wid}'
+        for eid in as_list(w.get('launch')):
             if eid not in entries:
-                errors.append(f'workflows/{wid}: entry {eid!r} is not declared')
-        for s in as_list(w.get('steps')):
-            used.update(t for t in re.findall(r'[A-Za-z_]\w*', str(s.get('when', ''))) if t in params)
-    if pipeline.get('start') not in recs['workflows']:
-        errors.append(f'pipeline.yaml: start {pipeline.get("start")!r} is not a workflow')
-    for rid, r in recs['rules'].items():
+                errors.append(f'{where}: launch entry {eid!r} is not declared')
+            elif not entries[eid].get('run'):
+                errors.append(f'{where}: launch entry {eid!r} has no run line')
+        for step in as_list(w.get('steps')):
+            if not isinstance(step, dict) or step.get('entry') not in entries:
+                errors.append(f'{where}: step {step!r} does not name a declared entry')
+                continue
+            errors += condition_errors(step.get('when'), set(params), f'{where}.{step["entry"]}.when')
+            used.update(t for t in re.findall(r'[A-Za-z_]\w*', str(step.get('when', ''))) if t in params)
+
+    # rules
+    for rid, r in rules.items():
+        where = f'rules/{rid}'
         for ref in as_list(r.get('applies_to')):
             kind, _, target = str(ref).partition('/')
             if target not in recs.get(kind, {}):
-                errors.append(f'rules/{rid}: {ref} is not declared')
+                errors.append(f'{where}: applies_to {ref} is not declared')
             if kind == 'params':
                 used.add(target)
-    for iid, issue in recs['issues'].items():
+        table = r.get('table')
+        if table is not None:
+            cols = as_list(table.get('columns'))
+            if table.get('key') not in params:
+                errors.append(f'{where}: table key {table.get("key")!r} is not a declared parameter')
+            used.add(table.get('key'))
+            for col in cols:
+                if col not in params:
+                    errors.append(f'{where}: table column {col!r} is not a declared parameter')
+            for key, row in (table.get('rows') or {}).items():
+                if len(as_list(row)) != len(cols):
+                    errors.append(f'{where}: table row {key!r} has {len(as_list(row))} values for {len(cols)} columns')
+
+    # issues
+    for iid, issue in issues.items():
+        where = f'issues/{iid}'
         for ref in as_list(issue.get('about')):
             kind, _, target = str(ref).partition('/')
             if target not in recs.get(kind, {}):
-                errors.append(f'issues/{iid}: about {ref} is not declared')
+                errors.append(f'{where}: about {ref} is not declared')
         if issue.get('severity') not in SEVERITIES:
-            errors.append(f'issues/{iid}: severity {issue.get("severity")!r} is not one of {sorted(SEVERITIES)}')
+            errors.append(f'{where}: severity {issue.get("severity")!r} is not one of {sorted(SEVERITIES)}')
+        if source and issue.get('source'):
+            errors += source_errors(str(issue['source']), source, where)
         check = issue.get('check')
-        if check is not None:
-            if not isinstance(check, dict) or check.get('kind') not in CHECK_KINDS:
-                errors.append(f'issues/{iid}: check kind {(check or {}).get("kind")!r} is not one of {sorted(CHECK_KINDS)}')
-            else:
-                for field in ('param',):
-                    if field in check and check[field] not in params:
-                        errors.append(f'issues/{iid}: check param {check[field]!r} is not declared')
-                for p in as_list(check.get('params')):
-                    if p not in params:
-                        errors.append(f'issues/{iid}: check param {p!r} is not declared')
-                if 'data' in check and check['data'] not in data:
-                    errors.append(f'issues/{iid}: check data {check["data"]!r} is not declared')
-                if 'repeat' in check and check['repeat'] not in repeats:
-                    errors.append(f'issues/{iid}: check repeat {check["repeat"]!r} is not declared')
+        if check is None:
+            continue
+        if not isinstance(check, dict) or check.get('kind') not in CHECK_FIELDS:
+            errors.append(f'{where}: check kind {(check or {}).get("kind") if isinstance(check, dict) else check!r} '
+                          f'is not one of {sorted(CHECK_FIELDS)}')
+            continue
+        if lost := CHECK_FIELDS[check['kind']] - set(check):
+            errors.append(f'{where}: check {check["kind"]} needs {sorted(lost)}')
+        for p in as_list(check.get('param')) + as_list(check.get('params')):
+            used.add(p)
+            if p not in params:
+                errors.append(f'{where}: check names parameter {p!r}, which is not declared')
+        for field, pool, label in (('data', data, 'data'), ('repeat', repeats, 'repeat')):
+            if field in check and check[field] not in pool:
+                errors.append(f'{where}: check {field} {check[field]!r} is not a declared {label}')
+        for d in as_list(check.get('files')):
+            if d not in data:
+                errors.append(f'{where}: check files names {d!r}, which is not in data/')
+        if 'template' in check:
+            refs_ok(f'{where}.check', check['template'])
+            used.update(t for t in PLACEHOLDER.findall(str(check['template'])) if t in params)
+        errors += condition_errors(check.get('when'), set(params), f'{where}.check.when')
+
+    # parameters used only inside locations, paths or logs still count as used
+    for text in [yaml.safe_dump(location(d)) for d in data.values()] + [str(v) for v in paths.values()] + \
+            [str(line) for e in entries.values() for line in as_list(e.get('log'))]:
+        used.update(t for t in PLACEHOLDER.findall(text) if t in params)
     for pid, p in params.items():
-        for place in as_list(p.get('set_in')):
-            ref = place.get('derived') if isinstance(place, dict) else None
-            if ref:
-                rule = recs['rules'].get(str(ref).split('/', 1)[-1])
-                table = (rule or {}).get('table') or {}
-                if pid not in as_list(table.get('columns')):
-                    errors.append(f'params/{pid}: derived from {ref}, but that rule has no table column {pid}')
-                elif table.get('key') not in params:
-                    errors.append(f"{ref}: table key {table.get('key')!r} is not a declared parameter")
-        for place in as_list(p.get('set_in')):
-            source = place.get('computed_by') if isinstance(place, dict) else None
-            if source and str(source).split('/', 1)[-1] not in entries:
-                errors.append(f'params/{pid}: computed_by {source} is not a declared entry')
-        if pid not in used and 'derived' not in str(p.get('set_in')) and 'computed_by' not in str(p.get('set_in')):
-            notes.append(f'params/{pid}: no entry, workflow or rule uses it')
+        kinds = {next(iter(pl)) for pl in as_list(p.get('set_in')) if isinstance(pl, dict) and pl}
+        if pid not in used and not kinds & {'derived', 'computed_by'}:
+            notes.append(f'params/{pid}: no entry, workflow, rule, issue or location uses it')
     return errors, notes, recs
+
+
+def walk_limits(obj, where, errors):
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key in LIMITS and isinstance(value, str) and len(value) > LIMITS[key]:
+                errors.append(f'{where}: {key} has {len(value)} characters; limit {LIMITS[key]}')
+            walk_limits(value, where, errors)
+    elif isinstance(obj, list):
+        for value in obj:
+            walk_limits(value, where, errors)
+
+
+def source_errors(text: str, source: Path, where: str) -> list[str]:
+    """Each comma-separated `path:line[-line]` must lie inside the source tree."""
+    out = []
+    for part in [p.strip() for p in text.split(',') if p.strip()]:
+        match = SOURCE.fullmatch(part)
+        if not match:
+            continue                                   # a bare file name is allowed
+        path = (source / match.group(1)).resolve()
+        if source.resolve() not in path.parents and path != source.resolve():
+            out.append(f'{where}: source {part!r} is outside the source tree')
+            continue
+        try:
+            n = path.read_text(errors='replace').count('\n') + 1
+        except OSError:
+            out.append(f'{where}: source {part!r} names a file that does not exist')
+            continue
+        first, last = int(match.group(2)), int(match.group(3) or match.group(2))
+        if not 1 <= first <= last <= n:
+            out.append(f'{where}: source {part!r} is outside lines 1-{n}')
+    return out
 
 
 def is_dir(path: str) -> bool:
@@ -186,8 +372,9 @@ def is_dir(path: str) -> bool:
         return False
 
 
-def compare_outputs(c: dict, values: Values, instance: dict) -> list:
-    """Predicted files of one repeat instance vs the files really present in those folders."""
+def compare_outputs(c: dict, values: Values, instance: dict, entries=None, base: Path | None = None) -> list:
+    """Predicted files of one repeat instance vs the files really present in those folders.
+    Only `entries` (those that would run) are compared when given."""
     findings, patterns, folders = [], [], set()
     repeats = {}
     for name in (c['pipeline'].get('repeats') or {}):
@@ -195,42 +382,41 @@ def compare_outputs(c: dict, values: Values, instance: dict) -> list:
             repeats[name] = [instance[name]]
         else:
             try:
-                repeats[name] = list_repeat(c, name, values)
-            except Exception:
+                repeats[name] = list_repeat(c, name, values, base)
+            except Exception:                         # an unlisted repeat stays a wildcard
                 pass
-    for eid, entry in c['entries'].items():
-        for did in as_list(entry.get('writes')):
-            for pattern in file_patterns(c["data"][did]):
-                if pattern == "{" + did + "}":
-                    continue                    # chosen by the run, not a fixed place
-                if values.condition(c["data"][did].get("written_when"), eid) is False:
+    for eid in (entries if entries is not None else list(c['entries'])):
+        for did in writes_now(c, eid, values):
+            for pattern in file_patterns(c['data'][did]):
+                if pattern == '{' + did + '}':
                     continue
                 per = as_list(c['data'][did].get('per'))
-                if any(r not in repeats for r in per):
-                    continue
-                inst = {r: (repeats[r][0] if r in instance else '*') for r in per}
+                inst = {r: (instance[r] if r in instance else '*') for r in per}
                 path, missing = values.text(pattern, eid, inst)
                 if missing:
-                    findings.append(f"cannot place data/{did}: unresolved {sorted(set(missing))}")
+                    findings.append(f'cannot place data/{did}: unresolved {missing}')
                     continue
-                path = re.sub(r'<[^>]*>', '*', PLACEHOLDER.sub('*', path))
+                path = PLACEHOLDER.sub('*', path)
+                if not Path(path).is_absolute():
+                    if base is None:
+                        continue
+                    path = str(base / path)
                 patterns.append((did, path))
                 folders.add(str(Path(path).parent))
     for did, path in patterns:
-        if '*' not in Path(path).parent.as_posix() and not glob.glob(path):
+        if '*' not in str(Path(path).parent) and is_dir(str(Path(path).parent)) and not glob.glob(path):
             findings.append(f'predicted but absent: data/{did} {path}')
     unexplained = {}
     for folder in sorted(folders):
-        if not folder.startswith('/'):
-            continue                            # relative to wherever it runs; nothing fixed to compare
-        if '*' not in folder and not is_dir(folder):
-            findings.append(f'predicted folder absent: {folder}')
-        if '*' in folder or not is_dir(folder):
+        if '*' in folder:
+            continue
+        if not is_dir(folder):
+            findings.append(f'predicted folder absent or unreadable: {folder}')
             continue
         try:
             listing = sorted(p for p in Path(folder).iterdir() if p.is_file())
         except OSError as error:
-            findings.append(f"cannot list {folder}: {error.strerror}")
+            findings.append(f'cannot list {folder}: {error.strerror}')
             continue
         for real in listing:
             if not any(fnmatch.fnmatch(str(real), path) for _, path in patterns):
@@ -247,33 +433,39 @@ def main() -> int:
     parser.add_argument('--source', type=Path)
     parser.add_argument('--config', action='append', default=[], help='DATA_ID=PATH of a real parameter file')
     parser.add_argument('--unit', help='parameter-file section to use')
-    parser.add_argument('--target', help='workflow or entry for check_run (default: pipeline start)')
+    parser.add_argument('--target', help='workflow or entry for the pre-run check (default: pipeline start)')
     parser.add_argument('--outputs', action='append', default=[], help='REPEAT=NAME instance to compare with disk')
+    parser.add_argument('--values', action='append', default=[], help='PARAM=VALUE given at run time')
     args = parser.parse_args()
     errors, notes, recs = structure(args.contract, args.source)
     for e in errors:
         print('ERROR ', e)
     for n in notes:
         print('note  ', n)
-    print(f"summary: {len(errors)} errors; " + ', '.join(f'{k} {len(v)}' for k, v in recs.items() if k != 'pipeline'))
+    print('summary: ' + f'{len(errors)} errors; ' + ', '.join(f'{k} {len(recs[k])}' for k in KINDS))
     if errors or not args.config:
         return 1 if errors else 0
     from checks import check_run
-    c = {'pipeline': recs['pipeline'], **{k: v for k, v in recs.items() if k != 'pipeline'}}
+    c = {'pipeline': recs['pipeline'], 'folder': args.contract.name, **{k: recs[k] for k in KINDS}}
     files = dict(item.split('=', 1) for item in args.config)
+    given = dict(item.split('=', 1) for item in args.values)
     target = args.target or c['pipeline'].get('start')
-    report = check_run(c, c['pipeline'].get('id', 'x'), target, files, args.unit,
-                       str(args.source) if args.source else None, None)
+    report = check_run(c, target, files, args.unit, str(args.source) if args.source else None, None, given)
     print(f"check_run {target}: {report['verdict']}")
     for p in report['problems']:
-        print(f"  {p['level']:5} {p['where']}: {p['problem'][:200]}")
+        print(f"  {p['level']:5} {p['where']}: {p['problem'][:220]}")
     for unit, info in report['runs'].items():
         print(f'  {unit}: entries {info.get("entries")} repeats {info.get("repeats")} inputs {info.get("inputs")}')
     if args.outputs:
+        try:
+            unit = args.unit or Values.units(c, files)[0]
+            values = Values(c, files, unit, given)
+            _, enabled, _ = plan(c, target, values)
+        except ContractError as error:
+            print(f'reality cannot compare outputs: {error}')
+            return 0
         instance = dict(item.split('=', 1) for item in args.outputs)
-        unit = args.unit or Values.units(c, files)[0]
-        values = Values(c, files, unit)
-        for finding in compare_outputs(c, values, instance):
+        for finding in compare_outputs(c, values, instance, enabled, args.source):
             print('reality', finding)
     return 0
 
