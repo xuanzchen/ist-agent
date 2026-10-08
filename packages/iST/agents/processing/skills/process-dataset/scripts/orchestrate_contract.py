@@ -396,18 +396,24 @@ class Run:
     def audit_groups(self) -> list[list[str]]:
         _, _, recs = structure(self.contract, None)
         limit = self.task.get('audit_records_per_session', 45)
-        assigned, groups = set(), []
+        assigned, parts = set(), []
         for eid, entry in recs['entries'].items():
             files = [f'entries/{eid}.yaml'] + [f'data/{d}.yaml' for d in as_list(entry.get('reads')) + as_list(entry.get('writes'))]
             files += [f'params/{p}.yaml' for p in as_list(entry.get('params'))]
             files = [f for f in dict.fromkeys(files) if f not in assigned and (self.contract / f).is_file()]
             assigned.update(files)
-            for i in range(0, len(files), limit):
-                groups.append(files[i:i + limit])
-        rest = [r for r in self.records() if r not in assigned]
-        for i in range(0, len(rest), limit):
-            groups.append(rest[i:i + limit])
-        return groups
+            parts.append(files)
+        parts.append([r for r in self.records() if r not in assigned])
+        groups, current = [], []                 # an entry's records stay together; small entries share a session
+        for files in parts:
+            if current and len(current) + len(files) > limit:
+                groups.append(current)
+                current = []
+            while len(files) > limit:
+                groups.append(files[:limit])
+                files = files[limit:]
+            current += files
+        return groups + [current] if current else groups
 
     def full_audit(self) -> bool:
         groups = self.audit_groups()
