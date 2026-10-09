@@ -132,7 +132,7 @@ class Tools(unittest.TestCase):
         os.utime(self.out / 'part_1.txt', (old, old))
         done = start_run(self.c, 'all', files, str(self.native), submit=True, values={'tag': 't'})
         self.assertTrue(done['submitted'])
-        for _ in range(50):
+        for _ in range(300):                     # a login shell can start slowly on a busy node
             if len(list(self.out.glob('part_*'))) == 3 and (self.out / 'extra.txt').exists():
                 break
             time.sleep(0.1)

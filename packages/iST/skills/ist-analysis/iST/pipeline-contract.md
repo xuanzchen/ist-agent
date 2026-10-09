@@ -9,9 +9,8 @@ New annotations use [bundle.schema.json](bundle.schema.json): scientific root
 The [legacy scientific v2](pipeline.schema.json) and [execution v1](execution.schema.json)
 schemas remain readable. Record objects reject
 unknown fields; named artifact/parameter maps validate their values. Duplicate
-keys are errors. Legacy scientific v1 contracts remain inspectable, including the
-[partial example](../../../../../config/pipeline.example.yaml), but need staged
-migration for new annotation acceptance. Preserve original provenance and history.
+keys are errors. Legacy scientific v1 contracts remain inspectable but need staged migration for new
+annotation acceptance. Preserve original provenance and history.
 
 ## V3 bundle and selective views
 

@@ -25,14 +25,14 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[7]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
 from checks import check_run                              # noqa: E402
 from contract import KINDS, ContractError, Values, as_list, citations, plan  # noqa: E402
 from runs import build_command, launch_entries             # noqa: E402
 from validate import compare_outputs, structure            # noqa: E402
 
-GUIDE = ROOT / 'packages/iST/agents/processing/skills/process-dataset/references/write-contract.md'
+GUIDE = ROOT / 'packages/iST/generation/write-contract.md'
 
 
 def load(folder: Path, source: Path) -> tuple[dict, list]:
@@ -69,14 +69,48 @@ def map_files(c: dict, files: dict) -> dict:
     return out
 
 
+PLACEHOLDER = {'int': 1, 'float': 1.0, 'bool': 'false', 'dir': '/tmp/ist-eval', 'file': '/tmp/ist-eval/placeholder'}
+
+
+def run_time_values(c: dict, files: dict, given: dict | None) -> tuple[dict, list[str]]:
+    """The case's values plus a placeholder for every value given at run time that the case
+    leaves out (a job name, an output folder): a case tests the contract, not the user's choices."""
+    values = dict(given or {})
+    try:
+        current = Values(c, files, Values.units(c, files)[0], values)
+    except ContractError:
+        return values, []                     # unreadable files: the pre-run check reports them
+    filled = []
+    for pid, record in c['params'].items():
+        places = as_list(record.get('set_in'))
+        if pid in values or not any(isinstance(pl, dict) and 'given' in pl for pl in places):
+            continue
+        if current.get(pid)[1] is None:
+            values[pid] = PLACEHOLDER.get(str(record.get('type', 'str')).split('[')[0], 'ist-eval')
+            filled.append(pid)
+    return values, filled
+
+
+def chosen_files(c: dict, files: dict) -> dict:
+    """Files whose location whoever runs chooses (`location: {file: "{own id}"}`) get a placeholder."""
+    chosen = dict(files)
+    for did, record in c['data'].items():
+        if did not in chosen and (record.get('location') or {}).get('file') == '{' + did + '}':
+            chosen[did] = f'/tmp/ist-eval/{did}'
+    return chosen
+
+
 def functional(c: dict, suite: dict, source: Path) -> list[dict]:
     results = []
     for case in as_list(suite.get('cases')):
         row, report = {'case': case['name'], 'expect': case['expect']}, {}
         try:
             files = map_files(c, case['parameter_files'])
+            values, filled = run_time_values(c, files, case.get('values'))
+            if filled:
+                row['placeholders'] = filled
             report = check_run(c, case.get('target') or c['pipeline'].get('start'), files, None, str(source), None,
-                               case.get('values'))
+                               values)
             row['verdict'] = report['verdict']
             row['blocks'] = sorted({p['where'] for p in report['problems'] if p['level'] == 'block'})[:8]
         except (ContractError, KeyError, ValueError, TypeError) as error:
@@ -91,10 +125,11 @@ def functional(c: dict, suite: dict, source: Path) -> list[dict]:
         case = suite['cases'][0]
         try:
             files = map_files(c, case['parameter_files'])
-            values = Values(c, files, Values.units(c, files)[0], case.get('values'))
+            given, _ = run_time_values(c, files, case.get('values'))
+            values = Values(c, files, Values.units(c, files)[0], given)
             target = case.get('target') or c['pipeline'].get('start')
             for eid in launch_entries(c, target):
-                build_command(c, eid, values, {d: p for d, p in files.items()})
+                build_command(c, eid, values, chosen_files(c, files))
             results.append({'case': 'launch commands can be built', 'as_expected': True})
         except (ContractError, KeyError, ValueError) as error:
             results.append({'case': 'launch commands can be built', 'as_expected': False, 'error': str(error)[:200]})

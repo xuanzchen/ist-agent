@@ -87,8 +87,8 @@ Auto-starFinder, starFinder, MERlin, STATES and Magenta. Executed revisions are
 bound in site settings and receipts. Agent advantages over existing automation
 must be measured, not assumed.
 
-- [Auto_starFinder source review](../evidence/references/auto-starfinder-54a2da3.md):
-  September 16 execution refactor, native method/file map and integration limits.
+- [Auto_starFinder contract](drafts/contracts/auto_starfinder/) (generated from 514ce35):
+  native method/file map, parameters, known issues and integration limits.
   Distinguish 3D FOV registration, 2D mosaic translation, 2D Cellpose nuclei and
   ClusterMap molecule groups; preserve STATES RNA identity through grouping.
 - [StarLoom](https://github.com/xuanzchen/starloom/tree/f116cdb7f903485324250538980e01ec2111498f):

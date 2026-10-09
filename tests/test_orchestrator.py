@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'packages/iST/agents/processing/skills/process-dataset/scripts'))
+sys.path.insert(0, str(ROOT / 'packages/iST/generation'))
 sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
 
 FAKE = textwrap.dedent(r'''
@@ -66,7 +66,10 @@ FAKE = textwrap.dedent(r'''
         (session / 'events.jsonl').write_text(json.dumps({'event': 'assistant_end', 'usage': {'cost': {'total': 0.01}}}))
         (session / 'receipt.json').write_text(json.dumps({'status': 'failed'})); sys.exit(1)   # reached the model, then failed
     elif 'You audit part of a pipeline contract' in prompt:
-        if 'entries/count.yaml' in prompt:
+        if 'entries/count.yaml' in prompt and os.environ.get('FAKE_NEW_ISSUE'):
+            answer = json.dumps([{'record': 'issues/threshold_zero.yaml', 'field': 'issue', 'claim': 'missing',
+                                  'verdict': 'missing', 'source': 'count.sh:2', 'correction': 'threshold 0 counts all'}])
+        elif 'entries/count.yaml' in prompt:
             answer = json.dumps([{'record': 'entries/count.yaml', 'field': 'steps[0].algorithm',
                                   'claim': 'Counts lines above the threshold of 10.', 'verdict': 'wrong',
                                   'source': 'count.sh:1-1,2', 'correction': 'counts lines at or above the threshold'},
@@ -78,6 +81,12 @@ FAKE = textwrap.dedent(r'''
         out = re.search(r'Write (\S+responses-\d+\.json)', prompt).group(1)
         findings = json.loads(Path(re.search(r'are in (\S+open-findings\.json)', prompt).group(1)).read_text())
         Path(out).write_text(json.dumps([{'id': f['id'], 'action': 'fixed', 'note': 'trust me'} for f in findings]))
+    elif 'Independent auditors checked the contract' in prompt and os.environ.get('FAKE_NEW_ISSUE'):
+        put('issues/zero_threshold_counts_all.yaml', {'id': 'zero_threshold_counts_all', 'about': ['params/threshold'],
+                                                      'severity': 'minor', 'source': 'count.sh:2', 'what': 'threshold 0 counts every line'})
+        out = re.search(r'Write (\S+responses-\d+\.json)', prompt).group(1)
+        findings = json.loads(Path(re.search(r'are in (\S+open-findings\.json)', prompt).group(1)).read_text())
+        Path(out).write_text(json.dumps([{'id': f['id'], 'action': 'fixed', 'note': 'added the issue'} for f in findings]))
     elif 'Independent auditors checked the contract' in prompt:
         rec = yaml.safe_load((contract / 'entries/count.yaml').read_text())
         rec['steps'][0]['algorithm'] = 'Counts lines at or above the threshold.'
@@ -87,7 +96,8 @@ FAKE = textwrap.dedent(r'''
         Path(out).write_text(json.dumps([{'id': f['id'], 'action': 'fixed', 'note': 'changed to >='} for f in findings]))
     elif 'A writer changed a pipeline contract' in prompt:
         items = json.loads(Path(re.search(r'(\S+verify-input\.json)', prompt).group(1)).read_text())
-        answer = json.dumps([{'id': i['id'], 'resolved': '>=' in i['writer_note'], 'reason': 'matches line 2'} for i in items])
+        answer = json.dumps([{'id': i['id'], 'resolved': '>=' in i['writer_note'] or 'issue' in i['writer_note'],
+                              'reason': 'matches line 2'} for i in items])
     (session / 'answer.md').write_text(answer)
     (session / 'receipt.json').write_text(json.dumps({'status': 'completed'}))
     (session / 'events.jsonl').write_text(json.dumps({'event': 'assistant_end', 'usage': {'input': 10, 'output': 5,
@@ -125,7 +135,7 @@ class Orchestrator(unittest.TestCase):
         task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
-        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED', 'FAKE_ISSUE', 'FAKE_STRICT'):
+        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED', 'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run
@@ -172,6 +182,10 @@ class Orchestrator(unittest.TestCase):
         self.assertTrue(any('refuses settings that work' in t for t in report['remaining_problems']), report)
         report = self.setup_run(FAKE_STRICT='1')
         self.assertFalse(any('refuses settings that work' in t for t in report['remaining_problems']), report)
+
+    def test_new_issue_under_another_name_counts_as_fixed(self):
+        report = self.setup_run(FAKE_NEW_ISSUE='1')
+        self.assertEqual(report['findings']['fixed'], 1, report)
 
     def test_per_stage_settings_are_found(self):
         from validate import per_entry_families

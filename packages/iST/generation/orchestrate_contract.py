@@ -45,13 +45,13 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[7]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
 from checks import check_run                                  # noqa: E402
 from contract import KINDS, ContractError, Values, as_list, citations, plan  # noqa: E402
 from validate import compare_outputs, structure               # noqa: E402
 
-GUIDE = ROOT / 'packages/iST/agents/processing/skills/process-dataset/references/write-contract.md'
+GUIDE = ROOT / 'packages/iST/generation/write-contract.md'
 IST = Path(os.environ.get('IST_ORCH_IST') or ROOT / 'scripts/ist')   # a test can substitute a fake host
 PYTHON = ROOT / '.local/envs/mcp/bin/python'
 VALIDATE = ROOT / 'packages/iST/mcp/validate.py'
@@ -473,6 +473,8 @@ class Run:
                 changed = [r for r in set(before) | set(after) if before.get(r) != after.get(r)]
                 related = [r for r in changed if r == f['record'] or (r.startswith('issues/') and
                            f['record'].rsplit('.', 1)[0] in after.get(r, ''))]
+                if not related and f['record'] not in before:   # a new issue the writer named its own way
+                    related = [r for r in changed if r.startswith('issues/') and r not in before]
                 if not related:
                     f['feedback'] = f"marked fixed, but neither {f['record']} nor an issue about it changed"
                 else:

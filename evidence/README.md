@@ -32,8 +32,8 @@ candidate comparisons and delivery for the bounded examples. MERFISH has three e
 FOVs with prior development exposure. STARmap has one ROI and no independent
 validation FOV. ClusterMap outputs molecule groups without a reference membrane
 segmentation. See [scientific limits](../docs/KNOWLEDGE.md#qualified-method-limits).
-The [Auto_starFinder source review](references/auto-starfinder-54a2da3.md) records
-source interfaces at a fixed commit, not real-data execution.
+The [Auto_starFinder contract](../docs/drafts/contracts/auto_starfinder/) records source
+interfaces at a fixed commit (514ce35), not real-data execution.
 
 ## Auto_starFinder multi-sample defect
 

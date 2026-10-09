@@ -39,7 +39,7 @@ native pipeline code + Slurm + data (native repository unchanged)
 ## Contract format (version 1.1)
 
 Frozen 2026-10-08 (v1.0 on 2026-10-07); `packages/iST/mcp/validate.py` enforces it and the
-writing guide (`packages/iST/agents/processing/skills/process-dataset/references/write-contract.md`)
+writing guide (`packages/iST/generation/write-contract.md`)
 teaches it. Any change needs the user's agreement and must update all three together.
 
 Like a Bio-Babel package contract, it fixes kinds of records, not what a pipeline must
@@ -119,7 +119,7 @@ alone, and the agent must not be able to read memory files by other means.
 
 Code controls rounds; every round is a fresh session that receives file paths and the
 current problem list, never an earlier conversation
-(`packages/iST/agents/processing/skills/process-dataset/scripts/orchestrate_contract.py`).
+(`packages/iST/generation/orchestrate_contract.py`).
 
 1. **Write** in fresh sessions: one for the overview and the list of entries (if entries share
    a file, one more to merge them before anything else is written), then one per group of
@@ -156,7 +156,9 @@ never audited, and cost per round.
 Fixed writing guide and model per condition; at least three repeats; for every final
 contract the same independent audit (fixed auditor prompt and model, sampled records,
 claim-level verdicts with source lines); a fixed suite of parameter files including cases
-that must be refused; then one real run.
+that must be refused (values given at run time that a case leaves out get placeholders);
+recall of known issues by cited source lines; then one real run
+(`packages/iST/generation/evaluate_contract.py`).
 
 ## Order of work
 
