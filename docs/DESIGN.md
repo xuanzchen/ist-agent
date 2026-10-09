@@ -134,8 +134,8 @@ current problem list, never an earlier conversation
 3. **Repair** rounds receive only the open problems.
 4. **Full audit** once: read-only auditor sessions, each given a group of records and the
    source files they cite, return JSON findings; code keeps only findings whose record
-   exists (or, for a missing issue, names a new `issues/` record) and whose cited lines lie
-   inside the source tree. A failed audit session is retried and never counts as clean; a run
+   exists (a missing known issue is reported against the record it concerns; the writer
+   names the new issue) and whose cited lines lie inside the source tree. A failed audit session is retried and never counts as clean; a run
    stopped by the budget resumes the audit where it stopped.
 5. **Respond**, 25 findings per session: the writer fixes each finding (in the record or in
    `issues/`), disputes it with its own source citation, or declines it with a reason

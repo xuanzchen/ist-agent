@@ -65,6 +65,14 @@ VERIFY_BATCH = 25                        # claimed fixes one verifier session ju
 UNREACHED_LIMIT = 3                      # sessions in a row with no model reply before the run stops
 
 
+def about(text: str) -> list[str]:
+    """The records an issue file says it is about."""
+    try:
+        return [str(a) for a in as_list((yaml.safe_load(text) or {}).get('about'))]
+    except yaml.YAMLError:
+        return []
+
+
 def norm(text: str) -> str:
     return re.sub(r'\s+', ' ', str(text)).strip().lower()
 
@@ -289,8 +297,10 @@ class Run:
                 "unsupported claims, and missing facts an operator would need, within the scope. Reply with ONLY a JSON "
                 "array; each item {\"record\": \"<kind>/<id>.yaml\", \"field\": \"...\", \"claim\": \"<quoted text, or "
                 "missing>\", \"verdict\": \"wrong|unsupported|missing\", \"source\": \"<path relative to the source>:<line>"
-                "[-<line>][, more ranges]\", \"correction\": \"...\"}. A problem missing from issues/ is reported as "
-                "record issues/<new id>.yaml with verdict missing. Cite lines you read. Reply [] if nothing.")
+                "[-<line>][, more ranges]\", \"correction\": \"...\"}. A known issue the contract "
+                "lacks is reported against the record it concerns (its entry or parameter) with field \"issues\" and "
+                "verdict missing; describe the problem in correction and leave naming to the writer. Cite lines you "
+                "read. Reply [] if nothing.")
 
     def respond_prompt(self, findings: list[dict], responses: Path) -> str:
         path = self.work / 'open-findings.json'
@@ -340,13 +350,6 @@ class Run:
                 return candidate
         return None
 
-    def new_issue(self, item: dict) -> str | None:
-        """A missing issue names the issues/ record it asks for; that record need not exist yet."""
-        text = str(item.get('record', '')).removeprefix(str(self.contract) + '/').removesuffix('.yaml')
-        if item.get('verdict') == 'missing' and re.fullmatch(r'issues/[A-Za-z0-9_.-]+', text):
-            return f'{text}.yaml'
-        return None
-
     def source_lines(self, text: str, pad: int = 2) -> str:
         out = []
         for path, a, b in self.cited(text) or []:
@@ -361,7 +364,7 @@ class Run:
             reason = None
             if not isinstance(item, dict) or item.get('verdict') not in ('wrong', 'unsupported', 'missing'):
                 reason = 'not a finding'
-            elif not (record := self.record_path(item.get('record', '')) or self.new_issue(item)):
+            elif not (record := self.record_path(item.get('record', ''))):
                 reason = 'record does not exist'
             elif not self.source_ok(item.get('source', '')):
                 reason = 'source citation outside the tree or the file'
@@ -369,7 +372,7 @@ class Run:
                 self.state['rejected'].append({'item': item, 'reason': reason, 'from': tag})
                 continue
             item['record'] = record
-            text = (self.contract / record).read_text() if (self.contract / record).is_file() else ''
+            text = (self.contract / record).read_text()
             item['claim_found'] = item['verdict'] == 'missing' or norm(item.get('claim', ''))[:40] in norm(text)
             key = (record, str(item.get('field', '')))
             previous = [f for f in self.state['findings'] if (f['record'], str(f.get('field', ''))) == key]
@@ -471,10 +474,9 @@ class Run:
                 f['status'], f['declined'] = 'declined', a.get('note')
             elif a.get('action') == 'fixed':
                 changed = [r for r in set(before) | set(after) if before.get(r) != after.get(r)]
-                related = [r for r in changed if r == f['record'] or (r.startswith('issues/') and
-                           f['record'].rsplit('.', 1)[0] in after.get(r, ''))]
-                if not related and f['record'] not in before:   # a new issue the writer named its own way
-                    related = [r for r in changed if r.startswith('issues/') and r not in before]
+                ref = f['record'].rsplit('.', 1)[0]
+                related = [r for r in changed if r == f['record'] or
+                           (r.startswith('issues/') and ref in about(after.get(r, '')))]
                 if not related:
                     f['feedback'] = f"marked fixed, but neither {f['record']} nor an issue about it changed"
                 else:

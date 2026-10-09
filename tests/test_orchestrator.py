@@ -67,7 +67,7 @@ FAKE = textwrap.dedent(r'''
         (session / 'receipt.json').write_text(json.dumps({'status': 'failed'})); sys.exit(1)   # reached the model, then failed
     elif 'You audit part of a pipeline contract' in prompt:
         if 'entries/count.yaml' in prompt and os.environ.get('FAKE_NEW_ISSUE'):
-            answer = json.dumps([{'record': 'issues/threshold_zero.yaml', 'field': 'issue', 'claim': 'missing',
+            answer = json.dumps([{'record': 'params/threshold.yaml', 'field': 'issues', 'claim': 'missing',
                                   'verdict': 'missing', 'source': 'count.sh:2', 'correction': 'threshold 0 counts all'}])
         elif 'entries/count.yaml' in prompt:
             answer = json.dumps([{'record': 'entries/count.yaml', 'field': 'steps[0].algorithm',
@@ -183,7 +183,7 @@ class Orchestrator(unittest.TestCase):
         report = self.setup_run(FAKE_STRICT='1')
         self.assertFalse(any('refuses settings that work' in t for t in report['remaining_problems']), report)
 
-    def test_new_issue_under_another_name_counts_as_fixed(self):
+    def test_missing_issue_is_fixed_by_an_issue_about_the_record(self):
         report = self.setup_run(FAKE_NEW_ISSUE='1')
         self.assertEqual(report['findings']['fixed'], 1, report)
 
