@@ -162,7 +162,7 @@ never audited, and cost per round.
 
 Pipelines change; a contract follows its pipeline from revision to revision (agreed 2026-10-09).
 
-1. **Find** (code, daily, no model): `packages/iST/generation/check_updates.py` fetches each
+1. **Find** (code, every 30 days, no model): `packages/iST/generation/check_updates.py` fetches each
    pipeline's clone and compares the contract's revision with the upstream head. When they
    differ it reports the new commits, what the change touches, whether it is an update or a full
    regeneration, and a rough cost. The user decides whether to update.

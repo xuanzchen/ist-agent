@@ -3,7 +3,7 @@
     python contract_diff.py CONTRACT_DIR SOURCE_CHECKOUT NEW_REVISION
 
 Code only (git and the contract records), no model. The orchestrator's update mode and the
-daily update check use it. Citations whose lines did not change are moved to their new line
+periodic update check use it. Citations whose lines did not change are moved to their new line
 numbers; records whose code changed are listed for the writer.
 """
 from __future__ import annotations
