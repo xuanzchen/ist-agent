@@ -111,6 +111,13 @@ seven kinds above; everything pipeline-specific comes from the contract and memo
 | results | Checks outputs against their declared format and layout; reads declared `qc` outputs (not yet built) |
 | record experience | After resolving a run problem: one memory entry in native names (`when` keys, scripts or log text; cause with source lines; fix; optional `prevent` check). Refused without a started run of this workspace as evidence, with keys the contract does not know, with a `prevent` that does not translate into a pre-run check, or with memory off. The same id again counts one more sighting |
 
+Long runs are followed by code, not by a waiting agent: `scripts/supervise.py` gives the agent
+the request, then resumes its session only when one of the jobs its runs recorded leaves the
+queue, when nothing runs (after 10 min, then 20, ... up to 2 h while the agent waits), and every
+2 h while jobs run; it stops when the reply begins with DONE. Polling the queue costs no model
+tokens. (A single session ends when the model ends its turn; a 15-minute wake-up was rejected as
+wasteful.)
+
 Tool responses stay short; large content is returned as file paths. Memory enters only
 through "read contract" and "pre-run check"; with memory off both return the contract
 alone, and the agent must not be able to read memory files by other means.
@@ -170,7 +177,9 @@ recall of known issues by cited source lines; then one real run
    and memory write).
 4. Automatic generation with the orchestrator (revised after the 2026-10-08 review).
 5. Evaluation protocol and repeated experiments.
-6. One real run with a generated contract on 1–2 GBM FOVs (`module load matlab/2023a`).
+6. One real run with a generated contract on 1–2 GBM FOVs (`module load matlab/2023a`). Done
+   2026-10-09: the processor ran spot decoding on GBM010 Position001–002 with the o3 contract;
+   the decoded spots match the lab's earlier outputs byte for byte (model cost $2.89).
 7. STATES_analysis (same lineage), then PIPEFISH; accumulate run memory; memory on/off
    experiments.
 

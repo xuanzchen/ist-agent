@@ -16,13 +16,16 @@ description: Run a native iST pipeline on a dataset through its contract - check
 4. **Start.** `ist_start_run(..., submit=false)` shows the exact commands; read them. Then
    `submit=true` starts them and returns a `run_id`.
 5. **Follow.** `ist_run_progress(pipeline, run_id)` shows, per step, the files written by this
-   run, the missing ones and the job states. Wait between checks in proportion to the work.
-   When a step stalls or fails, read the logs it names and the code they point to, find the
-   root cause, fix the copies (a new run id), check again and restart only what is needed.
+   run, the missing ones and the job states. Do not wait inside a turn: once your jobs are
+   submitted or running, end the turn; you are called back when one of them leaves the queue
+   (or after a while if nothing runs). When a step stalls or fails, read the logs it names and
+   the code they point to, find the root cause, fix the copies (a new run id), check again and
+   restart only what is needed.
 6. **Record what the run taught.** When you resolved a problem that the contract and its
    known issues did not warn about, call `ist_record_experience` with the native config keys,
    script or log text that identify it, the cause with its source lines, the fix, the run id
    and, when a setting can be checked before running, a `prevent` check. Record nothing you
    did not see in a run.
-7. **Deliver.** Report the outputs and where they are, what ran, what failed or was skipped,
-   what you changed and why, and anything still uncertain.
+7. **Deliver.** When everything the request asks for exists and you have checked it, begin your
+   reply with DONE, then report the outputs and where they are, what ran, what failed or was
+   skipped, what you changed and why, and anything still uncertain.
