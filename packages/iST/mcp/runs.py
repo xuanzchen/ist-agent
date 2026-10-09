@@ -67,6 +67,16 @@ def launch_entries(c: dict, target: str) -> list[str]:
 
 # A login shell, as in a user's terminal: environment lines such as `module load` need it.
 LOGIN_SHELL = ['/bin/bash', '-lc']
+WAIT_SECONDS = 280                # a command a later one depends on must finish within the tool call
+
+
+def feeds(c: dict, earlier: str, later: str) -> bool:
+    """Whether `later` reads, or runs, a file that `earlier` writes."""
+    e = c['entries'][later]
+    needs = set(as_list(e.get('reads')))
+    if str(e.get('file', '')).startswith('generated:'):
+        needs.add(str(e['file']).split(':', 1)[1])
+    return bool(set(as_list(c['entries'][earlier].get('writes'))) & needs)
 
 
 def build_command(c, eid, values: Values, chosen: dict) -> str:
@@ -135,8 +145,9 @@ def start_run(c, target, files, pipeline_dir, memory=None, submit=False, allow_b
     write_json(folder / 'run.json', record)
     if submit:
         record['submitted'] = True
-        for item in commands:
+        for index, item in enumerate(commands):
             item['started'] = now().isoformat(timespec='seconds')
+            needed = any(feeds(c, item['entry'], later['entry']) for later in commands[index + 1:])
             if SCHEDULER_SUBMIT.search(item['command']):
                 try:
                     result = subprocess.run(LOGIN_SHELL + [item['command']], cwd=pipeline_dir, capture_output=True,
@@ -145,6 +156,19 @@ def start_run(c, target, files, pipeline_dir, memory=None, submit=False, allow_b
                     record['job_ids'] += JOB_ID.findall(result.stdout)
                 except subprocess.TimeoutExpired:
                     item.update({'returncode': None, 'stderr': 'submission did not return within 300 s'})
+            elif needed:                      # a later command reads what this one writes: let it finish
+                with open(folder / f"{item['entry']}.out", "w") as out, open(folder / f"{item['entry']}.err", "w") as err:
+                    try:
+                        result = subprocess.run(LOGIN_SHELL + [item['command']], cwd=pipeline_dir, stdout=out,
+                                                stderr=err, timeout=WAIT_SECONDS)
+                        item['returncode'] = result.returncode
+                    except subprocess.TimeoutExpired:
+                        item['returncode'] = None
+                errors = (folder / f"{item['entry']}.err").read_text(errors='replace')[-2000:]
+                item.update({'log': str(folder / f"{item['entry']}.out"), 'stderr': errors if item['returncode'] else ''})
+                if item['returncode'] is None:
+                    item['stderr'] = (f'still running after {WAIT_SECONDS} s; the next entries need its output, so they '
+                                      f'were not started (log {folder / (item["entry"] + ".err")})')
             else:
                 with open(folder / f"{item['entry']}.out", "w") as out, open(folder / f"{item['entry']}.err", "w") as err:
                     process = subprocess.Popen(LOGIN_SHELL + [item["command"]], cwd=pipeline_dir, stdout=out, stderr=err,

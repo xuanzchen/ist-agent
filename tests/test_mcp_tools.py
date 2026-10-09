@@ -208,6 +208,26 @@ class Tools(unittest.TestCase):
         finally:
             os.environ.pop('IST_WRITE_ROOTS')
 
+    def test_launch_waits_for_a_command_the_next_one_needs(self):
+        self.c['entries']['prep'] = {'id': 'prep', 'file': 'make.sh', 'kind': 'script', 'writes': ['ready'],
+                                     'run': 'sleep 2; echo ok > {out_dir}/ready.txt', 'params': ['out_dir']}
+        self.c['data']['ready'] = {'id': 'ready', 'meaning': 'marker', 'location': {'file': '{out_dir}/ready.txt'}}
+        self.c['entries']['make']['reads'] = ['settings', 'seed', 'ready']
+        self.c['entries']['make']['run'] = 'test -f {out_dir}/ready.txt && ' + self.c['entries']['make']['run']
+        self.c['workflows']['all']['launch'] = ['prep', 'make']
+        done = start_run(self.c, 'all', self.settings(), str(self.native), submit=True, values={'tag': 't'})
+        self.assertEqual(done['commands'][0]['returncode'], 0, done)
+        for _ in range(300):
+            if len(list(self.out.glob('part_*'))) == 3:
+                break
+            time.sleep(0.1)
+        self.assertEqual(len(list(self.out.glob('part_*'))), 3)
+
+    def test_empty_value_alone_is_no_argument(self):
+        values = Values(self.c, self.settings(), None, {'tag': ''})
+        self.assertEqual(values.text('run --mode {mode} {tag} --x', 'make', shell=True)[0], 'run --mode fast  --x')
+        self.assertEqual(values.text("run --tag='{tag}'", 'make', shell=True)[0], "run --tag=''")
+
     def test_dotted_key_reads_a_nested_value(self):
         self.c['params']['mode']['set_in'] = {'file': 'settings', 'key': 'opts.mode'}
         bad = check_run(self.c, 'all', self.settings(opts={'mode': 'bad'}), given={'tag': 't'})

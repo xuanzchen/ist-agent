@@ -282,9 +282,13 @@ class Values:
             match = PLACEHOLDER.match(template, i)
             if match:
                 value = value_of(match.group(1))
+                alone = (i == 0 or template[i - 1].isspace()) and \
+                    (match.end() == len(template) or template[match.end()].isspace())
                 if value is None:
                     missing.append(match.group(1))
                     out.append(match.group(0))
+                elif shell and value == '' and quote is None and alone:
+                    pass                      # an empty value standing alone is no argument, as in a shell
                 else:
                     out.append(shell_escape(value, quote or '') if shell else value)
                 i = match.end()
