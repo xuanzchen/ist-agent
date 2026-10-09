@@ -26,7 +26,14 @@ State: WORKDIR/state.json; report: WORKDIR/report.yaml. Running it again resumes
 TASK.yaml: name (pipeline id), source, workdir, scope, parameter_files ([{path, describes}]),
 outputs ({folder, instance, describes}), known_good (the parameter files come from a run that
 completed, so an issue check that refuses them is wrong), budget_usd, budget_minutes, auditors,
-audit_records_per_session, entries_per_write_group, max_attempts.
+audit_records_per_session, entries_per_write_group, max_attempts; for an update, update_from (the
+contract of an earlier revision; `source` is checked out at the new one) and update_checks (its
+checks.yaml).
+
+Update: code compares the revisions (contract_diff.py), moves citations whose lines did not change
+and sets the new revision; writer sessions update only the records the change touches; the checks
+run as usual and only records that changed are audited. Above contract_diff's share of affected
+records the run regenerates the contract instead, with the earlier contract as a reference.
 """
 from __future__ import annotations
 
@@ -50,6 +57,8 @@ sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
 from checks import check_run                                  # noqa: E402
 from contract import KINDS, ContractError, Values, as_list, citations, plan  # noqa: E402
 from validate import compare_outputs, structure               # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import contract_diff                                           # noqa: E402
 
 GUIDE = ROOT / 'packages/iST/generation/write-contract.md'
 IST = Path(os.environ.get('IST_ORCH_IST') or ROOT / 'scripts/ist')   # a test can substitute a fake host
@@ -92,6 +101,74 @@ class Run:
         self.state['unreached'] = 0
         self.source_head = self.git_state()
         self.lock = threading.RLock()          # parallel auditor sessions update the state
+        if self.task.get('update_from') and 'update' not in self.state:
+            self.prepare_update()
+
+    # ------------------------------------------------------------ update
+    def prepare_update(self):
+        old = Path(self.task['update_from']).resolve()
+        if not any(self.contract.iterdir()):
+            shutil.copytree(old, self.contract, dirs_exist_ok=True)
+        plan = contract_diff.impact(self.contract, self.source, 'HEAD')
+        changes = self.work / 'changes'
+        changes.mkdir(exist_ok=True)
+        index = []
+        for n, change in enumerate(plan['files'], 1):
+            name = f"{n:02d}-{Path(change['new'] or change['old']).name}.diff"
+            (changes / name).write_text(contract_diff.diff_of(self.source, plan['old'], plan['new'], change, context=5))
+            index.append({'diff': name, **change})
+        (changes / 'index.yaml').write_text(yaml.safe_dump(index, sort_keys=False))
+        (self.work / 'update-plan.yaml').write_text(yaml.safe_dump({k: v for k, v in plan.items() if k != 'files'},
+                                                                   sort_keys=False, width=110))
+        if plan['full_regeneration']:
+            shutil.rmtree(self.contract)
+            self.contract.mkdir()
+            self.state['phase'], self.state['reference'] = 'write', str(old)
+        else:
+            contract_diff.apply_moves(self.contract, plan)
+            self.state['phase'] = 'update'
+            self.state['audited'] = self.hashes()          # records the update leaves alone stay audited
+        if self.task.get('update_checks') and not (self.work / 'checks.yaml').exists():
+            shutil.copy(self.task['update_checks'], self.work / 'checks.yaml')
+        self.state['update'] = {k: plan[k] for k in ('old', 'new', 'affected_records', 'total_records', 'share',
+                                                     'full_regeneration')}
+        self.save()
+
+    def update_intro(self, plan: dict) -> str:
+        return (self.common() + f"\nThe pipeline changed from revision {plan['old'][:12]} to {plan['new'][:12]}; the source "
+                f"above is at the new revision. The contract described the old one; code has already moved citations "
+                f"whose lines did not change and set the new revision. The diffs are in {self.work}/changes/ "
+                f"(index.yaml lists the file each one concerns); the whole plan is {self.work}/update-plan.yaml.\n")
+
+    def update_prompt(self, group: list[str], plan: dict) -> str:
+        via = {e: plan['entries']['through_called_code'][e] for e in group if e in plan['entries']['through_called_code']}
+        gone = [e for e in group if e in plan['entries']['deleted']]
+        return (self.update_intro(plan) + f"This round: update entries {', '.join(group)}"
+                + (f" (changed through code they call: {via})" if via else '') + (f"; their code was deleted: {gone}" if gone else '')
+                + ". Read their diffs and the new code, then change these entries and the data and params records they "
+                "name to describe the new revision: delete what the new code no longer has, add what new code in scope "
+                "needs, keep ids unless a thing was renamed. Leave other records as they are. Run the check and fix its "
+                "ERROR lines that concern these entries.")
+
+    def update_rest_prompt(self, plan: dict) -> str:
+        c = plan['config']
+        return (self.update_intro(plan) + "This round: (1) known issues whose cited lines changed: "
+                f"{', '.join(plan['issues']['touched']) or 'none'}. Re-read the new code: update their source, what, "
+                "consequence, remedy and check, or delete an issue whose problem is gone. (2) Parameter-file keys added: "
+                f"{c['added'] or 'none'}; removed: {c['removed'] or 'none'}; changed values: {c['changed'] or 'none'}; "
+                f"parameters to review: {plan['params_affected'] or 'none'}. (3) New scripts no entry covers: "
+                f"{plan['new_files'] or 'none'}; add an entry only if a user or a launcher runs one (rule 2). (4) Write "
+                "issues for new problems in the changed code. Do not change other records except to fix ERROR lines.")
+
+    def update_phase(self):
+        plan = yaml.safe_load((self.work / 'update-plan.yaml').read_text())
+        entries = plan['entries']['changed'] + plan['entries']['deleted']
+        size = max(3, -(-len(entries) // MAX_WRITE_GROUPS))
+        for i in range(0, len(entries), size):
+            self.write_once(self.update_prompt(entries[i:i + size], plan), f'update-group-{i // size + 1}', 40, 300)
+        self.write_once(self.update_rest_prompt(plan), 'update-issues', 30, 250)
+        self.state['phase'] = 'check'
+        self.save()
 
     # ------------------------------------------------------------ bookkeeping
     def save(self):
@@ -238,6 +315,9 @@ class Run:
         outputs = (f"  - an earlier real run wrote {out.get('describes', 'one instance')} to {out['folder']}; "
                    f"compare against instance {out['instance']}") if out else '  - none'
         good = '  (these files come from a run that completed)\n' if self.task.get('known_good') else ''
+        if self.state.get('reference'):
+            good += (f"An audited contract of an earlier revision is at {self.state['reference']} (read-only): reuse what "
+                     "still holds after checking it against this source.\n")
         return (f"Pipeline source (read-only): {self.source}\nContract folder: {self.contract}\n"
                 f"Format and rules: {GUIDE} (read it first)\nScope: {self.task['scope']}\n"
                 f"Real parameter files (read-only):\n{files or '  - none'}\n{good}Real outputs (read-only):\n{outputs}\n"
@@ -398,7 +478,9 @@ class Run:
     def audit_groups(self) -> list[list[str]]:
         _, _, recs = structure(self.contract, None)
         limit = self.task.get('audit_records_per_session', 45)
-        assigned, parts = set(), []
+        hashes = self.hashes()
+        assigned = {r for r, h in hashes.items() if self.state['audited'].get(r) == h}     # audited as they are
+        parts = []
         for eid, entry in recs['entries'].items():
             files = [f'entries/{eid}.yaml'] + [f'data/{d}.yaml' for d in as_list(entry.get('reads')) + as_list(entry.get('writes'))]
             files += [f'params/{p}.yaml' for p in as_list(entry.get('params'))]
@@ -556,6 +638,8 @@ class Run:
     def run(self):
         if self.state['phase'] == 'write':
             self.write_phase()
+        elif self.state['phase'] == 'update':
+            self.update_phase()
         round_no = 0
         while not self.state['stop']:
             round_no += 1
@@ -614,7 +698,7 @@ class Run:
     def report(self):
         findings = self.state['findings']
         summary = {
-            'stop': self.state['stop'], 'usd': round(self.state['usd'], 2),
+            'stop': self.state['stop'], 'usd': round(self.state['usd'], 2), 'update': self.state.get('update'),
             'active_minutes': round(self.state['active_seconds'] / 60),
             'rounds': [f"{r['name']}: {r['status']}, ${r['usd']}, {r['tool_calls']} calls, {r['seconds']}s" for r in self.state['rounds']],
             'findings': {s: sum(f['status'] == s for f in findings) for s in

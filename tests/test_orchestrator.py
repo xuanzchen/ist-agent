@@ -31,6 +31,8 @@ FAKE = textwrap.dedent(r'''
         (contract / rel).parent.mkdir(parents=True, exist_ok=True)
         (contract / rel).write_text(yaml.safe_dump(rec, sort_keys=False))
     answer = 'done'
+    if os.environ.get('FAKE_PROMPTS'):
+        (Path(os.environ['FAKE_PROMPTS']) / f'{time.time_ns()}.txt').write_text(prompt)
     if 'This round: write pipeline.yaml' in prompt:
         put('pipeline.yaml', {'format': '1.1', 'id': 'toy', 'name': 'toy', 'purpose': 'count', 'source': {'repository': 'x'},
                               'start': 'all'})
@@ -50,6 +52,14 @@ FAKE = textwrap.dedent(r'''
         put('data/counts.yaml', {'id': 'counts', 'meaning': 'counts', 'location': {'file': 'counts.txt'}})
         put('params/threshold.yaml', {'id': 'threshold', 'meaning': 'minimum value counted', 'type': 'int',
                                       'set_in': {'file': 'settings', 'key': 'threshold'}})
+    elif 'This round: update entries' in prompt:
+        rec = yaml.safe_load((contract / 'entries/count.yaml').read_text())
+        rec['steps'][0]['algorithm'] = 'Counts lines at or above twice the threshold.'
+        put('entries/count.yaml', rec)
+    elif 'This round: (1) known issues whose cited lines changed' in prompt:
+        pass
+    elif 'You audit part of a pipeline contract' in prompt and os.environ.get('FAKE_PROMPTS'):
+        answer = '[]'
     elif 'This round: write issues/' in prompt:
         if os.environ.get('FAKE_STRICT'):
             put('issues/strict.yaml', {'id': 'strict', 'about': ['params/threshold'], 'severity': 'blocking',
@@ -135,7 +145,7 @@ class Orchestrator(unittest.TestCase):
         task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
-        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED', 'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE'):
+        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED', 'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE', 'FAKE_PROMPTS'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run
@@ -186,6 +196,68 @@ class Orchestrator(unittest.TestCase):
     def test_missing_issue_is_fixed_by_an_issue_about_the_record(self):
         report = self.setup_run(FAKE_NEW_ISSUE='1')
         self.assertEqual(report['findings']['fixed'], 1, report)
+
+    def test_update_rewrites_and_audits_only_what_changed(self):
+        tmp = Path(tempfile.mkdtemp())
+        source = tmp / 'native'
+        source.mkdir()
+        git = ['git', '-C', str(source), '-c', 'user.email=t@t', '-c', 'user.name=t']
+        (source / 'count.sh').write_text('#!/bin/bash\nawk -v t="$1" \'$1 >= t\' data.txt | wc -l > counts.txt\n')
+        subprocess.run(['git', 'init', '-q', str(source)], check=True)
+        subprocess.run(git + ['add', '.'], check=True)
+        subprocess.run(git + ['commit', '-qm', 'old'], check=True)
+        old = subprocess.run(git + ['rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        contract = tmp / 'old-contract'
+        settings = tmp / 'settings.yaml'
+        settings.write_text('threshold: 3\n')
+        records = {
+            'pipeline.yaml': {'format': '1.1', 'id': 'toy', 'name': 'toy', 'purpose': 'count', 'start': 'all',
+                              'source': {'repository': 'x', 'revision': old}},
+            'entries/count.yaml': {'id': 'count', 'file': 'count.sh', 'kind': 'script', 'run': 'bash count.sh {threshold}',
+                                   'reads': ['settings'], 'writes': ['counts'], 'params': ['threshold'],
+                                   'steps': [{'title': 'count', 'algorithm': 'Counts lines at or above the threshold.'}]},
+            'workflows/all.yaml': {'id': 'all', 'goal': 'count', 'launch': ['count'], 'steps': [{'entry': 'count'}]},
+            'data/settings.yaml': {'id': 'settings', 'meaning': 'settings', 'location': {'file': '{settings}'}},
+            'data/counts.yaml': {'id': 'counts', 'meaning': 'counts', 'location': {'file': 'counts.txt'}},
+            'params/threshold.yaml': {'id': 'threshold', 'meaning': 'minimum value counted', 'type': 'int',
+                                      'set_in': {'file': 'settings', 'key': 'threshold'}},
+        }
+        for name, record in records.items():
+            (contract / name).parent.mkdir(parents=True, exist_ok=True)
+            (contract / name).write_text(yaml.safe_dump(record, sort_keys=False))
+        (source / 'count.sh').write_text('#!/bin/bash\nawk -v t="$(( $1 * 2 ))" \'$1 >= t\' data.txt | wc -l > counts.txt\n')
+        subprocess.run(git + ['commit', '-qam', 'new'], check=True)
+        checks = tmp / 'checks.yaml'
+        checks.write_text(yaml.safe_dump({'parameter_files': {'settings': str(settings)}}))
+        fake = tmp / 'fake-ist'
+        fake.write_text(f'#!{sys.executable}\n' + FAKE)
+        fake.chmod(0o755)
+        work, prompts = tmp / 'work', tmp / 'prompts'
+        prompts.mkdir()
+        task = tmp / 'task.yaml'
+        task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
+                                        'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
+                                        'update_from': str(contract), 'update_checks': str(checks),
+                                        'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2}))
+        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED', 'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE'):
+            os.environ.pop(key, None)
+        os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings),
+                           'FAKE_PROMPTS': str(prompts)})
+        try:
+            from orchestrate_contract import Run
+            Run(task).run()
+        finally:
+            os.environ.pop('FAKE_PROMPTS')
+        report = yaml.safe_load((work / 'report.yaml').read_text())
+        names = [r.split(':')[0] for r in report['rounds']]
+        self.assertEqual(names[:2], ['update-group-1', 'update-issues'], report)
+        self.assertEqual(report['stop'], 'checks clean and no audit finding open', report)
+        audits = [p.read_text() for p in prompts.iterdir() if 'You audit part' in p.read_text()]
+        self.assertEqual(len(audits), 1)
+        self.assertIn('entries/count.yaml', audits[0])
+        self.assertNotIn('params/threshold.yaml', audits[0])                 # unchanged: stays audited
+        new = subprocess.run(git + ['rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        self.assertEqual(yaml.safe_load((work / 'contract/pipeline.yaml').read_text())['source']['revision'], new)
 
     def test_per_stage_settings_are_found(self):
         from validate import per_entry_families

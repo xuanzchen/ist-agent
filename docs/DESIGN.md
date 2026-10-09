@@ -158,6 +158,24 @@ current problem list, never an earlier conversation
 The report lists waived problems with reasons, disputed and unresolved findings, records
 never audited, and cost per round.
 
+## Updating a contract
+
+Pipelines change; a contract follows its pipeline from revision to revision (agreed 2026-10-09).
+
+1. **Find** (code, daily, no model): `packages/iST/generation/check_updates.py` fetches each
+   pipeline's clone and compares the contract's revision with the upstream head. When they
+   differ it reports the new commits, what the change touches, whether it is an update or a full
+   regeneration, and a rough cost. The user decides whether to update.
+2. **Plan** (code, `contract_diff.py`): entries whose script changed, directly or through code it
+   calls; known issues whose cited lines changed; citations that only moved, which code moves to
+   their new line numbers; parameter-file keys added, removed or changed; new scripts no entry
+   covers. Above 40% affected records the run regenerates the contract instead, with the earlier
+   contract as a reference.
+3. **Update** (orchestrator, `update_from`): writer sessions change only the affected records,
+   given the diffs; the checks run as usual; only records that changed are audited, then the
+   writer answers and the verifier judges as in generation.
+4. The contract folder is in git: one commit per update, from which revision to which.
+
 ## Evaluating generation
 
 Fixed writing guide and model per condition; at least three repeats; for every final
