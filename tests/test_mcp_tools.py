@@ -194,6 +194,12 @@ class Tools(unittest.TestCase):
         dry = start_run(self.c, 'all', self.settings(), str(self.native), values={'tag': 't'})
         self.assertFalse(record_experience(self.c, self.memory, {**item, 'run_id': dry['run_id']})['recorded'])
         self.assertFalse(record_experience(self.c, None, item)['recorded'])
+        self.memory.chmod(0o555)                                                  # frozen memory
+        try:
+            frozen = record_experience(self.c, self.memory, item, str(self.native))
+            self.assertIn('read-only', frozen['problems'][0])
+        finally:
+            self.memory.chmod(0o755)
 
     def test_writing_outside_the_allowed_folders_is_refused(self):
         os.environ['IST_WRITE_ROOTS'] = str(self.tmp / 'elsewhere')

@@ -1,0 +1,175 @@
+"""Run one memory-experiment task in a fresh, isolated workspace and record what happened.
+
+    python experiments/memory/run_task.py TASK.yaml --name RUN --condition learn|frozen|off [--memory DIR]
+
+learn: the session's memory is DIR and the agent may add to it; frozen: DIR, read-only; off: no
+memory. The session sees only its workspace, the shared inputs (prepare.py), the pipeline
+checkout and the iST installation. Earlier runs, evaluation outputs, notes and the lab's results
+are hidden, because old session logs hold experience too and reference outputs could be copied.
+The supervisor (scripts/supervise.py) drives the agent; afterwards the outputs are compared with
+the lab's and the run's failures, wasted CPU hours and model cost are written to
+<workspace>/results.yaml and a row of .local/experiments/runs/results.tsv. Run inside a Slurm job.
+"""
+from __future__ import annotations
+
+import argparse
+import filecmp
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+EXP = ROOT / '.local/experiments'
+RUNS = EXP / 'runs'
+BWRAP = '/gpfs/share/home/2300012257/codex/tools/bwrap/bwrap'     # not installed on every compute node
+MEMORY = ROOT / 'docs/drafts/memory'
+FAILED = {'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'PREEMPTED', 'BOOT_FAIL', 'DEADLINE'}
+COLUMNS = ['run', 'task', 'condition', 'success', 'fovs_matching', 'failed_submissions', 'failed_jobs',
+           'failed_cpu_hours', 'cpu_hours', 'usd', 'wakes', 'minutes', 'memory_hits', 'experience_recorded']
+
+
+def load_task(path: Path) -> dict:
+    """A task file, merged over the file its `base` key names (paths relative to the task)."""
+    task = yaml.safe_load(Path(path).read_text())
+    if task.get('base'):
+        base = load_task(Path(path).parent / task.pop('base'))
+        task = {**base, **task}
+    return task
+
+
+def sandbox(workspace: Path, native: Path, condition: str, memory: Path | None, hidden: list[str]) -> list[str]:
+    args = [BWRAP, '--dev-bind', '/', '/', '--ro-bind', str(ROOT), str(ROOT), '--tmpfs', '/tmp']
+    for path in [ROOT / '.local/workspaces', ROOT / '.local/checks', EXP, Path.home() / '.claude', *map(Path, hidden)]:
+        if path.exists():
+            args += ['--tmpfs', str(path)]
+    args += ['--bind', str(workspace), str(workspace), '--ro-bind', str(EXP / 'data'), str(EXP / 'data'),
+             '--ro-bind', str(native), str(native)]
+    if condition == 'off':
+        args += ['--tmpfs', str(MEMORY)]
+    elif condition == 'frozen':
+        args += ['--ro-bind', str(memory), str(MEMORY)]
+    else:
+        args += ['--bind', str(memory), str(MEMORY)]
+    return args + ['--die-with-parent', '--chdir', str(workspace)]
+
+
+def experience(memory: Path | None, pipeline: str) -> int:
+    path = memory / f'{pipeline}.yaml' if memory else None
+    if not path or not path.is_file():
+        return 0
+    return len((yaml.safe_load(path.read_text()) or {}).get('experience') or [])
+
+
+def sacct(job_ids: list[str]) -> list[dict]:
+    if not job_ids:
+        return []
+    out = subprocess.run(['sacct', '-n', '-P', '-X', '-j', ','.join(job_ids), '--format', 'JobID,State,CPUTimeRAW'],
+                         capture_output=True, text=True).stdout
+    rows = []
+    for line in out.splitlines():
+        job, state, cpu = (line.split('|') + ['', '', ''])[:3]
+        rows.append({'job': job, 'state': state.split()[0] if state else '', 'cpu_seconds': int(cpu or 0)})
+    return rows
+
+
+def collect(workspace: Path, task: dict, condition: str, memory: Path | None, before: int, started: float) -> dict:
+    sample = task['sample']
+    matches = []
+    for fov in task['fovs']:
+        reference = Path(task['reference'].format(sample=sample, fov=fov))
+        ours = sorted(workspace.glob(task['output'].format(sample=sample, fov=fov)))
+        matches.append({'fov': fov, 'ours': str(ours[0]) if ours else None,
+                        'identical': bool(ours) and reference.is_file() and filecmp.cmp(ours[0], reference, shallow=False)})
+    runs = [json.loads(p.read_text()) for p in sorted((workspace / '.ist/runs').glob('*/run.json'))]
+    failed_submissions = sum(1 for r in runs for c in r.get('commands', []) if c.get('returncode') not in (0, None)
+                             or ('returncode' in c and c['returncode'] is None))
+    jobs = sacct(sorted({str(j) for r in runs for j in r.get('job_ids', [])}))
+    usd, tokens, memory_hits = 0.0, 0, set()
+    for events in (workspace / '.ist/sessions').glob('processing-*/events.jsonl'):
+        for line in events.read_text().splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if event.get('event') == 'assistant_end':
+                usage = event.get('usage') or {}
+                usd += float((usage.get('cost') or {}).get('total') or 0)
+                tokens += (usage.get('input') or 0) + (usage.get('cacheRead') or 0) + (usage.get('output') or 0)
+            if event.get('type') == 'tool_execution_end' and str(event.get('toolName', '')).startswith('ist_'):
+                text = json.dumps(event.get('result'))
+                memory_hits |= {part.split('"')[0].split('\\')[0] for part in text.split('memory/')[1:]}
+    log = workspace / '.ist/supervise.log'
+    return {
+        'run': workspace.name, 'task': task['id'], 'condition': condition,
+        'success': all(m['identical'] for m in matches), 'fovs_matching': sum(m['identical'] for m in matches),
+        'matches': matches, 'runs_started': sum(1 for r in runs if r.get('submitted')),
+        'failed_submissions': failed_submissions,
+        'failed_jobs': sum(1 for j in jobs if j['state'] in FAILED),
+        'failed_cpu_hours': round(sum(j['cpu_seconds'] for j in jobs if j['state'] in FAILED) / 3600, 2),
+        'cpu_hours': round(sum(j['cpu_seconds'] for j in jobs) / 3600, 2),
+        'usd': round(usd, 2), 'tokens': tokens,
+        'wakes': log.read_text().count('wake:') if log.exists() else 0,
+        'minutes': round((time.time() - started) / 60),
+        'memory_hits': sorted(memory_hits), 'experience_recorded': experience(memory, task['pipeline']) - before,
+        'done': 'agent reported DONE' in (log.read_text() if log.exists() else ''),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('task', type=Path)
+    parser.add_argument('--name', required=True, help='run name, the workspace folder under .local/experiments/runs')
+    parser.add_argument('--condition', choices=('learn', 'frozen', 'off'), required=True)
+    parser.add_argument('--memory', type=Path, help='memory folder for learn and frozen')
+    parser.add_argument('--hours', type=float, default=12)
+    args = parser.parse_args()
+    task = load_task(args.task)
+    if args.condition != 'off' and not args.memory:
+        parser.error('learn and frozen need --memory')
+    memory = args.memory.resolve() if args.memory else None
+    if memory:
+        memory.mkdir(parents=True, exist_ok=True)
+    workspace = RUNS / args.name
+    if workspace.exists():
+        sys.exit(f'{workspace} exists; every run needs a fresh workspace')
+    (workspace / 'inputs').mkdir(parents=True)
+    (workspace / '.ist').mkdir()
+    if args.condition == 'off':
+        (workspace / '.ist/memory-off').touch()
+    shutil.copy(ROOT / task['config'], workspace / 'inputs' / Path(task['config']).name)
+    contract = yaml.safe_load((ROOT / 'docs/drafts/contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
+    native = EXP / f"native-{contract['source']['revision'][:7]}"
+    request = task['request'].format(workspace=workspace, data=EXP / 'data' / task['sample'] / '01_data', native=native,
+                                     config=workspace / 'inputs' / Path(task['config']).name,
+                                     fovs=', '.join(task['fovs']), sample=task['sample'])
+    (workspace / 'inputs/request.txt').write_text(request)
+    yaml.safe_dump({**vars(args), 'task': str(args.task), 'memory': str(memory)}, (workspace / 'inputs/run.yaml').open('w'),
+                   default_flow_style=False)
+    os.environ.update({'IST_EGRESS_HOST': '172.16.6.6', 'IST_EGRESS_PORT': '37898', 'IST_SESSION_SECONDS': '1800',
+                       'IST_MAX_TOOL_CALLS': '200'})
+    prefix = ['bash', str(ROOT / '.local/network/with-egress.sh')] + \
+        sandbox(workspace, native, args.condition, memory, task.get('hidden', [])) + \
+        ['env', f"IST_EGRESS_WRAPPER={ROOT / '.local/network/passthrough.sh'}"]
+    os.environ['IST_SUPERVISE_PREFIX'] = ' '.join(map(str, prefix))
+    before, started = experience(memory, task['pipeline']), time.time()
+    subprocess.run([sys.executable, str(ROOT / 'scripts/supervise.py'), str(workspace), '--request',
+                    str(workspace / 'inputs/request.txt'), '--hours', str(args.hours)])
+    result = collect(workspace, task, args.condition, memory, before, started)
+    (workspace / 'results.yaml').write_text(yaml.safe_dump(result, sort_keys=False, width=110))
+    table = RUNS / 'results.tsv'
+    new = not table.exists()
+    with table.open('a') as out:
+        if new:
+            out.write('\t'.join(COLUMNS) + '\n')
+        out.write('\t'.join(str(result[c]) if not isinstance(result[c], list) else ','.join(result[c]) for c in COLUMNS) + '\n')
+    print(yaml.safe_dump({c: result[c] for c in COLUMNS}, sort_keys=False))
+
+
+if __name__ == '__main__':
+    main()

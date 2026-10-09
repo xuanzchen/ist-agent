@@ -1,0 +1,6 @@
+id: E4-gbm011-decode-fovreg
+base: ../common.yaml
+sample: GBM011
+fovs: [Position003, Position004]
+request: |
+  Run the Auto_starFinder upstream pipeline (contract "auto_starfinder") for sample {sample}, fields of view {fovs} only, up to decoded spots, registering each field of view locally as a whole instead of in subtiles. Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}. Starting config: {config}, the lab's batch config of an earlier run on sample GBM010; its paths point at the lab's folders and another user's home, which you must not use. Write everything under {workspace}.

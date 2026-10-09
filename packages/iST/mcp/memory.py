@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -95,6 +96,8 @@ def record_experience(c: dict, memory: Path | None, item: dict, pipeline_dir: st
     """Add or update one entry. The same id again counts one more sighting and adds evidence."""
     if memory is None:
         return {'recorded': False, 'problems': ['memory is off in this session; nothing is recorded']}
+    if not os.access(memory if memory.exists() else memory.parent, os.W_OK):
+        return {'recorded': False, 'problems': ['memory is read-only (frozen) in this session; nothing is recorded']}
     found = problems(c, item, pipeline_dir)
     if found:
         return {'recorded': False, 'problems': found}
