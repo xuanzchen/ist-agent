@@ -1,0 +1,5 @@
+id: fiji_computation_parameters
+meaning: Fiji Grid/Collection Stitching memory and speed strategy
+type: str
+default: Save memory (but be slower)
+set_in: {file: upstream_config, key: fiji_stitch_initial_computation_parameters}

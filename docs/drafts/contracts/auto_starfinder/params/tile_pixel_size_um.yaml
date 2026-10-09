@@ -1,0 +1,10 @@
+id: tile_pixel_size_um
+meaning: physical pixel pitch used for tile coordinates, shift limits and OME metadata
+type: float
+unit: um/pixel
+set_in:
+  file: upstream_config
+  keys:
+    prepare_tile_config: prepare_tile_config_pixel_size_um
+    ashlar_stitch_initial: ashlar_stitch_initial_pixel_size_um
+    ashlar_stitch_mosaic: ashlar_stitch_mosaic_pixel_size_um

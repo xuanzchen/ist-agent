@@ -1,0 +1,7 @@
+id: spotiflow_spots
+meaning: externally detected candidate spots supplied to global read decoding
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/allSpots_spotiflow.csv"
+format: CSV
+layout: first six columns are x, y, z, intensity, probability and channel; coordinates are one-based
+per: [position]

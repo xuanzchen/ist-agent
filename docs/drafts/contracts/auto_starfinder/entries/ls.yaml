@@ -1,0 +1,47 @@
+id: ls
+file: 01_upstream_pipeline/01_spotDecoding/03_local_image_stitch.sh
+kind: script
+run: >-
+  sbatch --parsable -J LS -p {stage_partition} -c {stage_cpus}
+  --array=1-{array_chunk_size}%{stage_parallel_tasks} {stage_script}
+  --core_matlab_dir {core_matlab_dir} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --image_width {image_width} --image_depth {image_depth} --ref_round {ref_round}
+  --channel_num {channel_num} --round_num {round_num} --offset {array_task_offset}
+reads: [global_subtile_coordinates, local_registered_subtiles]
+writes: [local_registered_stack, local_registered_exports]
+params:
+  - stage_script
+  - stage_partition
+  - stage_cpus
+  - stage_parallel_tasks
+  - stage_chunk_tasks
+  - array_chunk_size
+  - array_task_offset
+  - core_matlab_dir
+  - project_root
+  - project_name
+  - regdir_suffix
+  - image_width
+  - image_depth
+  - ref_round
+  - channel_num
+  - round_num
+per: [position]
+steps:
+  - title: Resolve one field of view
+    algorithm: Add array_task_offset to the Slurm task ID and select that one-based element from version-sorted Position directories under round001.
+  - title: Assemble local-registration subtiles
+    algorithm: Allocate the full array, then process tiles in x-major/y-minor order; each writes from its non-overlap upper-left boundary through its trailing overlap, which subsequent lower or right tiles overwrite.
+  - title: Export stitched registered images
+    algorithm: Save the full array as HDF5-backed MATLAB v7.3 and write multipage TIFFs for every round and channel plus per-round maximum projections across spot channels.
+log:
+  - logs003_local_image_stitch/LS_*_*.out
+  - logs003_local_image_stitch/LS_*_*.err
+resources:
+  time: "24:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - module purge
+  - module load matlab/2023a

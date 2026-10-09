@@ -1,0 +1,34 @@
+id: stage_submit_poll_seconds
+meaning: repeated sleep interval after the first scheduler-capacity wait
+type: int
+unit: second
+set_in:
+  - file: upstream_config
+    keys:
+      gr: gr_submit_poll_seconds
+      lr_subtile: lr_subtile_submit_poll_seconds
+      lr_fov: lr_fov_submit_poll_seconds
+      ls: ls_submit_poll_seconds
+      gspf: gspf_submit_poll_seconds
+      grd: gd_submit_poll_seconds
+      egc: egc_submit_poll_seconds
+      atlas: atlas_submit_poll_seconds
+      pairwise: pairwise_submit_poll_seconds
+      dapi_cp: dapi_cp_submit_poll_seconds
+      clumap: clumap_submit_poll_seconds
+      rna_restore: rna_restore_submit_poll_seconds
+      nuclei_reg: nuclei_reg_submit_poll_seconds
+      prepare_layout: prepare_layout_submit_poll_seconds
+      prepare_tile_config: prepare_tile_config_submit_poll_seconds
+      fiji_stitch_initial: fiji_stitch_initial_submit_poll_seconds
+      ashlar_stitch_initial: ashlar_stitch_initial_submit_poll_seconds
+      prepare_moveimages: prepare_moveimages_submit_poll_seconds
+      fiji_stitch_mosaic: fiji_stitch_mosaic_submit_poll_seconds
+      ashlar_stitch_mosaic: ashlar_stitch_mosaic_submit_poll_seconds
+      pyreg: pyreg_submit_poll_seconds
+      matreg: matreg_submit_poll_seconds
+      reg_compare: reg_compare_submit_poll_seconds
+      transform_apply: transform_apply_submit_poll_seconds
+      cellreads_integration: cellreads_submit_poll_seconds
+      csv_to_count_matrix: count_matrix_submit_poll_seconds
+  - computed_by: entries/generate

@@ -1,0 +1,11 @@
+id: registration_overview_block_px
+meaning: source window edge used while reading Python registration and application overviews
+type: int
+default: 4096
+unit: pixel
+set_in:
+  file: upstream_config
+  keys:
+    pyreg: pyreg_overview_block_px
+    matreg: matreg_overview_block_px
+    transform_apply: transform_apply_overview_block_px

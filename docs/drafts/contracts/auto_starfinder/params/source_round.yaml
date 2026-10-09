@@ -1,0 +1,10 @@
+id: source_round
+meaning: raw-data round directory supplying moving or layout-preparation TIFFs
+type: str
+default: IF
+set_in:
+  file: upstream_config
+  keys:
+    nuclei_reg: nuclei_reg_moving_round
+    prepare_layout: prepare_layout_rawdata_round
+    prepare_moveimages: prepare_moveimages_rawdata_round

@@ -1,0 +1,4 @@
+id: comparison_python_json
+meaning: registration-root-relative Python transform JSON compared with Matlab
+type: str
+set_in: {file: upstream_config, key: reg_compare_python_json}

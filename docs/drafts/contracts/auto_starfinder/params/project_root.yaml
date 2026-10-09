@@ -1,0 +1,4 @@
+id: project_root
+meaning: directory containing each project sample directory
+type: dir
+set_in: {file: upstream_config, key: project_root}

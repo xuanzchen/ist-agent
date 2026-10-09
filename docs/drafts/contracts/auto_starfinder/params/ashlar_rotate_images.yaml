@@ -1,0 +1,9 @@
+id: ashlar_rotate_images
+meaning: whether each tile pixel array is rotated clockwise 90 degrees before Ashlar stitching
+type: bool
+default: false
+set_in:
+  file: upstream_config
+  keys:
+    ashlar_stitch_initial: ashlar_stitch_initial_rotate90
+    ashlar_stitch_mosaic: ashlar_stitch_mosaic_rotate_images

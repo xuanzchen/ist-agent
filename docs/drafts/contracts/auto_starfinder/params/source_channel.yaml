@@ -1,0 +1,9 @@
+id: source_channel
+meaning: channel subdirectory used to estimate initial tile coordinates
+type: str
+set_in:
+  file: upstream_config
+  keys:
+    prepare_tile_config: prepare_tile_config_source_channel_dir
+    fiji_stitch_initial: fiji_stitch_initial_source_channel
+    ashlar_stitch_initial: ashlar_stitch_initial_source_channel_dir

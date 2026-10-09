@@ -1,0 +1,59 @@
+id: nuclei_reg
+file: 01_upstream_pipeline/02_FovIntegration/11_nuclei_registration.sh
+kind: script
+run: >-
+  sbatch --parsable -J nuclei_registration -p {stage_partition} -c {stage_cpus}
+  --array=1-{array_chunk_size}%{stage_parallel_tasks} {stage_script}
+  --core_matlab_dir {core_matlab_dir} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --image_width {image_width} --image_depth {image_depth} --ref_round {ref_round}
+  --channel_num {channel_num} --round_num {round_num}
+  --input_format {nuclei_reg_input_format} --norm_out_format {nuclei_reg_norm_out_format}
+  --aligned_round_outdir {nuclei_aligned_round_outdir} --moving_round {source_round}
+  --channel_panel {nuclei_reg_channel_panel} --offset {array_task_offset}
+reads: [raw_spot_tiffs, raw_layout_tiffs]
+writes: [stitch_channel_tiles, nuclei_registration_qc]
+params:
+  - stage_script
+  - stage_partition
+  - stage_cpus
+  - stage_parallel_tasks
+  - stage_chunk_tasks
+  - array_chunk_size
+  - array_task_offset
+  - core_matlab_dir
+  - project_root
+  - project_name
+  - regdir_suffix
+  - image_width
+  - image_depth
+  - ref_round
+  - channel_num
+  - round_num
+  - nuclei_reg_input_format
+  - nuclei_reg_norm_out_format
+  - nuclei_aligned_round_outdir
+  - source_round
+  - nuclei_reg_channel_panel
+per: [position]
+steps:
+  - title: Select the field of view
+    algorithm: Version-sort round001 Position directories, add array_task_offset to the Slurm task ID, and select that one-based position.
+  - title: Load fixed and moving nuclei images
+    algorithm: Load the last TIFF in the reference-round position as fixed DAPI and all moving-round position TIFFs in sorted order; channel 4 is moving DAPI for four-label panels, otherwise channel 1.
+  - title: Register protein channels by DAPI
+    algorithm: Estimate a translation with 2D or 3D DFT registration according to moving-image depth, then apply the Fourier shift to every moving channel and preserve the moving integer class.
+  - title: Save aligned channel stacks
+    algorithm: Write each aligned channel as a multipage Position TIFF under its panel label; for 3D data append and save reference DAPI under ref-DAPI, and record the estimated shift in the registration log.
+qc: [nuclei_registration_qc]
+log:
+  - logs011_nuclei_registration/nuclei_registration_*_*.out
+  - logs011_nuclei_registration/nuclei_registration_*_*.err
+  - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/log/log_protein_registration_*.txt"
+resources:
+  time: "24:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - module purge
+  - module load matlab/2023a

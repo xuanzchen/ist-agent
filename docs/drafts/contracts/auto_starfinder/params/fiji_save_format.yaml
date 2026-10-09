@@ -1,0 +1,10 @@
+id: fiji_save_format
+meaning: container used for the saved 2D stitched projection
+type: str
+default: tiff
+choices: [tiff, ome_tiff, ome_bigtiff]
+set_in:
+  file: upstream_config
+  keys:
+    fiji_stitch_initial: fiji_stitch_initial_save_format
+    fiji_stitch_mosaic: fiji_stitch_mosaic_save_format

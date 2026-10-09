@@ -1,0 +1,7 @@
+id: ashlar_skips_invalid_config_lines
+about: [entries/ashlar_stitch_initial, entries/ashlar_stitch_mosaic, data/initial_tile_configuration, data/moving_tile_configuration]
+severity: correctness
+source: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py:93-111,01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py:202-222
+what: Rows lacking either parenthesis are silently skipped; rows that reach coordinate parsing but raise are warned and skipped.
+consequence: Stitching can complete with one or more tiles silently absent from coordinates and mosaics.
+remedy: Reject any skipped line and verify the parsed tile count matches the intended Position count before using mosaics.

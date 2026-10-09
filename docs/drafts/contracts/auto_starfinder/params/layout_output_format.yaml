@@ -1,0 +1,11 @@
+id: layout_output_format
+meaning: whether tile values are preserved or rescaled to uint8 or uint16
+type: str
+default: preserve
+choices: [preserve, uint8, uint16]
+set_in:
+  file: upstream_config
+  keys:
+    prepare_layout: prepare_layout_output_format
+    prepare_moveimages: prepare_moveimages_output_format
+    ashlar_stitch_mosaic: ashlar_stitch_mosaic_output_format

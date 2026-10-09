@@ -1,0 +1,13 @@
+id: decoding_mode_map
+statement: Each decoding mode fixes the internal barcode mode used in output names and filtration.
+applies_to: [params/decoding_mode, params/barcode_mode, entries/grd]
+table:
+  key: decoding_mode
+  columns: [barcode_mode]
+  rows:
+    seqD: [regular]
+    seqF: [regular]
+    seqF_real: [regular]
+    seqDF: [double]
+    normal: [tri]
+    seqD_nc: [single_nc]

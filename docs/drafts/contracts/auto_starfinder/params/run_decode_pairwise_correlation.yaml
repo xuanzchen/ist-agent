@@ -1,0 +1,5 @@
+id: run_decode_pairwise_correlation
+meaning: whether the controller submits pairwise decoded-count correlation
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_decode_pairwise_correlation}

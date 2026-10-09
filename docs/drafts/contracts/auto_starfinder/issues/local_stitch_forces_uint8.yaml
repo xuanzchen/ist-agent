@@ -1,0 +1,12 @@
+id: local_stitch_forces_uint8
+about: [entries/ls, entries/gr, params/gr_norm_out_format, data/local_registered_subtiles, data/local_registered_stack]
+severity: correctness
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:54-56,97-98,591-593,01_upstream_pipeline/01_spotDecoding/03_local_image_stitch.sh:117
+what: The local-stitch wrapper omits norm_out_format, so MATLAB allocates its assembled output with the uint8 default.
+consequence: Subtiles originating from uint16 global output are cast and values above the uint8 range can be clipped.
+remedy: Use uint8 upstream, or change the wrapper to pass the intended norm_out_format before stitching uint16 subtiles.
+check:
+  kind: allowed_values
+  param: gr_norm_out_format
+  allowed: [uint8]
+  when: run_stitch

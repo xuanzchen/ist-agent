@@ -1,0 +1,4 @@
+id: conda_sh
+meaning: shell initialization script used to make conda activation available
+type: file
+set_in: {file: upstream_config, key: conda_sh}

@@ -1,0 +1,8 @@
+id: raw_preprocessed_stack
+meaning: normalized and enhanced stack saved without global registration
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/rawPreprocessed_image.mat"
+format: MATLAB v7.3 MAT
+layout: full_image is Y,X,Z,channel,round.
+per: [position]
+written_when: gr_mode == 0

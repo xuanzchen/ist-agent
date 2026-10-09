@@ -1,0 +1,6 @@
+id: matlab_mosaic_transform
+meaning: Matlab moving-to-reference translation with input identities and registration quality metrics
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.matlab.transform.json"
+format: JSON, starfinder_translation_registration schema 1.1
+layout: zero-based x/y pixel shift plus method, fixed/moving identity, quality and ROI records

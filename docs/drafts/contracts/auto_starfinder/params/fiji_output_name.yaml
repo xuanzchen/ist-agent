@@ -1,0 +1,5 @@
+id: fiji_output_name
+meaning: basename before _2d_Fiji; when absent the wrapper uses stitched_SOURCE_CHANNEL
+type: str
+default: null
+set_in: {file: upstream_config, key: fiji_stitch_initial_output_name}

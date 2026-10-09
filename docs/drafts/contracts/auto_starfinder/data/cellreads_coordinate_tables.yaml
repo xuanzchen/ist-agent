@@ -1,0 +1,8 @@
+id: cellreads_coordinate_tables
+meaning: joined initial, registered and logical-grid tile coordinates before and after origin tuning
+location:
+  file:
+    - "{project_root}/{project_name}/{cellreads_output_dirname}/coords.csv"
+    - "{project_root}/{project_name}/{cellreads_output_dirname}/tuned_coords.csv"
+format: CSV
+layout: index, tile, observed and expected column and row coordinates, and zero-based logical grid row and column

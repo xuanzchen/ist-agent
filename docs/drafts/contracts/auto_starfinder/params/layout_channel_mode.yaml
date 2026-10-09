@@ -1,0 +1,11 @@
+id: layout_channel_mode
+meaning: preset mapping ordered chNN TIFFs to named channel directories for a stage
+type: str
+choices: [LeicaIF, OlympusIF, LeicaSeqE, LeicaRef, LeicaIFIndependent, OlympusIFIndependent, LeicaSeqEIndependent]
+set_in:
+  file: upstream_config
+  keys:
+    prepare_layout: prepare_layout_channel_mode
+    prepare_moveimages: prepare_moveimages_channel_mode
+    fiji_stitch_mosaic: fiji_stitch_mosaic_channel_mode
+    ashlar_stitch_mosaic: ashlar_stitch_mosaic_channel_mode

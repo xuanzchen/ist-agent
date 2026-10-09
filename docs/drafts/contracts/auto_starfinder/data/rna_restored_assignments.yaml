@@ -1,0 +1,7 @@
+id: rna_restored_assignments
+meaning: ClusterMap spot assignments with matched _rbRNA and _ntRNA gene suffixes restored
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/clustermap*/{rna_restore_output_csv}"
+format: CSV
+layout: processed assignment columns; gene_name is restored where matched and gene holds the prior base name
+per: [position]

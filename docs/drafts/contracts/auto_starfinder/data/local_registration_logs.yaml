@@ -1,0 +1,7 @@
+id: local_registration_logs
+meaning: per-subtile nonrigid local registration execution log
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/log/log_t{subtile}_16.txt"
+format: text
+layout: each file contains only its log_t{subtile}_16 header; registration progress and timing go to standard output
+per: [position, subtile]

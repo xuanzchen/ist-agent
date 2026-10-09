@@ -1,0 +1,54 @@
+id: ashlar_stitch_mosaic
+file: 01_upstream_pipeline/02_FovIntegration/24_ashlar_stitch_mosaic.sh
+kind: script
+run: >-
+  sbatch --parsable -J ashlar_stitch_mosaic -p {stage_partition} -c {stage_cpus} {stage_script}
+  --script_dir {stage_script_dir} --conda_sh {conda_sh} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --stitching_workdir {stitching_workdir} --channel_mode {layout_channel_mode}
+  --input_config {moving_tile_config_name} --channel_dir_prefix {channel_dir_prefix}
+  --stitch_result_dirname {stitch_result_dirname} --output_prefix {stitch_output_prefix}
+  --output_format {layout_output_format} --rotate_images {ashlar_rotate_images}
+  --make_3d {stitch_make_3d} --pixel_size_um {tile_pixel_size_um}
+  --slice_indices {stitch_slice_indices}
+reads: [stitch_channel_tiles, moving_tile_configuration]
+writes: [ashlar_channel_mosaics, ashlar_channel_slice_mosaics, ashlar_channel_3d_mosaics]
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - conda_sh
+  - project_root
+  - project_name
+  - regdir_suffix
+  - stitching_workdir
+  - layout_channel_mode
+  - moving_tile_config_name
+  - channel_dir_prefix
+  - stitch_result_dirname
+  - stitch_output_prefix
+  - layout_output_format
+  - ashlar_rotate_images
+  - stitch_make_3d
+  - tile_pixel_size_um
+  - stitch_slice_indices
+steps:
+  - title: Select channel tiles and coordinates
+    algorithm: Expand the channel-mode preset, parse the moving TileConfiguration, read each channel's PositionNNN TIFFs, and optionally rotate tile pixels clockwise while retaining configured positions.
+  - title: Apply output value policy
+    algorithm: Preserve tile values or scale integer inputs by their type maximum and floating inputs from [0,1] into uint8 or uint16 before mosaic rendering.
+  - title: Render direct Ashlar mosaics
+    algorithm: Normalize coordinates to their minimum origin without pairwise alignment, then use Ashlar Mosaic and PyramidWriter with scale 2 and 1024-pixel tiles for maximum projections and requested Z slices.
+  - title: Optionally render full stacks
+    algorithm: When stitch_make_3d is true, expose each source Z plane as an Ashlar channel and write one full pyramidal OME-TIFF stack per selected channel.
+log:
+  - logs024_ashlar_stitch_mosaic/ashlar_stitch_mosaic_*.out
+  - logs024_ashlar_stitch_mosaic/ashlar_stitch_mosaic_*.err
+resources:
+  time: "24:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - source {conda_sh}
+  - conda activate ashlar

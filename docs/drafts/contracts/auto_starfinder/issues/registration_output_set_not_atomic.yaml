@@ -1,0 +1,7 @@
+id: registration_output_set_not_atomic
+about: [entries/pyreg, entries/matreg, entries/transform_apply, params/registration_overwrite, data/python_registration_products, data/matlab_registration_products, data/replay_registration_products]
+severity: operational
+source: 01_upstream_pipeline/02_FovIntegration/25_register_mosaic_python.sh:225-229,01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:655-699,01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py:230-265,594-603
+what: Registration diagnostics precede application, whose output files are published sequentially rather than as one atomic set.
+consequence: A later failure can leave a partial output family, and overwrite false makes the retry reject files that already exist.
+remedy: Review the failure, remove the entire stage output family, then retry; use overwrite only when replacing reviewed artifacts.

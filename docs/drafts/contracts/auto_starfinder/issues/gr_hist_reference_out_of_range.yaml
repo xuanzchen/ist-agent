@@ -1,0 +1,7 @@
+id: gr_hist_reference_out_of_range
+about: [entries/gr, params/gr_hist_channel, params/gr_hist_round, params/channel_num, params/round_num]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:295-303,01_upstream_pipeline/core_programs/starFinder/new_EqualizeHist3D.m:20-29,42-57
+what: Positive histogram reference indices are used directly without checking them against loaded channel and round dimensions.
+consequence: gr_hist_channel above channel_num or gr_hist_round above round_num indexes outside the image array.
+remedy: Set positive gr_hist_channel no higher than channel_num and positive gr_hist_round no higher than round_num.

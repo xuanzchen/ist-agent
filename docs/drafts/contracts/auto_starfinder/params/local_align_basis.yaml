@@ -1,0 +1,10 @@
+id: local_align_basis
+meaning: image volume used to estimate each round's nonrigid local displacement
+type: str
+default: maxProjection
+choices: [maxProjection, dapi]
+set_in:
+  file: upstream_config
+  keys:
+    lr_subtile: lr_subtile_align_basis
+    lr_fov: lr_fov_align_basis

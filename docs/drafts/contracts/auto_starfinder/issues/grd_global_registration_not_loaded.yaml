@@ -1,0 +1,12 @@
+id: grd_global_registration_not_loaded
+about: [entries/grd, params/image_loading_mode, data/global_registered_stack]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:706-714
+what: The global_registration decoding branch executes no load statement and then assigns the undefined full_image variable.
+consequence: A fresh decoding MATLAB process fails before spot detection when image_loading_mode is global_registration.
+remedy: Use local_registration or raw_preprocessed for grd unless the implementation is fixed to load globalRegistered_image.mat.
+check:
+  kind: allowed_values
+  param: image_loading_mode
+  allowed: [local_registration, raw_preprocessed]
+  when: run_decoding

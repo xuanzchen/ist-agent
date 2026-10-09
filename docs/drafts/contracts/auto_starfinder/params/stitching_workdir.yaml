@@ -1,0 +1,14 @@
+id: stitching_workdir
+meaning: registration-root subdirectory holding channel tiles and stitching products
+type: str
+set_in:
+  file: upstream_config
+  keys:
+    prepare_layout: prepare_layout_stitching_workdir
+    prepare_tile_config: prepare_tile_config_stitching_workdir
+    fiji_stitch_initial: fiji_stitch_initial_stitching_workdir
+    ashlar_stitch_initial: ashlar_stitch_initial_stitching_workdir
+    prepare_moveimages: prepare_moveimages_stitching_workdir
+    fiji_stitch_mosaic: fiji_stitch_mosaic_stitching_workdir
+    ashlar_stitch_mosaic: ashlar_stitch_mosaic_stitching_workdir
+    cellreads_integration: cellreads_registration_if_dirname

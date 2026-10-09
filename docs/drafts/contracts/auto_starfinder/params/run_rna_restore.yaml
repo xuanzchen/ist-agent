@@ -1,0 +1,5 @@
+id: run_rna_restore
+meaning: whether the controller submits RNA suffix restoration after ClusterMap
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_rna_restore}

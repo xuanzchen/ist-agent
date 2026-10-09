@@ -1,0 +1,7 @@
+id: clumap_figures
+meaning: ClusterMap DAPI, noise, cell-assignment and segmentation diagnostic figures
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/clustermap_*/*.png"
+format: PNG
+per: [position]
+note: Some figures are omitted when plots fail, too few reads remain, no cells are found, or no reads are assigned.

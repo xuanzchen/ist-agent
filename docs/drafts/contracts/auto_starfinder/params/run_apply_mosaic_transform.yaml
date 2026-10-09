@@ -1,0 +1,5 @@
+id: run_apply_mosaic_transform
+meaning: whether the controller submits standalone replay of a saved mosaic transform
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_apply_mosaic_transform}

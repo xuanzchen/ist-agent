@@ -1,0 +1,32 @@
+id: stage_cpus
+meaning: CPU cores requested for each task of a submitted stage
+type: int
+set_in:
+  file: upstream_config
+  keys:
+    gr: gr_cpus
+    lr_subtile: lr_subtile_cpus
+    lr_fov: lr_fov_cpus
+    ls: ls_cpus
+    gspf: gspf_cpus
+    grd: gd_cpus
+    egc: egc_cpus
+    atlas: atlas_cpus
+    pairwise: pairwise_cpus
+    dapi_cp: dapi_cp_cpus
+    clumap: clumap_cpus
+    rna_restore: rna_restore_cpus
+    nuclei_reg: nuclei_reg_cpus
+    prepare_layout: prepare_layout_cpus
+    prepare_tile_config: prepare_tile_config_cpus
+    fiji_stitch_initial: fiji_stitch_initial_cpus
+    ashlar_stitch_initial: ashlar_stitch_initial_cpus
+    prepare_moveimages: prepare_moveimages_cpus
+    fiji_stitch_mosaic: fiji_stitch_mosaic_cpus
+    ashlar_stitch_mosaic: ashlar_stitch_mosaic_cpus
+    pyreg: pyreg_cpus
+    matreg: matreg_cpus
+    reg_compare: reg_compare_cpus
+    transform_apply: transform_apply_cpus
+    cellreads_integration: cellreads_cpus
+    csv_to_count_matrix: count_matrix_cpus

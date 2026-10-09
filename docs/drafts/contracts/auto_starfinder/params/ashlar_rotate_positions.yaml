@@ -1,0 +1,5 @@
+id: ashlar_rotate_positions
+meaning: accepted but unused diagnostic flag; metadata positions always remain in input Y,X order
+type: bool
+default: false
+set_in: {file: upstream_config, key: ashlar_stitch_initial_rotate_positions}

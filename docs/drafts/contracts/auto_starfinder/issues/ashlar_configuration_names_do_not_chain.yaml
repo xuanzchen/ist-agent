@@ -1,0 +1,12 @@
+id: ashlar_configuration_names_do_not_chain
+about: [entries/ashlar_stitch_initial, entries/prepare_moveimages, entries/ashlar_stitch_mosaic, params/ashlar_registered_tile_config_name, params/fiji_registered_tile_config_name, params/moving_tile_config_name]
+severity: blocking
+source: 01_upstream_pipeline/batch_config.upstream.ini:378-425
+what: The shipped Ashlar initial output, prepare-move input/output and Ashlar mosaic input filenames do not form one file chain.
+consequence: Enabling that Ashlar chain makes prepare_moveimages read a Fiji file and Ashlar mosaic require an unwritten Ashlar moving file.
+remedy: Make the three stage filenames consistent for one backend, or provide the two required input configurations separately.
+check:
+  kind: equals_template
+  param: fiji_registered_tile_config_name
+  template: "{ashlar_registered_tile_config_name}"
+  when: run_ashlar_stitch_initial and run_prepare_moveimages

@@ -1,0 +1,6 @@
+id: clumap_sub_span
+meaning: edge length of each DAPI and transcript segmentation window
+type: int
+default: 400
+unit: pixel
+set_in: {file: upstream_config, key: clumap_sub_span}

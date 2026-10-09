@@ -1,0 +1,7 @@
+id: nuclei_registration_requires_four_tiffs
+about: [entries/nuclei_reg, params/nuclei_reg_channel_panel, data/raw_layout_tiffs, data/stitch_channel_tiles]
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/11_nuclei_registration.sh:112-116,01_upstream_pipeline/core_programs/starFinder/new_STARMapDataset_zf.m:663-680,699-704,724-752,01_upstream_pipeline/core_programs/starFinder/SaveCellImg.m:34-56
+what: Four-label panels assume exactly four moving-round TIFFs in panel order and use moving channel four as DAPI.
+consequence: Fewer than four fails at DAPI access; extras can occupy the ref-DAPI output label while the appended reference image is not saved.
+remedy: Require exactly four sorted moving-round TIFFs in the configured panel order for every position.

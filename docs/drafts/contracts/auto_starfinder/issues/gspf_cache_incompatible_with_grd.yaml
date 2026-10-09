@@ -1,0 +1,7 @@
+id: gspf_cache_incompatible_with_grd
+about: [entries/gspf, entries/grd, data/detected_spots]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:1099-1107,847-853
+what: gspf drops the internal compatibility column, while grd reuses that CSV as a six-column matrix and later reads column six as channel.
+consequence: Running max3d gspf before max3d grd with matching thresholds makes grd load a five-column cache and fail during diagnostic export.
+remedy: Do not precreate grd's max3d cache with gspf unless the producer preserves the six-column schema or the consumer handles five columns.

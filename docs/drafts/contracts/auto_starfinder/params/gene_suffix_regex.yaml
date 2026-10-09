@@ -1,0 +1,5 @@
+id: gene_suffix_regex
+meaning: regular expression searched and removed globally from each nonempty gene label before counting
+type: str
+default: '_(rbRNA|ntRNA)$'
+set_in: {file: upstream_config, key: egc_suffix_regex}

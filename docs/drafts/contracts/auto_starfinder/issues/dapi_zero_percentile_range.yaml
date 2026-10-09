@@ -1,0 +1,7 @@
+id: dapi_zero_percentile_range
+about: [entries/dapi_cp, data/dapi_cellpose_input, data/dapi_cellpose_normalized]
+severity: correctness
+source: 01_upstream_pipeline/03_maskGeneration/run_cellpose.py:12-19,99-105
+what: Percentile normalization divides by datamax minus datamin without handling equal 1st and 99.8th percentiles.
+consequence: A zero percentile range writes NaNs and passes them to Cellpose, which can fail or produce invalid segmentation.
+remedy: Reject zero-range projections or define and validate a finite normalization result before running Cellpose.

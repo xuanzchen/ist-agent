@@ -1,0 +1,7 @@
+id: gene_count_inputs
+meaning: position-level decoded transcript table selected by downstream consumers
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/././././././{gene_count_target_file}"
+format: CSV
+layout: decoded spots with x, y, z and Gene; gene_count_column selects the label column for counting
+per: [position]

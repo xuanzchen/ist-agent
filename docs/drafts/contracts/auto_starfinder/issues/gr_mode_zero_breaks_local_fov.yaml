@@ -1,0 +1,12 @@
+id: gr_mode_zero_breaks_local_fov
+about: [entries/gr, entries/lr_fov, params/gr_mode, params/run_local_reg_fov]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:508-527,540-558
+what: gr_mode zero writes only rawPreprocessed_image.mat, while FOV local registration loads coordinates and registered subtiles made by mode one.
+consequence: Enabled FOV local registration fails while reading inputs that global registration did not create.
+remedy: Set gr_mode to 1 whenever run_local_reg_fov is enabled.
+check:
+  kind: allowed_values
+  param: gr_mode
+  allowed: [1]
+  when: run_local_reg_fov

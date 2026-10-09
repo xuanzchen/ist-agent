@@ -1,0 +1,5 @@
+id: run_fiji_stitch_mosaic
+meaning: whether the controller submits Fiji moving-channel mosaic stitching
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_fiji_stitch_mosaic}

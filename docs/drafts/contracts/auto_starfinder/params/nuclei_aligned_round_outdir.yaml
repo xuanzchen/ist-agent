@@ -1,0 +1,7 @@
+id: nuclei_aligned_round_outdir
+meaning: registration-root subdirectory receiving nuclei-aligned channel tiles and naming each shift log
+type: str
+default: IF
+set_in:
+  file: upstream_config
+  key: nuclei_reg_aligned_round_outdir

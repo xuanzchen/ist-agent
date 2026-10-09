@@ -1,0 +1,7 @@
+id: cellreads_tile_assigned_reads
+meaning: per-position ClusterMap reads with restored gene names and cell assignments
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/clustermap_*/remain_reads_assigned.csv"
+format: CSV
+layout: columns begin with gene_name and include spot_location_1/2/3, gene, is_noise and clustermap cell ID; no CSV index
+per: [position]

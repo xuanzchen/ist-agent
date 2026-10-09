@@ -1,0 +1,16 @@
+id: stage_array_tasks
+meaning: array tasks generated per field of view for an array stage
+type: int
+set_in:
+  file: upstream_config
+  keys:
+    gr: gr_array_tasks
+    lr_subtile: lr_subtile_array_tasks
+    lr_fov: lr_fov_array_tasks
+    ls: ls_array_tasks
+    gspf: gspf_array_tasks
+    grd: gd_array_tasks
+    dapi_cp: dapi_cp_array_tasks
+    clumap: clumap_array_tasks
+    rna_restore: rna_restore_array_tasks
+    nuclei_reg: nuclei_reg_array_tasks

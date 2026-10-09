@@ -1,0 +1,12 @@
+id: decoding_diagnostics
+meaning: raw read, score and intensity exports plus accumulated extraction statistics
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_rawSpots_Scores_{spotfinding_method}_{spot_intensity_threshold}_{barcode_mode}.csv"
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_rawReads_{spotfinding_method}_{spot_intensity_threshold}_{barcode_mode}.csv"
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_rawSpots_allIntensity_{spotfinding_method}_{spot_intensity_threshold}_{barcode_mode}.csv"
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_goodSpots_goodAllIntensity_{spotfinding_method}_{spot_intensity_threshold}_NeThresh{intensity_threshold_per_round}_{barcode_mode}.csv"
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/interm/stats.txt"
+format: CSV and text
+layout: raw coordinates and channel calls, per-round scores, center and neighborhood intensities; stats.txt appends score-filter fractions
+per: [position]

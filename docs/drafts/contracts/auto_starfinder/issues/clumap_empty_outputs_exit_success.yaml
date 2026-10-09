@@ -1,0 +1,7 @@
+id: clumap_empty_outputs_exit_success
+about: [entries/clumap, data/clumap_raw_assignments, data/clumap_required_tables, data/clumap_cell_centers]
+severity: correctness
+source: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py:257-262,340-346
+what: Too few reads or no detected cells writes empty CSV placeholders and exits with status zero.
+consequence: The wrapper's existence-only check accepts the position as successful although it has no segmentation result.
+remedy: Inspect table row counts and decide whether an empty biological result is valid; otherwise treat empty outputs as failure.

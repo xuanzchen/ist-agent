@@ -1,0 +1,7 @@
+id: dapi_cellpose_normalized
+meaning: percentile-normalized DAPI maximum projection
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/dapi_cellpose/{position}_dapi2d_cellpose_norm.tif"
+format: TIFF, float32
+layout: Y, X projection normalized to [0, 1]
+per: [position]

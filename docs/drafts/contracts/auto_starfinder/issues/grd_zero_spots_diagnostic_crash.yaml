@@ -1,0 +1,7 @@
+id: grd_zero_spots_diagnostic_crash
+about: [entries/grd, data/decoded_good_points, data/decoding_diagnostics]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:837-843,847-862
+what: With zero candidate spots, diagnostic export constructs allSpots_raw from three variables but supplies four variable names.
+consequence: MATLAB fails after writing the goodPoints file, leaving a misleading partial result without complete diagnostics.
+remedy: Treat missing diagnostics as failure; fix the empty table to provide four variables or four empty columns.

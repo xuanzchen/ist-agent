@@ -1,0 +1,5 @@
+id: ashlar_max_error
+meaning: explicit maximum Ashlar alignment error, or auto to estimate it from stitch_alpha
+type: str
+default: auto
+set_in: {file: upstream_config, key: ashlar_stitch_initial_max_error}

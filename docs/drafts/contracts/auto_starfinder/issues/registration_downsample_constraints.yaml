@@ -1,0 +1,7 @@
+id: registration_downsample_constraints
+about: [entries/pyreg, entries/transform_apply, params/registration_overview_downsample, params/registration_preview_downsample, params/registration_overview_block_px]
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:140-143,01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py:372-376
+what: Each Python overview requires overview_block_px not be smaller than the downsample factor used for that overview.
+consequence: Python registration fails when the block is below overview_downsample; transform application fails when it is below preview_downsample.
+remedy: Set overview_block_px at least as large as both applicable factors; their fixed minimums are checked separately.

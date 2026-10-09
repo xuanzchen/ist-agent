@@ -1,0 +1,5 @@
+id: replay_transform
+meaning: accepted Python or Matlab translation selected for standalone application
+location: {file: "{replay_transform}"}
+format: JSON, starfinder_translation_registration schema 1.1
+layout: moving-to-reference shift with exact fixed/moving identities and PASS quality record

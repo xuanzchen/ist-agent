@@ -1,0 +1,5 @@
+id: microscope_stage_metadata
+meaning: microscope acquisition metadata supplying physical XY stage positions
+location: {file: "{tile_maf_file}"}
+format: Leica LAS X MAF XML
+note: Leica mode reads this file; Olympus mode instead reads OME stage positions from source VSI files.

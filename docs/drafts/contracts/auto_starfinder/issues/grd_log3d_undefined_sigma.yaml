@@ -1,0 +1,12 @@
+id: grd_log3d_undefined_sigma
+about: [entries/grd, params/spotfinding_method]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:769-772
+what: The log3d decoding branch reads p.Results.sigma, but the parser defines only fsigma.
+consequence: Selecting log3d for grd raises an unrecognized input-parser result before candidate spots are exported.
+remedy: Use max3d or SpotFlow for grd unless the implementation is corrected to read p.Results.fsigma.
+check:
+  kind: allowed_values
+  param: spotfinding_method
+  allowed: [max3d, SpotFlow]
+  when: run_decoding

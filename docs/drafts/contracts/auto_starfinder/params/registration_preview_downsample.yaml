@@ -1,0 +1,10 @@
+id: registration_preview_downsample
+meaning: block-mean factor used to create transform-application preview and QC images
+type: int
+default: 16
+set_in:
+  file: upstream_config
+  keys:
+    pyreg: pyreg_preview_downsample
+    matreg: matreg_preview_downsample
+    transform_apply: transform_apply_preview_downsample

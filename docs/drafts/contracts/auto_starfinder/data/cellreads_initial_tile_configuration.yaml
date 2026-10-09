@@ -1,0 +1,6 @@
+id: cellreads_initial_tile_configuration
+meaning: initial Fiji tile coordinates used to identify expected mosaic positions
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/TileConfiguration.initial.txt"
+format: Fiji TileConfiguration text
+layout: PositionNNN.tif records with zero-based floating-point X, Y and Z coordinates.

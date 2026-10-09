@@ -1,0 +1,6 @@
+id: rna_restore_tolerance
+meaning: maximum XY nearest-neighbor distance accepted within each base-gene and Z group
+type: float
+default: 2
+unit: pixel
+set_in: {file: upstream_config, key: rna_restore_tolerance}

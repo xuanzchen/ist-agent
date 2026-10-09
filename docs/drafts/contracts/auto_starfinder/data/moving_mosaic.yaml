@@ -1,0 +1,5 @@
+id: moving_mosaic
+meaning: moving mosaic translated into the fixed/reference coordinate system
+location: {file: "{moving_mosaic}"}
+format: single-plane TIFF or OME-TIFF
+layout: 2D Y,X image; x is column-right and y is row-down

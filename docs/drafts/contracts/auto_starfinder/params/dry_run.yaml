@@ -1,0 +1,5 @@
+id: dry_run
+meaning: print planned paths and commands, then exit successfully without reading inputs or writing outputs
+type: bool
+default: false
+set_in: {given: flag, name: --dry_run}

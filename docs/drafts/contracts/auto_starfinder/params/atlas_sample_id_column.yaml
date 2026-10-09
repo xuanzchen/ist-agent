@@ -1,0 +1,5 @@
+id: atlas_sample_id_column
+meaning: value forwarded to the external atlas runner as --sample_id_column
+type: str
+default: ''
+set_in: {file: upstream_config, key: atlas_sample_id_column}

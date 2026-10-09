@@ -1,0 +1,5 @@
+id: clumap_overlap_percent
+meaning: fraction of clumap_sub_span added as the tile margin before stitching
+type: float
+default: 0.2
+set_in: {file: upstream_config, key: clumap_overlap_percent}

@@ -1,0 +1,6 @@
+id: gr_percen_max
+meaning: upper percentile mapped to the maximum output value in percentile normalization
+type: float
+default: 99.999
+unit: percent
+set_in: {file: upstream_config, key: gr_percen_max}

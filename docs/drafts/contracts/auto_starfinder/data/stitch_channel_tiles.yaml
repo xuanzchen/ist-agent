@@ -1,0 +1,7 @@
+id: stitch_channel_tiles
+meaning: channel-separated, position-named TIFF stacks available for mosaic stitching
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{nuclei_aligned_round_outdir}/*/{position}.tif"
+format: multipage TIFF
+layout: channel is the parent directory; each PositionNNN TIFF is interpreted as Z,Y,X when 3D or Y,X when 2D
+per: [position]

@@ -1,0 +1,6 @@
+id: gr_norm_out_format
+meaning: integer class and range used for normalized and registered image arrays
+type: str
+default: uint8
+choices: [uint8, uint16]
+set_in: {file: upstream_config, key: gr_norm_out_format}

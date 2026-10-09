@@ -1,0 +1,6 @@
+id: clumap_rotation
+meaning: clockwise rotation applied to the DAPI stack and transcript XY coordinates
+type: int
+default: 90
+unit: degree
+set_in: {file: upstream_config, key: clumap_rotation}

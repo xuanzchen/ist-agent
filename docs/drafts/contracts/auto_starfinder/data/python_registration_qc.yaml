@@ -1,0 +1,8 @@
+id: python_registration_qc
+meaning: Python transform-application five-panel image QC
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.python.registration_qc.png"
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.python.registration_qc.pdf"
+format: PNG and PDF
+layout: fixed, moving-before, registered, overlay and absolute-difference panels

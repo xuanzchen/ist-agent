@@ -1,0 +1,5 @@
+id: submission_controller
+meaning: executable Bash controller generated from one upstream INI configuration
+location: {file: "{submission_controller}"}
+format: Bash script
+note: Its path is selected by --output when generate is run.

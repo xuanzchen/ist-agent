@@ -1,0 +1,5 @@
+id: fiji_compute_overlap
+meaning: whether Fiji estimates overlap corrections instead of retaining supplied positions
+type: bool
+default: true
+set_in: {file: upstream_config, key: fiji_stitch_initial_compute_overlap}

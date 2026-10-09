@@ -1,0 +1,7 @@
+id: grd_diagnostic_mismatch_masked
+about: [entries/grd, data/decoding_diagnostics]
+severity: correctness
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:946-1003
+what: Diagnostic row-count mismatches and concatenation exceptions are replaced by empty tables, then written without failing the job.
+consequence: Decoding can report success with empty diagnostic exports that conceal inconsistent extraction results.
+remedy: Treat mismatch warnings or unexpectedly empty diagnostic tables as failed QC.

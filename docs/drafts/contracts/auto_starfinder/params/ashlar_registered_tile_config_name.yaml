@@ -1,0 +1,4 @@
+id: ashlar_registered_tile_config_name
+meaning: work-directory filename receiving Ashlar-refined tile coordinates
+type: str
+set_in: {file: upstream_config, key: ashlar_stitch_initial_output_config}

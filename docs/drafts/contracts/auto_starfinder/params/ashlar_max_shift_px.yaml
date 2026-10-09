@@ -1,0 +1,6 @@
+id: ashlar_max_shift_px
+meaning: largest corrective tile shift Ashlar accepts after conversion to physical distance
+type: float
+default: 150
+unit: pixel
+set_in: {file: upstream_config, key: ashlar_stitch_initial_max_shift_px}

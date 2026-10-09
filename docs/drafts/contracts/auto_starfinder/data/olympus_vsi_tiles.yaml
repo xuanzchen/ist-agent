@@ -1,0 +1,5 @@
+id: olympus_vsi_tiles
+meaning: Olympus VSI tiles whose OME metadata contains physical XY stage positions
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{source_channel}/*{tile_match_string}*.vsi"
+format: Olympus VSI with OME metadata

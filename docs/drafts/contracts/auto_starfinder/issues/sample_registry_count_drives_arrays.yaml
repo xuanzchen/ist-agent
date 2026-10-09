@@ -1,0 +1,7 @@
+id: sample_registry_count_drives_arrays
+about: [entries/generate, params/samples_registry]
+severity: correctness
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:448-455,876-885
+what: Array lengths and later-sample MAF offsets come from configured sample counts without comparing them to discovered Position directories.
+consequence: A low count silently omits FOVs; a high count submits failing tasks; an earlier wrong count shifts later samples onto wrong MAF coordinates.
+remedy: Before generation, verify each samples count equals that sample's round001 Position directory count.

@@ -1,0 +1,5 @@
+id: run_stitch
+meaning: whether the controller submits local-subtile image stitching for a job section
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_stitch}

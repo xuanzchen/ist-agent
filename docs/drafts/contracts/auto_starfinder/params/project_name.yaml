@@ -1,0 +1,4 @@
+id: project_name
+meaning: sample directory name used to select raw data and registration outputs
+type: str
+set_in: {file: upstream_config, key: project_name}

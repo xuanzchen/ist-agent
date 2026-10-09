@@ -1,0 +1,7 @@
+id: cellreads_integration_figures
+meaning: integrated reads, cell centers and tile-order diagnostic panels
+location:
+  file:
+    - "{project_root}/{project_name}/{cellreads_output_dirname}/cell_reads_profile_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}*.png"
+    - "{project_root}/{project_name}/{cellreads_output_dirname}/cell_reads_profile_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}_*.pdf"
+format: PNG and PDF

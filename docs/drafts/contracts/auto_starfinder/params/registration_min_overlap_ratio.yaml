@@ -1,0 +1,9 @@
+id: registration_min_overlap_ratio
+meaning: smallest estimated overlap fraction allowed between fixed and shifted moving mosaics
+type: float
+default: 0.2
+set_in:
+  file: upstream_config
+  keys:
+    pyreg: pyreg_min_overlap_ratio
+    matreg: matreg_min_overlap_ratio

@@ -1,0 +1,41 @@
+id: prepare_layout
+file: 01_upstream_pipeline/02_FovIntegration/21_prepare_layout.sh
+kind: script
+run: >-
+  sbatch --parsable -J prepare_layout -p {stage_partition} -c {stage_cpus} {stage_script}
+  --script_dir {stage_script_dir} --conda_sh {conda_sh} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --rawdata_round {source_round} --stitching_workdir {stitching_workdir}
+  --channel_mode {layout_channel_mode} --output_format {layout_output_format}
+reads: [raw_layout_tiffs]
+writes: [stitch_channel_tiles, prepared_layout_manifest]
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - conda_sh
+  - project_root
+  - project_name
+  - regdir_suffix
+  - source_round
+  - stitching_workdir
+  - layout_channel_mode
+  - layout_output_format
+steps:
+  - title: Resolve channel layout
+    algorithm: Map ch00 through ch03 to four named output directories according to layout_channel_mode, then numerically sort all Position directories in source_round.
+  - title: Select one TIFF per channel and position
+    algorithm: For each position and channel token, sort matching .tif or .tiff files by name, fail if none exist, and use the first match with a warning when several match.
+  - title: Prepare stitching tiles
+    algorithm: Copy each stack for preserve; otherwise divide integers by the source dtype maximum then clip to the unsigned target range, or clip floats to [0,1] then scale, writing channel/PositionNNN.tif and a manifest row.
+log:
+  - logs021_prepare_layout/prepare_layout_*.out
+  - logs021_prepare_layout/prepare_layout_*.err
+resources:
+  time: "04:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - source {conda_sh}
+  - conda activate ashlar

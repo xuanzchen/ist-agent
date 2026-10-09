@@ -1,0 +1,5 @@
+id: run_mosaic_registration_python
+meaning: whether the controller submits Python mosaic registration and application
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_mosaic_registration_python}

@@ -1,0 +1,7 @@
+id: local_registered_stack
+meaning: full field image stack assembled from nonrigidly registered subtiles
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/localRegistered_image.mat"
+format: MATLAB v7.3 MAT
+layout: full_image is Y,X,Z,channel,round; subtiles are assigned sequentially without blending, and later adjacent tiles overwrite overlaps
+per: [position]

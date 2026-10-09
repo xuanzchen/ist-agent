@@ -1,0 +1,7 @@
+id: ashlar_channel_3d_mosaics
+meaning: full Z-stack Ashlar mosaics for each moving channel
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{stitch_result_dirname}/{stitch_output_prefix}_*_3d.ome.tif"
+format: pyramidal OME-TIFF
+layout: one C,Y,X OME stack per selected channel; C indexes correspond to source Z planes
+written_when: stitch_make_3d

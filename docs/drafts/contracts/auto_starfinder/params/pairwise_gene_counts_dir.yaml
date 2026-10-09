@@ -1,0 +1,5 @@
+id: pairwise_gene_counts_dir
+meaning: absolute or registration-relative directory containing count CSV files to compare
+type: dir
+default: 00_gene_counts
+set_in: {file: upstream_config, key: pairwise_gene_counts_dir}

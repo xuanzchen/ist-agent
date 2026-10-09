@@ -1,0 +1,62 @@
+id: clumap
+file: 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh
+kind: script
+run: >-
+  sbatch --parsable -J clustermap_seg -p {stage_partition} -c {stage_cpus}
+  --array=1-{array_chunk_size}%{stage_parallel_tasks} {stage_script}
+  --script_dir {stage_script_dir} --conda_sh {conda_sh} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix} --ref_round {ref_round}
+  --cell_num_threshold {clumap_cell_num_threshold} --dapi_grid_interval {clumap_dapi_grid_interval}
+  --cell_radius {clumap_cell_radius} --pct_filter {clumap_pct_filter}
+  --rotation {clumap_rotation} --extra_preprocess {clumap_extra_preprocess}
+  --sub_span {clumap_sub_span} --expected_workers {clumap_expected_workers}
+  --reads_filter {clumap_reads_filter} --overlap_percent {clumap_overlap_percent}
+  --dapi_suffix {clumap_dapi_suffix} --spot_csv_name {gene_count_target_file}
+  --output_label {clumap_output_label} --offset {array_task_offset}
+per: [position]
+reads: [clumap_dapi_input, gene_count_inputs]
+writes: [clumap_clean_transcripts, clumap_required_tables, clumap_cell_centers, clumap_raw_assignments, clumap_dapi_projection, clumap_figures]
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - stage_parallel_tasks
+  - stage_chunk_tasks
+  - array_chunk_size
+  - array_task_offset
+  - conda_sh
+  - project_root
+  - project_name
+  - regdir_suffix
+  - ref_round
+  - clumap_cell_num_threshold
+  - clumap_dapi_grid_interval
+  - clumap_cell_radius
+  - clumap_pct_filter
+  - clumap_rotation
+  - clumap_extra_preprocess
+  - clumap_sub_span
+  - clumap_expected_workers
+  - clumap_reads_filter
+  - clumap_overlap_percent
+  - clumap_dapi_suffix
+  - gene_count_target_file
+  - clumap_output_label
+steps:
+  - title: Stage DAPI and transcript coordinates
+    algorithm: Select the version-sorted reference DAPI stack, strip _rbRNA and _ntRNA from the transcript CSV, rotate stack and coordinates clockwise about image center, and discard spots beyond DAPI depth.
+  - title: Segment tiled transcripts with ClusterMap
+    algorithm: Preprocess DAPI, split it into clumap_sub_span windows with configured overlap, segment each tile sequentially using gene distance and DAPI, and stitch nonempty tile models.
+  - title: Publish assignments and diagnostics
+    algorithm: Write all and assigned spot tables, cell centers, rotated DAPI projection, and noise, segmentation and final overlay figures; for too few reads or no cells write empty required tables.
+log:
+  - logs011_clustermap/clustermap_seg_*_*.out
+  - logs011_clustermap/clustermap_seg_*_*.err
+resources:
+  time: "24:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - source {conda_sh}
+  - conda activate ClusterMap

@@ -1,0 +1,7 @@
+id: nuclei_registration_qc
+meaning: per-position nuclei registration log containing the estimated image shift
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/log/log_protein_registration_*.txt"
+format: text
+layout: parameters, DFT registration timing, and Shifted by an unlabeled Y,X vector for 2D or Y,X,Z vector for 3D
+per: [position]

@@ -1,0 +1,12 @@
+id: rna_restore_output_name_not_propagated
+about: [entries/rna_restore, entries/cellreads_integration, params/rna_restore_output_csv, data/rna_restored_assignments, data/cellreads_tile_assigned_reads]
+severity: blocking
+source: 01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh:129-131,158-168,01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py:207-225
+what: RNA restore writes its configured filename, but downstream CellReads requires and reads literal remain_reads_assigned.csv.
+consequence: When both stages run, another rna_restore_output_csv name makes CellReads reject the selected ClusterMap directory.
+remedy: Keep rna_restore_output_csv as remain_reads_assigned.csv unless the same configured name is implemented downstream.
+check:
+  kind: allowed_values
+  param: rna_restore_output_csv
+  allowed: [remain_reads_assigned.csv]
+  when: run_rna_restore and run_cellreads_integration

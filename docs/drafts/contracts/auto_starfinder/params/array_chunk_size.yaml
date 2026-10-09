@@ -1,0 +1,4 @@
+id: array_chunk_size
+meaning: task count in this generated Slurm array chunk
+type: int
+set_in: {computed_by: entries/generate}

@@ -1,0 +1,5 @@
+id: clumap_expected_workers
+meaning: legacy worker count accepted by the wrapper; the selected v2 runner processes tiles sequentially
+type: int
+default: 1
+set_in: {file: upstream_config, key: clumap_expected_workers}

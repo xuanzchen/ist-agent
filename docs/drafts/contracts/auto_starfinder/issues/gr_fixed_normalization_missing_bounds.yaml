@@ -1,0 +1,12 @@
+id: gr_fixed_normalization_missing_bounds
+about: [entries/gr, params/gr_norm_mode]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:108-110,259-264
+what: The declared fixed normalization branch reads fixedMin and fixedMax parser results whose parameters are commented out.
+consequence: Selecting fixed raises a missing-field error during global registration before registered outputs are written.
+remedy: Use percentile or minMax unless fixedMin and fixedMax are restored as parsed inputs.
+check:
+  kind: allowed_values
+  param: gr_norm_mode
+  allowed: [percentile, minMax]
+  when: run_global_reg

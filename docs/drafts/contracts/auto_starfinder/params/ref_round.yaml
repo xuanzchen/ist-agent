@@ -1,0 +1,5 @@
+id: ref_round
+meaning: one-based imaging round used as the fixed registration reference
+type: int
+default: 1
+set_in: {file: upstream_config, key: ref_round}

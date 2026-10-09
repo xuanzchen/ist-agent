@@ -1,0 +1,10 @@
+id: registration_output_label
+meaning: basename prefix for one stage's mosaic registration products
+type: str
+set_in:
+  file: upstream_config
+  keys:
+    pyreg: pyreg_output_label
+    matreg: matreg_output_label
+    reg_compare: reg_compare_output_label
+    transform_apply: transform_apply_output_label

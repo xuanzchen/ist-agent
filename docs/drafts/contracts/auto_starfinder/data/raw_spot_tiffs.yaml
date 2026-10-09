@@ -1,0 +1,7 @@
+id: raw_spot_tiffs
+meaning: raw multipage sequencing-channel images for one field of view across rounds
+location:
+  file: "{project_root}/{project_name}/01_data/round*/{position}/*.tif"
+format: multipage TIFF
+layout: Each file is Y,X,Z; round directories and chNN filename tokens define 1-based round and sorted channel axes.
+per: [position]

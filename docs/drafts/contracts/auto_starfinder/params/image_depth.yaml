@@ -1,0 +1,6 @@
+id: image_depth
+meaning: expected Z-plane count; shorter TIFF stacks are padded with zero planes
+type: int
+default: 38
+unit: plane
+set_in: {file: upstream_config, key: image_depth}

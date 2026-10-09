@@ -1,0 +1,7 @@
+id: cellreads_empty_integration_crashes
+about: [entries/cellreads_integration, data/cellreads_integrated_cells, data/cellreads_integrated_reads]
+severity: blocking
+source: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py:456-465
+what: Empty read_frames or center_frames is passed directly to pandas.concat after tile selection and filtering.
+consequence: If no reads or no centers survive, integration raises instead of writing a valid empty output.
+remedy: Require at least one surviving read and center frame, or update the implementation to construct schema-correct empty tables.

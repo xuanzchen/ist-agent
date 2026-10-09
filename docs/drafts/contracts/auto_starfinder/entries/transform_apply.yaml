@@ -1,0 +1,56 @@
+id: transform_apply
+file: 01_upstream_pipeline/02_FovIntegration/29_apply_mosaic_transform.sh
+kind: script
+run: >-
+  sbatch --parsable -J mosaic_apply_transform -p {stage_partition} -c {stage_cpus} {stage_script}
+  --script_dir {stage_script_dir} --conda_sh {conda_sh}
+  --project_root {project_root} --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --transform_json {transform_json_path} --fixed_path {registration_fixed_path}
+  --moving_path {registration_moving_path} --output_workdir {registration_output_workdir}
+  --output_label {registration_output_label} --tile_size_px {registration_tile_size_px}
+  --interpolation_order {registration_interpolation_order}
+  --preview_downsample {registration_preview_downsample}
+  --overview_block_px {registration_overview_block_px}
+  --compression {registration_compression} --overwrite {registration_overwrite}
+reads: [replay_transform, fixed_mosaic, moving_mosaic]
+writes: [replay_registration_products, replay_registration_qc]
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - conda_sh
+  - project_root
+  - project_name
+  - regdir_suffix
+  - transform_json_path
+  - registration_fixed_path
+  - registration_moving_path
+  - registration_output_workdir
+  - registration_output_label
+  - registration_tile_size_px
+  - registration_interpolation_order
+  - registration_preview_downsample
+  - registration_overview_block_px
+  - registration_compression
+  - registration_overwrite
+steps:
+  - title: Validate the transform and inputs
+    algorithm: Require a PASS Python or Matlab schema-1.1 moving-to-reference translation with the exact zero-based x/y contract and canonical path, shape, dtype, size and modification-time identities matching both mosaics.
+  - title: Resample onto the reference canvas
+    algorithm: Read moving-image windows per output tile, inverse-map coordinates by the shift with nearest or linear interpolation, preserve moving dtype, and fill samples outside the fixed-size canvas with zero.
+  - title: Generate application QC
+    algorithm: Write application metadata and a downsampled registered preview, then render fixed, unregistered, registered, magenta-green overlay and absolute-difference panels as PNG and PDF.
+  - title: Publish complete replay outputs
+    algorithm: Write each output to a unique temporary regular file and revalidate inputs, then publish files sequentially by replace or hard link; individual files are complete, but a failure can expose only a subset.
+qc: [replay_registration_qc]
+log:
+  - logs029_mosaic_registration/mosaic_apply_transform_*.out
+  - logs029_mosaic_registration/mosaic_apply_transform_*.err
+resources:
+  time: "08:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - source {conda_sh}
+  - conda activate ashlar

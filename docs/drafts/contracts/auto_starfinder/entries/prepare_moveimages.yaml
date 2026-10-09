@@ -1,0 +1,48 @@
+id: prepare_moveimages
+file: 01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh
+kind: script
+run: >-
+  sbatch --parsable -J prepare_moveimages -p {stage_partition} -c {stage_cpus} {stage_script}
+  --script_dir {stage_script_dir} --conda_sh {conda_sh} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --stitching_workdir {stitching_workdir} --rawdata_round {source_round}
+  --channel_mode {layout_channel_mode} --input_config {fiji_registered_tile_config_name}
+  --output_config {moving_tile_config_name} --output_format {layout_output_format}
+  --rotate_shifts {prepare_rotate_shifts} --shift_sign {prepare_shift_sign}
+reads: [raw_layout_tiffs, fiji_registered_tile_configuration, nuclei_registration_qc]
+writes: [stitch_channel_tiles, moving_tile_configuration, if_registration_shifts]
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - conda_sh
+  - project_root
+  - project_name
+  - regdir_suffix
+  - stitching_workdir
+  - source_round
+  - layout_channel_mode
+  - fiji_registered_tile_config_name
+  - moving_tile_config_name
+  - layout_output_format
+  - prepare_rotate_shifts
+  - prepare_shift_sign
+steps:
+  - title: Load reference geometry and registration shifts
+    algorithm: Parse Position numbers and XYZ coordinates from the configured registered TileConfiguration, then read the final logged Shifted by row,column,z value from each position's registration log.
+  - title: Materialize moving-channel tiles
+    algorithm: Map numerically sorted chNN TIFFs to the channel-mode labels, copy each as raw-CHANNEL/PositionNNN.tif when preserving values, or scale its numeric range to uint8 or uint16.
+  - title: Shift coordinates into the moving frame
+    algorithm: Multiply shifts by prepare_shift_sign, optionally transform row,column to column,-row, add them to reference XYZ coordinates, and write the moving TileConfiguration and an audit CSV.
+qc: [if_registration_shifts]
+log:
+  - logs023_prepare_moveimages/prepare_moveimages_*.out
+  - logs023_prepare_moveimages/prepare_moveimages_*.err
+resources:
+  time: "04:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - source {conda_sh}
+  - conda activate ashlar

@@ -1,0 +1,7 @@
+id: global_decoding_log
+meaning: per-position global reads decoding execution log
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/log/log_globalDecode_{position}_{spotfinding_method}_{spot_intensity_threshold}.txt"
+format: text
+layout: header, in-house spot-finding summary, and extraction and filtering statistics; timing messages go to standard output
+per: [position]

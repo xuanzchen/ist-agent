@@ -1,0 +1,5 @@
+id: gr_hist_round
+meaning: one-based reference round for inter-round histogram matching; zero disables it
+type: int
+default: 0
+set_in: {file: upstream_config, key: gr_hist_round}

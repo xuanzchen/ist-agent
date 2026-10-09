@@ -1,0 +1,5 @@
+id: atlas_analysis_label
+meaning: analysis label forwarded to the external atlas runner; auto is required with automatic count-file discovery
+type: str
+default: auto
+set_in: {file: upstream_config, key: atlas_analysis_label}

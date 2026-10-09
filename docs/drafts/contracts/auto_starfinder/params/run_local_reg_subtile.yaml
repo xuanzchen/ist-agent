@@ -1,0 +1,5 @@
+id: run_local_reg_subtile
+meaning: whether the controller submits one local-registration task per subtile
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_local_reg_subtile}

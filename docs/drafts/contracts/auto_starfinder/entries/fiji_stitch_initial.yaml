@@ -1,0 +1,64 @@
+id: fiji_stitch_initial
+file: 01_upstream_pipeline/02_FovIntegration/15_fiji_stitch_initial.sh
+kind: script
+run: >-
+  sbatch --parsable -J fiji_stitch_initial -p {stage_partition} -c {stage_cpus} {stage_script}
+  --script_dir {stage_script_dir} --fiji_dir {fiji_dir} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --stitching_workdir {stitching_workdir} --source_channel {source_channel}
+  --input_config {initial_tile_config_name}
+  --output_config {fiji_registered_tile_config_name} --output_name {fiji_output_name}
+  --regression_threshold {fiji_regression_threshold}
+  --max_avg_displacement_threshold {fiji_max_avg_displacement_threshold}
+  --absolute_displacement_threshold {fiji_absolute_displacement_threshold}
+  --fusion_method {fiji_fusion_method} --compute_overlap {fiji_compute_overlap}
+  --subpixel_accuracy {fiji_subpixel_accuracy}
+  --computation_parameters {fiji_computation_parameters}
+  --image_output {fiji_image_output} --save_format {fiji_save_format}
+  --dry_run {dry_run}
+reads: [stitch_channel_tiles, initial_tile_configuration]
+reads_when:
+  stitch_channel_tiles: dry_run == false
+  initial_tile_configuration: dry_run == false
+writes:
+  - fiji_channel_layout_copy
+  - fiji_registered_tile_configuration
+  - fiji_initial_mosaic
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - fiji_dir
+  - project_root
+  - project_name
+  - regdir_suffix
+  - stitching_workdir
+  - source_channel
+  - initial_tile_config_name
+  - fiji_registered_tile_config_name
+  - fiji_output_name
+  - fiji_regression_threshold
+  - fiji_max_avg_displacement_threshold
+  - fiji_absolute_displacement_threshold
+  - fiji_fusion_method
+  - fiji_compute_overlap
+  - fiji_subpixel_accuracy
+  - fiji_computation_parameters
+  - fiji_image_output
+  - fiji_save_format
+  - dry_run
+steps:
+  - title: Stage the initial layout
+    algorithm: Copy the configured work-directory TileConfiguration into the source channel as TileConfiguration.txt, which Fiji resolves relative to the source tiles.
+  - title: Refine and fuse source tiles
+    algorithm: Run Fiji Grid/Collection Stitching in Positions-from-file mode with ignoreZ enabled and the configured regression, displacement, overlap, subpixel, fusion, memory and image-output settings.
+  - title: Save projection and refined coordinates
+    algorithm: Maximum-project the fused stack, save TIFF directly or delegate OME-TIFF or OME-BigTIFF export to Bio-Formats, then copy TileConfiguration.registered.txt to the configured work-directory filename.
+log:
+  - logs015_fiji_stitch_initial/fiji_stitch_initial_*.out
+  - logs015_fiji_stitch_initial/fiji_stitch_initial_*.err
+resources:
+  time: "24:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"

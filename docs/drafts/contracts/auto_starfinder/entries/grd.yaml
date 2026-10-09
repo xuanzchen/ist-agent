@@ -1,0 +1,78 @@
+id: grd
+file: 01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh
+kind: script
+run: >-
+  sbatch --parsable -J gRD -p {stage_partition} -c {stage_cpus}
+  --array=1-{array_chunk_size}%{stage_parallel_tasks} {stage_script}
+  --core_matlab_dir {core_matlab_dir} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --image_width {image_width} --image_depth {image_depth} --ref_round {ref_round}
+  --channel_num {channel_num} --round_num {round_num}
+  --intensity_threshold {spot_intensity_threshold} --spotfinding_method {spotfinding_method}
+  --decoding_mode {decoding_mode} --codeMap_mode {codemap_mode}
+  --loading_mode {image_loading_mode} --intensityThresh_PR {intensity_threshold_per_round}
+  --voxelsize {decoding_voxel_size} --decoding_rounds {decoding_rounds}
+  --offset {array_task_offset}
+reads:
+  - local_registered_stack
+  - raw_preprocessed_stack
+  - spotiflow_spots
+  - regular_gene_codebook
+  - tri_gene_codebook
+reads_when:
+  local_registered_stack: image_loading_mode == local_registration
+  raw_preprocessed_stack: image_loading_mode == raw_preprocessed
+  spotiflow_spots: spotfinding_method == SpotFlow
+  regular_gene_codebook: decoding_mode != normal
+  tri_gene_codebook: decoding_mode == normal
+writes: [detected_spots, decoded_good_points, decoding_diagnostics, global_decoding_log]
+params:
+  - stage_script
+  - stage_partition
+  - stage_cpus
+  - stage_parallel_tasks
+  - stage_chunk_tasks
+  - array_chunk_size
+  - array_task_offset
+  - core_matlab_dir
+  - project_root
+  - project_name
+  - regdir_suffix
+  - image_width
+  - image_depth
+  - ref_round
+  - channel_num
+  - round_num
+  - spot_intensity_threshold
+  - spotfinding_method
+  - decoding_mode
+  - codemap_mode
+  - image_loading_mode
+  - intensity_threshold_per_round
+  - decoding_voxel_size
+  - decoding_rounds
+per: [position]
+steps:
+  - title: Resolve and load one field of view
+    algorithm: Add array_task_offset to the array task ID, select the sorted Position directory, and load the local-registered or raw-preprocessed full_image stack. The global_registration branch does not load a stack.
+  - title: Detect or load candidate spots
+    algorithm: Read allSpots_spotiflow.csv for SpotFlow; for max3d reuse its CSV when present or detect 3D regional maxima; for log3d run the LoG detector. Save in-house detections as detected_spots.
+  - title: Extract color reads
+    algorithm: Around each candidate, sum each channel in the decoding_voxel_size neighborhood for up to decoding_rounds, choose the dominant channel per round, reject nonfinite or mean-score-at-least-0.5 reads, then threshold reference-round neighborhood intensity.
+  - title: Decode and filter barcodes
+    algorithm: Map decoding_mode to its fixed barcode segments and terminal bases, encode genes.csv or genes_tri.csv with codemap_mode, and retain reads whose color sequence is present in that codebook.
+  - title: Export decoded reads and diagnostics
+    algorithm: Write accepted x, y, z, intensity, channel and Gene rows, plus raw color reads, round scores, per-round neighborhood intensities and accepted-read intensities.
+qc: [decoding_diagnostics]
+log:
+  - logs004_global_reads_decoding/gRD_*_*.out
+  - logs004_global_reads_decoding/gRD_*_*.err
+  - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/log/log_globalDecode_{position}_{spotfinding_method}_{spot_intensity_threshold}.txt"
+resources:
+  time: "24:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - module purge
+  - module load matlab/2023a
+note: image_loading_mode global_registration leaves full_image undefined in the decoding implementation.

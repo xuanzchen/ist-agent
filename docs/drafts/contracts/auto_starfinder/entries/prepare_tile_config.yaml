@@ -1,0 +1,69 @@
+id: prepare_tile_config
+file: 01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh
+kind: script
+run: >-
+  sbatch --parsable -J prepare_tile_config -p {stage_partition} -c {stage_cpus} {stage_script}
+  --script_dir {stage_script_dir} --conda_sh {conda_sh} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --stitching_workdir {stitching_workdir} --source_channel_dir {source_channel}
+  --match_string {tile_match_string} --pixel_size_um {tile_pixel_size_um}
+  --image_xy {tile_image_xy} --overlap_ratio {tile_overlap_ratio}
+  --output_config {initial_tile_config_name} --invert_y {tile_invert_y}
+  --maf_file {tile_maf_file} --microscope {tile_microscope}
+  --run_fiji_fusion_preflight {run_fiji_fusion_preflight}
+  --fiji_fusion_preflight_report {fiji_fusion_preflight_report_name}
+  --position_offset {sample_position_offset}
+reads: [stitch_channel_tiles, olympus_vsi_tiles, microscope_stage_metadata]
+reads_when:
+  stitch_channel_tiles: tile_microscope == Leica
+  olympus_vsi_tiles: tile_microscope == Olympus
+  microscope_stage_metadata: tile_microscope == Leica
+writes:
+  - initial_tile_configuration
+  - tile_configuration_summary
+  - tile_layout_figures
+  - fiji_fusion_preflight
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - conda_sh
+  - project_root
+  - project_name
+  - regdir_suffix
+  - stitching_workdir
+  - source_channel
+  - tile_match_string
+  - tile_pixel_size_um
+  - tile_image_xy
+  - tile_overlap_ratio
+  - initial_tile_config_name
+  - tile_invert_y
+  - tile_maf_file
+  - sample_position_offset
+  - tile_microscope
+  - run_fiji_fusion_preflight
+  - fiji_fusion_preflight_report_name
+steps:
+  - title: Read physical tile positions
+    algorithm: In Leica mode parse XYZStagePointDefinition XY coordinates from MAF XML and skip sample_position_offset records; in Olympus mode read OME PositionX and PositionY from each matching VSI file.
+  - title: Match images to stage positions
+    algorithm: In Leica mode sort TIFFs by Position number, pair them with the separate MAF-position list and truncate to the shorter list. In Olympus mode sort VSI files by match-string index and use each selected file's own stage position without pairing or truncation.
+  - title: Convert positions to Fiji coordinates
+    algorithm: Subtract minimum physical X and Y, divide by tile_pixel_size_um, optionally reflect Y around its maximum, and write zero-based floating-point XYZ coordinates to TileConfiguration.txt and the configured copy.
+  - title: Report tile geometry
+    algorithm: Write a coordinate-and-size CSV plus labeled tile-footprint and center plots, using tile_image_xy and tile_overlap_ratio for extents and expected spacing.
+  - title: Check Fiji fusion size
+    algorithm: When enabled, calculate the coordinate bounding-box width, height and pixel count, compare pixel count strictly below 2147483647, and write the safe decision and recommendation as JSON.
+qc: [tile_configuration_summary, fiji_fusion_preflight]
+log:
+  - logs012_prepare_tile_config/prepare_tile_config_*.out
+  - logs012_prepare_tile_config/prepare_tile_config_*.err
+resources:
+  time: "24:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - source {conda_sh}
+  - conda activate data_analysis_env

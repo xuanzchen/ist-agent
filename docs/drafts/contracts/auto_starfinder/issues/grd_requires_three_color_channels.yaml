@@ -1,0 +1,12 @@
+id: grd_requires_three_color_channels
+about: [entries/grd, params/channel_num]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/starFinder/ExtractFromLocation_stats.m:7-18,42-55
+what: Read extraction assumes three color-channel sums per round; inputs above three are truncated, while fewer channels do not satisfy its fixed diagnostic assignment.
+consequence: Two channels cause a size mismatch and one channel cannot represent the three-color codebook.
+remedy: Provide at least three loaded channels and verify the first three are the intended decoding colors.
+check:
+  kind: at_least
+  param: channel_num
+  min: 3
+  when: run_decoding

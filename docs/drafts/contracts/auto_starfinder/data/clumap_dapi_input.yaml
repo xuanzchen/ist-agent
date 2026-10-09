@@ -1,0 +1,7 @@
+id: clumap_dapi_input
+meaning: reference-round DAPI stack selected for ClusterMap
+location:
+  file: "{project_root}/{project_name}/01_data/round???/{position}/*{clumap_dapi_suffix}"
+format: multipage TIFF
+layout: Z, Y, X image stack; round is the zero-padded ref_round
+per: [position]

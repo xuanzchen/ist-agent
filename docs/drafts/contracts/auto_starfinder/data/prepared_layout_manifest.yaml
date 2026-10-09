@@ -1,0 +1,6 @@
+id: prepared_layout_manifest
+meaning: manifest pairing each raw channel image with its prepared stitching tile
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/channel_manifest_{source_round}_{layout_output_format}.csv"
+format: CSV
+layout: columns position, raw_channel_token, te_channel, source, target

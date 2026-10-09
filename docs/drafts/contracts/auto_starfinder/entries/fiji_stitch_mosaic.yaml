@@ -1,0 +1,52 @@
+id: fiji_stitch_mosaic
+file: 01_upstream_pipeline/02_FovIntegration/16_fiji_stitch_mosaic.sh
+kind: script
+run: >-
+  sbatch --parsable -J fiji_stitch_mosaic -p {stage_partition} -c {stage_cpus} {stage_script}
+  --script_dir {stage_script_dir} --fiji_dir {fiji_dir} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --stitching_workdir {stitching_workdir} --input_config {moving_tile_config_name}
+  --channel_mode {layout_channel_mode} --channel_names {fiji_channel_names}
+  --channel_dir_prefix {channel_dir_prefix} --output_prefix {stitch_output_prefix}
+  --fusion_method {fiji_fusion_method} --image_output {fiji_image_output}
+  --save_format {fiji_save_format} --dry_run {dry_run}
+reads: [stitch_channel_tiles, moving_tile_configuration]
+reads_when:
+  stitch_channel_tiles: dry_run == false
+  moving_tile_configuration: dry_run == false
+writes: [fiji_mosaic_layout_copies, fiji_channel_mosaics]
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - fiji_dir
+  - project_root
+  - project_name
+  - regdir_suffix
+  - stitching_workdir
+  - moving_tile_config_name
+  - layout_channel_mode
+  - fiji_channel_names
+  - channel_dir_prefix
+  - stitch_output_prefix
+  - fiji_fusion_method
+  - fiji_image_output
+  - fiji_save_format
+  - dry_run
+steps:
+  - title: Select moving channels
+    algorithm: Use the channel-mode preset unless a nonempty fiji_channel_names comma-separated override is given; the override may contain any number of nonempty ordered labels. Locate each prefixed channel directory under the stitching work directory.
+  - title: Stage channel layouts
+    algorithm: Copy the configured moving TileConfiguration to TileConfiguration.mosaic.txt beside every channel's PositionNNN TIFF stacks.
+  - title: Fuse channel mosaics
+    algorithm: Run Fiji Grid/Collection Stitching in Positions-from-file mode with ignoreZ enabled, no subpixel refinement, and the configured fusion and image-output behavior; maximum-project each fused stack.
+  - title: Save channel projections
+    algorithm: Save each projection as TIFF directly or delegate OME-TIFF or OME-BigTIFF export to Bio-Formats, then require the expected output to be nonempty.
+log:
+  - logs016_fiji_stitch_mosaic/fiji_stitch_mosaic_*.out
+  - logs016_fiji_stitch_mosaic/fiji_stitch_mosaic_*.err
+resources:
+  time: "24:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"

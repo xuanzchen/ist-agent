@@ -1,0 +1,5 @@
+id: atlas_gene_counts_file
+meaning: gene-count file to analyze; literal auto makes the wrapper discover registration-level gene-count outputs
+type: str
+default: ''
+set_in: {file: upstream_config, key: atlas_gene_counts_file}

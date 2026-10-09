@@ -1,0 +1,6 @@
+id: tile_configuration_summary
+meaning: tabular physical and pixel coordinates and dimensions for every matched tile
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/tile_summary.csv"
+format: CSV
+layout: source path or name, real_id, physical XY, pixel XY, centers, width and height.

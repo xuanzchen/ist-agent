@@ -1,0 +1,5 @@
+id: run_nuclei_registration
+meaning: whether the controller submits nuclei-to-reference registration
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_nuclei_registration}

@@ -1,0 +1,12 @@
+id: cellreads_watershed_missing_barcode
+about: [entries/cellreads_integration, params/cellreads_seg_method, data/cellreads_tile_assigned_reads, data/clumap_cell_centers]
+severity: blocking
+source: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py:357-370,01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py:381-414
+what: Watershed mode still selects and loads ClusterMap files, but does not rename their clustermap read column to cell_barcode before accessing it.
+consequence: It does not consume watershed outputs and raises KeyError when it accesses the absent cell_barcode column.
+remedy: Use clustermap until a watershed-specific loader and column mapping are implemented.
+check:
+  kind: allowed_values
+  param: cellreads_seg_method
+  allowed: [clustermap]
+  when: run_cellreads_integration

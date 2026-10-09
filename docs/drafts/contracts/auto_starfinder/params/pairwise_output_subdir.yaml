@@ -1,0 +1,5 @@
+id: pairwise_output_subdir
+meaning: registration-relative directory receiving pairwise comparison products
+type: str
+default: 02_decode_pairwise_correlation
+set_in: {file: upstream_config, key: pairwise_output_subdir}

@@ -1,0 +1,7 @@
+id: initial_tile_configuration
+meaning: initial physical tile coordinates for Fiji or Ashlar refinement
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/./././././{initial_tile_config_name}"
+format: Fiji TileConfiguration text
+layout: dim=3 followed by relative image path and zero-based floating-point X,Y,Z pixel coordinates per tile.
+note: The coordinate generator first writes TileConfiguration.txt; the wrapper copies it to this configured name for stitching.

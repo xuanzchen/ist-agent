@@ -1,0 +1,11 @@
+id: registration_overview_downsample_minimum
+about: [entries/pyreg, entries/matreg, params/registration_overview_downsample]
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m:58-61,01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:140-143
+what: Coarse registration requires registration_overview_downsample to be at least one.
+consequence: A smaller value raises an input error before an overview is built.
+remedy: Set registration_overview_downsample to at least 1.
+check:
+  kind: at_least
+  param: registration_overview_downsample
+  min: 1

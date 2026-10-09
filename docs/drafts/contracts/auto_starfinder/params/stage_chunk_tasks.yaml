@@ -1,0 +1,16 @@
+id: stage_chunk_tasks
+meaning: largest number of tasks emitted in one generated Slurm array job
+type: int
+set_in:
+  file: upstream_config
+  keys:
+    gr: gr_chunk_tasks
+    lr_subtile: lr_subtile_chunk_tasks
+    lr_fov: lr_fov_chunk_tasks
+    ls: ls_chunk_tasks
+    gspf: gspf_chunk_tasks
+    grd: gd_chunk_tasks
+    dapi_cp: dapi_cp_chunk_tasks
+    clumap: clumap_chunk_tasks
+    rna_restore: rna_restore_chunk_tasks
+    nuclei_reg: nuclei_reg_chunk_tasks

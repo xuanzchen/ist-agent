@@ -1,0 +1,12 @@
+id: mosaic_channel_prefix_must_match_producer
+about: [entries/prepare_moveimages, entries/fiji_stitch_mosaic, params/channel_dir_prefix, data/stitch_channel_tiles]
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py:190-192,283,01_upstream_pipeline/02_FovIntegration/16_fiji_stitch_mosaic.sh:164-165,180-183
+what: prepare_moveimages always creates raw-CHANNEL directories, while Fiji mosaic selects directories with channel_dir_prefix.
+consequence: When Fiji consumes prepare_moveimages output, any prefix other than raw- selects an absent directory and layout copying fails.
+remedy: Set channel_dir_prefix to raw- for that handoff, or make producer and consumer use the same configured prefix.
+check:
+  kind: equals_template
+  param: channel_dir_prefix
+  template: "raw-"
+  when: run_prepare_moveimages and run_fiji_stitch_mosaic

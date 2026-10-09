@@ -1,0 +1,5 @@
+id: python_registration_upsample_factor
+meaning: subpixel sampling factor used by Python phase correlation on each ROI
+type: int
+default: 20
+set_in: {file: upstream_config, key: pyreg_upsample_factor}

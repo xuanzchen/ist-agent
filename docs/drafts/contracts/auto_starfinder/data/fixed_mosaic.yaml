@@ -1,0 +1,5 @@
+id: fixed_mosaic
+meaning: fixed/reference mosaic defining the registered output canvas
+location: {file: "{fixed_mosaic}"}
+format: single-plane TIFF or OME-TIFF
+layout: 2D Y,X image; x is column-right and y is row-down

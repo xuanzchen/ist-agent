@@ -1,0 +1,5 @@
+id: run_csv_to_count_matrix
+meaning: whether the controller submits conversion of integrated reads to AnnData
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_csv_to_count_matrix}

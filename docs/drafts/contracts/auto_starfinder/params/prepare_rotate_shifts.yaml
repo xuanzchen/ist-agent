@@ -1,0 +1,5 @@
+id: prepare_rotate_shifts
+meaning: whether registration row,column shifts are transformed to column,-row before application
+type: bool
+default: false
+set_in: {file: upstream_config, key: prepare_moveimages_rotate_shifts}

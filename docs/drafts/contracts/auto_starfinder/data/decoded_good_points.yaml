@@ -1,0 +1,7 @@
+id: decoded_good_points
+meaning: codebook-matched decoded spots for one field of view
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/goodPoints_{spotfinding_method}_{spot_intensity_threshold}_{barcode_mode}.csv"
+format: CSV
+layout: with accepted spots, columns x,y,z,intensity,channel,Gene and SpotFlow probability; with none, only x,y,z,Gene
+per: [position]

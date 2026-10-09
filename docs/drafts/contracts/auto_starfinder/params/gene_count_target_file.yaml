@@ -1,0 +1,10 @@
+id: gene_count_target_file
+meaning: decoded transcript CSV basename selected by each position-level consumer
+type: str
+default: goodPoints_max3d_0.2_tri.csv
+set_in:
+  file: upstream_config
+  keys:
+    egc: egc_target_file
+    clumap: clumap_spot_csv_name
+    rna_restore: rna_restore_raw_csv

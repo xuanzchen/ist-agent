@@ -1,0 +1,5 @@
+id: pairwise_analysis_label
+meaning: analysis label passed to the pairwise correlation runner; auto delegates naming to it
+type: str
+default: auto
+set_in: {file: upstream_config, key: pairwise_analysis_label}

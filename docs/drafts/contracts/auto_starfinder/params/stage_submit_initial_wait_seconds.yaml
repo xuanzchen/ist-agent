@@ -1,0 +1,34 @@
+id: stage_submit_initial_wait_seconds
+meaning: first sleep interval when user or system task capacity is insufficient
+type: int
+unit: second
+set_in:
+  - file: upstream_config
+    keys:
+      gr: gr_submit_initial_wait_seconds
+      lr_subtile: lr_subtile_submit_initial_wait_seconds
+      lr_fov: lr_fov_submit_initial_wait_seconds
+      ls: ls_submit_initial_wait_seconds
+      gspf: gspf_submit_initial_wait_seconds
+      grd: gd_submit_initial_wait_seconds
+      egc: egc_submit_initial_wait_seconds
+      atlas: atlas_submit_initial_wait_seconds
+      pairwise: pairwise_submit_initial_wait_seconds
+      dapi_cp: dapi_cp_submit_initial_wait_seconds
+      clumap: clumap_submit_initial_wait_seconds
+      rna_restore: rna_restore_submit_initial_wait_seconds
+      nuclei_reg: nuclei_reg_submit_initial_wait_seconds
+      prepare_layout: prepare_layout_submit_initial_wait_seconds
+      prepare_tile_config: prepare_tile_config_submit_initial_wait_seconds
+      fiji_stitch_initial: fiji_stitch_initial_submit_initial_wait_seconds
+      ashlar_stitch_initial: ashlar_stitch_initial_submit_initial_wait_seconds
+      prepare_moveimages: prepare_moveimages_submit_initial_wait_seconds
+      fiji_stitch_mosaic: fiji_stitch_mosaic_submit_initial_wait_seconds
+      ashlar_stitch_mosaic: ashlar_stitch_mosaic_submit_initial_wait_seconds
+      pyreg: pyreg_submit_initial_wait_seconds
+      matreg: matreg_submit_initial_wait_seconds
+      reg_compare: reg_compare_submit_initial_wait_seconds
+      transform_apply: transform_apply_submit_initial_wait_seconds
+      cellreads_integration: cellreads_submit_initial_wait_seconds
+      csv_to_count_matrix: count_matrix_submit_initial_wait_seconds
+  - computed_by: entries/generate

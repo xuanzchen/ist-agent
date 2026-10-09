@@ -1,0 +1,7 @@
+id: fiji_mosaic_layout_copies
+meaning: shifted TileConfiguration copied beside each moving channel for Fiji
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{channel_dir_prefix}*/TileConfiguration.mosaic.txt"
+format: Fiji TileConfiguration text
+layout: dim=3 followed by PositionNNN.tif and shifted X,Y,Z coordinates.
+written_when: dry_run == false

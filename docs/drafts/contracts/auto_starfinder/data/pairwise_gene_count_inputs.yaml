@@ -1,0 +1,6 @@
+id: pairwise_gene_count_inputs
+meaning: gene-count CSV files selected for pairwise comparison
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{pairwise_gene_counts_dir}/*.csv"
+format: CSV
+note: pairwise_gene_counts_dir may be absolute; non-auto pairwise_gene_counts_files values are forwarded to the external runner.

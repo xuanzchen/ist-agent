@@ -1,0 +1,73 @@
+id: matreg
+file: 01_upstream_pipeline/02_FovIntegration/26_register_mosaic_matlab.sh
+kind: script
+run: >-
+  sbatch --parsable -J mosaic_reg_matlab -p {stage_partition} -c {stage_cpus} {stage_script}
+  --script_dir {stage_script_dir} --core_matlab_dir {core_matlab_dir} --conda_sh {conda_sh}
+  --project_root {project_root} --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --fixed_path {registration_fixed_path} --moving_path {registration_moving_path}
+  --output_workdir {registration_output_workdir} --output_label {registration_output_label}
+  --overview_downsample {registration_overview_downsample}
+  --overview_block_px {registration_overview_block_px}
+  --roi_size_px {registration_roi_size_px} --roi_count {registration_roi_count}
+  --min_valid_rois {registration_min_valid_rois}
+  --min_overlap_ratio {registration_min_overlap_ratio}
+  --max_roi_spread_px {registration_max_roi_spread_px}
+  --tile_size_px {registration_tile_size_px}
+  --interpolation_order {registration_interpolation_order}
+  --preview_downsample {registration_preview_downsample}
+  --compression {registration_compression} --overwrite {registration_overwrite}
+reads: [fixed_mosaic, moving_mosaic]
+writes:
+  - matlab_mosaic_transform
+  - matlab_registration_diagnostics
+  - matlab_registration_products
+  - matlab_registration_qc
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - core_matlab_dir
+  - conda_sh
+  - project_root
+  - project_name
+  - regdir_suffix
+  - registration_fixed_path
+  - registration_moving_path
+  - registration_output_workdir
+  - registration_output_label
+  - registration_overview_downsample
+  - registration_overview_block_px
+  - registration_roi_size_px
+  - registration_roi_count
+  - registration_min_valid_rois
+  - registration_min_overlap_ratio
+  - registration_max_roi_spread_px
+  - registration_tile_size_px
+  - registration_interpolation_order
+  - registration_preview_downsample
+  - registration_compression
+  - registration_overwrite
+steps:
+  - title: Estimate a coarse DFT translation
+    algorithm: Stride-sample each single-plane mosaic, pad and cosine-window the overviews, run DFTRegister2D, scale its integer shift to source pixels, and require the configured overlap ratio.
+  - title: Refine and accept the translation
+    algorithm: Rank valid textured overlap ROIs, locate each windowed FFT correlation peak with parabolic subpixel offsets, and accept the median inlier shift only when enough ROIs remain within the spread limit.
+  - title: Record the Matlab transform
+    algorithm: Recheck input path, shape, type, size and modification time, then write the moving-to-reference zero-based x/y transform plus summary and ROI diagnostics; a rejected spread fails after diagnostics are written.
+  - title: Apply the accepted transform
+    algorithm: In Python, validate the transform and input identities, tile-resample moving onto the fixed canvas with zero padding, preserve dtype, and atomically publish the image, metadata, preview and QC figures.
+qc: [matlab_mosaic_transform, matlab_registration_diagnostics]
+log:
+  - logs026_mosaic_registration/mosaic_reg_matlab_*.out
+  - logs026_mosaic_registration/mosaic_reg_matlab_*.err
+resources:
+  time: "08:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - module purge
+  - module load matlab/2023a
+  - source {conda_sh}
+  - conda activate ashlar

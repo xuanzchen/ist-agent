@@ -1,0 +1,5 @@
+id: run_prepare_layout
+meaning: whether the controller prepares channel-separated stitching tiles
+type: bool
+default: false
+set_in: {file: upstream_config, key: run_prepare_layout}

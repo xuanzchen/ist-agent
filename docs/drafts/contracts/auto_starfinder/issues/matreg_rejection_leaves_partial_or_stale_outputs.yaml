@@ -1,0 +1,7 @@
+id: matreg_rejection_leaves_partial_or_stale_outputs
+about: [entries/matreg, params/registration_overwrite, data/matlab_mosaic_transform, data/matlab_registration_diagnostics, data/matlab_registration_products]
+severity: operational
+source: 01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m:32-40,215-222,01_upstream_pipeline/02_FovIntegration/26_register_mosaic_matlab.sh:217-225
+what: Matlab writes transform and diagnostic files before throwing RegistrationRejected; the shell then stops before transform application.
+consequence: With overwrite false these artifacts block retry; with overwrite true, older applied images and QC can remain beside rejected diagnostics.
+remedy: Review rejection, remove the whole output family, then retry; do not treat pre-error files or old applied products as a successful run.

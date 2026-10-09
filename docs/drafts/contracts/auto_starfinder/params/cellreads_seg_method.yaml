@@ -1,0 +1,5 @@
+id: cellreads_seg_method
+meaning: segmentation column conventions applied while integrating reads and cell centers
+type: str
+choices: [clustermap, watershed]
+set_in: {file: upstream_config, key: cellreads_seg_method}

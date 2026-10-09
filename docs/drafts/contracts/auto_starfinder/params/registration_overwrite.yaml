@@ -1,0 +1,11 @@
+id: registration_overwrite
+meaning: whether existing registration, comparison or transform-application outputs may be replaced
+type: bool
+default: false
+set_in:
+  file: upstream_config
+  keys:
+    pyreg: pyreg_overwrite
+    matreg: matreg_overwrite
+    reg_compare: reg_compare_overwrite
+    transform_apply: transform_apply_overwrite

@@ -1,0 +1,9 @@
+id: channel_dir_prefix
+meaning: prefix added to channel labels to locate moving-tile directories
+type: str
+default: raw-
+set_in:
+  file: upstream_config
+  keys:
+    fiji_stitch_mosaic: fiji_stitch_mosaic_channel_dir_prefix
+    ashlar_stitch_mosaic: ashlar_stitch_mosaic_channel_dir_prefix

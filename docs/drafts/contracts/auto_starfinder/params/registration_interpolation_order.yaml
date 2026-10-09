@@ -1,0 +1,11 @@
+id: registration_interpolation_order
+meaning: resampling order, with 0 selecting nearest-neighbor and 1 selecting linear interpolation
+type: int
+default: 1
+choices: [0, 1]
+set_in:
+  file: upstream_config
+  keys:
+    pyreg: pyreg_interpolation_order
+    matreg: matreg_interpolation_order
+    transform_apply: transform_apply_interpolation_order

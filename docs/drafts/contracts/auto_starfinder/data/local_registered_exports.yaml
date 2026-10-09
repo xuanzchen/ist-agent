@@ -1,0 +1,9 @@
+id: local_registered_exports
+meaning: locally registered per-channel and spot-channel-merged image stacks
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/interm/{position}_local_registered_round_*_channel_*.tif"
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/interm/{position}_local_registered_round*channel-merged.tif"
+format: multipage TIFF
+layout: Each file is Y,X,Z; round and channel are encoded in filenames, and merged files maximize spot channels.
+per: [position]

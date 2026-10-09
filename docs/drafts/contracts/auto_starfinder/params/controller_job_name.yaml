@@ -1,0 +1,4 @@
+id: controller_job_name
+meaning: explicit Slurm job name replacing the generated controller placeholder
+type: str
+set_in: {given: flag, name: -J}

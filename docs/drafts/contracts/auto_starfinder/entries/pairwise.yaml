@@ -1,0 +1,42 @@
+id: pairwise
+file: 01_upstream_pipeline/01_spotDecoding/07_decode_pairwise_correlation.sh
+kind: script
+run: >-
+  sbatch --parsable -J decode_pairwise_correlation -p {stage_partition} -c {stage_cpus}
+  {stage_script} --conda_sh {conda_sh} --script_dir {correlation_script_dir}
+  --project_root {project_root} --project_name {project_name}
+  --reg_dir_suffix {regdir_suffix} --gene_counts_dir {pairwise_gene_counts_dir}
+  --gene_counts_files {pairwise_gene_counts_files} --output_subdir {pairwise_output_subdir}
+  --analysis_label {pairwise_analysis_label} --no_plots {pairwise_no_plots}
+reads: [pairwise_gene_count_inputs]
+writes: [pairwise_correlation_outputs]
+params:
+  - stage_script
+  - stage_partition
+  - stage_cpus
+  - conda_sh
+  - correlation_script_dir
+  - project_root
+  - project_name
+  - regdir_suffix
+  - pairwise_gene_counts_dir
+  - pairwise_gene_counts_files
+  - pairwise_output_subdir
+  - pairwise_analysis_label
+  - pairwise_no_plots
+steps:
+  - title: Resolve pairwise count inputs
+    algorithm: Resolve a relative gene-count directory below the registration directory; omit --gene_counts_files for auto, otherwise pass the nonempty items from a trimmed comma-separated file-name list.
+  - title: Compare decoded count profiles
+    algorithm: Invoke run_decode_pairwise_correlation.py with the sample, registration and output directories, selected count files, analysis label and plot switch.
+log:
+  - logs007_decode_pairwise_correlation/decode_pairwise_correlation_*.out
+  - logs007_decode_pairwise_correlation/decode_pairwise_correlation_*.err
+resources:
+  time: "04:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - source {conda_sh}
+  - conda activate data_analysis_env
+note: The called run_decode_pairwise_correlation.py is configured outside this source tree.

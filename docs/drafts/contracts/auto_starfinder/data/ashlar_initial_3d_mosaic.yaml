@@ -1,0 +1,7 @@
+id: ashlar_initial_3d_mosaic
+meaning: full source-channel Z stack rendered at Ashlar-refined coordinates
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{stitch_result_dirname}/{stitch_output_prefix}_3d.ome.tif"
+format: pyramidal OME-TIFF
+layout: C,Y,X OME stack; C indexes correspond to source Z planes
+written_when: stitch_make_3d

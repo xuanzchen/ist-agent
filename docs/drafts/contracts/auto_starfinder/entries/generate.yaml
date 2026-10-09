@@ -1,0 +1,54 @@
+id: generate
+file: 01_upstream_pipeline/generator_upstream_pipeline.py
+kind: script
+run: >-
+  python 01_upstream_pipeline/generator_upstream_pipeline.py
+  --config {upstream_config} --output {submission_controller} {overwrite_flag}
+reads: [upstream_config]
+writes: [submission_controller]
+params:
+  - overwrite_flag
+  - samples_registry
+  - project_name
+  - job_suffix
+  - submit_user_task_limit
+  - submit_system_task_limit
+  - run_global_reg
+  - run_local_reg_subtile
+  - run_local_reg_fov
+  - run_stitch
+  - run_global_spf
+  - run_decoding
+  - run_extract_gene_counts
+  - run_atlas_correlation
+  - run_decode_pairwise_correlation
+  - run_dapi_cellpose
+  - run_clustermap
+  - run_rna_restore
+  - run_nuclei_registration
+  - run_prepare_layout
+  - run_prepare_tile_config
+  - run_fiji_stitch_initial
+  - run_ashlar_stitch_initial
+  - run_prepare_moveimages
+  - run_fiji_stitch_mosaic
+  - run_ashlar_stitch_mosaic
+  - run_mosaic_registration_python
+  - run_mosaic_registration_matlab
+  - run_mosaic_registration_compare
+  - run_apply_mosaic_transform
+  - run_cellreads_integration
+  - run_csv_to_count_matrix
+  - stage_script_dir
+  - array_chunk_size
+  - array_task_offset
+  - sample_position_offset
+steps:
+  - title: Validate jobs and samples
+    algorithm: Read sorted JOB_* sections with DEFAULT inheritance, parse samples as a nonempty strict JSON object of unique names and positive integer FOV counts, match every job project_name, compute cumulative sample offsets, and reject jobs enabling both local-registration modes.
+  - title: Render stage submissions
+    algorithm: Select enabled stages in STEP_ORDER; render single jobs or split each FOV-scaled array into stage_chunk_tasks chunks with local array ranges, concurrency caps and adjusted offsets, chaining every enabled stage after all chunks of its predecessor.
+  - title: Embed scheduler control
+    algorithm: Emit the fixed controller Slurm header, task quotas, queue-capacity waits, dependency reconciliation, per-stage log-directory changes and quoted sbatch arguments; wrapper directories become --script_dir where required.
+  - title: Publish executable controller
+    algorithm: Refuse an existing output unless overwrite_flag is --overwrite, write the generated Bash text, and add executable permission bits.

@@ -1,0 +1,7 @@
+id: dapi_glob_can_duplicate_positions
+about: [entries/dapi_cp, entries/clumap, data/dapi_cellpose_input, data/clumap_dapi_input]
+severity: correctness
+source: 01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh:81-92,01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh:102-113
+what: DAPI stages index one global sorted file list and do not require exactly one matching DAPI TIFF per Position directory.
+consequence: Duplicate matches map multiple tasks to one position and omit later positions; missing matches shift every subsequent task to the wrong FOV.
+remedy: Verify exactly one configured DAPI suffix match exists in every expected Position directory before submission.

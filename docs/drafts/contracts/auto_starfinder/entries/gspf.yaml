@@ -1,0 +1,60 @@
+id: gspf
+file: 01_upstream_pipeline/01_spotDecoding/bak01_global_spot_finding.sh
+kind: script
+run: >-
+  sbatch --parsable -J gSPF -p {stage_partition} -c {stage_cpus}
+  --array=1-{array_chunk_size}%{stage_parallel_tasks} {stage_script}
+  --core_matlab_dir {core_matlab_dir} --project_root {project_root}
+  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
+  --intensity_threshold {spot_intensity_threshold}
+  --spotfinding_method {spotfinding_method} --loading_mode {image_loading_mode}
+  --image_width {image_width} --image_depth {image_depth} --ref_round {ref_round}
+  --channel_num {channel_num} --round_num {round_num} --offset {array_task_offset}
+reads: [local_registered_stack, global_registered_stack, raw_preprocessed_stack]
+reads_when:
+  local_registered_stack: image_loading_mode == local_registration
+  global_registered_stack: image_loading_mode == global_registration
+  raw_preprocessed_stack: image_loading_mode == raw_preprocessed
+writes: [detected_spots]
+params:
+  - stage_script
+  - stage_partition
+  - stage_cpus
+  - stage_parallel_tasks
+  - stage_chunk_tasks
+  - array_chunk_size
+  - array_task_offset
+  - core_matlab_dir
+  - project_root
+  - project_name
+  - regdir_suffix
+  - spot_intensity_threshold
+  - spotfinding_method
+  - image_loading_mode
+  - image_width
+  - image_depth
+  - ref_round
+  - channel_num
+  - round_num
+per: [position]
+steps:
+  - title: Resolve one field of view
+    algorithm: Add array_task_offset to the Slurm array task ID and select that one-based item from version-sorted Position directories under round001.
+  - title: Load the selected image stack
+    algorithm: Load localRegistered_image.mat, globalRegistered_image.mat, or rawPreprocessed_image.mat according to image_loading_mode and expose its full_image array to StarFinder.
+  - title: Detect spots in the reference round
+    algorithm: Run the selected StarFinder method. max3d finds 3D regional maxima independently in up to three spot channels and keeps maxima above spot_intensity_threshold times the integer image range.
+  - title: Export spot coordinates
+    algorithm: Write one CSV row per detected spot with one-based x, y, z coordinates, intensity and channel.
+qc: [detected_spots]
+log:
+  - logs004_global_spot_finding/gSPF_*_*.out
+  - logs004_global_spot_finding/gSPF_*_*.err
+  - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/log/log_globalspf_{position}_{spotfinding_method}_{spot_intensity_threshold}.txt"
+resources:
+  time: "24:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - module purge
+  - module load matlab/2023a

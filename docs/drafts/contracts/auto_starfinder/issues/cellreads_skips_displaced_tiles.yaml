@@ -1,0 +1,7 @@
+id: cellreads_skips_displaced_tiles
+about: [entries/cellreads_integration, data/cellreads_integrated_cells, data/cellreads_integrated_reads]
+severity: correctness
+source: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py:345-379
+what: A tile displaced beyond the fixed alignment bound is logged and skipped instead of failing integration.
+consequence: The job can report success and publish integrated outputs with every cell and read from that tile omitted.
+remedy: Treat each displaced-tile message as a failed integration unless the omission was explicitly reviewed and accepted.

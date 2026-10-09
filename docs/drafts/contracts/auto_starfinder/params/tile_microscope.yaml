@@ -1,0 +1,6 @@
+id: tile_microscope
+meaning: metadata reader used to obtain physical tile positions
+type: str
+default: Leica
+choices: [Leica, Olympus]
+set_in: {file: upstream_config, key: prepare_tile_config_microscope}

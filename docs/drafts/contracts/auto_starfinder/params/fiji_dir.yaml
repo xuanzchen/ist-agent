@@ -1,0 +1,4 @@
+id: fiji_dir
+meaning: Fiji installation directory containing executable ImageJ-linux64
+type: dir
+set_in: {file: upstream_config, key: fiji_dir}

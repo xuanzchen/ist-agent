@@ -1,0 +1,63 @@
+id: cellreads_integration
+file: 01_upstream_pipeline/04_CellReadsIntegration/01_segResultsStitch.sh
+kind: script
+run: >-
+  sbatch --parsable -J cellreads_integration -p {stage_partition} -c {stage_cpus}
+  {stage_script} --script_dir {stage_script_dir} --conda_sh {conda_sh}
+  --project_root {project_root} --project_name {project_name}
+  --reg_dir_suffix {regdir_suffix} --image_width {image_width}
+  --if_dirname {stitching_workdir}
+  --tile_registered_name {fiji_registered_tile_config_name}
+  --output_dirname {cellreads_output_dirname} --seg_method {cellreads_seg_method}
+  --output_suffix {cellreads_output_suffix}
+  --clean_gene_match_string {cellreads_clean_gene_match_string}
+  --clustermap_output_label {clumap_output_label}
+reads:
+  - cellreads_initial_tile_configuration
+  - cellreads_registered_tile_configuration
+  - tile_configuration_summary
+  - clumap_clean_transcripts
+  - cellreads_tile_assigned_reads
+  - clumap_cell_centers
+writes:
+  - cellreads_coordinate_tables
+  - cellreads_integrated_cells
+  - cellreads_integrated_reads
+  - cellreads_integration_figures
+params:
+  - stage_script
+  - stage_script_dir
+  - stage_partition
+  - stage_cpus
+  - conda_sh
+  - project_root
+  - project_name
+  - regdir_suffix
+  - image_width
+  - stitching_workdir
+  - fiji_registered_tile_config_name
+  - cellreads_output_dirname
+  - cellreads_seg_method
+  - cellreads_output_suffix
+  - cellreads_clean_gene_match_string
+  - clumap_output_label
+steps:
+  - title: Build tile coordinate frames
+    algorithm: Parse initial and registered Fiji coordinates, group tile-summary X and Y centers into logical columns and rows with a fixed 200-pixel tolerance, normalize registered origins to zero, and derive mosaic and grid dimensions.
+  - title: Select complete segmentation outputs
+    algorithm: For each positive tile, reject coordinates displaced over 1.5 image widths from its grid median; choose clustermap_<label> or the highest GNU version-sorted clustermap* directory containing the clean genes, assigned reads and centers files.
+  - title: Integrate nonoverlapping cells and reads
+    algorithm: Shift local coordinates and define midpoint bounds; retain cells by center, all reads whose barcode belongs to a retained cell regardless of read coordinates, and unassigned process reads inside the bounds; drop noise, concatenate and deduplicate.
+  - title: Publish integration diagnostics
+    algorithm: Write raw and origin-tuned coordinate tables, integrated cell and read CSVs, and a composite plus four standalone PNG/PDF panels showing reads, centers and tile order.
+qc: [cellreads_coordinate_tables, cellreads_integration_figures]
+log:
+  - logs001_segResultsStitch/segResultsStitch_*.out
+  - logs001_segResultsStitch/segResultsStitch_*.err
+resources:
+  time: "12:00:00"
+  cpus: "{stage_cpus}"
+  partition: "{stage_partition}"
+env:
+  - source {conda_sh}
+  - conda activate data_analysis_env

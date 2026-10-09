@@ -1,0 +1,6 @@
+id: codemap_mode
+meaning: instrument-specific nucleotide-transition to color-index mapping
+type: str
+default: Olympus
+choices: [Olympus, Leica_rj]
+set_in: {file: upstream_config, key: gd_codeMap_mode}

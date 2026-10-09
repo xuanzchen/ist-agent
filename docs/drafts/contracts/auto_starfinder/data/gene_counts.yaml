@@ -1,0 +1,6 @@
+id: gene_counts
+meaning: sample-level counts of normalized decoded gene labels
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{gene_count_output_subdir}/{project_name}_*_gene_counts.csv"
+format: CSV
+layout: columns gene_symbol and gene_counts, sorted by gene symbol

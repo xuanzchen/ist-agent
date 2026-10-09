@@ -1,0 +1,33 @@
+id: stage_log_root
+meaning: root directory where the controller enters a job-specific submit folder for each stage
+type: dir
+set_in:
+  - file: upstream_config
+    keys:
+      gr: decode_log
+      lr_subtile: decode_log
+      lr_fov: decode_log
+      ls: decode_log
+      gspf: decode_log
+      grd: decode_log
+      egc: decode_log
+      atlas: decode_log
+      pairwise: decode_log
+      dapi_cp: seg_log
+      clumap: seg_log
+      rna_restore: seg_log
+      nuclei_reg: stitch_log
+      prepare_layout: stitch_log
+      prepare_tile_config: stitch_log
+      fiji_stitch_initial: stitch_log
+      ashlar_stitch_initial: stitch_log
+      prepare_moveimages: stitch_log
+      fiji_stitch_mosaic: stitch_log
+      ashlar_stitch_mosaic: stitch_log
+      pyreg: stitch_log
+      matreg: stitch_log
+      reg_compare: stitch_log
+      transform_apply: stitch_log
+      cellreads_integration: integration_log
+      csv_to_count_matrix: integration_log
+  - computed_by: entries/generate

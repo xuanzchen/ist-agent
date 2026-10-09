@@ -1,0 +1,7 @@
+id: controller_visible_failed_dependency
+about: [entries/controller]
+severity: operational
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:516-543,565-571
+what: Every dependency parent returned by squeue is retained without checking its state; only absent parents are validated through sacct.
+consequence: A failed or cancelled parent still visible in squeue can leave its newly submitted afterok child permanently blocked.
+remedy: Validate visible dependency states and fail rather than retaining parents in terminal unsuccessful states.

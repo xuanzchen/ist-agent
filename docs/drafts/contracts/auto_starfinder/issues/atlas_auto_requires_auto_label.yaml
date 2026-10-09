@@ -1,0 +1,12 @@
+id: atlas_auto_requires_auto_label
+about: [entries/atlas, params/atlas_gene_counts_file, params/atlas_analysis_label]
+severity: blocking
+source: 01_upstream_pipeline/01_spotDecoding/06_atlas_correlation.sh:134-138
+what: Automatic gene-count discovery rejects any atlas analysis label other than auto.
+consequence: Atlas correlation exits before invoking its Python runner when auto discovery is paired with a fixed label.
+remedy: Set atlas_analysis_label to auto whenever atlas_gene_counts_file is auto.
+check:
+  kind: allowed_values
+  param: atlas_analysis_label
+  allowed: [auto]
+  when: atlas_gene_counts_file == auto

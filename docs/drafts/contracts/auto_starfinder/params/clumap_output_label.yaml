@@ -1,0 +1,9 @@
+id: clumap_output_label
+meaning: safe output suffix, or auto for a generated label and highest version-sorted complete result
+type: str
+set_in:
+  file: upstream_config
+  keys:
+    clumap: clumap_output_label
+    rna_restore: clumap_output_label
+    cellreads_integration: cellreads_clustermap_output_label

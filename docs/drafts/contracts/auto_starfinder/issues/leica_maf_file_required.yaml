@@ -1,0 +1,7 @@
+id: leica_maf_file_required
+about: [entries/prepare_tile_config, params/tile_microscope, params/tile_maf_file, data/microscope_stage_metadata]
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh:56-60,149-153,01_upstream_pipeline/02_FovIntegration/p12_leica2Stitching_configuration.py:202-217
+what: Leica is the wrapper default, but tile_maf_file defaults unset and is passed to the required XML parser without validation.
+consequence: A Leica run with an empty, missing or invalid MAF path fails when the parser calls ET.parse.
+remedy: For Leica, provide a nonempty existing MAF XML file that contains the stage positions.

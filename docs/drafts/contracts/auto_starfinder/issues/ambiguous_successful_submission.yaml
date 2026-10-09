@@ -1,0 +1,7 @@
+id: ambiguous_successful_submission
+about: [entries/controller]
+severity: operational
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:738-752
+what: If sbatch exits zero but its output has no recognized numeric job ID, the controller fails although the child job may have been submitted.
+consequence: Replaying the controller without reconciliation can submit the same stage twice.
+remedy: Before replay, reconcile scheduler and accounting records by submission context, stage and Slurm job name.
