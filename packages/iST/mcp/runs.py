@@ -201,20 +201,25 @@ def job_names(c: dict) -> set[str]:
 
 
 def scheduler(c, record) -> dict:
+    """Job states of this run: the job ids it recorded, and jobs its controllers submitted, which
+    carry the entries' job names and were submitted from this workspace (Slurm's WorkDir or
+    SubmitLine). Jobs of other runs with the same names are left out."""
     if not shutil.which('sacct'):
         return {'note': 'sacct not available'}
 
-    def sacct(*args):
-        result = subprocess.run(['sacct', '-n', '-P', '--format', 'JobID,JobName,State,ExitCode', *args],
-                                capture_output=True, text=True, timeout=60)
-        return [tuple(line.split('|')[:4]) for line in result.stdout.splitlines()
-                if line.count('|') >= 3 and '.' not in line.split('|')[0]]
+    def sacct(fields, *args):
+        result = subprocess.run(['sacct', '-n', '-P', '--format', fields, *args], capture_output=True, text=True,
+                                timeout=60)
+        return [line.split('|') for line in result.stdout.splitlines()
+                if line.count('|') >= fields.count(',') and '.' not in line.split('|')[0]]
     bad = ('FAILED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'CANCELLED')
     ids = record.get('job_ids') or []
     names = job_names(c)
-    start = record['created'][:19]
-    rows = sacct('-j', ','.join(ids)) if ids else []
-    rows += [r for r in sacct('-X', '-S', start) if r[1] in names and r[0].split('_')[0] not in ids]
+    workspace = str(runs_root().parent.parent)
+    rows = [r[:4] for r in sacct('JobID,JobName,State,ExitCode', '-j', ','.join(ids))] if ids else []
+    for r in sacct('JobID,JobName,State,ExitCode,WorkDir,SubmitLine', '-X', '-S', record['created'][:19]):
+        if r[1] in names and r[0].split('_')[0] not in ids and (workspace in r[4] or workspace in '|'.join(r[5:])):
+            rows.append(r[:4])
     by_name, failed = {}, []
     for job, name, state, code in rows:
         state = state.split()[0] if state else '?'

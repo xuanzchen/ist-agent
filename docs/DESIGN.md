@@ -212,6 +212,18 @@ make later runs of that pipeline more reliable and cheaper without making them l
 - **Memory scope**: per pipeline. Cluster and environment experience is recorded under the
   pipeline too, for now.
 - **Scale**: about 36 test runs and 150–200 dollars of model cost in all.
+- **One run at a time**: concurrent runs see each other's jobs in the queue. Each (task,
+  repeat) is a block whose two conditions run back to back in random order, and the blocks are
+  shuffled, so both conditions meet the same cluster load.
+- **The shared pipeline checkout is read-only**, as in a lab's shared installation. The
+  pipeline writes Slurm logs into it, so the agent must work around that (all five agents of
+  the first exploration copied it into their workspace). This stays a real problem of the setup.
+- **Code**: `experiments/memory/` holds `prepare.py` (shared read-only inputs and checkout),
+  `run_task.py` (one isolated run and its measures), `schedule.py` (a phase as a chain of Slurm
+  jobs), `freeze.py` (read-only memory with a manifest), `analyze.py` (per-task means, paired
+  sign and permutation tests), `tasks/` and `plans/`.
+- **State**: on 2026-10-09 a first exploration ran for 20 minutes and was stopped by the user;
+  preparation is complete and no phase has run.
 
 ## Order of work
 
