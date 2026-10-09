@@ -185,6 +185,34 @@ that must be refused (values given at run time that a case leaves out get placeh
 recall of known issues by cited source lines; then one real run
 (`packages/iST/generation/evaluate_contract.py`).
 
+## Memory experiment (agreed 2026-10-09)
+
+Question: does run memory, the experience the processor recorded while running a pipeline,
+make later runs of that pipeline more reliable and cheaper without making them less correct?
+
+- **Pipeline and data**: Auto_starFinder on GBM010–016. The lab's earlier outputs are the
+  reference: one decoded table per FOV, all from one batch config. PIPEFISH and
+  STATES_analysis come later, to test generality.
+- **Phase 0, exploration** (memory on): 4–6 ordinary tasks (other samples, FOVs and stage
+  sets) to see what actually goes wrong. Test problems come only from what happened here,
+  not from invented traps.
+- **Phase A, accumulation** (memory on, from empty): a sequence of tasks; the agent records
+  experience. The memory is then frozen.
+- **Phase B, test**: 6 tasks not seen in phase A (other samples or FOVs), fixed before the
+  phase starts. Each runs with the frozen memory and without memory, 3 times per condition;
+  model, contract, tools and prompts are the same in both. A learning curve (one sequence
+  run with accumulating memory and without) is secondary.
+- **Measures per run**: success (the outputs match the lab's reference); failed submissions
+  and failed jobs; CPU hours of failed jobs (from Slurm); model cost, tokens, wake-ups and
+  wall time; memory side effects (a memory check that refuses a working setting, or
+  misleading advice).
+- **Isolation**: a fresh workspace per run. Without memory, the memory tools are off, and the
+  memory folder and every other run's workspace are hidden from the session, because old
+  session logs hold experience too. With frozen memory, the folder is read-only.
+- **Memory scope**: per pipeline. Cluster and environment experience is recorded under the
+  pipeline too, for now.
+- **Scale**: about 36 test runs and 150–200 dollars of model cost in all.
+
 ## Order of work
 
 1. Clean the repository. Done 2026-10-01 (tag `archive/before-cleanup-20261001`).
