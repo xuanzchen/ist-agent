@@ -16,10 +16,10 @@ tools that read it; **memory** holds what running the pipeline taught. See [DESI
 contracts/            one folder per pipeline (format 1.1), read by the tools
 memory/               run experience, one file per pipeline, written by the processor
 packages/iST/         what Magenta loads
-  agents/             instructions and skills of the three agents
+  agents/             instructions and skills of the three agents, and of the generating sessions
   mcp/                the MCP server: read_contract, check_run, start_run, run_progress, record_experience
   tools/              Magenta's declarations of that server (read tools; run and memory tools)
-  generation/         generating, evaluating and updating contracts
+  generation/         generating, evaluating, updating and installing contracts
 scripts/              ist (enter a workspace), supervise.py (follow long runs), Magenta assembly
 experiments/memory/   the memory on/off experiment
 tests/                tests of the above

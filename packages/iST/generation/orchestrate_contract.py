@@ -62,6 +62,7 @@ import contract_diff                                           # noqa: E402
 
 GUIDE = ROOT / 'packages/iST/generation/write-contract.md'
 IST = Path(os.environ.get('IST_ORCH_IST') or ROOT / 'scripts/ist')   # a test can substitute a fake host
+ROLE = 'generating'                      # the ist role of every session this orchestrator starts
 PYTHON = ROOT / '.local/envs/mcp/bin/python'
 VALIDATE = ROOT / 'packages/iST/mcp/validate.py'
 WRITER_TOOLS = 'read,write,edit,bash,todo'
@@ -214,13 +215,13 @@ class Run:
             env['IST_THINKING_LEVEL'] = 'medium'          # a targeted judgement of one diff per finding
         started = time.time()
         try:
-            result = subprocess.run([str(IST), 'processing', prompt], cwd=folder, env=env, capture_output=True,
+            result = subprocess.run([str(IST), ROLE, prompt], cwd=folder, env=env, capture_output=True,
                                     text=True, timeout=minutes * 60 + 600)
             returncode, error = result.returncode, result.stderr[-400:] if result.returncode else ''
         except subprocess.TimeoutExpired:
             returncode, error = None, 'session did not end in time'
         seconds = time.time() - started
-        sessions = [p for p in (folder / '.ist/sessions').glob('processing-*') if p.stat().st_mtime >= started - 5]
+        sessions = [p for p in (folder / '.ist/sessions').glob(f'{ROLE}-*') if p.stat().st_mtime >= started - 5]
         last = max(sessions, key=lambda p: p.stat().st_mtime) if sessions else None
         usd = tokens = tool_calls = 0
         status = 'missing'

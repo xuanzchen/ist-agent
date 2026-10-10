@@ -1,4 +1,5 @@
 /** Installed resources are independent of the user's working directory. */
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -10,9 +11,10 @@ export const hostRoot = resolve(process.env.MAGENTA_REPO_ROOT ?? join(installati
 /** One Magenta runtime, with explicit role instructions, skills and tool access. */
 export async function agentProfile() {
   const role = process.env.IST_AGENT_ROLE ?? "building";
-  if (!["building", "optimizing", "processing"].includes(role)) throw new Error("Unknown iST agent: " + role);
+  if (!["building", "optimizing", "processing", "generating"].includes(role)) throw new Error("Unknown iST agent: " + role);
   const root = join(packagesRoot, "iST/agents", role);
-  // The processor works through the contract tools; building and optimizing wait for their redesign.
+  // The processor works through the contract tools; building and optimizing wait for their redesign;
+  // generating (the orchestrator's writer, auditor and verifier sessions) gets its tools per session.
   const allTools = role === "processing"
     ? ["read", "write", "edit", "bash", "todo", "ist_read_contract", "ist_check_run", "ist_run_progress",
        "ist_start_run", "ist_record_experience"]
@@ -27,7 +29,8 @@ export async function agentProfile() {
     capabilityPolicy: {capabilities: {toolSearch: false, teammates: false, experiment: false},
       tools: {allow: tools, runtimeMutable: false}},
     resources: {
-      additionalSkillPaths: bare ? [] : [join(root, "skills"), orchestration],
+      // A role without its own skills (building, optimizing, generating) loads only orchestration.
+      additionalSkillPaths: bare ? [] : [...(existsSync(join(root, "skills")) ? [join(root, "skills")] : []), orchestration],
       appendSystemPrompt: bare ? [] : [await readFile(join(root, "AGENT.md"), "utf8")],
       // Do not inherit unrelated user/workspace skills into a specialist agent.
       skillsOverride: (base: any) => ({...base, skills: bare ? [] : base.skills.filter((skill: any) =>

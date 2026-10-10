@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
 
 FAKE = textwrap.dedent(r'''
     #!/usr/bin/env python3
-    """Fake `ist processing PROMPT`: acts by the round named in the prompt."""
+    """Fake `ist generating PROMPT`: acts by the round named in the prompt."""
     import json, os, re, sys, time
     from pathlib import Path
     import yaml
@@ -25,7 +25,7 @@ FAKE = textwrap.dedent(r'''
     prompt = sys.argv[2]
     work = Path(os.environ['FAKE_WORK'])
     contract = work / 'contract'
-    session = Path.cwd() / '.ist/sessions' / f'processing-{time.time_ns()}'
+    session = Path.cwd() / '.ist/sessions' / f'{sys.argv[1]}-{time.time_ns()}'
     session.mkdir(parents=True)
     def put(rel, rec):
         (contract / rel).parent.mkdir(parents=True, exist_ok=True)

@@ -42,6 +42,9 @@ only inside the workspace (`IST_WRITE_ROOTS` widens that). A workspace holding
 
 - **Generate** with `packages/iST/generation/orchestrate_contract.py TASK.yaml` (the task fields
   are in its docstring), inside a Slurm job with egress, the source checkout mounted read-only.
+  Its sessions run in the `generating` role.
+- **Install** with `install_contract.py WORKDIR`: it copies the contract into `contracts/` and
+  commits it (refused for a run that did not end clean unless `--accept "reason"`); push yourself.
 - **Evaluate** with `evaluate_contract.py SUITE.yaml CONTRACT_DIR OUT_DIR` (fixed cases, known
   issues, comparison with real outputs, an independent Codex audit).
 - **Update**: `check_updates.py` compares every contract with its upstream repository every 30

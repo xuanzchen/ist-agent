@@ -125,7 +125,8 @@ alone, and the agent must not be able to read memory files by other means.
 
 Code controls rounds; every round is a fresh session that receives file paths and the
 current problem list, never an earlier conversation
-(`packages/iST/generation/orchestrate_contract.py`).
+(`packages/iST/generation/orchestrate_contract.py`). Sessions run in the `generating` role, each
+with the tools its round needs.
 
 1. **Write** in fresh sessions: one for the overview and the list of entries (if entries share
    a file, one more to merge them before anything else is written), then one per group of
@@ -155,7 +156,9 @@ current problem list, never an earlier conversation
    the model.
 
 The report lists waived problems with reasons, disputed and unresolved findings, records
-never audited, and cost per round.
+never audited, and cost per round. `install_contract.py WORKDIR` then copies the contract into `contracts/<pipeline id>/` and commits
+it, with the revision, size, cost and what became of the audit findings; a run that did not end
+clean installs only with a stated reason. Pushing stays with the user.
 
 ## Updating a contract
 
@@ -173,7 +176,8 @@ Pipelines change; a contract follows its pipeline from revision to revision (agr
 3. **Update** (orchestrator, `update_from`): writer sessions change only the affected records,
    given the diffs; the checks run as usual; only records that changed are audited, then the
    writer answers and the verifier judges as in generation.
-4. The contract folder is in git: one commit per update, from which revision to which.
+4. **Install** with `install_contract.py`: one commit per update, from which revision to which;
+   memory entries citing source files the update changed get a `recheck` note.
 
 ## Evaluating generation
 
