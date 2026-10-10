@@ -55,6 +55,33 @@ class Supervise(unittest.TestCase):
         self.assertIn('wake: jobs 111 left the queue', log)
         self.assertIn('agent reported DONE', log)
 
+    def test_stage_jobs_submitted_from_the_workspace_count_as_running(self):
+        tmp = Path(tempfile.mkdtemp())
+        workspace = tmp / 'ws'
+        workspace.mkdir()
+        ist = FAKE_IST.replace("json.dumps({'job_ids': ['111']})", "json.dumps({'job_ids': []})")
+        squeue = textwrap.dedent('''
+            import os
+            from pathlib import Path
+            seen = Path(__file__).with_name('squeue-calls')
+            n = int(seen.read_text()) + 1 if seen.exists() else 1
+            seen.write_text(str(n))
+            if n <= 3:
+                print('222|' + os.environ['FAKE_WS'] + '/native')    # a controller's stage job, no recorded id
+        ''')
+        for name, body in (('ist', ist), ('squeue', squeue)):
+            (tmp / name).write_text(f'#!{sys.executable}\n' + body)
+            (tmp / name).chmod(0o755)
+        (tmp / 'request.txt').write_text('Run the thing.')
+        env = {**os.environ, 'IST_SUPERVISE_IST': str(tmp / 'ist'), 'IST_SQUEUE': str(tmp / 'squeue'),
+               'FAKE_WS': str(workspace.resolve())}
+        subprocess.run([sys.executable, str(ROOT / 'scripts/supervise.py'), str(workspace), '--request',
+                        str(tmp / 'request.txt'), '--poll', '0.05', '--backoff', '0.01', '--hours', '0.01'],
+                       env=env, timeout=60)
+        log = (workspace / '.ist/supervise.log').read_text()
+        self.assertIn('wake: jobs 222 left the queue', log)
+        self.assertNotIn('nothing running', log)
+
 
 if __name__ == '__main__':
     unittest.main()

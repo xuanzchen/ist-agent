@@ -42,17 +42,22 @@ class Supervisor:
             out.write(f"{time.strftime('%F %T')} {text}\n")
 
     def active(self) -> set[str]:
-        """Job ids recorded by this workspace's runs that are still queued or running."""
+        """Jobs of this workspace still queued or running: the ids its runs recorded, and jobs
+        submitted from inside it (a controller's stage jobs, whose ids no run records)."""
         recorded = set()
         for path in (self.workspace / '.ist/runs').glob('*/run.json'):
             try:
                 recorded |= {str(j) for j in json.loads(path.read_text()).get('job_ids') or []}
             except (OSError, ValueError):
                 continue
-        if not recorded:
-            return set()
-        queue = subprocess.run([SQUEUE, '-u', getpass.getuser(), '-h', '-o', '%F'], capture_output=True, text=True)
-        return recorded & set(queue.stdout.split())
+        queue = subprocess.run([SQUEUE, '-u', getpass.getuser(), '-h', '-o', '%F|%Z'], capture_output=True, text=True)
+        inside = str(self.workspace)
+        jobs = set()
+        for line in queue.stdout.splitlines():
+            job, _, workdir = line.strip().partition('|')
+            if job in recorded or workdir == inside or workdir.startswith(inside + '/'):
+                jobs.add(job)
+        return jobs
 
     def wake(self, why: str, prompt: str) -> bool:
         """One agent turn in the workspace's session; True when the reply begins with DONE."""
