@@ -66,10 +66,10 @@ try {
   receipt.tool_selection_locked = true;
   receipt.session_pointer = profile.sessionPointer;
   receipt.skills = loader.getSkills().skills.map((s: any) => ({name: s.name, filePath: s.filePath}));
-  const expectedSkill = {building: "ist-build-pipeline", optimizing: "ist-optimize-pipeline", processing: "ist-process-dataset"}[profile.role];
-  if (receipt.skills.length !== 3 || !receipt.skills.some((s: any) => s.name === expectedSkill) ||
-      !receipt.skills.some((s: any) => s.name === "ist-analysis") ||
-      !receipt.skills.some((s: any) => s.name === "research-orchestration")) throw new Error("Incorrect specialist skill selection");
+  // The processor has its own skill; building and optimizing have none until their redesign.
+  const expected = profile.role === "processing" ? ["ist-process-dataset", "research-orchestration"] : ["research-orchestration"];
+  if (JSON.stringify(receipt.skills.map((s: any) => s.name).sort()) !== JSON.stringify(expected.sort()))
+    throw new Error("Incorrect specialist skill selection");
   if (!loader.getAppendSystemPrompt().some((p: string) => p.includes(profile.role))) throw new Error("Missing agent instructions");
   for (const name of profile.tools) {
     if (!hcp.resolveInstance(`tool:${name}`)?.execute) throw new Error("Missing selected tool: " + name);

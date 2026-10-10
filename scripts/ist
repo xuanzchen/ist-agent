@@ -4,9 +4,9 @@ set -euo pipefail
 ist_entry=$(readlink -f "${BASH_SOURCE[0]}")
 ist_install=$(dirname "$(dirname "$ist_entry")")
 if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
-  printf '%s\n' 'Usage: ist [building | optimizing | processing] ["request" | status | report]' \
-    'Run in a workspace. Each role has its own resumable Magenta session.' \
-    'The default role is building. Native contracts are inspectable; numerical tools cover qualified examples.'
+  printf '%s\n' 'Usage: ist [building | optimizing | processing] ["request"]' \
+    'Run in a workspace. Each role has its own resumable Magenta session; without a request it opens' \
+    'the session interactively. The default role is building. Long runs: scripts/supervise.py.'
   exit 0
 fi
 case "${1:-}" in
@@ -27,13 +27,7 @@ if [[ -n "${IST_MAGENTA_ENV:-}" ]]; then
 elif ! command -v node >/dev/null 2>&1; then
   export PATH="$ist_install/.local/envs/magenta/bin:$PATH"
 fi
-export PYTHONPATH="$ist_install/packages/iST/runtime${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
-if [[ "${1:-}" == report ]]; then
-  [[ -f results/report.html ]] || { printf '%s\n' 'No published report yet.' >&2; exit 1; }
-  printf '%s\n' "$PWD/results/report.html"
-  exit 0
-fi
 [[ ! -L .ist ]] || { printf '%s\n' '.ist must not be a symlink.' >&2; exit 1; }
 readarray -t ist_settings < <(node --input-type=module -e '
 import {readFileSync} from "node:fs";
@@ -49,7 +43,6 @@ if [[ -z "${SLURM_JOB_ID:-}" ]]; then
   if [[ $# == 0 && -t 0 && -t 1 ]]; then ist_allocation+=(--pty); fi
   exec "${ist_allocation[@]}" "$ist_entry" "$@"
 fi
-if [[ "${1:-}" == status ]]; then exec python3 -m ist_runtime inspect; fi
 mkdir -p .ist
 exec 9>.ist/session.lock
 flock -n 9 || { printf '%s\n' 'Another ist session is active in this workspace.' >&2; exit 1; }
@@ -79,7 +72,7 @@ elif [[ $# == 1 && "$1" != -* ]]; then
   printf '%s\n' "$1" > "$ist_task"
   ist_command+=("$ist_task" "$ist_output")
 else
-  printf '%s\n' 'Usage: ist [building | optimizing | processing] ["request" | status | report]' >&2; exit 1
+  printf '%s\n' 'Usage: ist [building | optimizing | processing] ["request"]' >&2; exit 1
 fi
 export IST_MODEL_PROVIDER="${IST_MODEL_PROVIDER:-${ist_settings[1]}}"
 export IST_MODEL_ID="${IST_MODEL_ID:-${ist_settings[2]}}"

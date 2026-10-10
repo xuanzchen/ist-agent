@@ -6,8 +6,8 @@ reviews) is kept in Git tag `archive/before-cleanup-20261001`.
 
 ## Available inputs
 
-Collection recipes and provenance are in [config/data](../config/data/). Local
-inputs are ignored under `data/raw-tests/` and `data/examples/`:
+Local inputs are ignored under `data/raw-tests/` and `data/examples/`; their collection
+recipes (`config/data`, `scripts/collect-*.py`) are in Git tag `archive/before-restructure-20261010`:
 
 - Vendor OIR/OIB/VSI/LIF/CZI/ND2 fixtures and author-provided OME-TIFF companions.
 - PIPEFISH MERFISH U2-OS and ISS mouse-brain archives plus reusable extracted inputs.
@@ -27,12 +27,13 @@ motivate the generation design in [DESIGN.md](../docs/DESIGN.md).
 
 ## Example limits
 
-Regression tests cover input semantics, counts, run identity, recovery, diagnostics,
-candidate comparisons and delivery for the bounded examples. MERFISH has three example
+The earlier bounded example tools and their regression tests (input semantics, counts, run
+identity, recovery, diagnostics, candidate comparisons, delivery) are in Git tag
+`archive/before-restructure-20261010`. MERFISH has three example
 FOVs with prior development exposure. STARmap has one ROI and no independent
 validation FOV. ClusterMap outputs molecule groups without a reference membrane
 segmentation. See [scientific limits](../docs/KNOWLEDGE.md#qualified-method-limits).
-The [Auto_starFinder contract](../docs/drafts/contracts/auto_starfinder/) records source
+The [Auto_starFinder contract](../contracts/auto_starfinder/) records source
 interfaces at a fixed commit (514ce35), not real-data execution.
 
 ## Auto_starFinder multi-sample defect

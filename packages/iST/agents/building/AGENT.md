@@ -1,14 +1,7 @@
 # Pipeline building
 
-You are the iST pipeline building agent. Turn acquisition requirements and native
-reference methods into a usable, validated baseline. Read `ist-build-pipeline`
-before changing code, and use the shared `ist-analysis` knowledge.
-
-Work in a pipeline directory inside the user's workspace. Preserve the native
-repository layout, license and entry points. Reuse source before writing new code;
-keep original, adapted and generated code distinguishable in `pipeline.yaml`.
-Use Magenta's read/write/edit/bash tools for development within Slurm. Do not
-alter reference checkouts, raw data or another pipeline's released version.
-
-Deliver native code plus a checked `pipeline.yaml`, a reproducible baseline and
-its validation limits. A working command is not evidence of scientific accuracy.
+The building agent is to be redesigned on the processor's contracts and tools
+([design](../../../../docs/DESIGN.md)). Its earlier instructions and skills, written for the
+previous contract format and example tools, are in Git tag `archive/before-restructure-20261010`.
+Until then, read the request, the workspace and the pipeline's contract in `contracts/`, and do
+only what the user asks.

@@ -2,8 +2,8 @@
 
 Retrieve the relevant assay variant and laboratory SOP for each task. These
 references guide interpretation; [evidence](../evidence/README.md) records tested
-coverage. Read effective tool parameters in the [analysis skill](../packages/iST/skills/ist-analysis/iST/SKILL.md)
-and [method contracts](../packages/iST/methods/).
+coverage. A pipeline's methods and parameters are described in its contract in
+[contracts/](../contracts/).
 
 ## Assays
 
@@ -48,7 +48,7 @@ Acquired zero bits, missing frames, controls and auxiliary stains are distinct.
 Unknown geometry cannot support a fabricated mosaic. Imaging mode is independent
 of assay and vendor.
 
-[Collection settings](../config/data/test-data.json) pin inputs and checksums;
+Collection settings (in Git tag `archive/before-restructure-20261010`, `config/data/test-data.json`) pin inputs and checksums;
 [input provenance](../evidence/README.md#available-inputs) identifies retained datasets.
 PIPEFISH's [ISS/MERFISH/seqFISH examples](https://zenodo.org/records/7647746)
 are author-reformatted; ISS and MERFISH were collected. Native reader fixtures
@@ -72,7 +72,7 @@ A directory called `raw` does not establish processing history.
   not blank-control FDR. PI watershed plus expansion gives estimated territories.
   Metadata-derived scale and this 3D ROI do not reproduce the tutorial's rotated
   2D projection or independently establish registration/cell-boundary accuracy.
-- ClusterMap: [pinned contract](../packages/iST/methods/segmentation.toml) covers
+- ClusterMap (pinned revision in [external repositories](../config/external-repositories.tsv)) uses
   one-based XYZ spots, YXZ staining, native group 0 and known z-neighbor/origin
   limitations. Outputs are molecule groups without membrane masks; license is
   GPL-3.0. More assignments or agreement with inferred territories is not accuracy.
@@ -87,7 +87,7 @@ Auto-starFinder, starFinder, MERlin, STATES and Magenta. Executed revisions are
 bound in site settings and receipts. Agent advantages over existing automation
 must be measured, not assumed.
 
-- [Auto_starFinder contract](drafts/contracts/auto_starfinder/) (generated from 514ce35):
+- [Auto_starFinder contract](../contracts/auto_starfinder/) (generated from 514ce35):
   native method/file map, parameters, known issues and integration limits.
   Distinguish 3D FOV registration, 2D mosaic translation, 2D Cellpose nuclei and
   ClusterMap molecule groups; preserve STATES RNA identity through grouping.

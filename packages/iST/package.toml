@@ -1,55 +1,12 @@
 schema_version = "magenta.package.v2"
 id = "iST"
 name = "iST"
-version = "0.1.0"
+version = "0.2.0"
 kind = "domain"
 domain = "imaging-spatial-transcriptomics"
 source = "iST"
-description = "iST pipeline building, optimizing and processing; current runtime covers bounded MERFISH and STARmap PLUS examples."
+description = "iST processing agent: runs native spatial-transcriptomics pipelines through their contracts (read, check, start, follow, record experience)."
 default_profiles = []
-
-[[components]]
-kind = "skill"
-name = "ist-analysis"
-source = "iST"
-path = "skills/ist-analysis/iST"
-include_in_context = true
-
-[[components]]
-kind = "python-runtime"
-name = "ist_runtime"
-source = "iST"
-path = "runtime/ist_runtime"
-
-[[components]]
-kind = "tool"
-name = "ist_inspect"
-source = "iST"
-path = "tools/ist-inspect/iST"
-
-[[components]]
-kind = "tool"
-name = "ist_submit"
-source = "iST"
-path = "tools/ist-submit/iST"
-
-[[components]]
-kind = "tool"
-name = "ist_status"
-source = "iST"
-path = "tools/ist-status/iST"
-
-[[components]]
-kind = "tool"
-name = "ist_collect"
-source = "iST"
-path = "tools/ist-collect/iST"
-
-[[components]]
-kind = "tool"
-name = "ist_compare"
-source = "iST"
-path = "tools/ist-compare/iST"
 
 [[components]]
 kind = "tool"

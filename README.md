@@ -1,31 +1,37 @@
 # iST Agent
 
-Agents for imaging-based spatial transcriptomics upstream processing (STARmap,
-STATES, MERFISH), running on Magenta.
+Agents for imaging-based spatial transcriptomics upstream processing (STARmap, STATES, MERFISH),
+running on Magenta.
 
-| Agent | Responsibility |
-|---|---|
-| **Builder** | Reuse native methods, write missing integration and establish a validated baseline |
-| **Optimizer** | Diagnose a measured problem and evaluate justified changes against that baseline |
-| **Processor** | Run a selected fixed pipeline, monitor QC and deliver verified results |
+| Agent | Responsibility | State |
+|---|---|---|
+| **Processor** | Run a native pipeline on the user's data, follow it, recover failures, deliver checked results, and record what the run taught | in use |
+| **Builder** | Integrate native methods and establish a validated baseline | to be redesigned |
+| **Optimizer** | Diagnose a measured problem and evaluate changes against the baseline | to be redesigned |
 
-Current work is the processor: each pipeline gets a contract generated from its
-source, a standard MCP server provides the tools that use it, and memory records
-what was learned. See [DESIGN.md](docs/DESIGN.md).
+Each pipeline has a **contract** generated from its source code; a standard MCP server provides the
+tools that read it; **memory** holds what running the pipeline taught. See [DESIGN.md](docs/DESIGN.md).
 
-After [setup](docs/OPERATIONS.md), enter a workspace:
-
-```bash
-ist building "Inspect these images and build a pipeline"
-ist optimizing "Review this pipeline and diagnose its registration errors"
-ist processing                  # open/resume this role's session
-ist status
-ist report
+```text
+contracts/            one folder per pipeline (format 1.1), read by the tools
+memory/               run experience, one file per pipeline, written by the processor
+packages/iST/         what Magenta loads
+  agents/             instructions and skills of the three agents
+  mcp/                the MCP server: read_contract, check_run, start_run, run_progress, record_experience
+  tools/              Magenta's declarations of that server (read tools; run and memory tools)
+  generation/         generating, evaluating and updating contracts
+scripts/              ist (enter a workspace), supervise.py (follow long runs), Magenta assembly
+experiments/memory/   the memory on/off experiment
+tests/                tests of the above
+config/ environments/ site, sandbox and repository settings; environment recipes
+docs/ evidence/       design, operations, scientific background, reproducible evidence
 ```
 
-Implemented today: role loading; bounded PIPEFISH MERFISH and PyStar STARmap PLUS
-examples with optional ClusterMap, QC, diagnostics and reports. These examples do
-not establish general assay or biological validation.
+```bash
+cd my-workspace
+ist processing "Run Auto_starFinder on sample GBM012, fields of view 1-2, up to decoded spots ..."
+python scripts/supervise.py my-workspace --request request.txt     # inside Slurm, for long runs
+```
 
-[Design](docs/DESIGN.md) · [Operations](docs/OPERATIONS.md) ·
-[Scientific knowledge](docs/KNOWLEDGE.md) · [Evidence](evidence/README.md)
+[Design](docs/DESIGN.md) · [Operations](docs/OPERATIONS.md) · [Scientific knowledge](docs/KNOWLEDGE.md) ·
+[Evidence](evidence/README.md)

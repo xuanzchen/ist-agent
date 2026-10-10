@@ -45,4 +45,3 @@ dist/
 .ipynb_checkpoints/
 
 # prototype byte-code
-docs/drafts/processor/__pycache__/

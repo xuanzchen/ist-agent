@@ -95,7 +95,7 @@ def check(contract: Path, fetch: bool) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--contracts', type=Path, default=ROOT / 'docs/drafts/contracts')
+    parser.add_argument('--contracts', type=Path, default=ROOT / 'contracts')
     parser.add_argument('--out', type=Path, default=ROOT / '.local/updates')
     parser.add_argument('--no-fetch', action='store_true')
     args = parser.parse_args()
