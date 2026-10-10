@@ -70,7 +70,8 @@ try {
   const expected = profile.role === "processing" ? ["ist-process-dataset", "research-orchestration"] : ["research-orchestration"];
   if (JSON.stringify(receipt.skills.map((s: any) => s.name).sort()) !== JSON.stringify(expected.sort()))
     throw new Error("Incorrect specialist skill selection");
-  if (!loader.getAppendSystemPrompt().some((p: string) => p.includes(profile.role))) throw new Error("Missing agent instructions");
+  // The role's instructions reach the final system prompt, from the package or from the role's AGENT.md.
+  if (!agentSession.systemPrompt.includes(profile.role === "processing" ? "iST processing agent" : profile.role)) throw new Error("Missing agent instructions");
   for (const name of profile.tools) {
     if (!hcp.resolveInstance(`tool:${name}`)?.execute) throw new Error("Missing selected tool: " + name);
   }

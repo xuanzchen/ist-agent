@@ -1,21 +1,44 @@
 schema_version = "magenta.package.v2"
 id = "iST"
 name = "iST"
-version = "0.2.0"
+version = "0.3.0"
 kind = "domain"
 domain = "imaging-spatial-transcriptomics"
 source = "iST"
 description = "iST processing agent: runs native spatial-transcriptomics pipelines through their contracts (read, check, start, follow, record experience)."
-default_profiles = []
+default_profiles = ["processing"]
+
+[[profiles]]
+name = "processing"
+description = "Run a pipeline on a dataset through its contract, follow and recover it, record run experience"
+extends = []
+
+[[components]]
+kind = "system-prompt"
+name = "system-prompt"
+source = "iST"
+path = "system-prompt/iST"
+profiles = ["processing"]
+
+[[components]]
+kind = "skill"
+name = "process-dataset"
+source = "iST"
+path = "skills/process-dataset/iST"
+description = "The processing workflow: read the contract, prepare copies, check, start, follow, record experience, deliver."
+include_in_context = true
+profiles = ["processing"]
 
 [[components]]
 kind = "tool"
 name = "ist_processor"
 source = "iST"
 path = "tools/ist-processor/iST"
+profiles = ["processing"]
 
 [[components]]
 kind = "tool"
 name = "ist_processor_run"
 source = "iST"
 path = "tools/ist-processor-run/iST"
+profiles = ["processing"]

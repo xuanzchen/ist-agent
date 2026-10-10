@@ -1,5 +1,4 @@
 /** Installed resources are independent of the user's working directory. */
-import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -29,12 +28,17 @@ export async function agentProfile() {
     capabilityPolicy: {capabilities: {toolSearch: false, teammates: false, experiment: false},
       tools: {allow: tools, runtimeMutable: false}},
     resources: {
-      // A role without its own skills (building, optimizing, generating) loads only orchestration.
-      additionalSkillPaths: bare ? [] : [...(existsSync(join(root, "skills")) ? [join(root, "skills")] : []), orchestration],
-      appendSystemPrompt: bare ? [] : [await readFile(join(root, "AGENT.md"), "utf8")],
+      // The processor is the iST Harness Package's `processing` profile: its system prompt, skill and
+      // tools come from packages/iST, exactly as `magenta --harness-package iST:processing` loads them.
+      // The other roles have only their placeholder instructions; a bare session (an orchestrated
+      // round) has neither instructions nor skills.
+      harnessPackages: role === "processing" && !bare ? ["iST:processing"] : [],
+      additionalSkillPaths: bare ? [] : [orchestration],
+      // Left unset for the processor: an explicit list would replace the Package's system prompt.
+      ...(role === "processing" && !bare ? {} : {appendSystemPrompt: bare ? [] : [await readFile(join(root, "AGENT.md"), "utf8")]}),
       // Do not inherit unrelated user/workspace skills into a specialist agent.
       skillsOverride: (base: any) => ({...base, skills: bare ? [] : base.skills.filter((skill: any) =>
-        skill.filePath.startsWith(root + "/") || skill.filePath.startsWith(orchestration + "/"))}),
+        skill.filePath.startsWith(join(packagesRoot, "iST/skills") + "/") || skill.filePath.startsWith(orchestration + "/"))}),
     },
   };
 }
@@ -55,7 +59,7 @@ export async function loadAgentResources(options: {
       "HarnessComponentProtocol/sandbox/HcpServer.ts",
     ].map(path => import(pathToFileURL(join(hostRoot, path)).href)));
   const loader = new DefaultResourceLoader({cwd, agentDir, settingsManager,
-    harnessPackages: ["iST"], harnessPackagesRoot: packagesRoot, ...profile.resources,
+    harnessPackagesRoot: packagesRoot, ...profile.resources,
     noExtensions: true, noPromptTemplates: true, noThemes: true, noContextFiles: true,
     includeBundledResources: false});
   let diagnostics: any[] = [];

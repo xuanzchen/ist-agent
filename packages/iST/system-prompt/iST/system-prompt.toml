@@ -1,0 +1,5 @@
+kind = "append-system-prompt"
+name = "system-prompt"
+description = "iST processing agent: run native spatial-transcriptomics pipelines through their contracts."
+source = "iST"
+content_path = "SYSTEM.md"

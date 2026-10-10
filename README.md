@@ -15,8 +15,10 @@ tools that read it; **memory** holds what running the pipeline taught. See [DESI
 ```text
 contracts/            one folder per pipeline (format 1.1), read by the tools
 memory/               run experience, one file per pipeline, written by the processor
-packages/iST/         what Magenta loads
-  agents/             instructions and skills of the three agents, and of the generating sessions
+packages/iST/         the iST Harness Package (magenta --harness-package iST:processing)
+  system-prompt/       the processing agent's instructions (profile `processing`)
+  skills/             its workflow skill, ist-process-dataset
+  agents/             placeholder instructions of the building, optimizing and generating roles
   mcp/                the MCP server: read_contract, check_run, start_run, run_progress, record_experience
   tools/              Magenta's declarations of that server (read tools; run and memory tools)
   generation/         generating, evaluating, updating and installing contracts
