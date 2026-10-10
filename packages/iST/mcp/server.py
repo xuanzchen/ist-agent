@@ -4,7 +4,7 @@ Contracts follow docs/DESIGN.md (format 1.1): one folder per pipeline revision w
 pipeline.yaml and one file per record under entries/, data/, params/, workflows/, rules/,
 issues/. Memory is optional; without --memory no memory is returned and no memory check runs.
 
-    python server.py --contracts DIR [--memory DIR] [--tools read|run]
+    python server.py --contracts DIR [--contracts DIR ...] [--memory DIR] [--tools read|run]
 
 `read` serves read_contract, check_run and run_progress; `run` serves start_run, which writes
 a run folder and can execute commands, and record_experience, which writes memory, so hosts can
@@ -13,6 +13,7 @@ grant them separately.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from checks import check_run as _check_run                              # noqa: E402
-from contract import KINDS, as_list, load, memory_key, parameter_files, to_json  # noqa: E402
+from contract import KINDS, ContractError, as_list, load, memory_key, parameter_files, to_json  # noqa: E402
 from memory import record_experience as _record_experience             # noqa: E402
 from runs import run_progress as _run_progress, start_run as _start_run  # noqa: E402
 
@@ -121,20 +122,64 @@ def lookup(c: dict, ident: str) -> tuple[str, dict]:
     return hits[0], c[hits[0]][ident]
 
 
-def build(contracts: Path, memory: Path | None, tools: str = 'read') -> FastMCP:
+
+class Session:
+    """Where one tool call works. A host that knows the session sets IST_WORKSPACE (scripts/ist
+    does); otherwise the agent passes `workspace`, its working directory, with the call. Runs may
+    write only inside the workspace unless the site widened that with IST_WRITE_ROOTS, and a
+    workspace holding .ist/memory-off runs without memory."""
+
+    def __init__(self, contracts: list[Path], memory: Path | None):
+        self.contracts, self.memory = contracts, memory
+        self.host_workspace = os.environ.get('IST_WORKSPACE')
+        self.site_roots = os.environ.get('IST_WRITE_ROOTS')
+
+    def contract(self, pipeline: str) -> dict:
+        """The first contract folder on the search path that has this pipeline."""
+        for folder in self.contracts:
+            if (folder / str(pipeline) / 'pipeline.yaml').is_file():
+                return load(folder, pipeline)
+        known = sorted({p.parent.name for folder in self.contracts for p in folder.glob('*/pipeline.yaml')})
+        raise ContractError(f'no contract for pipeline {pipeline!r}; known: {known}')
+
+    def workspace(self, given: str | None, required: bool = True) -> Path | None:
+        chosen = given or self.host_workspace
+        if not chosen:
+            if required:
+                raise ContractError('pass workspace: the absolute path of your working directory')
+            return None
+        path = Path(chosen).expanduser()
+        if not path.is_absolute() or not path.is_dir():
+            raise ContractError(f'workspace {chosen!r} is not an existing absolute directory')
+        path = path.resolve()
+        if given and self.host_workspace and path != Path(self.host_workspace).resolve():
+            raise ContractError(f"workspace {given!r} differs from this session's workspace {self.host_workspace!r}")
+        os.environ['IST_WORKSPACE'] = str(path)
+        os.environ['IST_WRITE_ROOTS'] = self.site_roots or str(path)
+        return path
+
+    def memory_for(self, workspace: Path | None) -> Path | None:
+        if self.memory is None or (workspace and (workspace / '.ist/memory-off').exists()):
+            return None
+        return self.memory
+
+
+def build(contracts: list[Path] | Path, memory: Path | None, tools: str = 'read') -> FastMCP:
     server = FastMCP('ist-processor')
+    session = Session([contracts] if isinstance(contracts, Path) else list(contracts), memory)
 
     if tools == 'read':
         @server.tool()
-        def read_contract(pipeline: str, id: str | None = None) -> str:
+        def read_contract(pipeline: str, id: str | None = None, workspace: str | None = None) -> str:
             """Read a pipeline contract.
 
             Without `id`: the overview (workflows, entries, parameter files, values given at run,
             inputs, final outputs, known issues, record counts). With `id` ("entries/gr" or a bare
             id): that record, which records refer to it, its known issues and, when memory is on,
-            the run experience that names it.
+            the run experience that names it. workspace: your working directory (absolute path).
             """
-            c = load(contracts, pipeline)
+            memory_now = session.memory_for(session.workspace(workspace, required=False))
+            c = session.contract(pipeline)
             if id is None:
                 return dump(overview(c))
             kind, record = lookup(c, id)
@@ -145,51 +190,56 @@ def build(contracts: Path, memory: Path | None, tools: str = 'read') -> FastMCP:
                 result['referenced_by'] = links
             if (known := issues_for(c, ref)):
                 result['known_issues'] = known
-            if (notes := memory_for(memory, c, kind, record)):
+            if (notes := memory_for(memory_now, c, kind, record)):
                 result['run_experience'] = notes
             return dump(result)
 
         @server.tool()
         def check_run(pipeline: str, target: str, parameter_files: dict[str, str], run_unit: str | None = None,
-                      pipeline_dir: str | None = None, values: dict | None = None) -> str:
+                      pipeline_dir: str | None = None, values: dict | None = None, workspace: str | None = None) -> str:
             """Check a planned run before starting it. Nothing is executed or changed.
 
             target: a workflow id or an entry id. parameter_files: the files that set this run's
             parameters, keyed by their data id (see read_contract's `parameter_files`).
             values: parameter values given at run time, e.g. {"controller_job_name": "gbm010"}.
             run_unit: check one INI section only. pipeline_dir: the native checkout (enables the
-            code-revision check and resolves relative paths).
+            code-revision check and resolves relative paths). workspace: your working directory
+            (absolute path); runs, their logs and outputs stay inside it.
             Returns verdict ok/blocked, problems with fixes, entries that would run, input counts.
             """
-            c = load(contracts, pipeline)
-            return dump(_check_run(c, target, parameter_files, run_unit, pipeline_dir, memory, values))
+            ws = session.workspace(workspace)
+            return dump(_check_run(session.contract(pipeline), target, parameter_files, run_unit, pipeline_dir,
+                                   session.memory_for(ws), values))
 
         @server.tool()
-        def run_progress(pipeline: str, run_id: str) -> str:
+        def run_progress(pipeline: str, run_id: str, workspace: str | None = None) -> str:
             """Progress of a run started with start_run: per entry and run unit, how many of the files
             it should write were written by this run, are missing, or are older than the run; recent
-            logs of unfinished entries; job states of this run."""
-            return dump(_run_progress(load(contracts, pipeline), run_id))
+            logs of unfinished entries; job states of this run. workspace: the run's working
+            directory (absolute path)."""
+            session.workspace(workspace)
+            return dump(_run_progress(session.contract(pipeline), run_id))
 
     if tools == 'run':
         @server.tool()
         def start_run(pipeline: str, target: str, parameter_files: dict[str, str], pipeline_dir: str,
                       submit: bool = False, values: dict | None = None, allow_blocked: bool = False,
-                      reason: str | None = None) -> str:
+                      reason: str | None = None, workspace: str | None = None) -> str:
             """Start a workflow (through its declared launch entries) or an entry that can run alone,
             exactly as the contract's env and run lines say, from pipeline_dir. With submit=false
             (default) nothing is executed: the commands are only shown. With submit=true they run;
             a blocked pre-run check refuses unless allow_blocked=true and a reason is given.
-            values: parameter values given at run time. Returns the run_id for run_progress."""
-            c = load(contracts, pipeline)
-            return dump(_start_run(c, target, parameter_files, pipeline_dir, memory, submit, allow_blocked,
-                                   reason, values))
+            values: parameter values given at run time. workspace: your working directory (absolute
+            path); runs, their logs and outputs stay inside it. Returns the run_id for run_progress."""
+            ws = session.workspace(workspace)
+            return dump(_start_run(session.contract(pipeline), target, parameter_files, pipeline_dir,
+                                   session.memory_for(ws), submit, allow_blocked, reason, values))
 
         @server.tool()
         def record_experience(pipeline: str, id: str, when: list[dict], what: str, cause: str, fix: str,
                               run_id: str, prevent: dict | None = None, source: str | None = None,
                               severity: str = 'blocking', job: str | None = None, log: str | None = None,
-                              pipeline_dir: str | None = None) -> str:
+                              pipeline_dir: str | None = None, workspace: str | None = None) -> str:
             """After resolving a problem in a run, record what it taught so later runs avoid it.
 
             Name native things only, never contract ids: when = [{"key": "<config key>", "equals": v},
@@ -198,23 +248,26 @@ def build(contracts: Path, memory: Path | None, tools: str = 'read') -> FastMCP:
             prevent: a pre-run check written with native keys, e.g. {"kind": "allowed_values",
             "key": "<config key>", "allowed": [...]}, {"kind": "at_least", "key": ..., "min": n}; it
             may add "when": "<config key> == value". run_id: the run where it happened (evidence).
-            The same id again counts one more sighting. Refused when memory is off.
+            workspace: the run's working directory (absolute path). The same id again counts one
+            more sighting. Refused when memory is off.
             """
-            c = load(contracts, pipeline)
+            ws = session.workspace(workspace)
             item = {'id': id, 'when': when, 'what': what, 'cause': cause, 'fix': fix, 'run_id': run_id,
                     'prevent': prevent, 'source': source, 'severity': severity, 'job': job, 'log': log}
-            return dump(_record_experience(c, memory, item, pipeline_dir))
+            return dump(_record_experience(session.contract(pipeline), session.memory_for(ws), item, pipeline_dir))
 
     return server
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--contracts', type=Path, required=True)
+    parser.add_argument('--contracts', type=Path, action='append', required=True,
+                        help='a folder of contracts; repeat for a search path, the first match wins')
     parser.add_argument('--memory', type=Path)
     parser.add_argument('--tools', choices=('read', 'run'), default='read')
     args = parser.parse_args()
-    build(args.contracts.resolve(), args.memory.resolve() if args.memory else None, args.tools).run('stdio')
+    build([c.resolve() for c in args.contracts], args.memory.resolve() if args.memory else None,
+          args.tools).run('stdio')
 
 
 if __name__ == '__main__':

@@ -3,6 +3,9 @@ name: ist-process-dataset
 description: Run a native iST pipeline on a dataset through its contract - check, start, follow, recover and record what the run taught.
 ---
 
+Your working directory is the workspace: pass it, as an absolute path, as `workspace` in every
+`ist_*` call. Runs, their logs and outputs stay inside it.
+
 1. **Understand the pipeline.** `ist_read_contract(pipeline)` gives the overview: workflows,
    entries, the parameter files a run needs, values given at run time, inputs, final outputs
    and known issues. Read a record by id when you need its detail; its known issues and run

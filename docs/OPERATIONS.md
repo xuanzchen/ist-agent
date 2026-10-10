@@ -8,9 +8,10 @@ Use Slurm for Python, tests, installation and numerical work on this cluster.
   bind the model, egress and Slurm partition (`IST_AGENT_SITE_FILE` overrides the location).
 - Magenta loads from `.local/references/Magenta` or `MAGENTA_REPO_ROOT` (tested revision
   `e00f693d409042ff807f1b4c3f8858ef4d21e9ad`). Put Node on PATH, or `.local/envs/magenta` is used.
-- The MCP server and the generation scripts use `.local/envs/mcp`, a Python venv with `mcp`
-  1.30 and PyYAML (`IST_MCP_PYTHON` overrides it). Other environments:
-  [environments](../environments/README.md).
+- The MCP server (`packages/iST/mcp/run.sh`) needs Python with `mcp` 1.30 and PyYAML: it takes
+  `IST_MCP_PYTHON`, else `.local/envs/mcp` in this checkout, else `~/.magenta/ist/env`, else
+  `python3`. Where an installed package finds contracts and memory: `~/.magenta/ist/` (see the
+  design). Other environments: [environments](../environments/README.md).
 - [Reference repositories](../config/external-repositories.tsv) are separate checkouts under
   `.local/references/`; restore pins with `bash scripts/restore-references.sh .local references/Magenta`.
 - Compute nodes reach the model through `.local/network/with-egress.sh` (site `agent.egress_*`

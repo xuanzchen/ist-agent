@@ -110,6 +110,15 @@ seven kinds above; everything pipeline-specific comes from the contract and memo
 | results | Checks outputs against their declared format and layout; reads declared `qc` outputs (not yet built) |
 | record experience | After resolving a run problem: one memory entry in native names (`when` keys, scripts or log text; cause with source lines; fix; optional `prevent` check). Refused without a started run of this workspace as evidence, with keys the contract does not know, with a `prevent` that does not translate into a pre-run check, or with memory off. The same id again counts one more sighting |
 
+Every tool takes `workspace`, the agent's working directory: Magenta passes tool processes
+neither the session's directory nor most variables, so the agent names it (a host that knows the
+session may set `IST_WORKSPACE` instead; the two must agree). Runs, logs and outputs stay inside
+the workspace, and a workspace holding `.ist/memory-off` runs without memory. The server finds
+contracts on a search path: `IST_CONTRACTS`, the development checkout's `contracts/`,
+`~/.magenta/ist/contracts` (generated or updated on this machine), then the package's own;
+memory lives in the checkout's `memory/` or `~/.magenta/ist/memory` (an installed package is
+read-only).
+
 Long runs are followed by code, not by a waiting agent: `scripts/supervise.py` gives the agent
 the request, then resumes its session only when one of the jobs its runs recorded leaves the
 queue, when nothing runs (after 10 min, then 20, ... up to 2 h while the agent waits), and every
