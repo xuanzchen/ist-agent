@@ -20,5 +20,5 @@ comparison.
 Preserve native pipeline code, raw data and source provenance. Changed inputs,
 parameters or code need a new run identity. Python, tests and numerical work run
 through Slurm on this cluster (example in [operations](docs/OPERATIONS.md)).
-Local workspaces go in `.local/workspaces/`, check logs in `.local/checks/`;
-credentials, settings and run outputs stay out of the repository.
+Local work goes in `.local/` (layout in [operations](docs/OPERATIONS.md)); credentials,
+settings and run outputs stay out of the repository.

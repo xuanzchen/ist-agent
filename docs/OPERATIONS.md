@@ -45,7 +45,7 @@ only inside the workspace (`IST_WRITE_ROOTS` widens that). A workspace holding
 - **Evaluate** with `evaluate_contract.py SUITE.yaml CONTRACT_DIR OUT_DIR` (fixed cases, known
   issues, comparison with real outputs, an independent Codex audit).
 - **Update**: `check_updates.py` compares every contract with its upstream repository every 30
-  days (`.local/checks/updates/monthly.sh`, reports in `.local/updates/`); an update runs the
+  days (`.local/updates/monthly.sh`, reports in `.local/updates/`); an update runs the
   orchestrator with `update_from`.
 
 ## Development and data
@@ -57,9 +57,11 @@ srun -p C64M256G -c 2 --mem=4G --time=00:10:00 .local/envs/mcp/bin/python -m uni
 ist processing --check /path/to/requests.json     # model-free check of the role's skills and tools
 ```
 
-`.local/` (not in Git) holds site settings, environments, references, network helpers, and
-work: `workspaces/` (generation runs `orch-*`, the first real run `real-gbm010`), `checks/`
-(launchers and evaluation outputs), `updates/` and `experiments/` (the memory experiment's
-shared inputs and runs). Real Auto_starFinder inputs and the lab's earlier outputs are under
-`/dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/` (read-only to us); MATLAB is
-`module load matlab/2023a`. Example datasets stay in `data/` (not in Git).
+`.local/` (not in Git) holds the site settings (`agent-site.json`), `envs/`, `references/`,
+`network/` and `tools/`, and the work: `generation/` (`runs/orch-*` of contract generation,
+`evaluations/` with the suites and outputs, `launchers/`), `processing/` (real runs, such as
+`real-gbm010`), `updates/` (update reports and `monthly.sh`) and `experiments/` (the memory
+experiment's shared inputs, starting config, runs and memories). Real Auto_starFinder inputs and
+the lab's earlier outputs are under `/dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/`
+(read-only to us); MATLAB is `module load matlab/2023a`. Example datasets stay in `data/` (not in
+Git).

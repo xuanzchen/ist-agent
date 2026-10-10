@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EXP = ROOT / '.local/experiments'
 RUNS = EXP / 'runs'
 BWRAP = '/gpfs/share/home/2300012257/codex/tools/bwrap/bwrap'     # not installed on every compute node
-MEMORY = ROOT / 'docs/drafts/memory'
+MEMORY = ROOT / 'memory'
 FAILED = {'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'PREEMPTED', 'BOOT_FAIL', 'DEADLINE'}
 COLUMNS = ['run', 'task', 'condition', 'success', 'fovs_matching', 'failed_submissions', 'failed_jobs',
            'failed_cpu_hours', 'cpu_hours', 'usd', 'wakes', 'minutes', 'memory_hits', 'experience_recorded']
@@ -45,7 +45,8 @@ def load_task(path: Path) -> dict:
 
 def sandbox(workspace: Path, native: Path, condition: str, memory: Path | None, hidden: list[str]) -> list[str]:
     args = [BWRAP, '--dev-bind', '/', '/', '--ro-bind', str(ROOT), str(ROOT), '--tmpfs', '/tmp']
-    for path in [ROOT / '.local/workspaces', ROOT / '.local/checks', EXP, Path.home() / '.claude', *map(Path, hidden)]:
+    for path in [ROOT / '.local/generation', ROOT / '.local/processing', ROOT / '.local/updates', EXP, Path.home() / '.claude',
+                 *map(Path, hidden)]:
         if path.exists():
             args += ['--tmpfs', str(path)]
     args += ['--bind', str(workspace), str(workspace), '--ro-bind', str(EXP / 'data'), str(EXP / 'data'),
@@ -143,7 +144,7 @@ def main():
     if args.condition == 'off':
         (workspace / '.ist/memory-off').touch()
     shutil.copy(ROOT / task['config'], workspace / 'inputs' / Path(task['config']).name)
-    contract = yaml.safe_load((ROOT / 'docs/drafts/contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
+    contract = yaml.safe_load((ROOT / 'contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
     native = EXP / f"native-{contract['source']['revision'][:7]}"
     request = task['request'].format(workspace=workspace, data=EXP / 'data' / task['sample'] / '01_data', native=native,
                                      config=workspace / 'inputs' / Path(task['config']).name,

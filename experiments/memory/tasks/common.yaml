@@ -2,7 +2,7 @@
 pipeline: auto_starfinder
 clone: .local/references/Auto_starFinder
 raw_root: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir
-config: .local/checks/tools-real-20261006/JOB_010.ini
+config: .local/experiments/inputs/JOB_010.ini
 reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}_ref1/{fov}/goodPoints_max3d_0.2_tri.csv
 output: "**/{sample}/02_registration*/{fov}/goodPoints_max3d_0.2_tri.csv"
 hidden: [/dfs/share/zenghuLab/2401111558]
