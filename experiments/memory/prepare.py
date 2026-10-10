@@ -65,7 +65,7 @@ def data(sample: str, fovs: list[str], raw_root: Path) -> Path:
 def main():
     for path in sys.argv[1:]:
         task = load_task(Path(path))
-        contract = yaml.safe_load((ROOT / 'docs/drafts/contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
+        contract = yaml.safe_load((ROOT / 'contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
         print(native(contract['source']['revision'], ROOT / task['clone']))
         print(data(task['sample'], task['fovs'], Path(task['raw_root'])))
 
