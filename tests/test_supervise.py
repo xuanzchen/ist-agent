@@ -82,6 +82,37 @@ class Supervise(unittest.TestCase):
         self.assertIn('wake: jobs 222 left the queue', log)
         self.assertNotIn('nothing running', log)
 
+    def supervise(self, ist: str, prepare=None) -> tuple[Path, str]:
+        tmp = Path(tempfile.mkdtemp())
+        workspace = tmp / 'ws'
+        (workspace / '.ist').mkdir(parents=True)
+        if prepare:
+            prepare(workspace)
+        for name, body in (('ist', ist), ('squeue', FAKE_SQUEUE)):
+            (tmp / name).write_text(f'#!{sys.executable}\n' + body)
+            (tmp / name).chmod(0o755)
+        (tmp / 'request.txt').write_text('Run the thing.')
+        env = {**os.environ, 'IST_SUPERVISE_IST': str(tmp / 'ist'), 'IST_SQUEUE': str(tmp / 'squeue')}
+        subprocess.run([sys.executable, str(ROOT / 'scripts/supervise.py'), str(workspace), '--request',
+                        str(tmp / 'request.txt'), '--poll', '0.05', '--retry', '0.01,0.01', '--hours', '0.01'],
+                       env=env, timeout=60)
+        return workspace, (workspace / '.ist/supervise.log').read_text()
+
+    def test_a_call_without_reply_is_tried_again(self):
+        ist = FAKE_IST.replace("if n == 1:", "if n == 1:\n    sys.exit(1)\nif n == 2:")
+        workspace, log = self.supervise(ist)
+        self.assertIn('no reply; trying again', log)
+        self.assertIn('wake: start (retry 1)', log)
+        self.assertIn('agent reported DONE', log)
+        self.assertEqual((workspace / 'calls').read_text(), '3', log)
+
+    def test_a_restart_resumes_instead_of_giving_the_request_again(self):
+        ist = FAKE_IST.replace("if n == 1:", "if n == 0:")       # every call answers DONE with its prompt
+        workspace, log = self.supervise(ist, lambda ws: (ws / '.ist/session-processing.json').write_text('{}'))
+        self.assertIn('wake: resume: this workspace already has a session', log)
+        self.assertIn('Prompt was: You were interrupted', log)
+        self.assertEqual((workspace / 'calls').read_text(), '1', log)
+
 
 if __name__ == '__main__':
     unittest.main()

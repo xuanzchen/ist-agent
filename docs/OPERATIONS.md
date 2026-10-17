@@ -35,7 +35,8 @@ ist processing                                                   # open the sess
 processor reads the pipeline's contract from `contracts/`, checks a planned run, starts it, and
 follows it. A turn ends once jobs run, so a long run is followed by
 `scripts/supervise.py WORKSPACE --request FILE` inside a Slurm job: it resumes the session when
-one of the run's jobs leaves the queue and stops when the reply begins with DONE. Runs may write
+one of the run's jobs leaves the queue and stops when the reply begins with DONE. Started again on
+the same workspace, it continues the session and has the agent check its runs first. Runs may write
 only inside the workspace (`IST_WRITE_ROOTS` widens that). A workspace holding
 `.ist/memory-off` runs without memory.
 

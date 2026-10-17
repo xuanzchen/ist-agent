@@ -2,10 +2,13 @@
 
     python scripts/supervise.py WORKSPACE --request FILE [--hours 16]
 
-The first call gives the agent the request; later calls resume the same session with a short
-prompt, when one of the jobs its runs recorded leaves the queue, when nothing is running (after
-10 min, then 20, ... up to 2 h while the agent chooses to wait), and every 2 h while jobs run.
-Polling the queue costs no model tokens. Stops when the agent's reply begins with DONE.
+The first call gives the agent the request, or, when the workspace already has a session (the
+supervisor was stopped and started again), tells it to check its existing runs before starting
+anything. Later calls resume the same session with a short prompt, when one of the jobs its runs
+recorded leaves the queue, when nothing is running (after 10 min, then 20, ... up to 2 h while
+the agent chooses to wait), and every 2 h while jobs run. A call that brings no reply (the model
+could not be reached) is tried again after 1, 5 and 15 min. Polling the queue costs no model
+tokens. Stops when the agent's reply begins with DONE.
 IST_SUPERVISE_PREFIX wraps every call (a sandbox or network wrapper), e.g. "bwrap --ro-bind ...".
 Run it inside a Slurm job: it waits for hours.
 """
@@ -28,12 +31,19 @@ CONTINUE = ("Continue the task. Check your runs with ist_run_progress; start the
             "diagnose and fix failures. Do not wait inside this turn: end it once your jobs are submitted or "
             "running; you are called again when one of them leaves the queue. When everything the request asks "
             "for exists and you have checked it, begin your reply with DONE and give the report.")
+RESUME = ("You were interrupted: the process that follows your runs stopped and has started again, and time may "
+          "have passed. Your request, as given at the start:\n\n{request}\n\nBefore starting anything, check every "
+          "run you started in this workspace (folders in .ist/runs) with ist_run_progress: their jobs may have "
+          "finished, failed or still be running. Go on from what exists; do not start again what is done or still "
+          "running. " + CONTINUE.removeprefix('Continue the task. '))
+SESSION = '.ist/session-processing.json'          # written by scripts/ist once the role has a session
 
 
 class Supervisor:
-    def __init__(self, workspace: Path, request: str, poll: float, backoff: float, heartbeat: float):
+    def __init__(self, workspace: Path, request: str, poll: float, backoff: float, heartbeat: float,
+                 retries: tuple[float, ...] = (60, 300, 900)):
         self.workspace, self.request = workspace.resolve(), request
-        self.poll, self.first_backoff, self.heartbeat = poll, backoff, heartbeat
+        self.poll, self.first_backoff, self.heartbeat, self.retries = poll, backoff, heartbeat, retries
         self.log = self.workspace / '.ist/supervise.log'
         self.log.parent.mkdir(parents=True, exist_ok=True)
 
@@ -59,8 +69,27 @@ class Supervisor:
                 jobs.add(job)
         return jobs
 
-    def wake(self, why: str, prompt: str) -> bool:
-        """One agent turn in the workspace's session; True when the reply begins with DONE."""
+    def opening(self) -> tuple[str, str]:
+        if (self.workspace / SESSION).exists():
+            return 'resume: this workspace already has a session', RESUME.format(request=self.request.strip())
+        return 'start', self.request
+
+    def turn(self, why: str, prompt: str | None) -> bool:
+        """One wake, tried again after short pauses while no reply comes; True when the reply
+        begins with DONE. prompt None: the opening prompt, decided again on every try (a failed
+        start may already have created the session)."""
+        for attempt, pause in enumerate([0, *self.retries]):
+            if pause:
+                self.note(f'no reply; trying again in {pause:g} s')
+                time.sleep(pause)
+            label, text = self.opening() if prompt is None else (why, prompt)
+            answer = self.wake(label + (f' (retry {attempt})' if attempt else ''), text)
+            if answer is not None:
+                return answer.lstrip().startswith('DONE')
+        return False
+
+    def wake(self, why: str, prompt: str) -> str | None:
+        """One agent turn in the workspace's session; its reply, or None when there was none."""
         self.note(f'wake: {why}')
         started = time.time()
         prefix = shlex.split(os.environ.get('IST_SUPERVISE_PREFIX', ''))
@@ -72,11 +101,12 @@ class Supervisor:
                    if p.stat().st_mtime >= started - 5]
         answer = max(answers, key=lambda p: p.stat().st_mtime).read_text() if answers else ''
         self.note('reply: ' + ' '.join(answer.split())[:300] if answer else 'no reply')
-        return answer.lstrip().startswith('DONE')
+        return answer or None
 
     def run(self, hours: float) -> bool:
         deadline = time.time() + hours * 3600
-        if self.wake('start', self.request):
+        if self.turn('start', None):
+            self.note('agent reported DONE')
             return True
         last, backoff, before = time.time(), self.first_backoff, self.active()
         while time.time() < deadline:
@@ -91,7 +121,7 @@ class Supervisor:
                 why = 'heartbeat'
             else:
                 continue
-            if self.wake(why, CONTINUE):
+            if self.turn(why, CONTINUE):
                 self.note('agent reported DONE')
                 return True
             last, before = time.time(), self.active()
@@ -108,8 +138,11 @@ def main():
     parser.add_argument('--poll', type=float, default=120, help='seconds between queue checks')
     parser.add_argument('--backoff', type=float, default=600, help='first wait when nothing runs, seconds')
     parser.add_argument('--heartbeat', type=float, default=7200, help='wake at least this often while jobs run')
+    parser.add_argument('--retry', default='60,300,900', help='pauses, in seconds, before trying a call that '
+                                                              'brought no reply again')
     args = parser.parse_args()
-    supervisor = Supervisor(args.workspace, args.request.read_text(), args.poll, args.backoff, args.heartbeat)
+    retries = tuple(float(s) for s in args.retry.split(',') if s.strip())
+    supervisor = Supervisor(args.workspace, args.request.read_text(), args.poll, args.backoff, args.heartbeat, retries)
     sys.exit(0 if supervisor.run(args.hours) else 1)
 
 
