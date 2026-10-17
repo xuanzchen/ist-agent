@@ -126,7 +126,9 @@ queue, when nothing runs (after 10 min, then 20, ... up to 2 h while the agent w
 tokens. (A single session ends when the model ends its turn; a 15-minute wake-up was rejected as
 wasteful.) A call that brings no reply is tried again after 1, 5 and 15 min. Started again on a
 workspace that already has a session, the supervisor does not give the request as new: it tells
-the agent it was interrupted and to check its existing runs first. Waking a long session is not
+the agent it was interrupted and to check its existing runs first (tested on 2026-10-17: stopped
+during local registration of GBM012 and started again 12 minutes later, the agent continued the
+same run without starting another, to decoded spots identical to the lab's). Waking a long session is not
 cheap, because every model call sends the whole conversation again: E4's, five days later, took
 one wake of 8 model calls and $1.12 to confirm a finished run.
 
@@ -235,11 +237,14 @@ make later runs of that pipeline more reliable and cheaper without making them l
   pipeline writes Slurm logs into it, so the agent must work around that (all five agents of
   the first exploration copied it into their workspace). This stays a real problem of the setup.
 - **Code**: `experiments/memory/` holds `prepare.py` (shared read-only inputs and checkout),
-  `run_task.py` (one isolated run and its measures), `schedule.py` (a phase as a chain of Slurm
-  jobs), `freeze.py` (read-only memory with a manifest), `analyze.py` (per-task means, paired
-  sign and permutation tests), `tasks/` and `plans/`.
-- **State**: on 2026-10-09 a first exploration ran for 20 minutes and was stopped by the user;
-  preparation is complete and no phase has run.
+  `run_task.py` (one isolated run and its measures; `--resume` continues a run whose job was
+  stopped), `schedule.py` (a phase as a chain of Slurm jobs), `freeze.py` (read-only memory
+  with a manifest), `analyze.py` (per-task means, paired sign and permutation tests), `tasks/`
+  and `plans/`.
+- **State**: the exploration of 2026-10-10 to 10-12 (E1–E5, two fields of view each): E1, E3 and
+  E4 reproduced the lab's decoded spots byte for byte (E4 was confirmed by a resumed session on
+  10-17); E2 (gene counts) and E5 (nuclei registration) never reached the model because the
+  proxy was down. Phases A and B have not run.
 
 ## Order of work
 
