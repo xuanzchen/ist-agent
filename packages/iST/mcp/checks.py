@@ -16,11 +16,13 @@ pattern). Every kind accepts `when` (a condition) to apply only then.
 """
 from __future__ import annotations
 
+import getpass
 import glob
 import itertools
 import json
 import os
 import re
+import shutil
 import struct
 import subprocess
 from pathlib import Path
@@ -33,6 +35,7 @@ from contract import (MISSING, ContractError, Unsupported, Values, as_list, expe
 
 BLOCK, WARN = 'block', 'warn'
 OUTSIDE = 'would write outside the allowed folders'      # start_run refuses this even when forced
+BUSY = 'whose jobs are still queued or running'          # start_run shows this warning with its commands
 
 
 def write_roots() -> list[Path]:
@@ -56,6 +59,55 @@ def problem(level, where, text, fix=None, unit=None):
     if unit is not None:
         item['run_unit'] = unit
     return item
+
+
+def busy_outputs(c: dict) -> tuple[dict[str, list[str]], dict[str, str]]:
+    """Runs of this workspace with jobs still queued or running ({run id: jobs}), and the files
+    those runs write ({path: run id}). A job belongs to the run that recorded its id, else (a
+    controller's stage job, submitted from inside the workspace) to the latest run created
+    before it was submitted."""
+    workspace = os.environ.get('IST_WORKSPACE', '').rstrip('/')
+    squeue = os.environ.get('IST_SQUEUE') or 'squeue'
+    runs = []
+    for path in sorted(Path(workspace, '.ist/runs').glob('*/run.json')) if workspace else []:
+        try:
+            record = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if record.get('submitted') and record.get('pipeline') == c['folder']:
+            runs.append(record)
+    if not runs or not shutil.which(squeue):
+        return {}, {}
+    try:
+        queue = subprocess.run([squeue, '-u', getpass.getuser(), '-h', '-o', '%i|%j|%Z|%V'], capture_output=True,
+                               text=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}, {}
+    recorded = {str(j): r['run_id'] for r in runs for j in r.get('job_ids') or []}
+    jobs: dict[str, list[str]] = {}
+    for line in queue.splitlines():
+        job, name, workdir, submitted = (line.strip().split('|') + ['', '', ''])[:4]
+        owner = recorded.get(job.split('_')[0])
+        if owner is None and (workdir == workspace or workdir.startswith(workspace + '/')):
+            earlier = [r for r in runs if r['created'][:19] <= submitted[:19]]
+            owner = max(earlier, key=lambda r: r['created'][:19])['run_id'] if earlier else None
+        if owner:
+            jobs.setdefault(owner, []).append(f'{job} {name}')
+    files: dict[str, str] = {}
+    for record in runs:
+        if record['run_id'] not in jobs:
+            continue
+        copies = {d: v['copy'] for d, v in record['parameter_files'].items()}
+        for unit, frozen in record['units'].items():
+            try:
+                values = Values(c, copies, None if unit == 'None' else unit, record.get('values'))
+                for eid in frozen['entries']:
+                    for _, path, _ in expected_files(c, eid, values, frozen['repeats'], Path(record['pipeline_dir'])):
+                        if path:
+                            files.setdefault(path, record['run_id'])
+            except (ContractError, Unsupported, KeyError, OSError):
+                continue
+    return jobs, files
 
 
 def list_items(kind, value) -> list:
@@ -360,7 +412,7 @@ def check_input(c, did, values, entry, repeats, base) -> tuple[str, list[dict]]:
     return f'{total}/{total} present', []
 
 
-def check_unit(c, target, files, unit, rules, given, base) -> tuple[list, dict]:
+def check_unit(c, target, files, unit, rules, given, base, busy=({}, {})) -> tuple[list, dict]:
     values = Values(c, files, unit, given)
     found, info = [], {}
     launch, entries, unknown = plan(c, target, values)
@@ -439,6 +491,19 @@ def check_unit(c, target, files, unit, rules, given, base) -> tuple[list, dict]:
         if present:
             found.append(problem(WARN, f'entries/{eid}', f'{present} of {total} outputs already exist; this run would '
                                                          f'overwrite or reuse them', unit=unit))
+    # outputs that an earlier run, its jobs still in the queue, writes too
+    jobs, taken = busy
+    for eid in entries if taken else []:
+        paths = [p for _, p, _ in expected_files(c, eid, values, repeats, base) if p]
+        shared = [p for p in paths if p in taken]
+        if shared:
+            owners = sorted({taken[p] for p in shared})
+            listed = [j for o in owners for j in jobs[o]]
+            found.append(problem(WARN, f'entries/{eid}', f"{len(shared)} of {len(paths)} outputs are also written by run "
+                                 f"{', '.join(owners)}, {BUSY} ({', '.join(listed[:5])}{' ...' if len(listed) > 5 else ''}); "
+                                 f"starting now lets both write them at once, e.g. {shared[0]}",
+                                 'wait until those jobs leave the queue, or cancel them first, or write this run elsewhere',
+                                 unit=unit))
     if (roots := write_roots()):
         for eid in entries:
             paths = [p for _, p, _ in expected_files(c, eid, values, repeats, base) if p]
@@ -491,10 +556,10 @@ def check_run(c, target, files, unit=None, pipeline_dir=None, memory=None, given
     if unit is not None and unit not in units:
         return refused('parameter files', f'run unit {unit!r} not in {units}')
     found = source_revision(c, pipeline_dir) + file_rules(c, files, units, rules)
-    details = {}
+    details, busy = {}, busy_outputs(c)
     for u in ([unit] if unit is not None else units):
         try:
-            problems, info = check_unit(c, target, files, u, rules, given or {}, base)
+            problems, info = check_unit(c, target, files, u, rules, given or {}, base, busy)
         except ContractError as error:
             problems, info = [problem(BLOCK, 'run', str(error), unit=u)], {}
         found += problems

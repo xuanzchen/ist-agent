@@ -104,7 +104,7 @@ seven kinds above; everything pipeline-specific comes from the contract and memo
 | Tool | Does |
 |---|---|
 | read contract | No id: overview (workflows, entries, parameter files, inputs and outputs, issue list, record counts). With an id: that record, its known issues and, with memory on, run experience naming its native keys or file |
-| pre-run check | For a planned run (workflow or entry, parameter files, given `values`): refuses unreadable files and parameter files with no matching run; parameter types and choices for every entry that would run, launchers included; inputs present (workflow inputs read from the job file); outputs that would be overwritten; outputs and logs outside the folders a run may write (`IST_WRITE_ROOTS`, by default the workspace), which block and cannot be forced; issue checks; then, with memory on, memory checks. Identical problems are reported once |
+| pre-run check | For a planned run (workflow or entry, parameter files, given `values`): refuses unreadable files and parameter files with no matching run; parameter types and choices for every entry that would run, launchers included; inputs present (workflow inputs read from the job file); outputs that would be overwritten; outputs that an earlier run of the workspace, its jobs still queued or running, writes too (a warning, also shown with the commands); outputs and logs outside the folders a run may write (`IST_WRITE_ROOTS`, by default the workspace), which block and cannot be forced; issue checks; then, with memory on, memory checks. Identical problems are reported once |
 | run | Executes the declared `env` and `run` lines from the pipeline checkout, with every filled value quoted; scheduler submissions are recorded with their job ids, other commands start detached with logs in the run folder. Builds every command before creating the run folder; `submit=false` only shows them; a blocked check refuses unless a reason is given |
 | progress | Per entry and run unit: files it should write (expanded over `per`) present, missing or older than the run; job states of this run; log locations of entries with problems |
 | results | Checks outputs against their declared format and layout; reads declared `qc` outputs (not yet built) |
@@ -124,7 +124,11 @@ the request, then resumes its session only when one of the jobs its runs recorde
 queue, when nothing runs (after 10 min, then 20, ... up to 2 h while the agent waits), and every
 2 h while jobs run; it stops when the reply begins with DONE. Polling the queue costs no model
 tokens. (A single session ends when the model ends its turn; a 15-minute wake-up was rejected as
-wasteful.)
+wasteful.) A call that brings no reply is tried again after 1, 5 and 15 min. Started again on a
+workspace that already has a session, the supervisor does not give the request as new: it tells
+the agent it was interrupted and to check its existing runs first. Waking a long session is not
+cheap, because every model call sends the whole conversation again: E4's, five days later, took
+one wake of 8 model calls and $1.12 to confirm a finished run.
 
 Tool responses stay short; large content is returned as file paths. Memory enters only
 through "read contract" and "pre-run check"; with memory off both return the contract

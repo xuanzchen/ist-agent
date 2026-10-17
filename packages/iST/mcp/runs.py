@@ -19,7 +19,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-from checks import OUTSIDE, check_run, glob_of
+from checks import BUSY, OUTSIDE, check_run, glob_of
 from contract import ContractError, Values, as_list, expected_files, list_repeat, location, plan, to_json
 
 JOB_ID = re.compile(r'^(?:Submitted batch job\s+)?(\d+)(?:;\S+)?\s*$', re.M)
@@ -187,6 +187,8 @@ def start_run(c, target, files, pipeline_dir, memory=None, submit=False, allow_b
                                  | ({'stderr': i['stderr'][-600:]} if i.get('returncode') else {}) for i in commands]})
     if report['verdict'] == 'blocked':
         summary['problems'] = report['problems'][:10]
+    elif (busy := [p for p in report['problems'] if BUSY in p['problem']]):
+        summary['problems'] = busy
     if not submit:
         summary['note'] = 'dry run: nothing was executed; call again with submit=true to execute these commands'
     return summary

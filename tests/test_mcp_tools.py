@@ -241,6 +241,26 @@ class Tools(unittest.TestCase):
         ok = check_run(self.c, 'all', self.settings(opts={'mode': 'slow'}), given={'tag': 't'})
         self.assertNotIn('issues/no_bad_mode', self.wheres(ok))
 
+    def test_outputs_of_a_run_still_in_the_queue_warn(self):
+        first = start_run(self.c, 'all', self.settings(), str(self.native), submit=True, values={'tag': 't'})
+        squeue = self.tmp / 'squeue'
+        workspace = os.environ['IST_WORKSPACE']
+        squeue.write_text(f'#!/bin/sh\necho "999_[1-3]|stage|{workspace}/native|2099-01-01T00:00:00"\n')
+        squeue.chmod(0o755)
+        quiet = check_run(self.c, 'all', self.settings(), given={'tag': 't'})
+        self.assertFalse([p for p in quiet['problems'] if 'still queued' in p['problem']])
+        os.environ['IST_SQUEUE'] = str(squeue)                 # a controller's stage job, submitted from the workspace
+        try:
+            report = check_run(self.c, 'all', self.settings(), given={'tag': 't'})
+            dry = start_run(self.c, 'all', self.settings(), str(self.native), values={'tag': 't'})
+        finally:
+            os.environ.pop('IST_SQUEUE')
+        busy = [p for p in report['problems'] if 'still queued' in p['problem']]
+        self.assertIn('entries/make', [p['where'] for p in busy])
+        self.assertIn(first['run_id'], busy[0]['problem'])
+        self.assertIn('999_[1-3] stage', busy[0]['problem'])
+        self.assertIn('still queued', dry['problems'][0]['problem'])
+
     def test_citations_with_several_ranges(self):
         from contract import citations
         self.assertEqual(citations('a.py:10-12,40, b/c.sh:7, notes.txt'),
