@@ -55,6 +55,22 @@ class MemoryExperiment(unittest.TestCase):
             subprocess.run(['chmod', '-R', 'u+w', str(target)])
             subprocess.run(['rm', '-rf', str(target)])
 
+    def test_proxy_address_comes_from_the_site_settings(self):
+        import run_task
+        site = Path(tempfile.mkdtemp()) / 'site.json'
+        site.write_text('{"agent": {"egress_host": "10.0.0.1", "egress_port": "4242"}}')
+        saved = {k: os.environ.pop(k, None) for k in ('IST_AGENT_SITE_FILE', 'IST_EGRESS_HOST', 'IST_EGRESS_PORT')}
+        try:
+            os.environ['IST_AGENT_SITE_FILE'] = str(site)
+            self.assertEqual(run_task.egress(), {'IST_EGRESS_HOST': '10.0.0.1', 'IST_EGRESS_PORT': '4242'})
+            os.environ['IST_EGRESS_HOST'] = '10.0.0.2'                  # the environment overrides the file
+            self.assertEqual(run_task.egress()['IST_EGRESS_HOST'], '10.0.0.2')
+        finally:
+            for key, value in saved.items():
+                os.environ.pop(key, None)
+                if value is not None:
+                    os.environ[key] = value
+
 
 if __name__ == '__main__':
     unittest.main()

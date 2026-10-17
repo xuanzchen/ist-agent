@@ -122,6 +122,18 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
     }
 
 
+def egress() -> dict:
+    """The proxy model sessions reach the internet through: IST_EGRESS_HOST and IST_EGRESS_PORT,
+    else the site settings' agent.egress_host and agent.egress_port."""
+    site = Path(os.environ.get('IST_AGENT_SITE_FILE') or ROOT / '.local/agent-site.json')
+    agent = (json.loads(site.read_text()).get('agent') or {}) if site.is_file() else {}
+    host = os.environ.get('IST_EGRESS_HOST') or agent.get('egress_host')
+    port = os.environ.get('IST_EGRESS_PORT') or agent.get('egress_port')
+    if not host or not port:
+        sys.exit(f'no proxy address: set agent.egress_host and agent.egress_port in {site}')
+    return {'IST_EGRESS_HOST': str(host), 'IST_EGRESS_PORT': str(port)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('task', type=Path)
@@ -129,6 +141,8 @@ def main():
     parser.add_argument('--condition', choices=('learn', 'frozen', 'off'), required=True)
     parser.add_argument('--memory', type=Path, help='memory folder for learn and frozen')
     parser.add_argument('--hours', type=float, default=12)
+    parser.add_argument('--resume', action='store_true',
+                        help='continue this run in its workspace, after the job following it was stopped')
     args = parser.parse_args()
     task = load_task(args.task)
     if args.condition != 'off' and not args.memory:
@@ -137,28 +151,35 @@ def main():
     if memory:
         memory.mkdir(parents=True, exist_ok=True)
     workspace = RUNS / args.name
-    if workspace.exists():
-        sys.exit(f'{workspace} exists; every run needs a fresh workspace')
-    (workspace / 'inputs').mkdir(parents=True)
-    (workspace / '.ist').mkdir()
-    if args.condition == 'off':
-        (workspace / '.ist/memory-off').touch()
-    shutil.copy(ROOT / task['config'], workspace / 'inputs' / Path(task['config']).name)
     contract = yaml.safe_load((ROOT / 'contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
     native = EXP / f"native-{contract['source']['revision'][:7]}"
-    request = task['request'].format(workspace=workspace, data=EXP / 'data' / task['sample'] / '01_data', native=native,
-                                     config=workspace / 'inputs' / Path(task['config']).name,
-                                     fovs=', '.join(task['fovs']), sample=task['sample'])
-    (workspace / 'inputs/request.txt').write_text(request)
-    yaml.safe_dump({**vars(args), 'task': str(args.task), 'memory': str(memory)}, (workspace / 'inputs/run.yaml').open('w'),
-                   default_flow_style=False)
-    os.environ.update({'IST_EGRESS_HOST': '172.16.6.6', 'IST_EGRESS_PORT': '37898', 'IST_SESSION_SECONDS': '1800',
-                       'IST_MAX_TOOL_CALLS': '200'})
+    if args.resume:
+        saved = yaml.safe_load((workspace / 'inputs/run.yaml').read_text()) if (workspace / 'inputs/run.yaml').is_file() else None
+        if not saved or (Path(saved['task']).resolve(), saved['condition'], saved['memory']) != \
+                (args.task.resolve(), args.condition, str(memory)):
+            sys.exit(f'{workspace} holds no run of this task, condition and memory to continue')
+        before = saved.get('experience_before', 0)
+        started = saved.get('started') or (workspace / 'inputs/request.txt').stat().st_mtime
+    else:
+        if workspace.exists():
+            sys.exit(f'{workspace} exists; every run needs a fresh workspace (or pass --resume)')
+        (workspace / 'inputs').mkdir(parents=True)
+        (workspace / '.ist').mkdir()
+        if args.condition == 'off':
+            (workspace / '.ist/memory-off').touch()
+        shutil.copy(ROOT / task['config'], workspace / 'inputs' / Path(task['config']).name)
+        request = task['request'].format(workspace=workspace, data=EXP / 'data' / task['sample'] / '01_data', native=native,
+                                         config=workspace / 'inputs' / Path(task['config']).name,
+                                         fovs=', '.join(task['fovs']), sample=task['sample'])
+        (workspace / 'inputs/request.txt').write_text(request)
+        before, started = experience(memory, task['pipeline']), time.time()
+        yaml.safe_dump({**vars(args), 'task': str(args.task), 'memory': str(memory), 'started': started,
+                        'experience_before': before}, (workspace / 'inputs/run.yaml').open('w'), default_flow_style=False)
+    os.environ.update({**egress(), 'IST_SESSION_SECONDS': '1800', 'IST_MAX_TOOL_CALLS': '200'})
     prefix = ['bash', str(ROOT / '.local/network/with-egress.sh')] + \
         sandbox(workspace, native, args.condition, memory, task.get('hidden', [])) + \
         ['env', f"IST_EGRESS_WRAPPER={ROOT / '.local/network/passthrough.sh'}"]
     os.environ['IST_SUPERVISE_PREFIX'] = ' '.join(map(str, prefix))
-    before, started = experience(memory, task['pipeline']), time.time()
     subprocess.run([sys.executable, str(ROOT / 'scripts/supervise.py'), str(workspace), '--request',
                     str(workspace / 'inputs/request.txt'), '--hours', str(args.hours)])
     result = collect(workspace, task, args.condition, memory, before, started)
