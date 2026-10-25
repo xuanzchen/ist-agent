@@ -76,6 +76,7 @@ RESPOND_BATCH = 25                       # audit findings the writer answers in 
 VERIFY_BATCH = 25                        # claimed fixes one verifier session judges
 UNREACHED_LIMIT = 3                      # sessions in a row with no model reply before the run stops
 AUDIT_TRIES = 3                          # a group that ends without an answer is split in two for the next try
+AUDIT_CALLS = 120                        # tool calls per audit session
 AUDIT_WRAP_UP = ('Stop reading now and reply with the JSON array of the findings you have. Add one item '
                  '{"not_audited": ["<kind>/<id>.yaml", ...]} naming every record you did not check completely; '
                  'they are audited again in a smaller group.')
@@ -382,6 +383,9 @@ class Run:
         return (f"You audit part of a pipeline contract against its source code. Format: {GUIDE}. Source: {self.source}. "
                 f"Scope of the contract: {self.task['scope']}\nRecords to audit:\n{listing}\n"
                 f"Start from these source files: {hints or 'whatever the records cite'} and the code they call.\n"
+                f"You have about {AUDIT_CALLS} tool calls for these {len(records)} records, some "
+                f"{AUDIT_CALLS // max(1, len(records))} per record: read the code a record cites once and check all "
+                "its claims from that reading.\n"
                 "Check every factual claim in the records: algorithm statements, run lines, data locations, formats and "
                 "layouts, parameter meanings, types, defaults, choices and where they are set, known issues. A declared "
                 "choice that crashes is not an error in a parameter record (it belongs in issues/). Report only errors, "
@@ -520,7 +524,7 @@ class Run:
             results = {}
             with futures.ThreadPoolExecutor(max_workers=self.task.get('auditors', 4)) as pool:
                 block = time.time()
-                jobs = {pool.submit(self.session, 'auditor', self.audit_prompt(group), f'audit-{n}-try{attempt}', 25, 120,
+                jobs = {pool.submit(self.session, 'auditor', self.audit_prompt(group), f'audit-{n}-try{attempt}', 25, AUDIT_CALLS,
                                     False, AUDIT_WRAP_UP): n for n, group in enumerate(pending)}
                 for job in futures.as_completed(jobs):
                     results[jobs[job]] = job.result()

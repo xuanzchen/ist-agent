@@ -210,6 +210,7 @@ try {
   const task = interactive ? "" : await readFile(taskFile, "utf8");
   if (!interactive) await writeFile(join(output, "task.txt"), task, {flag: "wx"});
   const stopAfterSubmit = process.env.IST_PAUSE_AFTER_SUBMIT === "1";
+  const callLimit = Number(process.env.IST_MAX_TOOL_CALLS ?? 150);
   let pauseRequested = false;
   let lastStreamPersist = 0;
   observe = (active: any) => active.subscribe((event: any) => {
@@ -228,7 +229,12 @@ try {
       receipt.calls.push({id: event.toolCallId, tool: event.toolName, arguments: args});
       log({time: new Date().toISOString(), ...event, args});
       if (!interactive) process.stdout.write(JSON.stringify({event: event.type, tool: event.toolName, arguments: args}) + "\n");
-      const callLimit = Number(process.env.IST_MAX_TOOL_CALLS ?? 150);
+      // The session knows its budget from the start (see the prompt) and is told at half of it.
+      if (!interactive && !receipt.budget_notice_at_call && receipt.calls.length >= Math.ceil(callLimit / 2)) {
+        receipt.budget_notice_at_call = receipt.calls.length;
+        session.steer(`Budget: ${receipt.calls.length} of the ${callLimit} tool calls this session allows are used.`)
+          .catch((error: any) => log({budget_notice_error: String(error)}));
+      }
       // Before the hard limit, ask once for the answer from what the session has, so its work is not lost.
       const wrapUpAt = callLimit - Number(process.env.IST_WRAP_UP_CALLS ?? Math.max(10, Math.round(callLimit * 0.15)));
       if (!interactive && !receipt.wrap_up_at_call && receipt.calls.length >= wrapUpAt) {
@@ -291,7 +297,9 @@ try {
   } else {
     const seconds = Number(process.env.IST_SESSION_SECONDS ?? 45 * 60);
     abortTimer = setTimeout(() => { receipt.limit_reached = `${seconds} second session deadline`; void session.abort(); }, seconds * 1000);
-    await session.prompt(`Session capability: image input ${model.input.includes("image") ? "supported" : "unavailable"}. ` +
+    await session.prompt(`Session budget: at most ${callLimit} tool calls and ${Math.round(seconds / 60)} minutes; ` +
+      "plan your work to give your answer within them.\n" +
+      `Session capability: image input ${model.input.includes("image") ? "supported" : "unavailable"}. ` +
       "Only claim visual observations after a successful image read. Rendered images and numerical QC alone are not visual review.\n\n" + task);
     receipt.status = pauseRequested ? "paused_after_submission" : receipt.limit_reached ? "failed" :
       receipt.model_error ? "failed" : receipt.last_stop_reason === "stop" ? "completed" : "incomplete";
