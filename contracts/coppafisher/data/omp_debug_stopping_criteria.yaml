@@ -1,0 +1,6 @@
+id: omp_debug_stopping_criteria
+meaning: OMP stopping-reason code at every pixel for each used tile
+location: {file: "{output_dir}/omp_tile_*_stopping_criteria.npz"}
+format: compressed NPZ
+layout: unnamed NPZ key arr_0 contains int8 [Y, X, Z]; 0 low intensity, 1 low gene score, 3 repeated gene, 4 iteration limit
+written_when: omp_debug

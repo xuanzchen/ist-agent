@@ -1,0 +1,5 @@
+id: anchor_heatmaps_pdf
+meaning: per-gene spatial count heatmaps for reference spots scored by dot product
+location: {file: "{output_dir}/_heat_maps_anchor.pdf"}
+format: PDF
+note: Written when call_spots exists and either reference heatmap PDF is absent.

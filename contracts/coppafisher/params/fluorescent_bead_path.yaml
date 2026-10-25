@@ -1,0 +1,5 @@
+id: fluorescent_bead_path
+meaning: optional ND2 bead image used for camera registration; null assumes identity channel transforms
+type: file
+default: null
+set_in: {file: config_ini, key: file_names.fluorescent_bead_path}

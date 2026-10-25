@@ -1,0 +1,6 @@
+id: raw_extension
+meaning: selects the raw reader and filename handling
+type: str
+default: .nd2
+choices: [.nd2, jobs, .npy, .tif]
+set_in: {file: config_ini, key: file_names.raw_extension}

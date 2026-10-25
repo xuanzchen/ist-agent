@@ -1,0 +1,7 @@
+id: pipeline_partial_page_pair_resume
+about: [entries/run_pipeline, data/filter_notebook_page, data/filter_debug_notebook_page, data/register_notebook_page, data/register_debug_notebook_page]
+severity: blocking
+source: coppafisher/pipeline/run.py:49-52,61-66
+what: Filter and register rerun unless both main and debug pages exist, then add both returned pages sequentially.
+consequence: If a crash persisted only one page, rerunning recomputes the pair and fails when adding the page that already exists.
+remedy: Resume each page independently, or remove the lone persisted page before rerunning its stage.

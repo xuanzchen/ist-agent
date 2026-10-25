@@ -1,0 +1,7 @@
+id: omp_tile_array_shape
+about: [entries/run_omp, data/omp_notebook_page]
+severity: blocking
+source: coppafisher/pipeline/omp_torch.py:384-401
+what: The nonempty per-spot tile array is passed to Zarr with shape=0, conflicting with its data shape.
+consequence: With the pinned Zarr 2 API, OMP fails while saving the tile vector after detecting at least one spot.
+remedy: Omit shape when data is supplied, or set shape to t_spots_tile.shape.

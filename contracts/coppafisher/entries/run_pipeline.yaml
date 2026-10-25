@@ -1,0 +1,55 @@
+id: run_pipeline
+file: coppafisher/pipeline/run.py
+kind: function
+run: run_pipeline("{config_ini}")
+reads:
+  - config_ini
+  - pipeline_notebook
+  - raw_nd2_rounds
+  - raw_stack_metadata
+reads_when:
+  raw_nd2_rounds: raw_extension != .npy and raw_extension != .tif
+  raw_stack_metadata: raw_extension != .nd2 and raw_extension != jobs
+writes: [pipeline_notebook, basic_info_page, file_names_page]
+params:
+  - input_dir
+  - output_dir
+  - notebook_name
+  - log_name
+  - raw_extension
+  - round_files
+  - anchor_file
+  - use_tiles
+  - use_rounds
+  - use_channels
+  - use_z
+  - use_dyes
+  - anchor_round
+  - anchor_channel
+  - dapi_channel
+  - dye_names
+  - bad_trc
+  - reverse_tile_positions_x
+  - reverse_tile_positions_y
+  - minimum_print_severity
+  - allow_notifications
+  - notify_on_crash
+  - notify_on_completion
+  - sender_email
+  - sender_email_password
+  - email_me
+  - filter_max_cores
+steps:
+  - title: Load configuration and notebook
+    algorithm: Merge the user INI over packaged defaults, create or load output_dir/notebook_name, configure file logging and notifications, log package versions, and reject incompatible existing page versions.
+  - title: Initialize shared pages
+    algorithm: If absent, derive basic dimensions, selected indices, and tile positions from raw metadata and config; resolve the transient file-names page and compare local and remote software versions.
+  - title: Run missing analysis stages
+    algorithm: In order run extract, filter, find-spots and count checks, register, stitch, reference-colour gathering, reference calling, and OMP; persist each returned notebook page and skip pages already present.
+  - title: Build incremental diagnostics
+    algorithm: Invoke BuildPDF after extraction, filtering, spot finding, registration, reference calling, and OMP; existing section PDFs are retained, but the malformed basic-info guard normally rebuilds that PDF each time.
+  - title: Finish and notify
+    algorithm: Log elapsed time and a completion message; force completion email when credentials and recipient exist and request an OS notification according to notify_on_completion.
+qc: [pipeline_notebook]
+log: "{output_dir}/{log_name}"
+note: Each stage is wrapped by error_catch, which logs exceptions and re-raises; existing notebook pages provide stage-level resume behavior.

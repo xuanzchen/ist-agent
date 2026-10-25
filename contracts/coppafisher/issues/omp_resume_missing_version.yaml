@@ -1,0 +1,7 @@
+id: omp_resume_missing_version
+about: [entries/run_omp, data/omp_notebook_page]
+severity: operational
+source: coppafisher/pipeline/omp_torch.py:174-180,395-422
+what: Recovery reads a tile software_version when colours exists, but that attribute is written only after colour output completes.
+consequence: A crash during colour writing can leave colours without the attribute, so the next resume raises KeyError instead of recomputing.
+remedy: Test for the attribute before reading it, or write completion metadata atomically after all tile arrays finish.

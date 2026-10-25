@@ -1,0 +1,7 @@
+id: tiff_use_z_applied_twice
+about: [entries/run_extract, data/raw_tiff_rounds, params/raw_extension, params/use_z]
+severity: correctness
+source: coppafisher/extract/raw_tif.py:43-49
+what: TifReader reduces each channel to use_z before returning it, but the shared extraction path indexes the returned z axis by use_z again.
+consequence: A subset not beginning at zero can raise IndexError or silently select the wrong planes from the already reduced TIFF stack.
+remedy: Return every TIFF z plane from TifReader and let the shared extraction path apply use_z once.

@@ -1,0 +1,7 @@
+id: anchor_only_spot_check_skipped
+about: [entries/check_n_spots, data/find_spots_notebook_page]
+severity: correctness
+source: coppafisher/find_spots/check_spots.py:35-42,110-120
+what: check_n_spots returns before its anchor checks when use_rounds is empty.
+consequence: Anchor-only runs receive no warning or failure for low anchor spot counts.
+remedy: Skip only sequencing checks when no sequencing rounds exist, then continue to the anchor checks.

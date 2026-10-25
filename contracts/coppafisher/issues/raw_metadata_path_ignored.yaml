@@ -1,0 +1,7 @@
+id: raw_metadata_path_ignored
+about: [entries/run_pipeline, data/raw_stack_metadata, params/raw_extension]
+severity: correctness
+source: coppafisher/pipeline/basic_info.py:58-63
+what: For NPY and TIFF input, the configured raw_metadata name is ignored and the first JSON found recursively under input_dir is loaded.
+consequence: An unrelated earlier-sorting JSON silently supplies dimensions and positions; with no JSON, indexing the empty list raises IndexError.
+remedy: Resolve raw_metadata under input_dir, require that exact file, and report a clear missing-file error.

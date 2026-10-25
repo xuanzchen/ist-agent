@@ -1,0 +1,7 @@
+id: omp_mid_z_uses_raw_index
+about: [entries/run_omp, params/use_z, data/omp_notebook_page]
+severity: correctness
+source: coppafisher/pipeline/omp_torch.py:213-230
+what: OMP uses the middle raw use_z value as a coordinate into filtered images whose Z axis is local to the selected planes.
+consequence: A nonzero Z selection samples the wrong plane or out-of-bounds zeros, producing an incorrect intensity threshold and gene scores.
+remedy: Use len(use_z)//2 as the local filtered-image Z coordinate.

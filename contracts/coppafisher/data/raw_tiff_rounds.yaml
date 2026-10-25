@@ -1,0 +1,5 @@
+id: raw_tiff_rounds
+meaning: TIFF stack for each sequencing round and optional anchor
+location: {file: "{input_dir}/*.tif"}
+format: TIFF
+layout: flattened tile-z-channel planes followed by y, x

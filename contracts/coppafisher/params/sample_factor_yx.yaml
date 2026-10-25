@@ -1,0 +1,5 @@
+id: sample_factor_yx
+meaning: YX block-reduction factor applied before optical-flow estimation
+type: int
+default: 4
+set_in: {file: config_ini, key: register.sample_factor_yx}

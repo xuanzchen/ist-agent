@@ -1,0 +1,5 @@
+id: allow_notifications
+meaning: whether coppafisher may post operating-system notifications
+type: bool
+default: false
+set_in: {file: config_ini, key: notifications.allow_notifications}

@@ -1,0 +1,7 @@
+id: radius_normalisation_invalid_divisors
+about: [entries/run_filter, params/channel_radius_normalisation_filepath, params/dapi_radius_normalisation_filepath]
+severity: correctness
+source: coppafisher/filter/radius_normalisation.py:52-69
+what: Radial profile values are not checked for finiteness or nonzero interpolated divisors before filtered pixels are divided by them.
+consequence: A zero, NaN, or infinite profile value can produce invalid filtered sequencing or DAPI pixels.
+remedy: Supply finite, nonzero radial divisors throughout each profile.

@@ -1,0 +1,7 @@
+id: expected_overlap_range
+about: [entries/stitch, params/expected_overlap]
+severity: correctness
+source: coppafisher/stitch/base.py:90-108
+what: Configuration accepts zero and values at least one, although stitching requires expected_overlap to be a proper fraction.
+consequence: Zero compares full tiles through a -0 slice; values at least one produce zero or negative nominal spacing.
+remedy: Set expected_overlap strictly greater than zero and strictly less than one.

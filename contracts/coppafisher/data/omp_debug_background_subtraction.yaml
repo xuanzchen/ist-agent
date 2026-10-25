@@ -1,0 +1,6 @@
+id: omp_debug_background_subtraction
+meaning: channels whose background code was subtracted at every pixel for each used tile
+location: {file: "{output_dir}/omp_tile_*_background_is_subtracted.npz"}
+format: compressed NPZ
+layout: unnamed NPZ key arr_0 contains bool [Y, X, Z, used channel]
+written_when: omp_debug

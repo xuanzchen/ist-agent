@@ -1,0 +1,6 @@
+id: minimum_intensity_percentile
+meaning: middle-z pixel intensity percentile used as the base OMP intensity cutoff
+type: float
+default: 5
+unit: percent
+set_in: {file: config_ini, key: omp.minimum_intensity_percentile}

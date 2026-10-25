@@ -1,0 +1,5 @@
+id: raw_numpy_rounds
+meaning: Dask NPY stack directory for each sequencing round and optional anchor
+location: {file: "{input_dir}/*/"}
+format: Dask NPY stack
+layout: channel, y, x, z after loading one tile

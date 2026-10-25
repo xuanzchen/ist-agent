@@ -1,0 +1,5 @@
+id: filter_diagnostic_pdf
+meaning: filtering provenance and elapsed-time summary
+location: {file: "{output_dir}/_filter.pdf"}
+format: PDF
+note: Written only when the filter page exists and this PDF is absent.

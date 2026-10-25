@@ -1,0 +1,7 @@
+id: bad_trc_requires_threshold_clip
+about: [entries/find_spots, params/bad_trc, params/auto_thresh_clip]
+severity: blocking
+source: coppafisher/pipeline/find_spots.py:86-116
+what: Filter zero-fills bad tuples, but find-spots still includes bad sequencing and anchor-channel images and rejects their zero threshold unless clipping is enabled.
+consequence: With the false default for auto_thresh_clip, any processed bad tuple aborts find-spots; excluded DAPI-only tuples do not.
+remedy: Skip processed bad_trc tuples during spot finding, or enable clipping when bad_trc intersects that set.

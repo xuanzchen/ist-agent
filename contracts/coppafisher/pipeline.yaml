@@ -1,0 +1,9 @@
+format: "1.1"
+id: coppafisher
+name: coppafisher image-based transcriptomics pipeline
+purpose: Extract, align, decode, and diagnose multiplexed fluorescence image data.
+assay: image-based spatial transcriptomics
+source:
+  repository: /gpfs/share/home/2300012257/codex/projects/ist-agent/.local/references/coppafisher
+  revision: 702e00a423f1844ae869a6f5a39162bf1a5390bc
+start: full_pipeline

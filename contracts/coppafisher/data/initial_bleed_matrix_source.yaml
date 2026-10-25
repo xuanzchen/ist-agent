@@ -1,0 +1,7 @@
+id: initial_bleed_matrix_source
+meaning: initial dye-by-used-channel spectral matrix selected for reference calling
+location:
+  file: ["{initial_bleed_matrix_path}**", "coppafisher/setup/dye_info_raw.npy"]
+format: NPY
+layout: numeric [used dye, used channel]
+note: The first glob starts at the exact configured path; empty wildcard suffixes select it. Null uses the packaged file subset to used channels.

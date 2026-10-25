@@ -1,0 +1,5 @@
+id: z_plane_mean_warning
+meaning: z planes with a lower mean raw intensity trigger a warning
+type: float
+default: 125.0
+set_in: {file: config_ini, key: extract.z_plane_mean_warning}

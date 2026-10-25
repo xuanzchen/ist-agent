@@ -1,0 +1,34 @@
+id: run_filter
+file: coppafisher/pipeline/filter_run.py
+kind: function
+reads:
+  - basic_info_page
+  - file_names_page
+  - extracted_images
+writes: [filter_notebook_page, filter_debug_notebook_page]
+params:
+  - output_dir
+  - log_name
+  - point_spread_function_path
+  - filter_num_cores
+  - filter_max_cores
+  - channel_radius_normalisation_filepath
+  - dapi_radius_normalisation_filepath
+  - use_wiener_deconvolution
+  - wiener_constant
+  - use_channels
+  - dapi_channel
+  - bad_trc
+steps:
+  - title: Prepare output and recovery state
+    algorithm: Create a float16 six-dimensional Zarr image array, fill bad tile-round-channel images with zero, and track config and completed indices in temporary pickle files.
+  - title: Prepare correction inputs
+    algorithm: Load optional radial profiles, including bundled profiles for supported channel sets, and validate their radial length; load PSF, reorder ZYX to YXZ, rescale to 0..1, and taper with Hanning windows.
+  - title: Filter image batches
+    algorithm: Batch extracted images using configured or memory-derived core count capped by filter_max_cores; apply radial division and Wiener deconvolution, or a range-safe identity operation when disabled.
+  - title: Save filtered images
+    algorithm: Cast each result to float16 in the output Zarr, checkpoint its index, remove temporary recovery files, and return filter and filter_debug pages for notebook persistence.
+log: "{output_dir}/{log_name}"
+resources:
+  cpus: "{filter_max_cores}"
+note: Bundled channel profiles require use_channels [5,9,14,15,18,23,27] or [5,9,10,14,15,18,19,23,27]; bundled DAPI also requires dapi_channel=0.

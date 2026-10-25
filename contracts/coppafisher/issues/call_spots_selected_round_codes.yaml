@@ -1,0 +1,7 @@
+id: call_spots_selected_round_codes
+about: [entries/call_reference_spots, params/use_rounds, data/call_spots_notebook_page]
+severity: correctness
+source: coppafisher/pipeline/call_reference_spots.py:112-181
+what: Initial bled codes select gene-code columns by use_rounds, but later bleed priors and scale fitting index gene_codes by local loop index r.
+consequence: When selected rounds are not the zero-based prefix, bleed estimation uses dye identities from different rounds and silently miscalls genes.
+remedy: Map every local round position back through use_rounds before indexing gene_codes.

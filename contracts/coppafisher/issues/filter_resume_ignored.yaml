@@ -1,0 +1,7 @@
+id: filter_resume_ignored
+about: [entries/run_filter, data/filter_notebook_page]
+severity: operational
+source: coppafisher/pipeline/filter_run.py:159-162
+what: Completed triples are stored under completed_indices["a"], but membership is tested against the dictionary itself.
+consequence: A restarted filter pass never skips checkpointed images and repeats all filtering work.
+remedy: Test membership in completed_indices["a"] and preserve a compatible output store during recovery.

@@ -1,0 +1,7 @@
+id: filter_identity_rescale
+about: [entries/run_filter, params/use_wiener_deconvolution, data/filter_notebook_page]
+severity: correctness
+source: coppafisher/pipeline/filter_run.py:189-199
+what: With Wiener filtering disabled, images at or above float16 range are divided by abs_max times 65503 rather than scaled to float16 range.
+consequence: High-valued raw images become nearly zero, silently suppressing spot detection and downstream calls.
+remedy: Multiply by (float16_max - 1) / abs_max, or clip safely before conversion.

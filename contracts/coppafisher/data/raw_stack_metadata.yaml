@@ -1,0 +1,6 @@
+id: raw_stack_metadata
+meaning: JSON microscope dimensions, tile positions, and pixel sizes for NPY or TIFF input
+location: {file: "{input_dir}/*.json"}
+format: JSON
+layout: Required n_tiles, n_rounds, n_channels, tile_sz, nz, pixel_size_xy/z, tile_centre, tilepos_yx/_nd2, channel_camera/laser; xy_pos is ignored.
+note: Initialization opens the lexically first JSON found under input_dir rather than the configured raw_metadata path.

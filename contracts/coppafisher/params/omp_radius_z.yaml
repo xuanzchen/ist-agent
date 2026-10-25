@@ -1,0 +1,6 @@
+id: omp_radius_z
+meaning: z exclusion radius used to retain only local OMP score maxima
+type: int
+default: 2
+unit: planes
+set_in: {file: config_ini, key: omp.radius_z}

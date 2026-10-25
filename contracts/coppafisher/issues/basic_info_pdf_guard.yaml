@@ -1,0 +1,7 @@
+id: basic_info_pdf_guard
+about: [entries/build_pdf, data/basic_info_diagnostic_pdf]
+severity: operational
+source: coppafisher/pdf/base.py:85
+what: Boolean page availability is passed to os.path.isfile instead of testing the joined PDF path and page separately.
+consequence: It normally overwrites the PDF on every BuildPDF call; behavior can differ when file descriptor 0 or 1 is a regular file.
+remedy: Close os.path.isfile after the joined path, then combine its result with nb.has_page("basic_info").

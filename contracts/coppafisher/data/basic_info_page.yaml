@@ -1,0 +1,4 @@
+id: basic_info_page
+meaning: in-memory notebook page with dimensions, selected indices, tile geometry, and bad images
+location: {object: nb.basic_info}
+format: NotebookPage

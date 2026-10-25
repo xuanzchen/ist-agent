@@ -1,0 +1,6 @@
+id: fluorescent_bead_images
+meaning: optional multichannel bead images used to estimate camera-to-camera transforms
+location: {file: "{fluorescent_bead_path}*"}
+format: ND2
+layout: camera or channel by YX, optionally with Z; a 28-channel image uses channels 0, 9, 18, and 23
+note: The glob starts at the exact configured path; an empty suffix selects that file.

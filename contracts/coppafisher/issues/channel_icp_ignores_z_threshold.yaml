@@ -1,0 +1,7 @@
+id: channel_icp_ignores_z_threshold
+about: [entries/register, params/register_neighb_dist_thresh_z, data/register_notebook_page]
+severity: correctness
+source: coppafisher/pipeline/register.py:244-251
+what: Channel ICP passes neighb_dist_thresh_yx for both YX and Z instead of using the configured or derived Z threshold.
+consequence: Channel correspondences accept or reject spots using the wrong Z scale, silently changing affine corrections.
+remedy: Pass neighb_dist_thresh_z to the channel ICP dist_thresh_z argument.

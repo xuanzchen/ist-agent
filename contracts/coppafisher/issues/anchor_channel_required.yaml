@@ -1,0 +1,7 @@
+id: anchor_channel_required
+about: [params/anchor_channel, entries/run_pipeline]
+severity: blocking
+source: coppafisher/pipeline/basic_info.py:104-108
+what: The parser accepts a blank anchor_channel, but basic-info initialization immediately rejects a null value.
+consequence: The full pipeline cannot initialize when anchor_channel is blank despite the parameter's nullable schema.
+remedy: Set basic_info.anchor_channel to a valid channel index.

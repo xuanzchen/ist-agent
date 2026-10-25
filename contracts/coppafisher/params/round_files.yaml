@@ -1,0 +1,5 @@
+id: round_files
+meaning: ordered raw file or stack names for sequencing rounds; null means anchor-only data
+type: str[]
+default: null
+set_in: {file: config_ini, key: file_names.round}

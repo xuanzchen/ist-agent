@@ -1,0 +1,5 @@
+id: register_notebook_page
+meaning: persisted dense motion, affine corrections, correlations, and registration image subsets
+location: {file: "{output_dir}/{notebook_name}/register"}
+format: coppafisher notebook page directory
+layout: flow_raw, correlation, and flow float16 ZipStore arrays; icp_correction float64 NPZ; anchor, round, channel uint8 arrays

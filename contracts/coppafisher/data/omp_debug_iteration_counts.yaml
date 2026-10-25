@@ -1,0 +1,6 @@
+id: omp_debug_iteration_counts
+meaning: number of genes assigned by OMP at every pixel for each used tile
+location: {file: "{output_dir}/omp_tile_*_iteration_counts.npz"}
+format: compressed NPZ
+layout: unnamed NPZ key arr_0 contains uint8 [Y, X, Z]
+written_when: omp_debug

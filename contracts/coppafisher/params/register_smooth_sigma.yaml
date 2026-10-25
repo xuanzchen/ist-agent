@@ -1,0 +1,6 @@
+id: register_smooth_sigma
+meaning: Gaussian smoothing standard deviations for correlation-weighted Y, X, and Z flow
+type: float[]
+default: [10, 10, 5]
+unit: downsampled YX pixel and native Z plane
+set_in: {file: config_ini, key: register.smooth_sigma}

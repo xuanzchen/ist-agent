@@ -1,0 +1,7 @@
+id: register_hardcoded_round_three
+about: [entries/register, params/use_rounds, data/register_debug_notebook_page]
+severity: blocking
+source: coppafisher/register/preprocessing.py:160-249
+what: Debug generation indexes compact registered results by native round and hard-codes round/index 3 for channel images.
+consequence: Sparse or nonzero-based use_rounds can select wrong data or raise IndexError; fewer than four selected rounds also raise IndexError.
+remedy: Map each native round to its local use_rounds position and choose a configured channel-diagnostic round.

@@ -1,0 +1,5 @@
+id: extract_version
+meaning: earliest coppafisher software version used to populate the extraction directory
+location: {file: "{tile_dir}/extract/.version"}
+format: plain text
+layout: one version string

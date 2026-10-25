@@ -1,0 +1,5 @@
+id: email_me
+meaning: recipient for crash and forced completion email; null disables email
+type: str
+default: null
+set_in: {file: config_ini, key: notifications.email_me}

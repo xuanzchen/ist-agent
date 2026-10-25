@@ -1,0 +1,5 @@
+id: call_background_subtract
+meaning: whether to subtract each reference spot/channel's 25th percentile across rounds
+type: bool
+default: false
+set_in: {file: config_ini, key: call_spots.background_subtract}

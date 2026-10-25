@@ -1,0 +1,7 @@
+id: stitch_requires_dapi_channel
+about: [entries/stitch, params/dapi_channel]
+severity: blocking
+source: coppafisher/pipeline/stitch.py:35-46
+what: Configuration permits null dapi_channel, but stitch unconditionally indexes and stacks anchor-round DAPI images.
+consequence: A null channel adds an array axis and gives the stitch algorithm an invalid tile stack, causing the stage to fail.
+remedy: Configure a valid DAPI channel before running the full pipeline.

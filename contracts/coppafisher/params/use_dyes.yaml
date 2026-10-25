@@ -1,0 +1,5 @@
+id: use_dyes
+meaning: dye indices used for gene calling; null selects every dye name
+type: int[]
+default: null
+set_in: {file: config_ini, key: basic_info.use_dyes}

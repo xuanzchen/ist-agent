@@ -1,0 +1,4 @@
+id: file_names_page
+meaning: in-memory page resolving configured inputs and derived extraction image paths
+location: {object: nbp_file}
+format: NotebookPage

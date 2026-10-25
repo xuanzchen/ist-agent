@@ -1,0 +1,5 @@
+id: find_spots_diagnostic_pdf
+meaning: spot counts by image plus anchor images with detected coordinates
+location: {file: "{output_dir}/_find_spots.pdf"}
+format: PDF
+note: Written only when the find_spots page exists and this PDF is absent.

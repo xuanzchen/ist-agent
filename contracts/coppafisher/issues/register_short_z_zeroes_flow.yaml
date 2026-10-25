@@ -1,0 +1,7 @@
+id: register_short_z_zeroes_flow
+about: [entries/register, params/register_window_radius, params/use_z, data/register_notebook_page]
+severity: correctness
+source: coppafisher/register/base.py:272-307
+what: Z-flow regression discards the last 2*window_radius planes; when the stack has no more planes, it fits no samples and replaces all Z flow with zero.
+consequence: Default window_radius=8 silently erases Z registration whenever the selected stack has 16 or fewer planes.
+remedy: Preserve smoothed Z flow when the regression crop is empty, or use a Z-specific crop bounded by stack depth.

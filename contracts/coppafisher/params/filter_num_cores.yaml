@@ -1,0 +1,5 @@
+id: filter_num_cores
+meaning: requested parallel image filters; null derives a count from available memory
+type: int
+default: null
+set_in: {file: config_ini, key: filter.num_cores}

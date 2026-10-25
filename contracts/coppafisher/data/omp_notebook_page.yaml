@@ -1,0 +1,5 @@
+id: omp_notebook_page
+meaning: persisted mean kernel and per-tile OMP gene spots, scores, and colours
+location: {file: "{output_dir}/{notebook_name}/omp"}
+format: coppafisher notebook page directory
+layout: mean_spot float32 [Y,X,Z]; tile_* groups hold zero-based tile-local local_yxz int16 [spot,3] over selected-stack Z, tile/gene_no int16 [spot], scores float16 [spot], colours float16 [spot,round,channel], plus software_version and minimum_intensity attrs

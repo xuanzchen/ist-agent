@@ -1,0 +1,7 @@
+id: stitch_shifts_are_scores
+about: [entries/stitch, data/stitch_notebook_page]
+severity: correctness
+source: coppafisher/stitch/base.py:57-79
+what: stitch builds pairwise_shifts_full but returns the used-tile score matrix in the shift return slot.
+consequence: The persisted shifts field is a 2D score matrix rather than the full 3D pairwise shift array, misleading downstream inspection.
+remedy: Return pairwise_shifts_full as the second tuple item.

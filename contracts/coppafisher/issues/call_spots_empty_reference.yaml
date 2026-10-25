@@ -1,0 +1,7 @@
+id: call_spots_empty_reference
+about: [entries/call_reference_spots, data/ref_spots_notebook_page, data/call_spots_notebook_page]
+severity: blocking
+source: coppafisher/pipeline/call_reference_spots.py:94-130
+what: Reference calling takes percentiles and creates chunked arrays without handling a zero-length reference-spot set.
+consequence: A run with no valid anchor spots reaches call-spots and fails instead of producing an explicit empty result or earlier diagnostic.
+remedy: Detect an empty reference set before normalization and either emit supported empty outputs or stop with a targeted error.

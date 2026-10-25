@@ -1,0 +1,4 @@
+id: code_book_path
+meaning: text file mapping each gene name to its expected round-wise dye code
+type: file
+set_in: {file: config_ini, key: file_names.code_book}

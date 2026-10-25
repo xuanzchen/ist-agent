@@ -1,0 +1,8 @@
+id: find_spots_zero_radius_z
+about: [entries/find_spots, params/find_spots_radius_z]
+severity: blocking
+source: coppafisher/find_spots/detect.py:35-41
+what: Configuration accepts radius_z=0, but duplicate suppression asserts that radius_z is greater than zero.
+consequence: Find-spots aborts on its first image when radius_z is zero.
+remedy: Set radius_z to at least one; configuration loading should reject zero.
+check: {kind: at_least, param: find_spots_radius_z, min: 1}

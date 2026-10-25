@@ -1,0 +1,7 @@
+id: pdf_selected_z_index
+about: [entries/build_pdf, params/use_z, data/find_spots_diagnostic_pdf]
+severity: correctness
+source: coppafisher/pdf/base.py:214-218
+what: The diagnostic uses the raw z value from use_z as an index into arrays whose z axis contains only selected planes.
+consequence: Nonzero or noncontiguous use_z values can select the wrong plane or abort PDF generation with IndexError.
+remedy: Index the filtered array by the middle local z index and compare spot coordinates to that same local index.

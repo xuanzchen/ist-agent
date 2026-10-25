@@ -1,0 +1,4 @@
+id: basic_info_diagnostic_pdf
+meaning: diagnostic summary of dataset dimensions, selected indices, paths, and software revision
+location: {file: "{output_dir}/_basic_info.pdf"}
+format: PDF

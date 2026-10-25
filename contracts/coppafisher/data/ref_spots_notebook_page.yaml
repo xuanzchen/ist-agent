@@ -1,0 +1,5 @@
+id: ref_spots_notebook_page
+meaning: persisted de-duplicated reference spots and their registered sequencing colours
+location: {file: "{output_dir}/{notebook_name}/ref_spots"}
+format: coppafisher notebook page directory
+layout: local_yxz int16 [spot, YXZ], tile int16 [spot], colours float32 [spot, used round, used channel] ZipStore arrays

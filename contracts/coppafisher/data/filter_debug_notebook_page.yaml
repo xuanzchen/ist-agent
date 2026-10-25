@@ -1,0 +1,5 @@
+id: filter_debug_notebook_page
+meaning: persisted filter diagnostics containing the normalized tapered PSF
+location: {file: "{output_dir}/{notebook_name}/filter_debug"}
+format: coppafisher notebook page directory
+layout: psf.npz contains the floating YXZ PSF

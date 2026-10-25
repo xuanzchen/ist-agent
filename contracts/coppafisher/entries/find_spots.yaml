@@ -1,0 +1,34 @@
+id: find_spots
+file: coppafisher/pipeline/find_spots.py
+kind: function
+reads: [basic_info_page, file_names_page, filter_notebook_page]
+writes: [find_spots_notebook_page]
+params:
+  - output_dir
+  - log_name
+  - auto_thresh_multipliers
+  - auto_thresh_percentiles
+  - auto_thresh_clip
+  - find_spots_radius_xy
+  - find_spots_radius_z
+  - use_tiles
+  - use_rounds
+  - use_channels
+  - anchor_round
+  - anchor_channel
+  - bad_trc
+steps:
+  - title: Validate channel thresholds
+    algorithm: Require positive multipliers; expand singleton multiplier and percentile lists across use_channels and reject other list lengths.
+  - title: Select images and recovery state
+    algorithm: Select sequencing and anchor reference images, including bad images; retain a Zarr spot group and skip indices marked complete when the saved config is unchanged.
+  - title: Compute automatic thresholds
+    algorithm: For each selected image, multiply the configured percentile of absolute intensities on its middle z plane by the channel multiplier; optionally clip to at least that multiplier and reject a zero threshold.
+  - title: Detect and de-duplicate spots
+    algorithm: Collect pixels above threshold, scale z distance by radius_xy/radius_z, query neighbors within radius_xy using a KD-tree, and retain the brightest member of each local neighborhood.
+  - title: Save spot results
+    algorithm: Store each image's int16 local YXZ positions under t{tile}r{round}c{channel}; return float32 thresholds and int32 counts with the group for notebook persistence.
+qc: [find_spots_notebook_page]
+log: "{output_dir}/{log_name}"
+resources:
+  cpus: 1

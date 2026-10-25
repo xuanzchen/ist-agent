@@ -1,0 +1,7 @@
+id: auto_thresh_percentile_unbounded
+about: [entries/find_spots, params/auto_thresh_percentiles]
+severity: blocking
+source: coppafisher/pipeline/find_spots.py:104-110
+what: auto_thresh_percentiles values are passed directly to numpy.percentile without validating that each lies from 0 through 100.
+consequence: A negative value or a value above 100 passes config loading, then aborts find-spots on its first image.
+remedy: Validate every automatic-threshold percentile in the closed interval 0 to 100.

@@ -1,0 +1,5 @@
+id: use_tiles
+meaning: tile indices processed; null selects every tile found in metadata
+type: int[]
+default: null
+set_in: {file: config_ini, key: basic_info.use_tiles}

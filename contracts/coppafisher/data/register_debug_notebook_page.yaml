@@ -1,0 +1,5 @@
+id: register_debug_notebook_page
+meaning: persisted initial transforms and ICP correction diagnostics
+location: {file: "{output_dir}/{notebook_name}/register_debug"}
+format: coppafisher notebook page directory
+layout: NPZ arrays for initial and fitted transforms, per-iteration matches and errors, and convergence flags

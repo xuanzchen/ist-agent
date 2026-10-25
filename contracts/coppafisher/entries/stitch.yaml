@@ -1,0 +1,25 @@
+id: stitch
+file: coppafisher/pipeline/stitch.py
+kind: function
+reads: [basic_info_page, file_names_page, filter_notebook_page]
+writes: [stitch_notebook_page]
+params:
+  - output_dir
+  - notebook_name
+  - log_name
+  - use_tiles
+  - anchor_round
+  - dapi_channel
+  - expected_overlap
+steps:
+  - title: Load anchor DAPI tiles
+    algorithm: Read each used tile at the anchor round and DAPI channel into one float32 tile stack with its grid position.
+  - title: Measure adjacent-tile offsets
+    algorithm: Crop expected overlap regions for every ordered adjacent pair, apply YX Hann and Z fade windows, find phase-correlation shifts, and score shifted overlap by squared Pearson correlation.
+  - title: Solve global tile origins
+    algorithm: Weight pairwise shift residuals by their scores, solve the resulting least-squares system, and add deviations to nominal origins based on expected overlap.
+  - title: Save stitch results
+    algorithm: Return full tile origins and pairwise results, create a one-value float16 placeholder DAPI Zarr array, and persist them in the stitch notebook page.
+qc: [stitch_notebook_page]
+log: "{output_dir}/{log_name}"
+note: The base function returns the used-tile score matrix in its second slot, so the page's shifts value receives that matrix.

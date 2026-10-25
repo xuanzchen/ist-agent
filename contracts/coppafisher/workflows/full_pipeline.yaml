@@ -1,0 +1,19 @@
+id: full_pipeline
+goal: Run coppafisher from notebook initialization through OMP and diagnostic PDF generation.
+launch: [coppafisher_cli, run_pipeline]
+steps:
+  - {entry: run_extract}
+  - {entry: build_pdf}
+  - {entry: run_filter}
+  - {entry: build_pdf}
+  - {entry: find_spots}
+  - {entry: check_n_spots}
+  - {entry: build_pdf}
+  - {entry: register}
+  - {entry: build_pdf}
+  - {entry: stitch}
+  - {entry: get_reference_spots}
+  - {entry: call_reference_spots}
+  - {entry: build_pdf}
+  - {entry: run_omp}
+  - {entry: build_pdf}

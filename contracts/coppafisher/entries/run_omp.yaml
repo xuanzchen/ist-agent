@@ -1,0 +1,54 @@
+id: run_omp
+file: coppafisher/pipeline/omp_torch.py
+kind: function
+reads:
+  - file_names_page
+  - basic_info_page
+  - extract_notebook_page
+  - filter_notebook_page
+  - register_notebook_page
+  - stitch_notebook_page
+  - call_spots_notebook_page
+  - omp_mean_spot_source
+writes:
+  - omp_notebook_page
+  - omp_debug_description
+  - omp_debug_stopping_criteria
+  - omp_debug_iteration_counts
+  - omp_debug_background_subtraction
+params:
+  - output_dir
+  - notebook_name
+  - log_name
+  - omp_mean_spot_path
+  - use_tiles
+  - use_rounds
+  - use_channels
+  - use_z
+  - minimum_intensity_percentile
+  - minimum_intensity_multiplier
+  - max_genes
+  - background_dot_product_threshold
+  - background_subtract_percentile
+  - alpha
+  - beta
+  - dot_product_threshold
+  - subset_pixels
+  - omp_radius_xy
+  - omp_radius_z
+  - score_threshold
+  - omp_debug
+steps:
+  - title: Prepare scoring and recovery state
+    algorithm: Validate normalized bled codes and an odd, z-symmetric floating mean spot; load the last config and skip completed tile groups only when their software version and config match.
+  - title: Derive each tile intensity threshold
+    algorithm: Register and normalize colours on the middle z plane, iteratively subtract high-scoring channel backgrounds, and multiply the configured intensity percentile by minimum_intensity_multiplier.
+  - title: Solve pixelwise OMP
+    algorithm: Gather registered colours in memory-sized or subset_pixels batches and greedily fit at most max_genes bled codes, stopping on intensity, dot-product, duplicate-gene, or iteration criteria.
+  - title: Score and detect gene spots
+    algorithm: Convolve each sparse gene score volume with the mean spot, boost truncated z-edge scores, detect local maxima above score_threshold, and remove overlap duplicates assigned to another tile.
+  - title: Save tile results and diagnostics
+    algorithm: Store local YXZ, tile, gene, score, and registered filtered-image colours without OMP background subtraction or colour normalization; optionally write full-volume debug arrays, then return the group.
+qc: [omp_notebook_page]
+log: "{output_dir}/{log_name}"
+note: On non-Windows systems the function sets PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True; computations remain on CPU tensors.

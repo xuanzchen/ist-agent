@@ -1,0 +1,5 @@
+id: wiener_constant
+meaning: Wiener regularization balance controlling deconvolution noise suppression
+type: float
+default: 50.0
+set_in: {file: config_ini, key: filter.wiener_constant}

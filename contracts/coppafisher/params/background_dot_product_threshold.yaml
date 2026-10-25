@@ -1,0 +1,5 @@
+id: background_dot_product_threshold
+meaning: minimum background-code dot product required before subtracting that channel
+type: float
+default: 0.72
+set_in: {file: config_ini, key: omp.background_dot_product_threshold}

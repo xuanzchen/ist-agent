@@ -1,0 +1,5 @@
+id: notebook_name
+meaning: directory name of the persistent notebook inside output_dir
+type: str
+default: notebook
+set_in: {file: config_ini, key: file_names.notebook_name}

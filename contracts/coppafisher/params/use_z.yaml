@@ -1,0 +1,5 @@
+id: use_z
+meaning: raw z-plane indices extracted; null selects all and two endpoints expand to an inclusive range
+type: int[]
+default: null
+set_in: {file: config_ini, key: basic_info.use_z}

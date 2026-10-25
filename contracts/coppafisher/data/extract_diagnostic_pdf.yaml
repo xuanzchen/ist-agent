@@ -1,0 +1,5 @@
+id: extract_diagnostic_pdf
+meaning: extraction provenance and optional raw pixel-value histograms
+location: {file: "{output_dir}/_extract.pdf"}
+format: PDF
+note: Written only when the extract page exists and this PDF is absent.

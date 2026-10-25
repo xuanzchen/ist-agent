@@ -1,0 +1,5 @@
+id: omp_mean_spot_path
+meaning: NPY mean spot kernel for OMP convolution; null uses the packaged kernel
+type: file
+default: null
+set_in: {file: config_ini, key: file_names.omp_mean_spot}

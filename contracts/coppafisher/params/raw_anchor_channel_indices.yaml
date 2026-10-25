@@ -1,0 +1,5 @@
+id: raw_anchor_channel_indices
+meaning: raw anchor and DAPI channel indices replacing their sequencing-file indices
+type: int[]
+default: null
+set_in: {file: config_ini, key: file_names.raw_anchor_channel_indices}

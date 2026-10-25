@@ -1,0 +1,7 @@
+id: max_spots_percent_not_cap
+about: [entries/find_spots, entries/check_n_spots, params/max_spots_percent]
+severity: correctness
+source: coppafisher/pipeline/find_spots.py:118-130
+what: Despite the shipped description, find-spots never caps or removes detected spots using max_spots_percent.
+consequence: This setting changes only the later low-count warning threshold, not the number of spots retained per plane.
+remedy: Do not use max_spots_percent as a spot cap; implement explicit trimming if a cap is required.

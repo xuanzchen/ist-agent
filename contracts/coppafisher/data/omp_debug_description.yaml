@@ -1,0 +1,5 @@
+id: omp_debug_description
+meaning: explanation of OMP per-pixel debug arrays and stopping-reason codes
+location: {file: "{output_dir}/omp_debug_info.txt"}
+format: text
+written_when: omp_debug

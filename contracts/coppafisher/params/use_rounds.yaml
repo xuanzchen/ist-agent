@@ -1,0 +1,5 @@
+id: use_rounds
+meaning: sequencing-round indices processed; null selects every sequencing round
+type: int[]
+default: null
+set_in: {file: config_ini, key: basic_info.use_rounds}

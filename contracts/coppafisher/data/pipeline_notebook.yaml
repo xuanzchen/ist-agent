@@ -1,0 +1,4 @@
+id: pipeline_notebook
+meaning: persisted notebook directory exposing every page completed so far
+location: {file: "{output_dir}/{notebook_name}"}
+format: coppafisher Notebook directory

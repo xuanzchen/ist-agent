@@ -1,0 +1,6 @@
+id: find_spots_radius_xy
+meaning: XY neighbor radius within which only the brightest above-threshold pixel is retained
+type: int
+default: 5
+unit: pixels
+set_in: {file: config_ini, key: find_spots.radius_xy}

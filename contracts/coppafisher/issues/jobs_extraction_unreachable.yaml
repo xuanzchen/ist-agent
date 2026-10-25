@@ -1,0 +1,8 @@
+id: jobs_extraction_unreachable
+about: [entries/run_extract, params/raw_extension, data/raw_nd2_rounds]
+severity: blocking
+source: coppafisher/pipeline/extract_run.py:48-54
+what: The accepted raw_extension value is lowercase jobs, but the extraction reader table contains only uppercase JOBS.
+consequence: Every configured jobs run raises KeyError before reading an image; after fixing the key, its reader still returns a tuple instead of an array.
+remedy: Use one spelling consistently and return only round_dask_array from JobsReader._load_as_dask.
+check: {kind: allowed_values, param: raw_extension, allowed: [.nd2, .npy, .tif]}

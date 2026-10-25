@@ -1,0 +1,5 @@
+id: notify_on_crash
+meaning: whether a logged crash requests an OS notification when notifications are allowed
+type: bool
+default: true
+set_in: {file: config_ini, key: notifications.notify_on_crash}
