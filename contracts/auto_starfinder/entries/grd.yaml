@@ -25,7 +25,18 @@ reads_when:
   spotiflow_spots: spotfinding_method == SpotFlow
   regular_gene_codebook: decoding_mode != normal
   tri_gene_codebook: decoding_mode == normal
-writes: [detected_spots, decoded_good_points, decoding_diagnostics, global_decoding_log]
+writes:
+  - detected_spots
+  - decoded_good_points
+  - decoded_good_points_regular
+  - decoded_good_points_double
+  - decoded_good_points_single_nc
+  - decoding_diagnostics
+  - decoding_diagnostics_regular
+  - decoding_diagnostics_double
+  - decoding_diagnostics_single_nc
+  - decoding_stats
+  - global_decoding_log
 params:
   - stage_script
   - stage_partition
@@ -63,7 +74,12 @@ steps:
     algorithm: Map decoding_mode to its fixed barcode segments and terminal bases, encode genes.csv or genes_tri.csv with codemap_mode, and retain reads whose color sequence is present in that codebook.
   - title: Export decoded reads and diagnostics
     algorithm: Write accepted x, y, z, intensity, channel and Gene rows, plus raw color reads, round scores, per-round neighborhood intensities and accepted-read intensities.
-qc: [decoding_diagnostics]
+qc:
+  - decoding_diagnostics
+  - decoding_diagnostics_regular
+  - decoding_diagnostics_double
+  - decoding_diagnostics_single_nc
+  - decoding_stats
 log:
   - logs004_global_reads_decoding/gRD_*_*.out
   - logs004_global_reads_decoding/gRD_*_*.err

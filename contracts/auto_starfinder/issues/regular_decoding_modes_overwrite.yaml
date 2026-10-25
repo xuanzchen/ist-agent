@@ -1,5 +1,10 @@
 id: regular_decoding_modes_overwrite
-about: [entries/grd, params/decoding_mode, rules/decoding_mode_map, data/decoded_good_points, data/decoding_diagnostics]
+about:
+  - entries/grd
+  - params/decoding_mode
+  - rules/decoding_mode_map
+  - data/decoded_good_points_regular
+  - data/decoding_diagnostics_regular
 severity: correctness
 source: 01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh:103-119,01_upstream_pipeline/core_programs/core_matlab_new.m:841-843,998-1002
 what: seqD, seqF and seqF_real all use barcode_mode regular, while decoded output names omit decoding_mode.

@@ -1,12 +1,17 @@
 id: decoding_diagnostics
-meaning: raw read, score and intensity exports plus accumulated extraction statistics
+meaning: tri-mode raw read, score and intensity diagnostic exports
 location:
   file:
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_rawSpots_Scores_{spotfinding_method}_{spot_intensity_threshold}_{barcode_mode}.csv"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_rawReads_{spotfinding_method}_{spot_intensity_threshold}_{barcode_mode}.csv"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_rawSpots_allIntensity_{spotfinding_method}_{spot_intensity_threshold}_{barcode_mode}.csv"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_goodSpots_goodAllIntensity_{spotfinding_method}_{spot_intensity_threshold}_NeThresh{intensity_threshold_per_round}_{barcode_mode}.csv"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/interm/stats.txt"
-format: CSV and text
-layout: raw coordinates and channel calls, per-round scores, center and neighborhood intensities; stats.txt appends score-filter fractions
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_rawSpots_Scores_{spotfinding_method}_{spot_intensity_threshold}_tri.csv"
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_rawReads_{spotfinding_method}_{spot_intensity_threshold}_tri.csv"
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_rawSpots_allIntensity_{spotfinding_method}_{spot_intensity_threshold}_tri.csv"
+    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/global_goodSpots_goodAllIntensity_{spotfinding_method}_{spot_intensity_threshold}_NeThresh{intensity_threshold_per_round}_tri.csv"
+format: CSV
+layout: >-
+  Scores CSV: x,y,z,intensity,channel, optional SpotFlow probability, then roundNNN scores.
+  rawReads CSV: colorseq. Raw-intensity CSV: the spot columns then roundNNN_centerMax,
+  roundNNN_NeighborSum_ch1/ch2/ch3 and roundNNN_NeighborSum_chMax. Good-intensity CSV:
+  x,y,z,intensity,channel,Gene, optional probability, then those five columns per round.
+  Coordinates are one-based; x indexes image columns and y rows.
 per: [position]
+written_when: decoding_mode == normal

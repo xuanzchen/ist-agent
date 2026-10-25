@@ -5,6 +5,37 @@ purpose: Register, decode, segment and integrate spatial RNA images across field
 source:
   repository: Auto_starFinder
   revision: 514ce35ed1f4e461deee40989e8266a27893d5e7
+configuration: >-
+  Run the Python 3 generator with --config INI and --output controller; --overwrite
+  only permits replacing that controller (01_upstream_pipeline/generator_upstream_pipeline.py:970-976).
+  Each sorted [JOB_*] section is examined as one run, but sections with no enabled stage
+  are omitted from the controller; there is no flag selecting one
+  (01_upstream_pipeline/generator_upstream_pipeline.py:459-488,925-959).
+  ConfigParser interpolation makes [DEFAULT] the base and section keys override it;
+  CLI flags do not override run values (01_upstream_pipeline/generator_upstream_pipeline.py:459-476,970-976).
+  Defaults and script paths live in batch_config.upstream.ini
+  (01_upstream_pipeline/batch_config.upstream.ini:1-48). Boolean run_* keys select
+  stages in fixed order (01_upstream_pipeline/generator_upstream_pipeline.py:81-88,925-959).
+  By default all stages are off except nuclei registration and tile-config preparation
+  (01_upstream_pipeline/batch_config.upstream.ini:50-75).
+restart: >-
+  Reruns resubmit enabled stages; continue by disabling run_* keys and regenerating with
+  --overwrite (01_upstream_pipeline/generator_upstream_pipeline.py:925-976). Registration
+  rewrites files; max3d reuses allSpots CSV
+  (01_upstream_pipeline/core_programs/core_matlab_new.m:389-406,635-680,734-766). Mosaic
+  stages refuse outputs without overwrite
+  (01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:655-717;
+  01_upstream_pipeline/02_FovIntegration/p28_compare_mosaic_registration.py:137-155;
+  01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py:262-291,474-480).
+environment: >-
+  Python 3 emits a Bash controller using Slurm sbatch, squeue and sacct
+  (01_upstream_pipeline/generator_upstream_pipeline.py:1,516-517,571-572,730-764).
+  Worker-specific module, Conda and headless Fiji setup is recorded on entries
+  (01_upstream_pipeline/01_spotDecoding/01_global_registration.sh:148-151;
+  01_upstream_pipeline/02_FovIntegration/15_fiji_stitch_initial.sh:181-194;
+  01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh:152-160). Active config
+  defines no container or external-network setup
+  (01_upstream_pipeline/batch_config.upstream.ini:1-48).
 start: upstream
 repeats:
   position:

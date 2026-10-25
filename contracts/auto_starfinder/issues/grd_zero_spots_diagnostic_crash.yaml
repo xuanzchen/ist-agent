@@ -1,5 +1,14 @@
 id: grd_zero_spots_diagnostic_crash
-about: [entries/grd, data/decoded_good_points, data/decoding_diagnostics]
+about:
+  - entries/grd
+  - data/decoded_good_points
+  - data/decoded_good_points_regular
+  - data/decoded_good_points_double
+  - data/decoded_good_points_single_nc
+  - data/decoding_diagnostics
+  - data/decoding_diagnostics_regular
+  - data/decoding_diagnostics_double
+  - data/decoding_diagnostics_single_nc
 severity: blocking
 source: 01_upstream_pipeline/core_programs/core_matlab_new.m:837-843,847-862
 what: With zero candidate spots, diagnostic export constructs allSpots_raw from three variables but supplies four variable names.

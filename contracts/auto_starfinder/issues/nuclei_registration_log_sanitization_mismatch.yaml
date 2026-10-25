@@ -5,3 +5,8 @@ source: 01_upstream_pipeline/02_FovIntegration/11_nuclei_registration.sh:128-130
 what: MATLAB sanitizes aligned_round_outdir in the log filename, but the wrapper verifies a filename containing the raw value.
 consequence: Characters outside [A-Za-z0-9_.-] make the wrapper fail after MATLAB completes because its expected log path differs.
 remedy: Restrict aligned_round_outdir to the safe character set, or apply the same sanitization in the wrapper.
+check:
+  kind: pattern
+  param: nuclei_aligned_round_outdir
+  pattern: '[A-Za-z0-9_.-]+'
+  when: run_nuclei_registration

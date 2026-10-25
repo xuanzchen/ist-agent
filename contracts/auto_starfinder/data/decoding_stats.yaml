@@ -1,0 +1,7 @@
+id: decoding_stats
+meaning: accumulated valid-score threshold statistics for one field of view
+location:
+  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/interm/stats.txt"
+format: text
+layout: one appended valid-score below-threshold fraction per decoding run
+per: [position]
