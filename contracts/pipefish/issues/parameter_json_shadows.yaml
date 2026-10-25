@@ -1,10 +1,8 @@
 id: parameter_json_shadows
 about:
 - rules/parameter_precedence
-severity: blocking
-what: 'Nearly every input is resolved by a four-level first-non-null chain, highest first: values parsed
-  from parameter_json by steps/inputParser.cwl; values derived from an existing pseudosorted directory
-  by steps/psortedDefaultParams.cwl; the direct workflow input of the same name; the CWL default.'
-consequence: Reading the input yml alone does not tell you what a run used.
-remedy: Set a key in exactly one place. Keep parameter_json authoritative, or drop it.
-source: steps/spaceTxConversion.cwl:459-465
+severity: correctness
+what: Most step scalars prefer parsed JSON, but top-level stage-control booleans combine JSON and direct values with logical OR rather than one source shadowing the other.
+consequence: A false value in parameter_json cannot override a true direct value, so a stage may run unexpectedly.
+remedy: Define each stage control in one place; to disable one, ensure both sources are false or absent.
+source: pipeline.cwl:707-716

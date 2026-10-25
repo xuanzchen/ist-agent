@@ -7,6 +7,7 @@ writes:
 - pseudosorted_dir
 params:
 - channel_yml
+- cycle_yml
 - skip_formatting
 steps:
 - title: Relabel a non-canonical TIFF layout into round/channel order

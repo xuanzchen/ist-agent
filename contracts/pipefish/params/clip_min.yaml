@@ -1,7 +1,7 @@
 id: clip_min
 meaning: lower clipping percentile
 type: float
-default: null
+default: 0
 unit: percentile
 set_in:
 - file: parameter_file

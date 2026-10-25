@@ -1,0 +1,7 @@
+id: cycle_yml
+meaning: maps true imaging rounds to pseudorounds; required whenever channel_yml enables pseudosort
+type: file
+default: null
+set_in:
+- file: inputs_file
+  at: $.cycle_yml

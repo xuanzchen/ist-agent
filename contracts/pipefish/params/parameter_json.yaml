@@ -1,5 +1,5 @@
 id: parameter_json
-meaning: optional JSON holding any subset of the inputs
+meaning: selects the optional JSON parameter file
 type: file
 default: null
 set_in:

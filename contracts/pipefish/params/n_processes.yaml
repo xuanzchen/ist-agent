@@ -1,5 +1,5 @@
 id: n_processes
-meaning: processes per step
+meaning: process count; absent uses CPU affinity, or one process if affinity is unavailable
 type: int
 default: null
 set_in:

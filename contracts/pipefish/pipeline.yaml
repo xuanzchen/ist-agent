@@ -8,7 +8,37 @@ source:
   revision: 2e31b8ddd4d509c7bbcb983ad41e401687623ddb
 requires:
 - a CWL v1.2 runner, e.g. cwltool
-- containers hubmap/starfish-custom, hubmap/cellpose, hubmap/baysor
+- containers hubmap/starfish-custom:latest, hubmap/cellpose:latest, vpetukhov/baysor@sha256:ce58af2bbd81ca29f7382497223afe9dbfbcc674e810155964722b447b676087, and ubuntu:latest
+configuration: >-
+  Run pipeline.cwl once with cwltool, using either a YAML job or inline CWL inputs; a job may
+  name one parameter_json and there is no section selector (README.md:69-70,82-86). File
+  inputs cannot come from parameter_json: supply them in the job or inline (README.md:82-86).
+  Resolution is parameter-specific: many step scalars prefer parsed JSON, stage-control
+  booleans OR JSON with direct values, and channels_per_reg prefers direct or computed values
+  before JSON (pipeline.cwl:707-716,1008-1018,1119-1128,1198-1208;
+  steps/processing.cwl:434-453). Defaults are distributed among pipeline.cwl, step CWLs and
+  Python drivers (pipeline.cwl:210-213,568-586; bin/imgProcessing.py:604-636;
+  bin/starfishDriver.py:1246-1256). skip_formatting, skip_processing, skip_seg and skip_qc
+  disable stages; decoding always runs. Formatting, processing, segmentation and QC default
+  on; Cellpose and Baysor default off. Pseudosort runs when channel_yml is set and also
+  requires cycle_yml (pipeline.cwl:19-25,707-717; steps/sorter.cwl:45-51,336). Runner flags
+  include --singularity and --outdir (README.md:48,57).
+restart: >-
+  No checkpoint/resume flag or existing-output test is declared: a new whole-pipeline
+  invocation rebuilds the enabled graph, and the source gives no automatic reuse or overwrite
+  guarantee (pipeline.cwl:588-619,650-1312). To continue a stopped run, retain completed stage
+  directories and run the failed step CWL directly with its prior-stage inputs; those inputs
+  are documented at README.md:134-156 (also README.md:48). Whole-workflow continuation only
+  skips formatting/processing via skip_* plus input_dir/exp_loc
+  (pipeline.cwl:13-15,206-213,277-279).
+environment: >-
+  Host: Linux, >20 GB, Python >3.7, cwltool, and Docker Engine or Singularity
+  (README.md:42-48). Most stages use hubmap/starfish-custom:latest (Python 3.8); Cellpose uses
+  hubmap/cellpose:latest, built with Miniconda and a cellpose Python 3.8 environment; Baysor
+  uses a pinned vpetukhov/baysor Julia image; staging also uses ubuntu:latest
+  (pipeline.cwl:627-633; steps/cellpose.cwl:261-263; docker/cellpose/Dockerfile:2-5;
+  steps/baysor.cwl:7-10; steps/baysorStaged.cwl:19-21). No modules are declared. Network is
+  needed to clone/download data and pull uncached images (README.md:46,55,61).
 start: full_run
 repeats:
   fov:

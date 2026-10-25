@@ -1,7 +1,7 @@
 id: clip_max
 meaning: upper clipping percentile
 type: float
-default: null
+default: 99.9
 unit: percentile
 set_in:
 - file: parameter_file

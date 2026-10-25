@@ -1,6 +1,13 @@
 id: parameter_precedence
 statement: >
-  Most inputs resolve by first non-null value, highest first: the value parsed from
-  parameter_json; the value derived from pseudosorted_dir; the direct workflow input;
-  the CWL default.
-applies_to: [params/parameter_json, entries/input_parser, entries/sorter, data/inputs_file]
+  Resolution is parameter-specific: stage controls OR JSON and direct values, most step
+  scalars prefer JSON, and channels_per_reg prefers direct or computed values before JSON.
+applies_to:
+- params/parameter_json
+- params/skip_formatting
+- params/skip_processing
+- params/skip_seg
+- params/skip_qc
+- params/run_cellpose
+- params/run_baysor
+- entries/processing

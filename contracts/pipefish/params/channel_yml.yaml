@@ -3,7 +3,5 @@ meaning: describes a non-canonical acquisition layout; when set, pseudosort runs
 type: file
 default: null
 set_in:
-- file: parameter_file
-  at: $.channel_yml
 - file: inputs_file
   at: $.channel_yml
