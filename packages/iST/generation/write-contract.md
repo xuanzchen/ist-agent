@@ -23,7 +23,9 @@ have: write it in words.
    or another entry starts on its own: every script or job a launcher submits, every process
    or rule an engine runs, every stage a command runs in turn. A step started by something
    else has kind `stage` and no `run`; a step that needs a person (a visual check, a manual
-   annotation) has kind `manual`. A step that is itself a workflow is ONE entry: its inner
+   annotation) has kind `manual`. Entries are the steps of the workflow that does the work: a
+   wrapper that only sets up a run and calls one workflow (an nf-core `main.nf`) is the
+   launcher, not that level. A step of it that is itself a workflow is ONE entry: its inner
    steps and its plumbing (reading a schema, staging inputs, making a temp name, splitting
    work into chunks) are its `steps`. Two entries rarely share a `file`; the check reports
    it. An entry's `file` is the file that runs; a file another entry generates is written

@@ -392,18 +392,19 @@ class Run:
     def skeleton_prompt(self) -> str:
         return (self.common() + "\nThis round: write pipeline.yaml, one entries/ record per entry in scope with only "
                 "file, kind, run and per, the workflows/ records, and checks.yaml. List every script or job the launcher "
-                "starts, every process or rule an engine runs and every stage a command runs in turn; a step that is "
-                "itself a workflow is one entry. In pipeline.yaml also write the configuration, restart and environment "
-                "notes, with source lines: how one run is put together and chosen, what overrides what, what is off by "
-                "default, what a rerun skips, what it needs to run. Do not write data, params, steps or issues yet. "
-                "Finish with the list of entry ids in run order.")
+                "starts, every process or rule an engine runs and every stage a command runs in turn, as steps of the "
+                "workflow that does the work (a wrapper that only sets up a run and calls one workflow is the launcher); "
+                "a step of it that is itself a workflow is one entry. In pipeline.yaml also write the configuration, "
+                "restart and environment notes, with source lines: how one run is put together and chosen, what "
+                "overrides what, what is off by default, what a rerun skips, what it needs to run. Do not write data, "
+                "params, steps or issues yet. Finish with the list of entry ids in run order.")
 
     def regroup_prompt(self, shared: list[str]) -> str:
         lines = '\n'.join(f'- {n[len("size: "):][:400]}' for n in shared[:MAX_GAPS])
         return (self.common() + f"\nThe skeleton has entries that share a file:\n{lines}\nRule 2 of the format: the "
-                "parts of one file, and the inner steps of a nested workflow, are one entry described in its steps. "
-                "Merge such entries (delete the extra entries/ records and update workflows/), keeping separate only "
-                "parts a user runs on their own. Do not write data, params, steps or issues yet. Finish with the "
+                "parts of one file are one entry described in its steps. Merge the entries each line names (delete the "
+                "extra entries/ records and update workflows/), keeping separate only parts a user runs on their own; "
+                "leave every other entry as it is. Do not write data, params, steps or issues yet. Finish with the "
                 "list of entry ids in run order.")
 
     def group_prompt(self, group: list[str]) -> str:

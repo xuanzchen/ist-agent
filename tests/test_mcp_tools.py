@@ -153,6 +153,12 @@ class Tools(unittest.TestCase):
         self.assertTrue(report['not_read'])
         self.assertEqual(check_run(self.c, 'all', files, given={'tag': 't', 'mode': 'fast'})['verdict'], 'ok')
 
+    def test_a_launcher_is_checked_when_no_step_is_enabled(self):
+        self.c['workflows']['all']['steps'] = [{'entry': 'use', 'when': 'with_extra'}]
+        report = check_run(self.c, 'all', self.settings(with_extra=False, mode='bad'), given={'tag': 't'})
+        self.assertIn('workflows/all', self.wheres(report, 'warn'))
+        self.assertEqual(report['verdict'], 'blocked')
+
     def test_a_given_value_that_differs_from_the_file_is_reported(self):
         report = check_run(self.c, 'all', self.settings(mode='slow'), given={'tag': 't', 'mode': 'fast'})
         self.assertIn('params/mode', self.wheres(report, 'warn'))

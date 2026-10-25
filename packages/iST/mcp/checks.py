@@ -330,7 +330,9 @@ def check_input(c, did, values, entry, repeats, base) -> tuple[str, list[dict]]:
         for pattern in patterns:
             path, unresolved = values.text(pattern, entry, instance)
             if unresolved:
-                return 'unresolved', [problem(BLOCK, f'data/{did}', f'cannot resolve {unresolved} in its location')]
+                give = ', '.join(f"{n} in {'files' if n in c['data'] else 'values'}" for n in unresolved)
+                return 'unresolved', [problem(BLOCK, f'data/{did}', f'cannot resolve {unresolved} in its location',
+                                             f'give {give}, or set what it is made from')]
             if re.match(r'^[a-z][a-z0-9+.-]*://', path):
                 return 'remote; not checked', []
             if base is not None and not Path(path).is_absolute():
@@ -367,7 +369,8 @@ def check_plan(c, target, files, rules, given, base, busy=({}, {})) -> tuple[lis
                                                           f"{step['entry']}; assumed enabled"))
     if not entries:
         found.append(problem(WARN, f'workflows/{target}', 'no entry is enabled in this run; nothing would run'))
-        return found, info
+        if not launch:                            # a launcher still runs, with its own settings and checks
+            return found, info
     for eid in entries:
         if c['entries'][eid].get('kind') == 'manual':
             found.append(problem(WARN, f'entries/{eid}', 'this step needs a person; the tools cannot run it',
