@@ -326,6 +326,12 @@ Builder and optimizer wait; they will reuse the same contract and tools.
   tests were removed on 2026-10-10; they are in Git tag `archive/before-restructure-20261010`.
   The building and optimizing agents are placeholders until they are redesigned on the
   contracts and tools.
+- Format 2.0 contracts (2026-10-26): auto_starfinder, pipefish and coppafisher converted from
+  1.1; easifish generated; Baysor and `in_situ_seq` generated as hold-outs, which the format
+  was not designed on. Each passes the pre-run check on its known-good inputs, or blocks only
+  for what those inputs really lack. MERlin waits for its data (Brain Image Library offline
+  while it moves). Check kinds cannot compare two parameters (`end >= start`); such issues
+  carry no `check` (auto_starfinder 3, `in_situ_seq` 4).
 - Memory off: a workspace holding `.ist/memory-off` starts the MCP server without memory.
   Magenta passes only a few variables to tool processes, so an experiment gives a run its own
   memory by mounting that folder over `memory/` in the run's sandbox (experiments/memory),
