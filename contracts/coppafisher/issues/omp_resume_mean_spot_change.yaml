@@ -1,0 +1,11 @@
+id: omp_resume_mean_spot_change
+about:
+  - entries/run_omp
+  - data/configured_omp_mean_spot_source
+  - data/omp_mean_spot_source
+  - params/omp_mean_spot_path
+severity: correctness
+source: coppafisher/pipeline/omp_torch.py:61-187
+what: OMP recovery compares only the omp section, although the selected mean-spot path and kernel contents are outside that section.
+consequence: After an interrupted run, changing the path or kernel can retain completed tiles scored with the old kernel while remaining tiles use the new kernel.
+remedy: Before resuming with a changed mean-spot path or file, remove results.zgroup so every tile is recomputed.

@@ -1,7 +1,7 @@
 id: omp_mean_spot_source
-meaning: configured or packaged three-dimensional mean spot kernel used for OMP
+meaning: packaged three-dimensional mean spot kernel used for OMP when no custom kernel is configured
 location:
-  file: ["{omp_mean_spot_path}***", "coppafisher/omp/mean_spot.npy"]
+  file: coppafisher/omp/mean_spot.npy
 format: NPY
 layout: floating nonnegative [Y, X, Z], positive sum, odd dimensions, and symmetry about the middle z plane
-note: The first glob starts at the exact configured path; empty wildcard suffixes select it. A configured path replaces the packaged kernel.
+note: A configured omp_mean_spot_path replaces this fallback at runtime.

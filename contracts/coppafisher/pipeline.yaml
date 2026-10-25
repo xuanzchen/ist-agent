@@ -7,3 +7,30 @@ source:
   repository: /gpfs/share/home/2300012257/codex/projects/ist-agent/.local/references/coppafisher
   revision: 702e00a423f1844ae869a6f5a39162bf1a5390bc
 start: full_pipeline
+configuration: >-
+  One run is the INI path passed positionally to `python3 -m coppafisher`; `--view`
+  and `--find_spots` choose viewers instead, and INI sections are components of that
+  run, not separate runs (coppafisher/__main__.py:11-26). The loader reads packaged
+  `coppafisher/setup/default.ini` first, then the user INI, so the user file overrides
+  defaults; there are no CLI setting overrides (coppafisher/setup/config.py:307-332).
+  No stage-enable settings exist: all missing stages run in fixed order, while existing
+  notebook page(s) suppress their stage (coppafisher/pipeline/run.py:29-103). Thus every
+  stage is on for a new notebook; only optional OMP debug output is off by default
+  (`debug = false`) (coppafisher/setup/default.ini:425-427).
+restart: >-
+  Resume by rerunning the same command: it loads `{output_dir}/{notebook_name}`;
+  completed pages skip stages (coppafisher/pipeline/run.py:44-103,126-132). A stopped
+  extraction reuses images and OMP reuses compatible tiles, but filter opens its image
+  store with mode `w` and overwrites it (coppafisher/pipeline/extract_run.py:95-101;
+  coppafisher/pipeline/omp_torch.py:166-188; coppafisher/pipeline/filter_run.py:73-80).
+  Existing diagnostic PDFs are retained (coppafisher/pdf/base.py:45-47). To restart
+  earlier, delete that and later pages and output files first (docs/advanced_usage.md:3-19).
+environment: >-
+  Run on Windows or Linux with Python 3.12 (package constraint >=3.12,<3.13); docs
+  recommend a conda environment named `coppa`, then installing `requirements.txt` and
+  the package (docs/index.md:29-45,74-85; pyproject.toml:10-42). Requirements select
+  PyTorch 2.7.1 CPU wheels; no module loads or container are defined
+  (requirements.txt:1,128). Runtime tolerates no Internet but probes Google/GitHub for
+  the latest version; configured email uses TLS to smtp.gmail.com:587
+  (coppafisher/utils/system.py:87-102; coppafisher/utils/web.py:5-45;
+  coppafisher/log/base.py:233-239).

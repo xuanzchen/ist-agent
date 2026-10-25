@@ -10,6 +10,10 @@ reads:
   - stitch_notebook_page
   - call_spots_notebook_page
   - omp_mean_spot_source
+  - configured_omp_mean_spot_source
+reads_when:
+  omp_mean_spot_source: omp_mean_spot_path == null
+  configured_omp_mean_spot_source: omp_mean_spot_path
 writes:
   - omp_notebook_page
   - omp_debug_description

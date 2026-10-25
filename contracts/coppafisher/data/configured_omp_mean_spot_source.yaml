@@ -1,0 +1,6 @@
+id: configured_omp_mean_spot_source
+meaning: custom three-dimensional mean spot kernel that replaces the packaged OMP kernel
+location:
+  file: "{omp_mean_spot_path}"
+format: NPY
+layout: floating nonnegative [Y, X, Z], positive sum, odd dimensions, and symmetry about the middle z plane
