@@ -1,0 +1,41 @@
+id: segment_cells
+file: src/processing/bmm_algorithm/bmm_algorithm.cpp
+kind: stage
+reads: [initialized_bmm_state, molecule_clustering]
+reads_when:
+  molecule_clustering: cluster_method != none
+writes: [segmented_bmm_state]
+params:
+  - cluster_method
+  - n_clusters
+  - iters
+  - tol
+  - min_molecules_per_cell
+  - prior_segmentation_confidence
+  - output_dir
+  - output_style
+  - threads
+steps:
+  - title: Alternate assignment and component updates
+    algorithm: >-
+      Warm-start cell parameters, then for at most iters iterations stochastically reassign each molecule
+      among adjacent cells or noise using spatial Normal density, smoothed gene likelihood, molecule confidence,
+      adjacency MRF weight, optional molecule-cluster penalty, and optional prior-segment penalties; refit each
+      cell after every assignment pass.
+  - title: Maintain valid connected cells
+    algorithm: >-
+      Every third iteration and on the last iteration, retain only each cell's largest graph-connected piece;
+      drop components with fewer than two molecules, preserve confidence-1 prior segments as hard units, and
+      record cell counts plus recent global component-GUID assignments.
+  - title: Stop and refine assignments
+    algorithm: >-
+      If tol is positive, stop once all 20 latest changed-molecule fractions are below tol; otherwise run all
+      iters. Majority-vote over a history window of max(1,iters/10), report its agreement as assignment
+      confidence, keep every nonempty final cell, enforce hard priors again, and refit final parameters.
+qc: [segmented_bmm_state]
+log:
+  - "{output_dir}/segmentation_log.log"
+  - "{output_dir}/run.log"
+resources:
+  cpus: "{threads}"
+note: min_molecules_per_cell affects progress diagnostics, not the hard drop threshold of two molecules. No stage-specific environment setup runs.

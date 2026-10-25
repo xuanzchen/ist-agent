@@ -1,0 +1,7 @@
+id: prior_column_name
+meaning: molecule-table label column used for a column prior, without the leading colon
+type: str
+default: ""
+set_in:
+  - {given: argument, name: prior_segmentation}
+  - {file: config, at: $.prior.column_name}

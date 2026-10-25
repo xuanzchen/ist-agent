@@ -1,0 +1,43 @@
+id: compute_ncv_colors
+file: src/reporting/color_utils.cpp
+kind: stage
+reads: [molecule_data, molecule_clustering, neighborhood_composition_matrix]
+reads_when:
+  molecule_clustering: cluster_method != none
+  neighborhood_composition_matrix: k_neighbors
+writes: [ncv_colors, ncv_report_embedding]
+params:
+  - cluster_method
+  - n_clusters
+  - gene_composition_neighborhood
+  - cluster_graph_k
+  - k_neighbors
+  - plot
+  - skip_ncv_color
+  - output_dir
+  - output_style
+  - threads
+steps:
+  - title: Build or reuse neighborhood vectors
+    algorithm: >-
+      In run, unless skip_ncv_color, reuse a graph-clustering NCV projection when its spatial neighborhood
+      matches; otherwise select up to 100000 spatially distributed confidence anchors, log-transform local
+      gene counts, learn 20 random-index dimensions, and stream projection of all molecules. In segfree, use
+      the already computed projected NCVs.
+  - title: Fit and interpolate color coordinates
+    algorithm: >-
+      Select up to 20000 anchors using an adaptive confidence ladder from 0.95 to 0.50, fit seeded three-axis
+      UMAP with cluster_graph_k neighbors for run (15 for segfree), PCA-reduce interpolation coordinates, and
+      inverse-distance interpolate the embedding to every molecule in blocks.
+  - title: Encode colors and report diagnostics
+    algorithm: >-
+      Trim each embedding axis at 1.25%, normalize it into CIELAB L=10..90 and a/b=-100..100, convert through
+      D65 XYZ to hex sRGB, and use #808080 when anchors are insufficient. With plot, also fit a two-axis UMAP
+      and retain sampled coordinates, confidence threshold, and anchor count for the diagnostic report.
+qc: [ncv_report_embedding]
+log:
+  - "{output_dir}/segmentation_log.log"
+  - "{output_dir}/run.log"
+resources:
+  cpus: "{threads}"
+note: segfree always computes colors and logs only to the console; run may skip them. File logs apply only to run; no stage-specific environment setup runs.

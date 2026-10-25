@@ -1,0 +1,7 @@
+id: stale_output_bundle
+about: [entries/baysor_run, params/output_dir, params/output_style, params/plot, params/polygon_format]
+severity: operational
+source: src/cli/main.cpp:167-180, src/reporting/output.cpp:538-571
+what: run creates or reuses output_dir and truncates only files selected by the current invocation; it never removes outputs from an earlier run.
+consequence: Changing output style, plot, polygon, or dimensionality options can leave stale files beside new results and mislead downstream discovery.
+remedy: Use a new empty output directory for each parameter set, or remove the old bundle before rerunning.

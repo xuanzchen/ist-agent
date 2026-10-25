@@ -1,0 +1,7 @@
+id: nuclei_genes
+meaning: comma-separated nuclei-specific genes; any nonempty value stops run because compartment segmentation is unimplemented
+type: str
+default: ""
+set_in:
+  - {given: flag, name: --nuclei-genes}
+  - {file: config, at: $.segmentation.nuclei_genes}

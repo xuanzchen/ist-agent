@@ -1,0 +1,7 @@
+id: threads
+meaning: worker count; any nonpositive value uses positive OMP_NUM_THREADS, then detected physical cores
+type: int
+default: 0
+set_in:
+  - {given: flag, name: --threads}
+  - {file: config, at: $.threads}

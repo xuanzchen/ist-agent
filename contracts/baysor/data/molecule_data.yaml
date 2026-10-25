@@ -1,0 +1,7 @@
+id: molecule_data
+meaning: filtered molecules and encoded genes used by all downstream computations
+location: {object: "data (MoleculeData)"}
+format: C++ in-memory object
+layout: >-
+  Struct-of-arrays x, y, optional z; 1-based gene IDs with sorted names; optional confidence, cluster,
+  prior_segmentation, nuclei_probs, and source transcript IDs. Every vector follows retained input-row order.

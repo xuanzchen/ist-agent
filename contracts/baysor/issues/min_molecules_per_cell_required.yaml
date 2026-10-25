@@ -1,0 +1,8 @@
+id: min_molecules_per_cell_required
+about: [entries/baysor_run, entries/baysor_preview, entries/baysor_segfree, params/min_molecules_per_cell, data/config]
+severity: blocking
+source: src/utils/options.cpp:102-109
+what: The built-in and shipped-config value is 0, but every analysis command rejects a nonpositive min_molecules_per_cell before loading data.
+consequence: Using the example config unchanged, or omitting both the config value and -m, makes run, preview, and segfree exit immediately.
+remedy: Set min_molecules_per_cell to a dataset-appropriate positive integer in the config or with -m.
+check: {kind: at_least, param: min_molecules_per_cell, min: 1}

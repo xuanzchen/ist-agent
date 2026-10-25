@@ -1,0 +1,5 @@
+id: max_z_slices
+meaning: maximum number of x/y polygon layers for 3D data; more distinct z values are binned, and values must be positive
+type: int
+default: 10
+set_in: {file: config, at: $.plotting.max_z_slices}

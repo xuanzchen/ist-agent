@@ -1,0 +1,7 @@
+id: nonfinite_scale
+about: [entries/baysor_run, entries/initialize_segmentation, params/scale]
+severity: correctness
+source: src/utils/options.cpp:229-256,319-320, src/cli/main.cpp:142-145,1012-1017, src/processing/data_processing/initialization.cpp:267-298
+what: Scale is parsed as a double but not checked for finiteness; NaN evades <=0 checks and positive infinity is accepted.
+consequence: NaN or infinity can propagate into shape priors, component covariances, and noise density and corrupt segmentation.
+remedy: Supply a finite positive scale, or a nonpositive finite value only when a usable prior will replace it.

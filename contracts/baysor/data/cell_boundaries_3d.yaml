@@ -1,0 +1,9 @@
+id: cell_boundaries_3d
+meaning: GeoParquet x/y cell polygons for each retained or binned z layer of a 3D run
+location: {file: "{output_dir}/cell_boundaries_3d.parquet"}
+format: GeoParquet
+layout: >-
+  One row per cell-layer with UTF-8 cell and layer, int32 n_vertices excluding closure, and binary WKB Polygon
+  geometry; GeoParquet metadata declares the primary WKB Polygon geometry and no CRS.
+written_when: output_style == parquet
+note: Written only when retained molecule coordinates are 3D; dimensionality is determined while loading data.

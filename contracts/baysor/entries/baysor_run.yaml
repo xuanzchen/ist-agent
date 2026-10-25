@@ -1,0 +1,75 @@
+id: baysor_run
+file: src/cli/main.cpp
+kind: command
+run: >-
+  baysor run --config {config} --min-molecules-per-cell {min_molecules_per_cell}
+  --scale {scale} --output {output_dir} {molecule_table}
+reads: [config, prior_source]
+reads_when:
+  prior_source: prior_type != column and prior_type != none
+writes:
+  - segmentation_molecules
+  - molecules_parquet
+  - segmentation_cell_stats
+  - cells_parquet
+  - segmentation_polygons_2d
+  - segmentation_polygons_3d
+  - cell_boundaries
+  - cell_boundaries_3d
+  - segmentation_counts
+  - segmentation_counts_tsv
+  - feature_matrix_h5
+  - segmentation_params_dump
+  - run_params
+  - diagnostic_report
+  - segmentation_plot
+params:
+  - min_molecules_per_cell
+  - scale
+  - prior_type
+  - prior_path
+  - prior_column_name
+  - estimate_scale_from_prior
+  - cluster_method
+  - n_clusters
+  - nuclei_genes
+  - cyto_genes
+  - output_dir
+  - output_style
+  - polygon_format
+  - count_matrix_format
+  - plot
+  - skip_ncv_color
+  - threads
+steps:
+  - title: Resolve configuration and inputs
+    algorithm: >-
+      Load TOML values before CLI parsing, then let explicit flags override them. Resolve a Xenium manifest to
+      its transcripts table, configure the thread pool, load and filter molecules, apply an optional column,
+      boundary, or image prior, infer its scale when enabled, and stop unless the resulting scale is positive.
+  - title: Build segmentation priors
+    algorithm: >-
+      Estimate per-molecule signal confidence and reuse its spatial edges for the filtered molecule graph.
+      Optionally cluster molecules with MRF/ICA or with Louvain or Leiden on neighborhood-composition vectors;
+      skip clustering for none and when MRF has at most one cluster.
+  - title: Segment cells
+    algorithm: >-
+      Infer an initial cell count from molecule count, expected cell size, and retained prior labels when not
+      supplied. Initialize a two- or three-dimensional Bayesian mixture, run at most the configured iterations
+      with optional convergence stopping, and derive final labels, assignment stability, cell statistics, counts,
+      and polygons.
+  - title: Write the selected bundle
+    algorithm: >-
+      Create output_dir and write either legacy CSV/JSON/Loom or Parquet/GeoParquet/10x-HDF5 assignments,
+      statistics, polygons, counts, and an effective-parameter TOML dump. Compute NCV colors unless skipped; when
+      plot is true, also write diagnostic_report.html and segmentation_plot.html.
+qc: [segmentation_cell_stats, cells_parquet, diagnostic_report]
+log:
+  - "{output_dir}/segmentation_log.log"
+  - "{output_dir}/run.log"
+resources:
+  cpus: "{threads}"
+note: >-
+  Legacy style writes segmentation_log.log; parquet style writes run.log, both truncated after confidence and
+  graph construction. The canonical run uses explicit scale; a usable prior can replace it. No environment setup
+  commands run.

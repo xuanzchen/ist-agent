@@ -1,0 +1,6 @@
+id: polygon_format
+meaning: choose the legacy polygon JSON schema or suppress legacy polygon files; ignored for Parquet output
+type: str
+default: FeatureCollection
+choices: [FeatureCollection, GeometryCollection, GeometryCollectionLegacy, none]
+set_in: {given: flag, name: --polygon-format}

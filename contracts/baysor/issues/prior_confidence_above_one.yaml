@@ -1,0 +1,7 @@
+id: prior_confidence_above_one
+about: [entries/estimate_confidence, entries/segment_cells, params/prior_segmentation_confidence]
+severity: correctness
+source: src/processing/data_processing/noise_estimation.cpp:289-299, src/processing/bmm_algorithm/bmm_algorithm.cpp:294-307,437-442
+what: Values above 1 are not rejected; with retained positive prior labels they can create invalid noise probabilities and sqrt(1-value) NaNs.
+consequence: When retained positive prior labels exist, NaN assignment densities can silently corrupt segmentation.
+remedy: Keep prior_segmentation_confidence in the inclusive range 0 to 1.

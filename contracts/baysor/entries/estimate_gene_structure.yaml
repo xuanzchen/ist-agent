@@ -1,0 +1,21 @@
+id: estimate_gene_structure
+file: src/reporting/gene_structure.cpp
+kind: stage
+reads: [molecule_data, confidence_details]
+writes: [gene_structure_embedding]
+params: [threads]
+steps:
+  - title: Measure gene spatial co-occurrence
+    algorithm: >-
+      Keep molecules with confidence at least 0.95, sum their weighted adjacency edges by ordered gene pair,
+      and normalize each gene-pair weight by the square root of both genes' total incident weights to form a
+      dense gene-by-gene spatial-correlation matrix.
+  - title: Embed genes for preview
+    algorithm: >-
+      Clamp positive correlations between one fifth of their 0.1% quantile and the 99% all-entry quantile,
+      convert similarity to distance, and run seeded two-dimensional precomputed-distance UMAP for 5000 epochs
+      with k=max(min(15,n_genes/2),2). Attach gene names and log molecule counts as marker sizes.
+qc: [gene_structure_embedding]
+resources:
+  cpus: "{threads}"
+note: Runs only in preview, logs progress to the console, uses fixed seed 42, and has no stage-specific environment setup.

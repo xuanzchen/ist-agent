@@ -1,0 +1,30 @@
+id: baysor_preview
+file: src/cli/main.cpp
+kind: command
+run: >-
+  baysor preview --config {config} --min-molecules-per-cell {min_molecules_per_cell}
+  --output {preview_report} {molecule_table}
+reads: [config]
+writes: [preview_report]
+params: [min_molecules_per_cell, threads]
+steps:
+  - title: Resolve input and runtime
+    algorithm: >-
+      Load the optional TOML before parsing flags so explicit flags override it, resolve a Xenium manifest to its
+      transcripts table when needed, require positive min_molecules_per_cell, select explicit threads or
+      OMP_NUM_THREADS or physical cores, and load and filter the molecule table.
+  - title: Estimate preview diagnostics
+    algorithm: >-
+      Fit molecule signal confidence from nearest-neighbor spacing and spatial smoothing. A zero
+      confidence_nn_id becomes max(min_molecules_per_cell/2+1,5); a negative value instead becomes
+      max(retained_genes/10,10). Compute local-composition colors and a confidence-filtered two-dimensional gene
+      co-occurrence embedding.
+  - title: Publish the preview
+    algorithm: >-
+      Generate one HTML report containing local-composition and confidence molecule rasters, noise-fit and gene
+      frequency charts, noise summary percentages, and the gene-structure embedding; fail if the selected output
+      file cannot be opened.
+qc: [preview_report]
+resources:
+  cpus: "{threads}"
+note: The canonical run shows a config, but -c is optional. Messages go only to stdout/stderr; the command creates no file log and runs no environment setup commands.

@@ -1,0 +1,39 @@
+id: cluster_molecules
+file: src/processing/bmm_algorithm/molecule_clustering_louvain.cpp
+kind: stage
+reads: [molecule_data, segmentation_adjacency]
+writes: [molecule_clustering]
+params:
+  - cluster_method
+  - n_clusters
+  - cluster_resolution
+  - cluster_graph_k
+  - cluster_n_dims
+  - cluster_basis_sample_size
+  - gene_composition_neighborhood
+  - output_dir
+  - output_style
+  - threads
+steps:
+  - title: Select the clustering backend
+    algorithm: >-
+      Skip clustering for method none and for MRF with at most one target cluster. Otherwise dispatch to the
+      ICA-initialized categorical MRF, Louvain, or Leiden backend; labels are one-based and become a coarse
+      cell-type compatibility prior for segmentation.
+  - title: Fit MRF molecule types
+    algorithm: >-
+      For mrf, form confidence-filtered spatial gene co-occurrence, initialize n_clusters expression profiles
+      by FastICA (hash-perturbed gene frequencies on failure), then alternate confidence-weighted expression
+      updates with adjacency-MRF assignment updates until the most recent 21 maximum changes are below 0.01.
+  - title: Partition an NCV graph
+    algorithm: >-
+      For louvain or leiden, learn random-indexed NCVs on at most cluster_basis_sample_size spatial anchors,
+      build a confidence-weighted cosine kNN graph, try 13 resolutions around cluster_resolution, merge
+      microcommunities toward n_clusters, and transfer anchor labels to all molecules by weighted kNN.
+qc: [molecule_clustering]
+log:
+  - "{output_dir}/segmentation_log.log"
+  - "{output_dir}/run.log"
+resources:
+  cpus: "{threads}"
+note: Runs only inside baysor run. The two log names correspond to legacy and parquet output; no stage-specific environment setup runs.

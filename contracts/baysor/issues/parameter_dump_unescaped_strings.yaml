@@ -1,0 +1,7 @@
+id: parameter_dump_unescaped_strings
+about: [entries/write_run_parameters, data/segmentation_params_dump, data/run_params, data/config]
+severity: operational
+source: src/utils/options.cpp:395-459
+what: The parameter dump inserts paths, column names, labels, gene patterns, and scale_std directly inside TOML quotes without escaping.
+consequence: A value containing a quote, backslash escape, or newline can make the delivered dump invalid TOML or change the value read on reuse.
+remedy: Preserve the original config and invocation; serialize dump strings with TOML escaping before treating the dump as restartable configuration.

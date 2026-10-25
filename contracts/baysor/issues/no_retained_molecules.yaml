@@ -1,0 +1,11 @@
+id: no_retained_molecules
+about: [entries/load_molecules, entries/baysor_run, entries/baysor_preview, entries/baysor_segfree, params/min_qv, params/min_molecules_per_gene, params/exclude_genes]
+severity: blocking
+source: src/data_loading/data.cpp:1235-1298, src/cli/main.cpp:77-98
+what: Molecule, crop, quality, and gene filters may remove every row, but loading returns an empty dataset without a direct validation error.
+consequence: run fails later while inferring cells; preview and segfree reach numerical or output code with no molecules and can fail obscurely or produce unusable results.
+remedy: Preflight the retained row and gene counts after all filters; require enough molecules for at least two initial cells.
+check:
+  kind: pattern
+  param: exclude_genes
+  pattern: '(?!.*(?:^|,)\s*\*+\s*(?:,|$)).*'

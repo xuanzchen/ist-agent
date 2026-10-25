@@ -1,0 +1,8 @@
+id: x_max
+meaning: inclusive highest x coordinate retained during molecule loading
+type: float
+default: .inf
+set_in:
+  - {given: flag, name: --x-max}
+  - {file: config, at: $.data.x_max}
+  - {file: config, at: $.molecules.x_max}

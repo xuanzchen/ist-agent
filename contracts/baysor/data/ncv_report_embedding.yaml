@@ -1,0 +1,8 @@
+id: ncv_report_embedding
+meaning: sampled NCV embedding diagnostics used by the optional run report
+location: {object: ncv_report}
+format: C++ NcvReportEmbedding object
+layout: >-
+  Molecule colors, sampled molecule IDs, paired two-dimensional UMAP coordinates, selected confidence
+  threshold, and qualifying anchor count.
+written_when: plot and skip_ncv_color == false

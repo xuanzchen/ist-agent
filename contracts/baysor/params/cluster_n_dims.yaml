@@ -1,0 +1,7 @@
+id: cluster_n_dims
+meaning: random-index NCV dimensions used to build Louvain or Leiden molecule vectors
+type: int
+default: 20
+set_in:
+  - {given: flag, name: --cluster-n-dims}
+  - {file: config, at: $.segmentation.cluster_n_dims}

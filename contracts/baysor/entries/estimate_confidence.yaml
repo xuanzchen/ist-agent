@@ -1,0 +1,28 @@
+id: estimate_confidence
+file: src/processing/data_processing/noise_estimation.cpp
+kind: stage
+reads: [molecule_data]
+writes: [molecule_data, confidence_details]
+params: [confidence_nn_id, prior_segmentation_confidence, threads]
+steps:
+  - title: Measure local molecule spacing
+    algorithm: >-
+      Compute each molecule's distance to neighbor confidence_nn_id after excluding self. Build an unfiltered
+      Delaunay or k-nearest-neighbor adjacency, weight each edge by the 30th-percentile distance divided by the
+      larger of its length and that percentile, and retain the raw edges for the segmentation graph.
+  - title: Fit signal and noise spacing
+    algorithm: >-
+      Initialize two Normal components from the 10th and 90th distance quantiles, force distances above
+      q90+3*initial_std to noise, then run MRF-regularized EM to relative parameter tolerance 0.005 (up to
+      10,000 iterations in run/segfree and 100 in preview). If prior labels exist, square
+      prior_segmentation_confidence and use it as the signal-probability floor for assigned molecules.
+  - title: Attach confidence scores
+    algorithm: >-
+      Order the fitted components by mean spacing and store each molecule's posterior probability for the
+      lower-mean signal component as confidence; retain component means, standard deviations, assignments,
+      convergence differences, requested or inferred neighbor index, and unfiltered adjacency for later stages;
+      the distance rank is clamped to available neighbors without changing the stored index.
+qc: [confidence_details]
+resources:
+  cpus: "{threads}"
+note: run and segfree use the shared estimator; preview performs the same fit with a 100-iteration limit and no prior floor.

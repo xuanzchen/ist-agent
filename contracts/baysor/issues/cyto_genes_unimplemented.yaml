@@ -1,0 +1,8 @@
+id: cyto_genes_unimplemented
+about: [entries/baysor_run, params/cyto_genes]
+severity: blocking
+source: src/cli/main.cpp:188-192
+what: Any nonempty cyto_genes value selects compartment segmentation, which this implementation immediately rejects as unimplemented.
+consequence: Run exits after confidence estimation, graph construction, and output-directory creation but before segmentation outputs.
+remedy: Leave cyto_genes empty.
+check: {kind: allowed_values, param: cyto_genes, allowed: [""]}

@@ -1,0 +1,42 @@
+id: initialize_segmentation
+file: src/processing/data_processing/initialization.cpp
+kind: stage
+reads: [molecule_data, confidence_details, molecule_clustering]
+reads_when:
+  molecule_clustering: cluster_method != none
+writes: [segmentation_adjacency, initialized_bmm_state]
+params:
+  - n_cells_init
+  - scale
+  - scale_std
+  - prior_segmentation_confidence
+  - min_molecules_per_cell
+  - cluster_method
+  - output_dir
+  - output_style
+  - threads
+steps:
+  - title: Build the filtered segmentation graph
+    algorithm: >-
+      Reuse confidence-stage adjacency when duplicate-coordinate jitter was unnecessary; otherwise recompute it.
+      Remove long edges, then weight each retained edge by the 30th-percentile distance divided by the larger of
+      its length and that percentile, producing the CSR graph used by clustering and mixture initialization.
+  - title: Seed initial cells
+    algorithm: >-
+      Keep molecules with confidence at least 0.25, sort them by coordinate sum, select n_cells_init evenly
+      spaced indices, and assign every molecule to its nearest seed. The CLI requires a positive effective
+      scale, so initialize every seed with isotropic scale-squared covariance.
+  - title: Construct the Bayesian mixture state
+    algorithm: >-
+      Parse scale_std as an absolute number or percentage, create one spatial Normal and uniform smoothed gene
+      distribution per seed, convert gene IDs to zero-based, attach confidence, optional prior labels, metadata,
+      and computed molecule-cluster labels, and initialize shape/noise densities and fixed MRF, prior, smoothing,
+      nuclei, and cluster constants for the segmentation loop.
+log:
+  - "{output_dir}/segmentation_log.log"
+  - "{output_dir}/run.log"
+resources:
+  cpus: "{threads}"
+note: >-
+  This source file has two phases around optional clustering: graph construction precedes cluster_molecules;
+  BmmData construction follows it and moves the graph into the state. Legacy and parquet logs use their selected names.

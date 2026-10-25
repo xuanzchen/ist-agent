@@ -1,0 +1,8 @@
+id: ncv_method_ignored
+about: [entries/estimate_gene_structure, entries/baysor_segfree, params/ncv_method]
+severity: correctness
+source: src/utils/options.cpp:133-135, src/reporting/color_utils.cpp:758-784, src/cli/main.cpp:684-687
+what: ncv_method accepts ri, dense, and sparse, but every execution path hard-codes random indexing and never uses the selected value.
+consequence: dense or sparse appears in the effective parameter dump while results are still computed with ri.
+remedy: Use ri unless the alternative implementations are wired into execution.
+check: {kind: allowed_values, param: ncv_method, allowed: [ri]}

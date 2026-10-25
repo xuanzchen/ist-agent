@@ -1,0 +1,7 @@
+id: legacy_gene_names_unescaped
+about: [entries/write_outputs, data/segmentation_molecules, data/segmentation_counts_tsv, data/molecule_table]
+severity: correctness
+source: src/reporting/output.cpp:596-625, src/reporting/output.cpp:755-771
+what: Legacy CSV and TSV writers insert gene names without CSV quoting or escaping tabs, quotes, commas, or newlines.
+consequence: Valid input gene names containing delimiters or line breaks produce malformed assignment or count tables with shifted columns and rows.
+remedy: Use Parquet/Loom outputs, sanitize gene names, or add format-appropriate quoting and escaping to the legacy writers.

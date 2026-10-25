@@ -1,0 +1,8 @@
+id: gene_column
+meaning: molecule-table column whose values identify genes
+type: str
+default: gene
+set_in:
+  - {given: flag, name: --gene-column}
+  - {file: config, at: $.data.gene}
+  - {file: config, at: $.molecules.gene}

@@ -1,0 +1,9 @@
+id: boundary_vertex_order
+about: [entries/load_prior_segmentation, data/prior_source]
+severity: correctness
+source: src/data_loading/prior_segmentation.cpp:95-110,113-150
+what: >-
+  Rows sharing a boundary label are concatenated into one polygon in input order; the loader does not validate
+  polygon traversal order and cannot represent multiple rings, multipart cells, or holes under one label.
+consequence: Unordered, multipart, or holed boundaries can silently assign molecules to the wrong prior cell.
+remedy: Provide each label as one simple ring with vertices in polygon traversal order.

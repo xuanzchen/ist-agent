@@ -1,0 +1,7 @@
+id: n_cells_init
+meaning: initial mixture component count; 0 infers twice floor(molecules/minimum cell size), reduced by a prior
+type: int
+default: 0
+set_in:
+  - {given: flag, name: --n-cells-init}
+  - {file: config, at: $.segmentation.n_cells_init}

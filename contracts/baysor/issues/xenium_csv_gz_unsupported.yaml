@@ -1,0 +1,9 @@
+id: xenium_csv_gz_unsupported
+about: [entries/baysor_run, entries/baysor_preview, entries/baysor_segfree, data/molecule_table]
+severity: blocking
+source: src/utils/xenium.cpp:46-53, src/data_loading/data.cpp:83-93
+what: >-
+  A .xenium manifest falls back to transcripts.csv.gz when transcripts.parquet is absent, but the molecule-table
+  reader rejects the resulting .gz extension even though the manifest resolver advertises that fallback.
+consequence: All three analysis commands fail when a Xenium directory contains only transcripts.csv.gz.
+remedy: Supply transcripts.parquet beside the manifest, or decompress the CSV and invoke its .csv path directly.

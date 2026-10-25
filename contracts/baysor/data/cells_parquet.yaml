@@ -1,0 +1,10 @@
+id: cells_parquet
+meaning: parquet geometry, abundance, confidence, cluster, and stability statistics per final cell
+location: {file: "{output_dir}/cells.parquet"}
+format: Apache Parquet
+layout: >-
+  UTF-8 cell plus float64 centroid x/y and optional z, cluster, n_transcripts, density, elongation, area,
+  avg_confidence, avg_assignment_confidence, max_cluster_frac, and lifespan when available. For cells with at
+  most two molecules, area, density, and elongation are float64 NaNs, not nulls; density is also NaN for a
+  zero-area hull and elongation for degenerate covariance.
+written_when: output_style == parquet

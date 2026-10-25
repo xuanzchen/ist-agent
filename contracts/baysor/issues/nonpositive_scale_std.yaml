@@ -1,0 +1,11 @@
+id: nonpositive_scale_std
+about: [entries/initialize_segmentation, entries/segment_cells, params/scale_std]
+severity: correctness
+source: src/utils/options.cpp:61-69, src/processing/distributions/mv_normal.cpp:153-163
+what: scale_std is parsed without positivity or full-string validation; zero is then used as a divisor in covariance shrinkage.
+consequence: Zero can create NaN covariances, negative values invalidate the prior formula, and a malformed numeric prefix can be silently accepted.
+remedy: Use a finite positive absolute number or percentage.
+check:
+  kind: pattern
+  param: scale_std
+  pattern: '^\s*[+]?(?:0*[1-9][0-9]*(?:\.[0-9]*)?|0*\.(?:[0-9]*[1-9][0-9]*))(?:[eE][+-]?[0-9]+)?\s*%?\s*$'

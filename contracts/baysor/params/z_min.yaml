@@ -1,0 +1,8 @@
+id: z_min
+meaning: inclusive lowest z coordinate retained when z is used
+type: float
+default: -.inf
+set_in:
+  - {given: flag, name: --z-min}
+  - {file: config, at: $.data.z_min}
+  - {file: config, at: $.molecules.z_min}

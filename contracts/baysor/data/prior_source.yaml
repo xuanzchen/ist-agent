@@ -1,0 +1,8 @@
+id: prior_source
+meaning: optional prior cell boundaries or integer image mask
+location: {file: "{prior_path}"}
+format: CSV, Apache Parquet, or single-channel TIFF
+layout: >-
+  Boundary tables have vertex_x, vertex_y and label_id or cell_id per vertex. TIFF is an 8-, 16-, or
+  32-bit single-channel binary or labeled mask with zero background. Molecule coordinates are one-based pixel
+  coordinates: column=round(x)-1 and row=round(y)-1.

@@ -1,0 +1,8 @@
+id: boundary_prior_path_required
+about: [entries/baysor_run, entries/load_prior_segmentation, params/prior_type, params/prior_path, data/prior_source]
+severity: blocking
+source: src/utils/options.cpp:112-119
+what: The boundary prior type requires a nonempty prior_path; selecting the type without a path is rejected before loading the prior.
+consequence: The run exits without producing segmentation outputs.
+remedy: Set prior_path to the boundary CSV or Parquet table, or pass that path as the second positional argument.
+check: {kind: pattern, param: prior_path, pattern: '.+', when: prior_type == boundary}

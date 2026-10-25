@@ -1,0 +1,8 @@
+id: feature_matrix_h5
+meaning: parquet-bundle gene-by-cell molecule counts in 10x-style sparse form
+location: {file: "{output_dir}/feature_matrix.h5"}
+format: 10x-style HDF5
+layout: >-
+  /matrix CSC data and gene-row indices as int32, column pointers and [genes,cells] shape as int64, UTF-8 cell
+  barcodes, and feature id, name, Gene Expression type, and empty genome arrays.
+written_when: output_style == parquet

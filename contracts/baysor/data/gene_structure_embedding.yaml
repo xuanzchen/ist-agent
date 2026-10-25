@@ -1,0 +1,7 @@
+id: gene_structure_embedding
+meaning: preview diagnostic placing genes by confidence-filtered spatial co-occurrence
+location: {object: gene_structure}
+format: C++ GeneStructureEmbedding object
+layout: >-
+  Parallel arrays of two-dimensional UMAP x/y coordinates, gene names, and marker sizes equal to the natural
+  logarithm of each retained gene's molecule count.

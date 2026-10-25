@@ -1,0 +1,7 @@
+id: cluster_graph_k
+meaning: nearest neighbors in graph clustering and run-mode NCV UMAP interpolation
+type: int
+default: 15
+set_in:
+  - {given: flag, name: --cluster-graph-k}
+  - {file: config, at: $.segmentation.cluster_graph_k}

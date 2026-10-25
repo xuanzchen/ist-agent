@@ -1,0 +1,8 @@
+id: cluster_method
+meaning: choose no molecule-type prior, categorical spatial MRF, or Louvain/Leiden NCV graph partitioning
+type: str
+default: mrf
+choices: [mrf, ica_mrf, ica-mrf, ica, louvain, leiden, none]
+set_in:
+  - {given: flag, name: --cluster-method}
+  - {file: config, at: $.segmentation.cluster_method}

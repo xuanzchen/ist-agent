@@ -1,0 +1,6 @@
+id: max_plot_size
+meaning: maximum pixel count on the longer side of report molecule rasters; values below one use 3000
+type: int
+default: 3000
+unit: pixels
+set_in: {file: config, at: $.plotting.max_plot_size}

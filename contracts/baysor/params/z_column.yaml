@@ -1,0 +1,8 @@
+id: z_column
+meaning: optional molecule-table column read as z; varying values make the analysis 3D
+type: str
+default: z
+set_in:
+  - {given: flag, name: --z-column}
+  - {file: config, at: $.data.z}
+  - {file: config, at: $.molecules.z}

@@ -1,0 +1,7 @@
+id: n_clusters
+meaning: exact MRF type count or graph merge target; nonpositive derives 4 for MRF, 10 for graph methods, or 0 for none
+type: int
+default: 0
+set_in:
+  - {given: flag, name: --n-clusters}
+  - {file: config, at: $.segmentation.n_clusters}

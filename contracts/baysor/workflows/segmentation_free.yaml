@@ -1,0 +1,10 @@
+id: segmentation_free
+goal: Compute one neighborhood composition vector and confidence value per retained molecule.
+launch: [baysor_segfree]
+steps:
+  - {entry: load_molecules, when: min_molecules_per_cell != 0}
+  - {entry: compute_neighborhood_composition, when: min_molecules_per_cell != 0}
+  - {entry: estimate_confidence, when: min_molecules_per_cell != 0}
+  - {entry: compute_ncv_colors, when: min_molecules_per_cell != 0}
+  - {entry: write_outputs, when: min_molecules_per_cell != 0}
+note: Command validation exits before these stages when min_molecules_per_cell is zero (src/utils/options.cpp:102-109).

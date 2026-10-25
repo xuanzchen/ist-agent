@@ -1,0 +1,6 @@
+id: count_matrix_format
+meaning: choose Loom or dense TSV counts in the legacy run bundle; parquet style always uses 10x HDF5
+type: str
+default: loom
+choices: [loom, tsv]
+set_in: {given: flag, name: --count-matrix-format}

@@ -1,0 +1,7 @@
+id: missing_qv_skips_filter
+about: [entries/load_molecules, entries/baysor_run, entries/baysor_preview, entries/baysor_segfree, params/min_qv, params/qv_column, data/molecule_table]
+severity: correctness
+source: src/data_loading/data.cpp:606-625, src/data_loading/data.cpp:1219-1244
+what: A nonnegative min_qv filters rows only when qv_column exists; a missing quality column does not raise an error.
+consequence: The command silently retains all molecules even though the operator requested quality filtering.
+remedy: Before using min_qv, verify the configured qv_column exists and is numeric in the molecule table.

@@ -1,0 +1,35 @@
+format: '2.0'
+id: baysor
+name: Baysor
+purpose: Segment spatial transcript molecules, preview datasets, or compute neighborhood composition vectors.
+assay: imaging-based spatial transcriptomics
+source:
+  repository: https://github.com/kharchenkolab/Baysor
+  revision: 619f09dbbfc5ebcfd7e7d1c93978d9039cbe39f2
+requires:
+  - Baysor cpp-0.9.0 executable or its release container
+  - Read access to molecule and optional prior files and write access to the selected output path
+start: cell_segmentation
+configuration: >-
+  One invocation selects exactly one of run, preview, or segfree (src/cli/main.cpp:714-718,756-950).
+  An optional -c TOML is loaded before CLI options are registered, making its values defaults that explicit
+  CLI flags override (src/cli/main.cpp:720-741). Missing keys retain compiled defaults; [molecules] is applied
+  before legacy [data], [prior] after compatibility keys in [segmentation], and correctly spelled
+  gene_composition_neighborhood after its legacy misspelling (src/utils/options.cpp:271-388). The shipped
+  template lists defaults; min_qv filtering and forced 2D are off, no prior or positive scale is supplied,
+  and plot reports are off, while MRF clustering and NCV colors are on (configs/example_config.toml:1-42;
+  src/cli/main.cpp:759-766). Output style, polygon/count format, reports, and command output paths are CLI-only
+  choices (src/cli/main.cpp:828-849,900-904,944-950). There is no general stage switch: run internally gates
+  prior loading, clustering, NCV coloring, polygons, and reports (src/cli/main.cpp:84-94,216-244,284-305,451-480,523-562).
+restart: >-
+  There is no checkpoint, resume option, or existing-output skip. Re-run the selected subcommand from the
+  beginning. run reuses its output directory but truncates its log and calls every selected writer again
+  (src/cli/main.cpp:167-180,307-562); preview opens and rewrites its HTML (src/cli/main.cpp:628-639), and
+  segfree rewrites its Loom output (src/cli/main.cpp:694-704; src/reporting/output.cpp:351-352).
+environment: >-
+  Run the compiled C++17 executable (CMakeLists.txt:1-5); release platforms are Linux x86-64, macOS arm64, and
+  Windows x86-64 (docs/installation.md:19-27). The container uses Baysor as entrypoint in /data
+  (docs/installation.md:37-49). No engine or scheduler is used. Commands process local files, but
+  opening preview.html or diagnostic_report.html needs network access for Vega libraries from jsDelivr
+  (src/reporting/preview_report.cpp:714-719; src/reporting/run_report.cpp:332-337). Threads resolve from the option,
+  positive OMP_NUM_THREADS, then physical cores (src/cli/main.cpp:43-55).

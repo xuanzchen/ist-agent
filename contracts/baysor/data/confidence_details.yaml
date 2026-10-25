@@ -1,0 +1,9 @@
+id: confidence_details
+meaning: molecule signal-confidence fit and reusable spatial adjacency
+location: {object: conf_details}
+format: C++ ConfidenceEstimationDetails object
+layout: >-
+  Per-molecule neighbor distances; two posterior columns, hard signal/noise assignment, fitted signal/noise
+  means and standard deviations, convergence differences, requested or inferred neighbor index, and unfiltered
+  edges. If that index exceeds available neighbors, distance calculation clamps the rank to n_molecules-1 but
+  the stored index is not changed.

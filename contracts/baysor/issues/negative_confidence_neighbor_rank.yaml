@@ -1,0 +1,8 @@
+id: negative_confidence_neighbor_rank
+about: [entries/estimate_confidence, params/confidence_nn_id]
+severity: correctness
+source: src/utils/options.cpp:102-109, src/processing/data_processing/noise_estimation.cpp:268-282
+what: Zero confidence_nn_id derives from min_molecules_per_cell, but a negative value bypasses that fill and later derives a different gene-count-based rank.
+consequence: A negative typo silently changes confidence estimation instead of being rejected or behaving like the documented automatic value.
+remedy: Use 0 for automatic selection or a positive explicit neighbor rank.
+check: {kind: at_least, param: confidence_nn_id, min: 0}

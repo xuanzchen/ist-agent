@@ -1,0 +1,7 @@
+id: implicit_nuclei_probs_prior
+about: [entries/load_molecules, entries/initialize_segmentation, entries/segment_cells, data/molecule_table]
+severity: correctness
+source: src/data_loading/data.cpp:1216-1218, src/processing/data_processing/initialization.cpp:335-353, src/processing/models/component.cpp:76-89
+what: Any input column named nuclei_probs is automatically used to weight cell positions and set component confidence, with no CLI or config opt-in.
+consequence: A reserved-name metadata column silently changes segmentation; out-of-range values are not validated before they affect the model.
+remedy: Supply nuclei_probs only when it is the intended probability prior in [0,1]; otherwise remove or rename the column.

@@ -1,0 +1,8 @@
+id: qv_column
+meaning: optional molecule-table quality column used when min_qv is nonnegative
+type: str
+default: qv
+set_in:
+  - {given: flag, name: --qv-column}
+  - {file: config, at: $.data.qv}
+  - {file: config, at: $.molecules.qv}

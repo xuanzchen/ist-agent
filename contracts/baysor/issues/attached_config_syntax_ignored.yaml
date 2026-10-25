@@ -1,0 +1,7 @@
+id: attached_config_syntax_ignored
+about: [data/config, entries/baysor_run, entries/baysor_preview, entries/baysor_segfree]
+severity: correctness
+source: src/cli/main.cpp:720-740, include/third_party/CLI11.hpp:3346-3357
+what: CLI11 accepts --config=path, but the pre-scan loads a config only when -c or --config is a separate argv token.
+consequence: With attached syntax, CLI parsing records the path but all config values remain defaults; the command may fail or run with unintended overrides.
+remedy: "Always pass the config as two tokens: -c path or --config path."

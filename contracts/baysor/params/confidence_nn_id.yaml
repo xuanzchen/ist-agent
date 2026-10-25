@@ -1,0 +1,7 @@
+id: confidence_nn_id
+meaning: neighbor rank used as local spacing; 0 derives max(min_molecules_per_cell / 2 + 1, 5)
+type: int
+default: 0
+set_in:
+  - {file: config, at: $.data.confidence_nn_id}
+  - {file: config, at: $.molecules.confidence_nn_id}

@@ -1,0 +1,9 @@
+id: segmentation_polygons_3d
+meaning: legacy x/y cell polygons for each retained or binned z layer of a 3D run
+location: {file: "{output_dir}/segmentation_polygons_3d.json"}
+format: JSON containing GeoJSON collections
+layout: >-
+  Object keyed by exact z value or closed interval; each value is the polygon collection selected by
+  polygon_format, with one closed x/y ring per cell represented in that layer.
+written_when: output_style == legacy and polygon_format != none
+note: Written only when retained molecule coordinates are 3D; dimensionality is determined while loading data.

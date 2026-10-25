@@ -1,0 +1,12 @@
+id: scale_or_usable_prior_required
+about: [entries/baysor_run, params/scale, params/prior_type, params/estimate_scale_from_prior]
+severity: blocking
+source: src/cli/main.cpp:1012-1017, src/cli/main.cpp:142-145
+what: A run with no prior requires a positive scale; a selected prior still fails later unless it supplies a positive estimate or scale was explicit.
+consequence: The default scale -1 with prior_type none aborts before loading, while an unusable prior aborts after prior loading and estimation work.
+remedy: Supply a finite positive scale, or select a usable prior with scale estimation enabled.
+check:
+  kind: pattern
+  param: scale
+  pattern: '(?:0*\.[0-9]*[1-9][0-9]*|0*[1-9][0-9]*(?:\.[0-9]*)?)(?:[eE][+-]?[0-9]+)?'
+  when: prior_type != column and prior_type != image and prior_type != boundary

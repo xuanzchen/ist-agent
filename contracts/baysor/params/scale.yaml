@@ -1,0 +1,8 @@
+id: scale
+meaning: approximate cell radius; any nonpositive value requires and is replaced by a usable prior estimate
+type: float
+default: -1.0
+set_in:
+  - {given: flag, name: --scale}
+  - {file: config, at: $.segmentation.scale}
+  - {computed_by: entries/load_prior_segmentation}

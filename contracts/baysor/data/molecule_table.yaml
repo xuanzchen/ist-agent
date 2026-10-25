@@ -1,0 +1,7 @@
+id: molecule_table
+meaning: one input row per detected spatial transcript or molecule
+location: {file: "{molecule_table}"}
+format: CSV or Apache Parquet
+layout: >-
+  Required configured numeric x and y columns and a gene column; optional varying z, qv, transcript_id,
+  confidence, cluster, nuclei_probs, and a selected prior-label column. Coordinates and scale share units.

@@ -1,0 +1,5 @@
+id: output_dir
+meaning: directory receiving the cell-segmentation output bundle and run log
+type: dir
+default: segmentation
+set_in: {given: flag, name: --output}

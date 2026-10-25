@@ -1,0 +1,5 @@
+id: min_pixels_per_cell
+meaning: compatibility setting preserved in the parameter dump but unused by the C++ pipeline
+type: int
+default: 15
+set_in: {file: config, at: $.plotting.min_pixels_per_cell}

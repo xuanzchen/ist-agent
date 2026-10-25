@@ -1,0 +1,8 @@
+id: max_z_slices_nonpositive
+about: [entries/baysor_run, entries/baysor_preview, params/max_z_slices]
+severity: blocking
+source: src/cli/main.cpp:581-592, src/utils/options.cpp:126-139
+what: max_z_slices below 1 is rejected even for a 2D run because plotting options are validated before dimensional dispatch.
+consequence: Run and preview exit after molecule loading; no requested output is written.
+remedy: Set max_z_slices to at least 1.
+check: {kind: at_least, param: max_z_slices, min: 1}

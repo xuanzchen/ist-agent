@@ -1,0 +1,7 @@
+id: prior_path
+meaning: boundary-table or TIFF-mask path when a file-backed prior is selected
+type: file
+default: ""
+set_in:
+  - {given: argument, name: prior_segmentation}
+  - {file: config, at: $.prior.path}

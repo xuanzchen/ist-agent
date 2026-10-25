@@ -1,0 +1,36 @@
+id: baysor_segfree
+file: src/cli/main.cpp
+kind: command
+run: >-
+  baysor segfree --config {config} --min-molecules-per-cell {min_molecules_per_cell}
+  --k-neighbors {k_neighbors} --threads {threads} --output {segfree_ncvs} {molecule_table}
+reads: [config]
+writes: [segfree_ncvs]
+params: [min_molecules_per_cell, k_neighbors, threads]
+steps:
+  - title: Resolve configuration and molecules
+    algorithm: >-
+      Load the optional TOML before CLI parsing so explicit flags override it, resolve a Xenium manifest to its
+      transcripts Parquet table, choose explicit threads or OMP_NUM_THREADS or physical cores, require a positive
+      min_molecules_per_cell, then load molecules with configured column, coordinate, quality, and gene filters.
+  - title: Compute neighborhood compositions
+    algorithm: >-
+      Use a positive k_neighbors or derive max(retained_genes/10, min_molecules_per_cell, 3). For each retained
+      molecule, find its nearest molecules with a k-d tree, sum genes with inverse-distance weights floored at the
+      median nearest nonzero distance, normalize to fractions, and transform stored values as log(v*10000+1e-5).
+  - title: Estimate confidence and colors
+    algorithm: >-
+      Fit a spatially smoothed two-Normal noise model to each molecule's configured-rank neighbor distance and use
+      lower-mean posterior probability as confidence. Random-index the neighborhood matrix into 20 dimensions,
+      fit seeded three-axis UMAP on up to 20000 confident anchors, interpolate all molecules, and encode hex colors.
+  - title: Write neighborhood vectors
+    algorithm: >-
+      Write one Loom 3.0 file with a dense float32 gene-by-molecule dataset, sorted gene names, molecule names
+      V1..VN, sequential CellID, NCV colors, and confidence. Materialize zero-filled blocks from the sparse matrix;
+      only its stored nonzeros are log-transformed. Shuffle chunks and compress at deflate 3.
+qc: [segfree_ncvs]
+resources:
+  cpus: "{threads}"
+note: >-
+  The config is optional, and the output defaults to ncvs.loom when -o is omitted. Progress and failures go only
+  to stdout/stderr; no file log or environment setup command is created. The output parent directory must exist.

@@ -1,0 +1,38 @@
+id: load_prior_segmentation
+file: src/data_loading/prior_segmentation.cpp
+kind: stage
+reads: [molecule_data, prior_source]
+reads_when:
+  prior_source: prior_type != column and prior_type != none
+writes: [molecule_data, prior_scale_metrics]
+params:
+  - prior_type
+  - prior_path
+  - prior_column_name
+  - prior_unassigned_label
+  - min_molecules_per_segment
+  - estimate_scale_from_prior
+  - min_molecules_per_cell
+  - threads
+steps:
+  - title: Map the prior to molecules
+    algorithm: >-
+      For a column prior, use labels already encoded during molecule loading. For a boundary CSV or Parquet,
+      group vertex_x/vertex_y by label_id or cell_id and assign each molecule inside a polygon, preferring the
+      smallest bounding box when polygons overlap. For a TIFF mask, round x/y to one-based pixels, preserve
+      multiple integer labels, or 4-connect components of a binary foreground mask.
+  - title: Remove undersized prior segments
+    algorithm: >-
+      Count molecules per positive prior label and replace labels having fewer than min_molecules_per_segment
+      molecules with zero. Boundary polygons wholly outside the molecule x/y bounds are discarded first;
+      image component areas are retained only for segments passing the molecule threshold.
+  - title: Estimate cell scale from the prior
+    algorithm: >-
+      When enabled, use the median half-nearest-center distance and normalized MAD for column or boundary
+      labels that contain at least min_molecules_per_cell molecules. For image masks use median sqrt(area/pi)
+      and normalized MAD. Boundary and image estimation failures are warnings; column estimation failures
+      propagate.
+qc: [prior_scale_metrics]
+resources:
+  cpus: "{threads}"
+note: The run launcher invokes this stage only when a prior is selected; its messages precede file-log setup.

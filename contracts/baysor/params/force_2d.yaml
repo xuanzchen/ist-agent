@@ -1,0 +1,8 @@
+id: force_2d
+meaning: ignore z even when the configured z column is present
+type: bool
+default: false
+set_in:
+  - {given: flag, name: --force-2d}
+  - {file: config, at: $.data.force_2d}
+  - {file: config, at: $.molecules.force_2d}

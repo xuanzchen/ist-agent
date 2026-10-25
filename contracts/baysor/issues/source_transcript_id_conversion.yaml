@@ -1,0 +1,9 @@
+id: source_transcript_id_conversion
+about: [entries/load_molecules, entries/baysor_run, data/molecule_table, data/molecule_data, data/segmentation_molecules]
+severity: correctness
+source: src/data_loading/data.cpp:109-159,403-417,1132-1134,1223-1228
+what: >-
+  CSV transcript_id values are converted through double and rounded, so integers above 2^53 can change. Parquet
+  null IDs become uint64(-1), and transcript IDs in either format must be numerically convertible.
+consequence: Legacy output can contain changed or sentinel IDs, or loading can fail for nonnumeric IDs.
+remedy: Use non-null integer Parquet IDs; for CSV, use numeric integer IDs no larger than 2^53.

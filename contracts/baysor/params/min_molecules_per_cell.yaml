@@ -1,0 +1,8 @@
+id: min_molecules_per_cell
+meaning: expected minimum real-cell size; must be positive and drives several automatic defaults
+type: int
+default: 0
+set_in:
+  - {given: flag, name: --min-molecules-per-cell}
+  - {file: config, at: $.data.min_molecules_per_cell}
+  - {file: config, at: $.molecules.min_molecules_per_cell}

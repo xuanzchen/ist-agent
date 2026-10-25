@@ -1,0 +1,8 @@
+id: min_molecules_per_gene
+meaning: discard every gene, and its molecules, when its retained count is below this threshold
+type: int
+default: 1
+set_in:
+  - {given: flag, name: --min-molecules-per-gene}
+  - {file: config, at: $.data.min_molecules_per_gene}
+  - {file: config, at: $.molecules.min_molecules_per_gene}

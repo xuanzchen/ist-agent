@@ -1,0 +1,7 @@
+id: plot_write_failures_succeed
+about: [entries/generate_run_reports, entries/baysor_run, params/plot, data/diagnostic_report, data/segmentation_plot]
+severity: correctness
+source: src/cli/main.cpp:541-564
+what: When plot is enabled, failure to open either HTML report logs only a warning; run still reports results saved and returns success.
+consequence: Automation can accept a successful run although one or both requested QC reports are missing.
+remedy: After every plotted run, require both nonempty HTML files; treat either warning as a failed or partial run.

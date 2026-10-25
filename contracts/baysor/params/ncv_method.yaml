@@ -1,0 +1,6 @@
+id: ncv_method
+meaning: compatibility NCV method name preserved in the dump; all choices use random indexing in this implementation
+type: str
+default: ri
+choices: [ri, dense, sparse]
+set_in: {file: config, at: $.plotting.ncv_method}

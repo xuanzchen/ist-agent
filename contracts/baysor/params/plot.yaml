@@ -1,0 +1,5 @@
+id: plot
+meaning: compute report-only NCV diagnostics and write both HTML run reports
+type: bool
+default: false
+set_in: {given: flag, name: --plot}

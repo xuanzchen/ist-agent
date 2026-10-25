@@ -1,0 +1,7 @@
+id: prior_confidence_negative
+about: [entries/estimate_confidence, entries/segment_cells, params/prior_segmentation_confidence]
+severity: correctness
+source: src/processing/data_processing/noise_estimation.cpp:289-299, src/processing/bmm_algorithm/bmm_algorithm.cpp:294-307,437-442
+what: Negative values are not rejected; with retained positive prior labels they apply an out-of-model negative prior exponent.
+consequence: When retained positive prior labels exist, prior penalties are inverted and assignments can be silently wrong.
+remedy: Keep prior_segmentation_confidence in the inclusive range 0 to 1.

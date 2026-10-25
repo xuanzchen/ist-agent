@@ -1,0 +1,8 @@
+id: prior_type
+meaning: prior mode; the positional syntax infers column from :name, boundary from CSV/Parquet, otherwise image
+type: str
+default: none
+choices: [none, column, image, boundary]
+set_in:
+  - {given: argument, name: prior_segmentation}
+  - {file: config, at: $.prior.type}
