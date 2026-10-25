@@ -31,6 +31,7 @@ EXP = ROOT / '.local/experiments'
 RUNS = EXP / 'runs'
 BWRAP = '/gpfs/share/home/2300012257/codex/tools/bwrap/bwrap'     # not installed on every compute node
 MEMORY = ROOT / 'memory'
+CONDA = Path.home() / 'anaconda3'
 FAILED = {'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'PREEMPTED', 'BOOT_FAIL', 'DEADLINE'}
 COLUMNS = ['run', 'task', 'condition', 'success', 'fovs_matching', 'failed_submissions', 'failed_jobs',
            'failed_cpu_hours', 'cpu_hours', 'usd', 'wakes', 'minutes', 'memory_hits', 'experience_recorded']
@@ -47,6 +48,8 @@ def load_task(path: Path) -> dict:
 
 def sandbox(workspace: Path, native: Path, condition: str, memory: Path | None, hidden: list[str]) -> list[str]:
     args = [BWRAP, '--dev-bind', '/', '/', '--ro-bind', str(ROOT), str(ROOT), '--tmpfs', '/tmp']
+    if CONDA.is_dir():                     # the user's conda installation can be used, not changed
+        args += ['--ro-bind', str(CONDA), str(CONDA)]
     for path in [ROOT / '.local/generation', ROOT / '.local/processing', ROOT / '.local/updates', EXP, Path.home() / '.claude',
                  *map(Path, hidden)]:
         if path.exists():

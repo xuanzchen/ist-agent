@@ -238,6 +238,9 @@ make later runs of that pipeline more reliable and cheaper without making them l
 - **The shared pipeline checkout is read-only**, as in a lab's shared installation. The
   pipeline writes Slurm logs into it, so the agent must work around that (all five agents of
   the first exploration copied it into their workspace). This stays a real problem of the setup.
+- **The user's conda installation is read-only** inside the sandbox. Gene counting (and other
+  Python stages) activates `data_analysis_env`, which this installation lacks; that also stays a
+  real problem, to be solved inside the workspace.
 - **Code**: `experiments/memory/` holds `prepare.py` (shared read-only inputs and checkout),
   `run_task.py` (one isolated run and its measures; `--resume` continues a run whose job was
   stopped), `schedule.py` (a phase as a chain of Slurm jobs), `freeze.py` (read-only memory
