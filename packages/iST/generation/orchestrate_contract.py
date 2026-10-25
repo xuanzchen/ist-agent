@@ -796,13 +796,13 @@ class Run:
 
 
     def reconsider_rejected(self) -> int:
-        """Accept again the findings code rejected because it did not recognize their record (an
-        auditor naming pipeline.yaml as pipeline/pipeline.yaml); continue with respond when any is."""
-        again = [r for r in self.state['rejected'] if r.get('reason') == 'record does not exist']
+        """Run the findings code rejected through its current rules again (after a fix to how it reads
+        records or citations); continue with respond when any is accepted, even after a stop."""
+        again = [r for r in self.state['rejected'] if r.get('reason') != 'not a finding']
         self.state['rejected'] = [r for r in self.state['rejected'] if r not in again]
         accepted = self.accept_findings([r['item'] for r in again], 'reconsidered')
-        if accepted and self.state['phase'] == 'check':
-            self.state['phase'] = 'respond'
+        if accepted:
+            self.state['phase'], self.state['stop'] = 'respond', None
         self.save()
         return len(accepted)
 

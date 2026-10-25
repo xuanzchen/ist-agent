@@ -348,10 +348,7 @@ def no_value(c, values, pid, users) -> dict:
     """A parameter that nothing sets: where it could be set, so the agent can find it."""
     record = c['params'].get(pid, {})
     places = [describe_place(p) for p in as_list(record.get('set_in')) if isinstance(p, dict)]
-    unreadable = values.unreadable_places(pid)
-    if unreadable:
-        fix = f'it is set in a file the tools do not read ({"; ".join(unreadable)}): give it in values'
-    elif any(isinstance(p, dict) and 'given' in p for p in as_list(record.get('set_in'))):
+    if any(isinstance(p, dict) and 'given' in p for p in as_list(record.get('set_in'))):
         fix = f'supply it in values: {{"{pid}": ...}}'
     else:
         fix = f'set it at {"; ".join(places) or "its place"}, or give it in values'
@@ -360,7 +357,7 @@ def no_value(c, values, pid, users) -> dict:
 
 def check_plan(c, target, files, rules, given, base, busy=({}, {})) -> tuple[list, dict]:
     values = Values(c, files, given)
-    found, info = [], {}
+    found, info, to_read = [], {}, {}
     launch, entries, unknown = plan(c, target, values)
     info['entries'] = entries
     if launch:
@@ -388,10 +385,12 @@ def check_plan(c, target, files, rules, given, base, busy=({}, {})) -> tuple[lis
             found.append(problem(BLOCK, f'params/{pid}', f'cannot evaluate: {error}'))
             continue
         if where is None:
-            found.append(no_value(c, values, pid, users))
-            for place in as_list(record.get('set_in')):          # what to read from files the tools do not read
-                if isinstance(place, dict) and values.trees.get(place.get('file')) is NOT_READABLE:
-                    info.setdefault('give_from_files', {}).setdefault(place['file'], []).append(f"{pid}: {place.get('at')}")
+            unreadable = [p for p in as_list(record.get('set_in'))
+                          if isinstance(p, dict) and values.trees.get(p.get('file')) is NOT_READABLE]
+            for place in unreadable:                  # one problem per such file, below
+                to_read.setdefault(place['file'], []).append(f"{pid} (at {place.get('at')})")
+            if not unreadable:
+                found.append(no_value(c, values, pid, users))
             continue
         if where.startswith('computed'):
             continue
@@ -403,6 +402,10 @@ def check_plan(c, target, files, rules, given, base, busy=({}, {})) -> tuple[lis
         if allowed and not is_unset(value) and outside:
             found.append(problem(BLOCK, f'params/{pid}', f"{pid}={scalar_text(value)!r}: {', '.join(outside)} not in "
                                                          f"{record['choices']}"))
+    for did, names in to_read.items():
+        found.append(problem(BLOCK, f'data/{did}', f'no values for {len(names)} parameters set in {did}, a file the '
+                                                   f'tools do not read', f'read them there and give them in values: '
+                                                                         f'{", ".join(names)}'))
     for pid, text in values.differences.items():
         found.append(problem(WARN, f'params/{pid}', text, 'the given value is used; check which one is meant'))
     # repeats
@@ -502,6 +505,4 @@ def check_run(c, target, files, pipeline_dir=None, memory=None, given=None) -> d
            'run': info, 'check_rules': len(rules), 'rules_to_respect': rules_note}
     if unread:
         out['not_read'] = [f'{d}: not a format the tools read; give the values set in it' for d in unread]
-    if info.get('give_from_files'):
-        out['give_from_files'] = info.pop('give_from_files')       # read these and pass them as values
     return out

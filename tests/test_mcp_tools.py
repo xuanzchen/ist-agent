@@ -146,10 +146,11 @@ class Tools(unittest.TestCase):
         self.c['params']['mode'].pop('default')
         files = {**self.settings(), 'site': str(config)}
         report = check_run(self.c, 'all', files, given={'tag': 't'})
-        missing = next(p for p in report['problems'] if p['where'] == 'params/mode')
-        self.assertIn('do not read', missing['fix'])
+        missing = next(p for p in report['problems'] if p['where'] == 'data/site')
+        self.assertIn('do not read', missing['problem'])
+        self.assertIn('mode (at $.params.mode)', missing['fix'])
+        self.assertNotIn('params/mode', self.wheres(report, 'block'))
         self.assertTrue(report['not_read'])
-        self.assertEqual(report['give_from_files'], {'site': ['mode: $.params.mode']})
         self.assertEqual(check_run(self.c, 'all', files, given={'tag': 't', 'mode': 'fast'})['verdict'], 'ok')
 
     def test_a_given_value_that_differs_from_the_file_is_reported(self):
@@ -356,7 +357,7 @@ class Tools(unittest.TestCase):
 
     def test_citations_with_several_ranges(self):
         from contract import citations
-        self.assertEqual(citations('a.py:10-12,40, b/c.sh:7, notes.txt'),
+        self.assertEqual(citations('a.py:10-12,40; b/c.sh:7, notes.txt'),
                          [('a.py', 10, 12), ('a.py', 40, 40), ('b/c.sh', 7, 7), ('notes.txt', None, None)])
 
 

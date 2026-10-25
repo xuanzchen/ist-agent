@@ -39,10 +39,11 @@ CITATION = re.compile(r'(?:(.+?):)?(\d+)(?:-(\d+))?')
 
 
 def citations(text) -> list[tuple[str, int | None, int | None]]:
-    """Split `a.py:10-12,40, b.sh:7` into (path, first, last). A range without a path belongs
-    to the path before it; a part that is not a range is a bare path (first and last None)."""
+    """Split `a.py:10-12,40; b.sh:7` (commas or semicolons) into (path, first, last). A range
+    without a path belongs to the path before it; a part that is not a range is a bare path (first
+    and last None)."""
     out, path = [], None
-    for part in [p.strip() for p in str(text or '').split(',') if p.strip()]:
+    for part in [p.strip() for p in re.split(r'[,;]', str(text or '')) if p.strip()]:
         match = CITATION.fullmatch(part)
         if match and (match.group(1) or path):
             path = match.group(1) or path
