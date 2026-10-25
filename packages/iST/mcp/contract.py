@@ -352,7 +352,8 @@ class Values:
 
     def condition(self, expression, entry: str | None = None):
         """Evaluate `param`, `param == value`, `param != value`, joined by `and`.
-        Returns None when not evaluable (unknown parameter, or a value known only at run time)."""
+        Returns None when not evaluable: an unknown parameter, one that nothing sets (it may be
+        set in a file the tools do not read), or a value known only at run time."""
         if expression in (None, ''):
             return True
         results = []
@@ -362,8 +363,8 @@ class Values:
                 return None
             pid = match.group(1)
             value, where = self.get(pid, entry)
-            if where is not None and where.startswith('computed'):
-                return None
+            if where is None or where.startswith('computed'):
+                return None                       # nothing sets it (yet): unknown, not false
             is_bool = str(self.c['params'][pid].get('type')) == 'bool'
             if match.group(2) is None:
                 results.append(truthy(value) if is_bool else not is_unset(value))

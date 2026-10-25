@@ -149,6 +149,7 @@ class Tools(unittest.TestCase):
         missing = next(p for p in report['problems'] if p['where'] == 'params/mode')
         self.assertIn('do not read', missing['fix'])
         self.assertTrue(report['not_read'])
+        self.assertEqual(report['give_from_files'], {'site': ['mode: $.params.mode']})
         self.assertEqual(check_run(self.c, 'all', files, given={'tag': 't', 'mode': 'fast'})['verdict'], 'ok')
 
     def test_a_given_value_that_differs_from_the_file_is_reported(self):
@@ -341,6 +342,17 @@ class Tools(unittest.TestCase):
         self.assertIn(first['run_id'], busy[0]['problem'])
         self.assertIn('999_[1-3] stage', busy[0]['problem'])
         self.assertIn('still queued', dry['problems'][0]['problem'])
+
+    def test_a_switch_nothing_sets_is_unknown_not_off(self):
+        self.c['params']['with_extra'].pop('default')
+        self.c['params']['with_extra']['set_in'] = {'file': 'site', 'at': '$.with_extra'}
+        self.c['data']['site'] = {'id': 'site', 'meaning': 'a script', 'location': {'file': '{site}'}, 'format': 'MATLAB script'}
+        self.c['workflows']['all']['steps'][1]['when'] = 'with_extra'
+        script = self.tmp / 'run.m'
+        script.write_text('with_extra = 1;\n')
+        report = check_run(self.c, 'all', {**self.settings(), 'site': str(script)}, given={'tag': 't'})
+        self.assertIn('use', report['run']['entries'])                   # assumed enabled, with a warning
+        self.assertIn('workflows/all', self.wheres(report, 'warn'))
 
     def test_citations_with_several_ranges(self):
         from contract import citations

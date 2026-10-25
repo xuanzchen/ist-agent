@@ -389,6 +389,9 @@ def check_plan(c, target, files, rules, given, base, busy=({}, {})) -> tuple[lis
             continue
         if where is None:
             found.append(no_value(c, values, pid, users))
+            for place in as_list(record.get('set_in')):          # what to read from files the tools do not read
+                if isinstance(place, dict) and values.trees.get(place.get('file')) is NOT_READABLE:
+                    info.setdefault('give_from_files', {}).setdefault(place['file'], []).append(f"{pid}: {place.get('at')}")
             continue
         if where.startswith('computed'):
             continue
@@ -499,4 +502,6 @@ def check_run(c, target, files, pipeline_dir=None, memory=None, given=None) -> d
            'run': info, 'check_rules': len(rules), 'rules_to_respect': rules_note}
     if unread:
         out['not_read'] = [f'{d}: not a format the tools read; give the values set in it' for d in unread]
+    if info.get('give_from_files'):
+        out['give_from_files'] = info.pop('give_from_files')       # read these and pass them as values
     return out
