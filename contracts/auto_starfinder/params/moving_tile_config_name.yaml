@@ -2,8 +2,15 @@ id: moving_tile_config_name
 meaning: work-directory filename for shifted moving-image tile coordinates
 type: str
 set_in:
-  file: upstream_config
-  keys:
-    prepare_moveimages: prepare_moveimages_output_config
-    fiji_stitch_mosaic: fiji_stitch_mosaic_input_config
-    ashlar_stitch_mosaic: ashlar_stitch_mosaic_input_config
+- file: upstream_config
+  at: $['{job_section}'].prepare_moveimages_output_config
+  for:
+  - entries/prepare_moveimages
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_mosaic_input_config
+  for:
+  - entries/fiji_stitch_mosaic
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_mosaic_input_config
+  for:
+  - entries/ashlar_stitch_mosaic

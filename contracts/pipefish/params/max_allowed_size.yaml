@@ -5,6 +5,6 @@ default: null
 unit: px
 set_in:
 - file: parameter_file
-  key: max_allowed_size
+  at: $.max_allowed_size
 - file: inputs_file
-  key: max_allowed_size
+  at: $.max_allowed_size

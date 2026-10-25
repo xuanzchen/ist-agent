@@ -2,5 +2,10 @@ id: nuclei_reg_channel_panel
 meaning: ordered protein-channel labels and DAPI position used for moving images
 type: str
 default: OlympusIF
-choices: [LeicaIF, OlympusIF, LeicaSeqE]
-set_in: {file: upstream_config, key: nuclei_reg_channel_panel}
+choices:
+- LeicaIF
+- OlympusIF
+- LeicaSeqE
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].nuclei_reg_channel_panel

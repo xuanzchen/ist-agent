@@ -2,4 +2,6 @@ id: clumap_reads_filter
 meaning: transcript prefilter minimum and ClusterMap min_spot_per_cell for both tile and full models
 type: int
 default: 5
-set_in: {file: upstream_config, key: clumap_reads_filter}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].clumap_reads_filter

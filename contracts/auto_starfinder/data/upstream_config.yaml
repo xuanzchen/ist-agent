@@ -1,6 +1,6 @@
 id: upstream_config
 meaning: INI configuration used to generate upstream stage submissions
-location: {file: "{upstream_config}"}
+location:
+  file: '{upstream_config}'
 format: INI
-sections: "JOB_*"
 note: DEFAULT values are inherited by each JOB_* section; each section identifies one sample run.

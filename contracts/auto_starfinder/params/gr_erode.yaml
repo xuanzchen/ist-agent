@@ -2,5 +2,9 @@ id: gr_erode
 meaning: one subtracts a morphologically reconstructed background; zero retains it
 type: int
 default: 1
-choices: [0, 1]
-set_in: {file: upstream_config, key: gr_erode}
+choices:
+- 0
+- 1
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].gr_erode

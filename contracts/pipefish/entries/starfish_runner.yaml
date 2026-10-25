@@ -1,6 +1,6 @@
 id: starfish_runner
 file: steps/starfishRunner.cwl
-kind: workflow-file
+kind: workflow
 per:
 - fov
 reads:

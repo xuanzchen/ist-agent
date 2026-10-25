@@ -1,6 +1,12 @@
 id: register_flow_clip
-meaning: largest absolute Lucas-Kanade residual before the phase-correlation shift is added, in Y, X, and Z
+meaning: largest absolute Lucas-Kanade residual before the phase-correlation shift is added, in Y, X,
+  and Z
 type: float[]
-default: [40, 40, 15]
+default:
+- 40
+- 40
+- 15
 unit: pixel
-set_in: {file: config_ini, key: register.flow_clip}
+set_in:
+  file: config_ini
+  at: $.register.flow_clip

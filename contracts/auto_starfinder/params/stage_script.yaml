@@ -2,31 +2,107 @@ id: stage_script
 meaning: executable wrapper submitted for the selected upstream stage
 type: file
 set_in:
-  file: upstream_config
-  keys:
-    gr: script_global_reg
-    lr_subtile: script_local_reg_subtile
-    lr_fov: script_local_reg_fov
-    ls: script_stitch
-    gspf: script_global_spf
-    grd: script_decoding
-    egc: script_extract_gene_counts
-    atlas: script_atlas_correlation
-    pairwise: script_decode_pairwise_correlation
-    dapi_cp: script_dapi_cellpose
-    clumap: script_clustermap
-    rna_restore: script_rna_restore
-    nuclei_reg: script_nuclei_registration
-    prepare_layout: script_prepare_layout
-    prepare_tile_config: script_prepare_tile_config
-    fiji_stitch_initial: script_fiji_stitch_initial
-    ashlar_stitch_initial: script_ashlar_stitch_initial
-    prepare_moveimages: script_prepare_moveimages
-    fiji_stitch_mosaic: script_fiji_stitch_mosaic
-    ashlar_stitch_mosaic: script_ashlar_stitch_mosaic
-    pyreg: script_register_mosaic_python
-    matreg: script_register_mosaic_matlab
-    reg_compare: script_compare_mosaic_registration
-    transform_apply: script_apply_mosaic_transform
-    cellreads_integration: script_cellreads_integration
-    csv_to_count_matrix: script_csv_to_count_matrix
+- file: upstream_config
+  at: $['{job_section}'].script_global_reg
+  for:
+  - entries/gr
+- file: upstream_config
+  at: $['{job_section}'].script_local_reg_subtile
+  for:
+  - entries/lr_subtile
+- file: upstream_config
+  at: $['{job_section}'].script_local_reg_fov
+  for:
+  - entries/lr_fov
+- file: upstream_config
+  at: $['{job_section}'].script_stitch
+  for:
+  - entries/ls
+- file: upstream_config
+  at: $['{job_section}'].script_global_spf
+  for:
+  - entries/gspf
+- file: upstream_config
+  at: $['{job_section}'].script_decoding
+  for:
+  - entries/grd
+- file: upstream_config
+  at: $['{job_section}'].script_extract_gene_counts
+  for:
+  - entries/egc
+- file: upstream_config
+  at: $['{job_section}'].script_atlas_correlation
+  for:
+  - entries/atlas
+- file: upstream_config
+  at: $['{job_section}'].script_decode_pairwise_correlation
+  for:
+  - entries/pairwise
+- file: upstream_config
+  at: $['{job_section}'].script_dapi_cellpose
+  for:
+  - entries/dapi_cp
+- file: upstream_config
+  at: $['{job_section}'].script_clustermap
+  for:
+  - entries/clumap
+- file: upstream_config
+  at: $['{job_section}'].script_rna_restore
+  for:
+  - entries/rna_restore
+- file: upstream_config
+  at: $['{job_section}'].script_nuclei_registration
+  for:
+  - entries/nuclei_reg
+- file: upstream_config
+  at: $['{job_section}'].script_prepare_layout
+  for:
+  - entries/prepare_layout
+- file: upstream_config
+  at: $['{job_section}'].script_prepare_tile_config
+  for:
+  - entries/prepare_tile_config
+- file: upstream_config
+  at: $['{job_section}'].script_fiji_stitch_initial
+  for:
+  - entries/fiji_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].script_ashlar_stitch_initial
+  for:
+  - entries/ashlar_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].script_prepare_moveimages
+  for:
+  - entries/prepare_moveimages
+- file: upstream_config
+  at: $['{job_section}'].script_fiji_stitch_mosaic
+  for:
+  - entries/fiji_stitch_mosaic
+- file: upstream_config
+  at: $['{job_section}'].script_ashlar_stitch_mosaic
+  for:
+  - entries/ashlar_stitch_mosaic
+- file: upstream_config
+  at: $['{job_section}'].script_register_mosaic_python
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].script_register_mosaic_matlab
+  for:
+  - entries/matreg
+- file: upstream_config
+  at: $['{job_section}'].script_compare_mosaic_registration
+  for:
+  - entries/reg_compare
+- file: upstream_config
+  at: $['{job_section}'].script_apply_mosaic_transform
+  for:
+  - entries/transform_apply
+- file: upstream_config
+  at: $['{job_section}'].script_cellreads_integration
+  for:
+  - entries/cellreads_integration
+- file: upstream_config
+  at: $['{job_section}'].script_csv_to_count_matrix
+  for:
+  - entries/csv_to_count_matrix

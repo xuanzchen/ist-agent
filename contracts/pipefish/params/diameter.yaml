@@ -4,6 +4,6 @@ type: float
 default: null
 set_in:
 - file: parameter_file
-  key: diameter
+  at: $.diameter
 - file: inputs_file
-  key: diameter
+  at: $.diameter

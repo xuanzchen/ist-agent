@@ -1,5 +1,8 @@
 id: dapi_radius_normalisation_filepath
-meaning: NPZ arr_0 divisors [R], R=ceil(sqrt(2*((tile_sz-1)/2)^2))+1; bundled only for DAPI 0 and supported channel lists
+meaning: NPZ arr_0 divisors [R], R=ceil(sqrt(2*((tile_sz-1)/2)^2))+1; bundled only for DAPI 0 and supported
+  channel lists
 type: file
 default: null
-set_in: {file: config_ini, key: filter.dapi_radius_normalisation_filepath}
+set_in:
+  file: config_ini
+  at: $.filter.dapi_radius_normalisation_filepath

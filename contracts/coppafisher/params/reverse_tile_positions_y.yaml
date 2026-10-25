@@ -2,4 +2,6 @@ id: reverse_tile_positions_y
 meaning: whether to reverse ordinary ND2 metadata tile positions along Y; ignored by other raw formats
 type: bool
 default: false
-set_in: {file: config_ini, key: basic_info.reverse_tile_positions_y}
+set_in:
+  file: config_ini
+  at: $.basic_info.reverse_tile_positions_y

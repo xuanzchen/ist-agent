@@ -2,4 +2,6 @@ id: atlas_sample_filter_column
 meaning: value forwarded to the external atlas runner as --sample_filter_column
 type: str
 default: ''
-set_in: {file: upstream_config, key: atlas_sample_filter_column}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].atlas_sample_filter_column

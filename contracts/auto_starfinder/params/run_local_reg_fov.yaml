@@ -2,4 +2,6 @@ id: run_local_reg_fov
 meaning: whether the controller submits one sequential local-registration task per field of view
 type: bool
 default: false
-set_in: {file: upstream_config, key: run_local_reg_fov}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].run_local_reg_fov

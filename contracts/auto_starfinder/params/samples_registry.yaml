@@ -1,4 +1,6 @@
 id: samples_registry
 meaning: ordered JSON object in [DEFAULT] mapping each allowed sample name to its positive FOV count
 type: json
-set_in: {file: upstream_config, key: samples}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].samples

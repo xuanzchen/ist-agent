@@ -3,7 +3,11 @@ meaning: whether each tile pixel array is rotated clockwise 90 degrees before As
 type: bool
 default: false
 set_in:
-  file: upstream_config
-  keys:
-    ashlar_stitch_initial: ashlar_stitch_initial_rotate90
-    ashlar_stitch_mosaic: ashlar_stitch_mosaic_rotate_images
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_rotate90
+  for:
+  - entries/ashlar_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_mosaic_rotate_images
+  for:
+  - entries/ashlar_stitch_mosaic

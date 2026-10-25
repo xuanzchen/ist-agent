@@ -4,6 +4,6 @@ type: bool
 default: false
 set_in:
 - file: parameter_file
-  key: run_baysor
+  at: $.run_baysor
 - file: inputs_file
-  key: run_baysor
+  at: $.run_baysor

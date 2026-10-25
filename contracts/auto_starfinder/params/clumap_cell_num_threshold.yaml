@@ -2,4 +2,6 @@ id: clumap_cell_num_threshold
 meaning: ClusterMap cell-number threshold passed to each tile segmentation
 type: float
 default: 0.1
-set_in: {file: upstream_config, key: clumap_cell_num_threshold}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].clumap_cell_num_threshold

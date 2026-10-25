@@ -2,4 +2,6 @@ id: log_name
 meaning: filename for all pipeline log messages inside output_dir
 type: str
 default: pipeline.log
-set_in: {file: config_ini, key: notifications.log_name}
+set_in:
+  file: config_ini
+  at: $.notifications.log_name

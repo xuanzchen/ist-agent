@@ -2,5 +2,10 @@ id: gr_norm_mode
 meaning: intensity normalization applied independently to every round and channel
 type: str
 default: percentile
-choices: [percentile, fixed, minMax]
-set_in: {file: upstream_config, key: gr_norm_mode}
+choices:
+- percentile
+- fixed
+- minMax
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].gr_norm_mode

@@ -1,6 +1,6 @@
 id: processing
 file: steps/processing.cwl
-kind: workflow-file
+kind: workflow
 reads:
 - spacetx_experiment
 - external_experiment

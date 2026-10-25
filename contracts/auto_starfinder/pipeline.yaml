@@ -1,4 +1,4 @@
-format: "1.1"
+format: '2.0'
 id: auto_starfinder
 name: Auto_starFinder upstream
 purpose: Register, decode, segment and integrate spatial RNA images across fields of view.
@@ -10,9 +10,12 @@ repeats:
   position:
     meaning: Field of view, ordered by version sort of raw round001 Position directories
     listed_by:
-      command: find -L "{project_root}/{project_name}/01_data/round001" -maxdepth 1 -type d -name "Position*" | sort -V
+      command: find -L "{project_root}/{project_name}/01_data/round001" -maxdepth 1 -type d -name "Position*"
+        | sort -V
       names: basename
   subtile:
     meaning: One of the 16 overlapping local-registration tiles
     listed_by:
-      range: [1, 16]
+      range:
+      - 1
+      - 16

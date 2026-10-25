@@ -2,4 +2,6 @@ id: nuclei_reg_norm_out_format
 meaning: numeric type requested from TIFF loading normalization before registration
 type: str
 default: uint8
-set_in: {file: upstream_config, key: nuclei_reg_norm_out_format}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].nuclei_reg_norm_out_format

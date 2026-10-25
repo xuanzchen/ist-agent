@@ -1,6 +1,6 @@
 id: spacetx_conversion
 file: steps/spaceTxConversion.cwl
-kind: workflow-file
+kind: workflow
 reads:
 - raw_tiffs
 - pseudosorted_dir

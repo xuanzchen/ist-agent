@@ -1,4 +1,6 @@
 id: job_suffix
 meaning: suffix of the submit directory selected beneath each stage log root
 type: str
-set_in: {file: upstream_config, key: job_suffix}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].job_suffix

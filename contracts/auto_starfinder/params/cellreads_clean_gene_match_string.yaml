@@ -1,4 +1,6 @@
 id: cellreads_clean_gene_match_string
 meaning: filename stem whose clean-genes CSV makes a ClusterMap result complete
 type: str
-set_in: {file: upstream_config, key: cellreads_clean_gene_match_string}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].cellreads_clean_gene_match_string

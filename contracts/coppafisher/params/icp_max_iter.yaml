@@ -2,4 +2,6 @@ id: icp_max_iter
 meaning: maximum nearest-neighbour regression iterations for each ICP correction
 type: int
 default: 50
-set_in: {file: config_ini, key: register.icp_max_iter}
+set_in:
+  file: config_ini
+  at: $.register.icp_max_iter

@@ -2,4 +2,6 @@ id: run_extract_gene_counts
 meaning: whether the controller submits sample-level gene counting for a job section
 type: bool
 default: false
-set_in: {file: upstream_config, key: run_extract_gene_counts}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].run_extract_gene_counts

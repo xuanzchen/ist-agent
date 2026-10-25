@@ -1,6 +1,6 @@
 id: qc
 file: steps/qc.cwl
-kind: workflow-file
+kind: workflow
 reads:
 - decoded_spots
 - baysor_results

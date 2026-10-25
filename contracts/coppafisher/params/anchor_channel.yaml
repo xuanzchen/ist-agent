@@ -2,4 +2,6 @@ id: anchor_channel
 meaning: anchor-round reference channel used for extraction and spot detection
 type: int
 default: 27
-set_in: {file: config_ini, key: basic_info.anchor_channel}
+set_in:
+  file: config_ini
+  at: $.basic_info.anchor_channel

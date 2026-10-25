@@ -4,6 +4,6 @@ type: bool
 default: false
 set_in:
 - file: parameter_file
-  key: find_ripley
+  at: $.find_ripley
 - file: inputs_file
-  key: find_ripley
+  at: $.find_ripley

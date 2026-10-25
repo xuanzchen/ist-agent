@@ -59,9 +59,11 @@ What belongs in the format:
    their standard readers, and point into them with JSONPath (RFC 9535). Any other value is
    given by the agent.
 3. **Missing structure never blocks.** Everything is optional except `id`, `name`, `purpose`,
-   `source` and one way to start the pipeline. The tools refuse only for safety (writing
-   outside the allowed folders), for a blocking known issue (unless forced with a reason), and
-   for an entry that needs a person.
+   `source` and one way to start the pipeline; what the contract lacks, the agent reads in the
+   source. The pre-run check blocks what it can see would fail (a value nothing sets, a wrong
+   type or choice, a missing input, a blocking known issue), and the agent may start anyway
+   with a reason; the tools refuse outright only a run that would write outside the allowed
+   folders and an entry that needs a person.
 4. **Generality is tested on pipelines the format was not designed from.** It was designed from
    Auto_starFinder, PIPEFISH, coppafisher, easifish and MERlin, which differ in how they start
    (a generated Slurm controller, CWL, a Python command, Nextflow, Snakemake behind a command)
@@ -107,7 +109,8 @@ script) is given.
 **Values.** The agent may give any parameter's value, naming where it found it; a given value
 is used. A value the tools can also read is compared with the given one, and a difference is
 a warning. A parameter nothing sets is reported with its places, so the agent can find it.
-`null` and `none` in a parameter file mean "not set"; an empty string is a value.
+`null` and `none` in a parameter file mean "not set"; so does an empty value in INI, CSV, TSV
+and dotenv files, which have no null. An empty string in JSON, YAML or TOML is a value.
 
 **Repeats** (`pipeline.repeats`, used by `per`): `listed_by` is a `range`, a place in a
 parameter file (`{file, at}`), a file pattern (`files`), a `command`, or a sentence, in which

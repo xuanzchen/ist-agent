@@ -1,4 +1,6 @@
 id: regdir_suffix
 meaning: text appended to 02_registration to form this run's output directory
 type: str
-set_in: {file: upstream_config, key: regDir_suffix}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].regDir_suffix

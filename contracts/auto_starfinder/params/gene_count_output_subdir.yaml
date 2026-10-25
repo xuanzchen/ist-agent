@@ -2,4 +2,6 @@ id: gene_count_output_subdir
 meaning: registration-relative directory receiving aggregate count and audit tables
 type: str
 default: 00_gene_counts
-set_in: {file: upstream_config, key: egc_output_subdir}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].egc_output_subdir

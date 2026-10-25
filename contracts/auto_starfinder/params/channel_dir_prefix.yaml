@@ -3,7 +3,11 @@ meaning: prefix added to channel labels to locate moving-tile directories
 type: str
 default: raw-
 set_in:
-  file: upstream_config
-  keys:
-    fiji_stitch_mosaic: fiji_stitch_mosaic_channel_dir_prefix
-    ashlar_stitch_mosaic: ashlar_stitch_mosaic_channel_dir_prefix
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_mosaic_channel_dir_prefix
+  for:
+  - entries/fiji_stitch_mosaic
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_mosaic_channel_dir_prefix
+  for:
+  - entries/ashlar_stitch_mosaic

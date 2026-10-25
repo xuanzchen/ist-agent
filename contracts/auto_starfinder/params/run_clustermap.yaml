@@ -2,4 +2,6 @@ id: run_clustermap
 meaning: whether the controller submits ClusterMap transcript segmentation
 type: bool
 default: false
-set_in: {file: upstream_config, key: run_clustermap}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].run_clustermap

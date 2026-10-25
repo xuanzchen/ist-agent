@@ -1,5 +1,8 @@
 id: dot_product_threshold
-meaning: strict lower bound for another OMP residual-to-gene assignment; the score must be greater than this value
+meaning: strict lower bound for another OMP residual-to-gene assignment; the score must be greater than
+  this value
 type: float
 default: 0.72
-set_in: {file: config_ini, key: omp.dot_product_threshold}
+set_in:
+  file: config_ini
+  at: $.omp.dot_product_threshold

@@ -1,5 +1,8 @@
 id: beta
-meaning: square root of the constant baseline uncertainty in OMP weights; the variance term uses beta squared
+meaning: square root of the constant baseline uncertainty in OMP weights; the variance term uses beta
+  squared
 type: float
 default: 1
-set_in: {file: config_ini, key: omp.beta}
+set_in:
+  file: config_ini
+  at: $.omp.beta

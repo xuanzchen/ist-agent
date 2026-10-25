@@ -2,4 +2,6 @@ id: gene_intensity_threshold
 meaning: minimum reference-spot intensity used when learning bled codes and dye spectra
 type: float
 default: 0.2
-set_in: {file: config_ini, key: call_spots.gene_intensity_threshold}
+set_in:
+  file: config_ini
+  at: $.call_spots.gene_intensity_threshold

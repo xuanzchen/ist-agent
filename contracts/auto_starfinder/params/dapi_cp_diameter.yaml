@@ -3,4 +3,6 @@ meaning: estimated nucleus diameter passed to Cellpose; zero requests automatic 
 type: float
 default: 100
 unit: pixel
-set_in: {file: upstream_config, key: dapi_cp_diameter}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].dapi_cp_diameter

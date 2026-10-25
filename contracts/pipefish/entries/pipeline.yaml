@@ -1,6 +1,6 @@
 id: pipeline
 file: pipeline.cwl
-kind: workflow-file
+kind: workflow
 run: cwltool --outdir {outdir} pipeline.cwl {inputs_file}
 reads:
 - inputs_file

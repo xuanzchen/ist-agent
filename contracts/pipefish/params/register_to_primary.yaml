@@ -4,6 +4,6 @@ type: bool
 default: false
 set_in:
 - file: parameter_file
-  key: register_to_primary
+  at: $.register_to_primary
 - file: inputs_file
-  key: register_to_primary
+  at: $.register_to_primary

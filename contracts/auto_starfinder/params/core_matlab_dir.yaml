@@ -1,4 +1,6 @@
 id: core_matlab_dir
 meaning: existing directory recursively added to the MATLAB search path
 type: dir
-set_in: {file: upstream_config, key: core_matlab_dir}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].core_matlab_dir

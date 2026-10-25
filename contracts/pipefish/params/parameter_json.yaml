@@ -3,5 +3,5 @@ meaning: optional JSON holding any subset of the inputs
 type: file
 default: null
 set_in:
-- file: inputs_file
-  key: parameter_json
+  file: inputs_file
+  at: $.parameter_json

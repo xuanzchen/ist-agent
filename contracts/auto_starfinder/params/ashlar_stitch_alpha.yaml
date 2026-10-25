@@ -2,4 +2,6 @@ id: ashlar_stitch_alpha
 meaning: false-neighbor fraction used to estimate Ashlar's automatic edge-error threshold
 type: float
 default: 0.01
-set_in: {file: upstream_config, key: ashlar_stitch_initial_stitch_alpha}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_stitch_alpha

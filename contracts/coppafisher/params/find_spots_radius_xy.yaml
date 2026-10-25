@@ -3,4 +3,6 @@ meaning: XY neighbor radius within which only the brightest above-threshold pixe
 type: int
 default: 5
 unit: pixels
-set_in: {file: config_ini, key: find_spots.radius_xy}
+set_in:
+  file: config_ini
+  at: $.find_spots.radius_xy

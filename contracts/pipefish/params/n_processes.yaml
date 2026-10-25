@@ -4,6 +4,6 @@ type: int
 default: null
 set_in:
 - file: parameter_file
-  key: n_processes
+  at: $.n_processes
 - file: inputs_file
-  key: n_processes
+  at: $.n_processes

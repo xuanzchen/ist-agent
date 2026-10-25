@@ -2,4 +2,6 @@ id: bad_trc
 meaning: flattened tile, round, channel triples treated as unusable images
 type: int[]
 default: null
-set_in: {file: config_ini, key: basic_info.bad_trc}
+set_in:
+  file: config_ini
+  at: $.basic_info.bad_trc

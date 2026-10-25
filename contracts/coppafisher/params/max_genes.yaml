@@ -2,4 +2,6 @@ id: max_genes
 meaning: maximum greedy gene assignments made to one pixel
 type: int
 default: 5
-set_in: {file: config_ini, key: omp.max_genes}
+set_in:
+  file: config_ini
+  at: $.omp.max_genes

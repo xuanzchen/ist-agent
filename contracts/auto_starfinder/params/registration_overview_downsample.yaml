@@ -3,7 +3,11 @@ meaning: source-pixel stride or block-mean factor used to build coarse registrat
 type: int
 default: 16
 set_in:
-  file: upstream_config
-  keys:
-    pyreg: pyreg_overview_downsample
-    matreg: matreg_overview_downsample
+- file: upstream_config
+  at: $['{job_section}'].pyreg_overview_downsample
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_overview_downsample
+  for:
+  - entries/matreg

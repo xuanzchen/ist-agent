@@ -2,31 +2,107 @@ id: stage_partition
 meaning: Slurm partition used for a stage's submitted jobs
 type: str
 set_in:
-  file: upstream_config
-  keys:
-    gr: gr_partition
-    lr_subtile: lr_subtile_partition
-    lr_fov: lr_fov_partition
-    ls: ls_partition
-    gspf: gspf_partition
-    grd: gd_partition
-    egc: egc_partition
-    atlas: atlas_partition
-    pairwise: pairwise_partition
-    dapi_cp: dapi_cp_partition
-    clumap: clumap_partition
-    rna_restore: rna_restore_partition
-    nuclei_reg: nuclei_reg_partition
-    prepare_layout: prepare_layout_partition
-    prepare_tile_config: prepare_tile_config_partition
-    fiji_stitch_initial: fiji_stitch_initial_partition
-    ashlar_stitch_initial: ashlar_stitch_initial_partition
-    prepare_moveimages: prepare_moveimages_partition
-    fiji_stitch_mosaic: fiji_stitch_mosaic_partition
-    ashlar_stitch_mosaic: ashlar_stitch_mosaic_partition
-    pyreg: pyreg_partition
-    matreg: matreg_partition
-    reg_compare: reg_compare_partition
-    transform_apply: transform_apply_partition
-    cellreads_integration: cellreads_partition
-    csv_to_count_matrix: count_matrix_partition
+- file: upstream_config
+  at: $['{job_section}'].gr_partition
+  for:
+  - entries/gr
+- file: upstream_config
+  at: $['{job_section}'].lr_subtile_partition
+  for:
+  - entries/lr_subtile
+- file: upstream_config
+  at: $['{job_section}'].lr_fov_partition
+  for:
+  - entries/lr_fov
+- file: upstream_config
+  at: $['{job_section}'].ls_partition
+  for:
+  - entries/ls
+- file: upstream_config
+  at: $['{job_section}'].gspf_partition
+  for:
+  - entries/gspf
+- file: upstream_config
+  at: $['{job_section}'].gd_partition
+  for:
+  - entries/grd
+- file: upstream_config
+  at: $['{job_section}'].egc_partition
+  for:
+  - entries/egc
+- file: upstream_config
+  at: $['{job_section}'].atlas_partition
+  for:
+  - entries/atlas
+- file: upstream_config
+  at: $['{job_section}'].pairwise_partition
+  for:
+  - entries/pairwise
+- file: upstream_config
+  at: $['{job_section}'].dapi_cp_partition
+  for:
+  - entries/dapi_cp
+- file: upstream_config
+  at: $['{job_section}'].clumap_partition
+  for:
+  - entries/clumap
+- file: upstream_config
+  at: $['{job_section}'].rna_restore_partition
+  for:
+  - entries/rna_restore
+- file: upstream_config
+  at: $['{job_section}'].nuclei_reg_partition
+  for:
+  - entries/nuclei_reg
+- file: upstream_config
+  at: $['{job_section}'].prepare_layout_partition
+  for:
+  - entries/prepare_layout
+- file: upstream_config
+  at: $['{job_section}'].prepare_tile_config_partition
+  for:
+  - entries/prepare_tile_config
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_initial_partition
+  for:
+  - entries/fiji_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_partition
+  for:
+  - entries/ashlar_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].prepare_moveimages_partition
+  for:
+  - entries/prepare_moveimages
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_mosaic_partition
+  for:
+  - entries/fiji_stitch_mosaic
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_mosaic_partition
+  for:
+  - entries/ashlar_stitch_mosaic
+- file: upstream_config
+  at: $['{job_section}'].pyreg_partition
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_partition
+  for:
+  - entries/matreg
+- file: upstream_config
+  at: $['{job_section}'].reg_compare_partition
+  for:
+  - entries/reg_compare
+- file: upstream_config
+  at: $['{job_section}'].transform_apply_partition
+  for:
+  - entries/transform_apply
+- file: upstream_config
+  at: $['{job_section}'].cellreads_partition
+  for:
+  - entries/cellreads_integration
+- file: upstream_config
+  at: $['{job_section}'].count_matrix_partition
+  for:
+  - entries/csv_to_count_matrix

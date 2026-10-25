@@ -1,6 +1,6 @@
 id: input_parser
 file: steps/inputParser.cwl
-kind: workflow-file
+kind: workflow
 reads:
 - parameter_file
 params:

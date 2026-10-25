@@ -3,4 +3,6 @@ meaning: maximum scaled YX separation for an ICP point match
 type: float
 default: 5
 unit: pixel
-set_in: {file: config_ini, key: register.neighb_dist_thresh_yx}
+set_in:
+  file: config_ini
+  at: $.register.neighb_dist_thresh_yx

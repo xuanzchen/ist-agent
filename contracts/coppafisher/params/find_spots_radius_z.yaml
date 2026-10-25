@@ -3,4 +3,6 @@ meaning: Z neighbor radius used to anisotropically scale duplicate suppression
 type: int
 default: 2
 unit: planes
-set_in: {file: config_ini, key: find_spots.radius_z}
+set_in:
+  file: config_ini
+  at: $.find_spots.radius_z

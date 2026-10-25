@@ -4,6 +4,6 @@ type: str
 default: null
 set_in:
 - file: parameter_file
-  key: level_method
+  at: $.level_method
 - file: inputs_file
-  key: level_method
+  at: $.level_method

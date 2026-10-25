@@ -3,4 +3,6 @@ meaning: maximum Z separation for round ICP; null derives it from YX threshold a
 type: float
 default: null
 unit: pixel
-set_in: {file: config_ini, key: register.neighb_dist_thresh_z}
+set_in:
+  file: config_ini
+  at: $.register.neighb_dist_thresh_z

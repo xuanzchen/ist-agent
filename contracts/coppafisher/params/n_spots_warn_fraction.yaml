@@ -1,5 +1,8 @@
 id: n_spots_warn_fraction
-meaning: factor multiplying max_spots_percent, tile area, and selected z count to derive the low-spot warning threshold
+meaning: factor multiplying max_spots_percent, tile area, and selected z count to derive the low-spot
+  warning threshold
 type: float
 default: 0.1
-set_in: {file: config_ini, key: find_spots.n_spots_warn_fraction}
+set_in:
+  file: config_ini
+  at: $.find_spots.n_spots_warn_fraction

@@ -2,4 +2,6 @@ id: run_cellreads_integration
 meaning: whether the controller submits mosaic cell-and-read integration for a job section
 type: bool
 default: false
-set_in: {file: upstream_config, key: run_cellreads_integration}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].run_cellreads_integration

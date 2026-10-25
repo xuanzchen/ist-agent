@@ -2,4 +2,6 @@ id: anchor_round
 meaning: reference anchor-round index; null sets it to metadata n_rounds
 type: int
 default: null
-set_in: {file: config_ini, key: basic_info.anchor_round}
+set_in:
+  file: config_ini
+  at: $.basic_info.anchor_round

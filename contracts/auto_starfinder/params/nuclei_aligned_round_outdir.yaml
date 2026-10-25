@@ -4,4 +4,4 @@ type: str
 default: IF
 set_in:
   file: upstream_config
-  key: nuclei_reg_aligned_round_outdir
+  at: $['{job_section}'].nuclei_reg_aligned_round_outdir

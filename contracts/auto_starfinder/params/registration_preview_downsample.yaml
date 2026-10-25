@@ -3,8 +3,15 @@ meaning: block-mean factor used to create transform-application preview and QC i
 type: int
 default: 16
 set_in:
-  file: upstream_config
-  keys:
-    pyreg: pyreg_preview_downsample
-    matreg: matreg_preview_downsample
-    transform_apply: transform_apply_preview_downsample
+- file: upstream_config
+  at: $['{job_section}'].pyreg_preview_downsample
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_preview_downsample
+  for:
+  - entries/matreg
+- file: upstream_config
+  at: $['{job_section}'].transform_apply_preview_downsample
+  for:
+  - entries/transform_apply

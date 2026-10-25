@@ -2,4 +2,6 @@ id: run_prepare_tile_config
 meaning: whether the controller generates an initial tile-coordinate configuration
 type: bool
 default: false
-set_in: {file: upstream_config, key: run_prepare_tile_config}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].run_prepare_tile_config

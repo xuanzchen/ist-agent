@@ -4,6 +4,6 @@ type: int
 default: null
 set_in:
 - file: parameter_file
-  key: deconvolve_sigma
+  at: $.deconvolve_sigma
 - file: inputs_file
-  key: deconvolve_sigma
+  at: $.deconvolve_sigma

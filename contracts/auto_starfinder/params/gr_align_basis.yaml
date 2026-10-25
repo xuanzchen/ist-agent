@@ -2,5 +2,9 @@ id: gr_align_basis
 meaning: image volume used to estimate global translations between rounds
 type: str
 default: maxProjection
-choices: [maxProjection, dapi]
-set_in: {file: upstream_config, key: gr_align_basis}
+choices:
+- maxProjection
+- dapi
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].gr_align_basis

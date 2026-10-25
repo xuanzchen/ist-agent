@@ -2,9 +2,19 @@ id: registration_output_workdir
 meaning: registration-root subdirectory receiving mosaic registration products
 type: str
 set_in:
-  file: upstream_config
-  keys:
-    pyreg: pyreg_output_workdir
-    matreg: matreg_output_workdir
-    reg_compare: reg_compare_output_workdir
-    transform_apply: transform_apply_output_workdir
+- file: upstream_config
+  at: $['{job_section}'].pyreg_output_workdir
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_output_workdir
+  for:
+  - entries/matreg
+- file: upstream_config
+  at: $['{job_section}'].reg_compare_output_workdir
+  for:
+  - entries/reg_compare
+- file: upstream_config
+  at: $['{job_section}'].transform_apply_output_workdir
+  for:
+  - entries/transform_apply

@@ -4,8 +4,15 @@ type: int
 default: 4096
 unit: pixel
 set_in:
-  file: upstream_config
-  keys:
-    pyreg: pyreg_overview_block_px
-    matreg: matreg_overview_block_px
-    transform_apply: transform_apply_overview_block_px
+- file: upstream_config
+  at: $['{job_section}'].pyreg_overview_block_px
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_overview_block_px
+  for:
+  - entries/matreg
+- file: upstream_config
+  at: $['{job_section}'].transform_apply_overview_block_px
+  for:
+  - entries/transform_apply

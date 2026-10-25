@@ -2,4 +2,6 @@ id: filter_max_cores
 meaning: upper bound on concurrent image-filtering worker processes
 type: int
 default: 4
-set_in: {file: config_ini, key: filter.max_cores}
+set_in:
+  file: config_ini
+  at: $.filter.max_cores

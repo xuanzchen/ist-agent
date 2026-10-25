@@ -1,5 +1,7 @@
 id: n_spots_error_fraction
-meaning: "error fraction: sequencing fails at n_bad >= floor(n_images*fraction), anchor at n_bad > floor(...)"
+meaning: 'error fraction: sequencing fails at n_bad >= floor(n_images*fraction), anchor at n_bad > floor(...)'
 type: float
 default: 0.5
-set_in: {file: config_ini, key: find_spots.n_spots_error_fraction}
+set_in:
+  file: config_ini
+  at: $.find_spots.n_spots_error_fraction

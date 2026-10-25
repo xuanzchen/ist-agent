@@ -1,13 +1,12 @@
 id: image_depth_mismatch_padding_loop
-about: [entries/gr, params/image_depth, data/raw_spot_tiffs]
+about:
+- entries/gr
+- params/image_depth
+- data/raw_spot_tiffs
 severity: correctness
 source: 01_upstream_pipeline/core_programs/starFinder/test_LoadImageStacks_zf.m:39-45
-what: The raw loader appends blank planes while TIFF depth is unequal to image_depth; it cannot converge when a TIFF is deeper.
-consequence: Shallower stacks are silently padded with synthetic zero planes, while deeper stacks grow forever until time or memory failure.
+what: The raw loader appends blank planes while TIFF depth is unequal to image_depth; it cannot converge
+  when a TIFF is deeper.
+consequence: Shallower stacks are silently padded with synthetic zero planes, while deeper stacks grow
+  forever until time or memory failure.
 remedy: Make image_depth equal every input TIFF's plane count; never set it below the deepest stack.
-check:
-  kind: tiff_planes_at_most
-  data: raw_spot_tiffs
-  param: image_depth
-  sample: 8
-  when: run_global_reg

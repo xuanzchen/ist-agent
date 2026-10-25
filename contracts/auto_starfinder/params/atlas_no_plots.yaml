@@ -2,4 +2,6 @@ id: atlas_no_plots
 meaning: whether exact true adds --no_plots when invoking the external atlas runner
 type: bool
 default: false
-set_in: {file: upstream_config, key: atlas_no_plots}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].atlas_no_plots

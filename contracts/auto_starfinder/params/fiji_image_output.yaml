@@ -3,7 +3,11 @@ meaning: Fiji Grid/Collection Stitching image-output behavior
 type: str
 default: Fuse and display
 set_in:
-  file: upstream_config
-  keys:
-    fiji_stitch_initial: fiji_stitch_initial_image_output
-    fiji_stitch_mosaic: fiji_stitch_mosaic_image_output
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_initial_image_output
+  for:
+  - entries/fiji_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_mosaic_image_output
+  for:
+  - entries/fiji_stitch_mosaic

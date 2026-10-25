@@ -2,4 +2,6 @@ id: use_wiener_deconvolution
 meaning: apply Wiener deblurring; false performs only range-safe identity filtering
 type: bool
 default: true
-set_in: {file: config_ini, key: filter.use_wiener_deconvolution}
+set_in:
+  file: config_ini
+  at: $.filter.use_wiener_deconvolution

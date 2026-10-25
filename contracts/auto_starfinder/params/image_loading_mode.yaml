@@ -2,9 +2,16 @@ id: image_loading_mode
 meaning: which full-field image stack is loaded for spot detection or decoding
 type: str
 default: local_registration
-choices: [local_registration, global_registration, raw_preprocessed]
+choices:
+- local_registration
+- global_registration
+- raw_preprocessed
 set_in:
-  file: upstream_config
-  keys:
-    gspf: gspf_loading_mode
-    grd: gd_loading_mode
+- file: upstream_config
+  at: $['{job_section}'].gspf_loading_mode
+  for:
+  - entries/gspf
+- file: upstream_config
+  at: $['{job_section}'].gd_loading_mode
+  for:
+  - entries/grd

@@ -3,9 +3,19 @@ meaning: whether existing registration, comparison or transform-application outp
 type: bool
 default: false
 set_in:
-  file: upstream_config
-  keys:
-    pyreg: pyreg_overwrite
-    matreg: matreg_overwrite
-    reg_compare: reg_compare_overwrite
-    transform_apply: transform_apply_overwrite
+- file: upstream_config
+  at: $['{job_section}'].pyreg_overwrite
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_overwrite
+  for:
+  - entries/matreg
+- file: upstream_config
+  at: $['{job_section}'].reg_compare_overwrite
+  for:
+  - entries/reg_compare
+- file: upstream_config
+  at: $['{job_section}'].transform_apply_overwrite
+  for:
+  - entries/transform_apply

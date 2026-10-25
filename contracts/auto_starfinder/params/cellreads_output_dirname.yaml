@@ -1,4 +1,6 @@
 id: cellreads_output_dirname
 meaning: sample-relative directory receiving integrated CSVs, figures and AnnData
 type: str
-set_in: {file: upstream_config, key: cellreads_output_dirname}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].cellreads_output_dirname

@@ -2,4 +2,6 @@ id: decoding_rounds
 meaning: maximum number of available imaging rounds used to form each color sequence
 type: int
 default: 11
-set_in: {file: upstream_config, key: gd_decoding_rounds}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].gd_decoding_rounds

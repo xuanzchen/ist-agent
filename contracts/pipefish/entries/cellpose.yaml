@@ -1,6 +1,6 @@
 id: cellpose
 file: steps/cellpose.cwl
-kind: workflow-file
+kind: workflow
 reads:
 - processed_experiment
 - spacetx_experiment

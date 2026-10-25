@@ -2,4 +2,6 @@ id: run_prepare_moveimages
 meaning: whether the controller stages shifted moving-image tiles and coordinates
 type: bool
 default: false
-set_in: {file: upstream_config, key: run_prepare_moveimages}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].run_prepare_moveimages

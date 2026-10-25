@@ -2,4 +2,6 @@ id: gene_count_start_position
 meaning: first numeric Position included in counting; none disables the lower bound
 type: str
 default: none
-set_in: {file: upstream_config, key: egc_start_pos}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].egc_start_pos

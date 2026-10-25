@@ -2,4 +2,6 @@ id: tile_maf_file
 meaning: Leica LAS X MAF XML file supplying physical stage coordinates
 type: file
 default: null
-set_in: {file: upstream_config, key: prepare_tile_config_maf_file}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].prepare_tile_config_maf_file

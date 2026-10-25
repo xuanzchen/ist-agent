@@ -1,6 +1,9 @@
 id: auto_thresh_percentiles
 meaning: per-channel percentiles of absolute middle-plane intensity used for thresholds
 type: float[]
-default: [5.0]
+default:
+- 5.0
 unit: percent
-set_in: {file: config_ini, key: find_spots.auto_thresh_percentiles}
+set_in:
+  file: config_ini
+  at: $.find_spots.auto_thresh_percentiles

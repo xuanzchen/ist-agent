@@ -3,4 +3,6 @@ meaning: Lucas-Kanade radius and Z-edge crop radius used when interpolating flow
 type: int
 default: 8
 unit: downsampled YX pixel and native Z plane
-set_in: {file: config_ini, key: register.window_radius}
+set_in:
+  file: config_ini
+  at: $.register.window_radius

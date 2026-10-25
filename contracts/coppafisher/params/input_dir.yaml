@@ -1,4 +1,6 @@
 id: input_dir
 meaning: directory containing raw round images
 type: dir
-set_in: {file: config_ini, key: file_names.input_dir}
+set_in:
+  file: config_ini
+  at: $.file_names.input_dir

@@ -3,7 +3,11 @@ meaning: minimum finite ROI shifts required to calculate an accepted consensus
 type: int
 default: 4
 set_in:
-  file: upstream_config
-  keys:
-    pyreg: pyreg_min_valid_rois
-    matreg: matreg_min_valid_rois
+- file: upstream_config
+  at: $['{job_section}'].pyreg_min_valid_rois
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_min_valid_rois
+  for:
+  - entries/matreg

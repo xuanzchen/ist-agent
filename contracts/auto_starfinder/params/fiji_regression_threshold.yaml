@@ -2,4 +2,6 @@ id: fiji_regression_threshold
 meaning: minimum regression threshold passed to Fiji pairwise tile registration
 type: float
 default: 0.3
-set_in: {file: upstream_config, key: fiji_stitch_initial_regression_threshold}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].fiji_stitch_initial_regression_threshold

@@ -2,4 +2,6 @@ id: nuclei_reg_input_format
 meaning: numeric type used to interpret reference and moving multipage TIFF values
 type: str
 default: uint16
-set_in: {file: upstream_config, key: nuclei_reg_input_format}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].nuclei_reg_input_format

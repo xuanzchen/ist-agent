@@ -2,5 +2,9 @@ id: gr_transform
 meaning: one applies top-hat and bottom-hat intensity enhancement; zero skips it
 type: int
 default: 1
-choices: [0, 1]
-set_in: {file: upstream_config, key: gr_transform}
+choices:
+- 0
+- 1
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].gr_transform

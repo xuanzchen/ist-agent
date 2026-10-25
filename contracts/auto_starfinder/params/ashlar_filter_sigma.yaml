@@ -2,4 +2,6 @@ id: ashlar_filter_sigma
 meaning: Gaussian sigma used when Ashlar filters tiles for edge alignment
 type: float
 default: 1.0
-set_in: {file: upstream_config, key: ashlar_stitch_initial_filter_sigma}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_filter_sigma

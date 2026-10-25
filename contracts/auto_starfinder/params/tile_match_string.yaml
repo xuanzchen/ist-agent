@@ -1,4 +1,7 @@
 id: tile_match_string
-meaning: in Olympus mode, selects *value*.vsi files and must precede -<integer> in every filename for tile-ID parsing
+meaning: in Olympus mode, selects *value*.vsi files and must precede -<integer> in every filename for
+  tile-ID parsing
 type: str
-set_in: {file: upstream_config, key: prepare_tile_config_match_string}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].prepare_tile_config_match_string

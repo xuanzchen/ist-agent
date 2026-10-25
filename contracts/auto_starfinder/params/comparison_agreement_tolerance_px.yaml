@@ -3,4 +3,6 @@ meaning: largest Euclidean Python-versus-Matlab shift difference marked as agree
 type: float
 default: 0.5
 unit: pixel
-set_in: {file: upstream_config, key: reg_compare_agreement_tolerance_px}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].reg_compare_agreement_tolerance_px

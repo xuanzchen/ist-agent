@@ -1,4 +1,5 @@
 id: barcode_mode
 meaning: internal codebook and filtration mode selected by decoding_mode
 type: str
-set_in: {derived: rules/decoding_mode_map}
+set_in:
+  computed_by: entries/grd

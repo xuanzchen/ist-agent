@@ -2,4 +2,6 @@ id: run_ashlar_stitch_initial
 meaning: whether the controller submits Ashlar initial-coordinate stitching
 type: bool
 default: false
-set_in: {file: upstream_config, key: run_ashlar_stitch_initial}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].run_ashlar_stitch_initial

@@ -2,8 +2,15 @@ id: fiji_registered_tile_config_name
 meaning: work-directory filename for Fiji-refined coordinates used to place moving tiles
 type: str
 set_in:
-  file: upstream_config
-  keys:
-    fiji_stitch_initial: fiji_stitch_initial_output_config
-    prepare_moveimages: prepare_moveimages_input_config
-    cellreads_integration: cellreads_registered_tile_config
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_initial_output_config
+  for:
+  - entries/fiji_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].prepare_moveimages_input_config
+  for:
+  - entries/prepare_moveimages
+- file: upstream_config
+  at: $['{job_section}'].cellreads_registered_tile_config
+  for:
+  - entries/cellreads_integration

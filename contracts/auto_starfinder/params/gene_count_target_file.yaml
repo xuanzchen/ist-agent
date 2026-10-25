@@ -3,8 +3,15 @@ meaning: decoded transcript CSV basename selected by each position-level consume
 type: str
 default: goodPoints_max3d_0.2_tri.csv
 set_in:
-  file: upstream_config
-  keys:
-    egc: egc_target_file
-    clumap: clumap_spot_csv_name
-    rna_restore: rna_restore_raw_csv
+- file: upstream_config
+  at: $['{job_section}'].egc_target_file
+  for:
+  - entries/egc
+- file: upstream_config
+  at: $['{job_section}'].clumap_spot_csv_name
+  for:
+  - entries/clumap
+- file: upstream_config
+  at: $['{job_section}'].rna_restore_raw_csv
+  for:
+  - entries/rna_restore

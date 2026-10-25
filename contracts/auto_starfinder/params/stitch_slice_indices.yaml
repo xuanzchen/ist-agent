@@ -3,7 +3,11 @@ meaning: one-based Z planes additionally written as individual 2D Ashlar mosaics
 type: int[]
 default: []
 set_in:
-  file: upstream_config
-  keys:
-    ashlar_stitch_initial: ashlar_stitch_initial_slice_indices
-    ashlar_stitch_mosaic: ashlar_stitch_mosaic_slice_indices
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_slice_indices
+  for:
+  - entries/ashlar_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_mosaic_slice_indices
+  for:
+  - entries/ashlar_stitch_mosaic

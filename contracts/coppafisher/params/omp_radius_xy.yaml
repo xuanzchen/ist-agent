@@ -3,4 +3,6 @@ meaning: YX exclusion radius used to retain only local OMP score maxima
 type: int
 default: 3
 unit: pixels
-set_in: {file: config_ini, key: omp.radius_xy}
+set_in:
+  file: config_ini
+  at: $.omp.radius_xy

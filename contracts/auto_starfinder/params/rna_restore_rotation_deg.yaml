@@ -3,4 +3,6 @@ meaning: clockwise rotation applied to raw XY coordinates before matching proces
 type: float
 default: 0
 unit: degree
-set_in: {file: upstream_config, key: rna_restore_rotation_deg}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].rna_restore_rotation_deg

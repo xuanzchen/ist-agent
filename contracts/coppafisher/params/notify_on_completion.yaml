@@ -2,4 +2,6 @@ id: notify_on_completion
 meaning: whether successful completion requests an OS notification when notifications are allowed
 type: bool
 default: true
-set_in: {file: config_ini, key: notifications.notify_on_completion}
+set_in:
+  file: config_ini
+  at: $.notifications.notify_on_completion

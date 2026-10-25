@@ -2,8 +2,15 @@ id: initial_tile_config_name
 meaning: work-directory filename for physical initial tile coordinates
 type: str
 set_in:
-  file: upstream_config
-  keys:
-    prepare_tile_config: prepare_tile_config_output_config
-    fiji_stitch_initial: fiji_stitch_initial_input_config
-    ashlar_stitch_initial: ashlar_stitch_initial_input_config
+- file: upstream_config
+  at: $['{job_section}'].prepare_tile_config_output_config
+  for:
+  - entries/prepare_tile_config
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_initial_input_config
+  for:
+  - entries/fiji_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_input_config
+  for:
+  - entries/ashlar_stitch_initial

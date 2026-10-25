@@ -3,4 +3,6 @@ meaning: across-round percentile subtracted when a channel background code is de
 type: float
 default: 25
 unit: percent
-set_in: {file: config_ini, key: omp.background_subtract_percentile}
+set_in:
+  file: config_ini
+  at: $.omp.background_subtract_percentile

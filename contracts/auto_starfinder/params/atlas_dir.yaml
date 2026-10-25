@@ -1,4 +1,6 @@
 id: atlas_dir
 meaning: directory of atlas data passed to the external correlation runner
 type: dir
-set_in: {file: upstream_config, key: atlas_dir}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].atlas_dir

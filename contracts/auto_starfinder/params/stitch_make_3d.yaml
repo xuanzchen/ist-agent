@@ -3,7 +3,11 @@ meaning: whether Ashlar also writes the full Z-stack mosaic
 type: bool
 default: false
 set_in:
-  file: upstream_config
-  keys:
-    ashlar_stitch_initial: ashlar_stitch_initial_make_3d
-    ashlar_stitch_mosaic: ashlar_stitch_mosaic_make_3d
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_make_3d
+  for:
+  - entries/ashlar_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_mosaic_make_3d
+  for:
+  - entries/ashlar_stitch_mosaic

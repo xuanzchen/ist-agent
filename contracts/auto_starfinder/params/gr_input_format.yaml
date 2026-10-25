@@ -2,4 +2,6 @@ id: gr_input_format
 meaning: MATLAB integer class allocated while loading raw TIFF pixels
 type: str
 default: uint16
-set_in: {file: upstream_config, key: gr_input_format}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].gr_input_format

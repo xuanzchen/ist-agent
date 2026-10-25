@@ -2,31 +2,107 @@ id: stage_cpus
 meaning: CPU cores requested for each task of a submitted stage
 type: int
 set_in:
-  file: upstream_config
-  keys:
-    gr: gr_cpus
-    lr_subtile: lr_subtile_cpus
-    lr_fov: lr_fov_cpus
-    ls: ls_cpus
-    gspf: gspf_cpus
-    grd: gd_cpus
-    egc: egc_cpus
-    atlas: atlas_cpus
-    pairwise: pairwise_cpus
-    dapi_cp: dapi_cp_cpus
-    clumap: clumap_cpus
-    rna_restore: rna_restore_cpus
-    nuclei_reg: nuclei_reg_cpus
-    prepare_layout: prepare_layout_cpus
-    prepare_tile_config: prepare_tile_config_cpus
-    fiji_stitch_initial: fiji_stitch_initial_cpus
-    ashlar_stitch_initial: ashlar_stitch_initial_cpus
-    prepare_moveimages: prepare_moveimages_cpus
-    fiji_stitch_mosaic: fiji_stitch_mosaic_cpus
-    ashlar_stitch_mosaic: ashlar_stitch_mosaic_cpus
-    pyreg: pyreg_cpus
-    matreg: matreg_cpus
-    reg_compare: reg_compare_cpus
-    transform_apply: transform_apply_cpus
-    cellreads_integration: cellreads_cpus
-    csv_to_count_matrix: count_matrix_cpus
+- file: upstream_config
+  at: $['{job_section}'].gr_cpus
+  for:
+  - entries/gr
+- file: upstream_config
+  at: $['{job_section}'].lr_subtile_cpus
+  for:
+  - entries/lr_subtile
+- file: upstream_config
+  at: $['{job_section}'].lr_fov_cpus
+  for:
+  - entries/lr_fov
+- file: upstream_config
+  at: $['{job_section}'].ls_cpus
+  for:
+  - entries/ls
+- file: upstream_config
+  at: $['{job_section}'].gspf_cpus
+  for:
+  - entries/gspf
+- file: upstream_config
+  at: $['{job_section}'].gd_cpus
+  for:
+  - entries/grd
+- file: upstream_config
+  at: $['{job_section}'].egc_cpus
+  for:
+  - entries/egc
+- file: upstream_config
+  at: $['{job_section}'].atlas_cpus
+  for:
+  - entries/atlas
+- file: upstream_config
+  at: $['{job_section}'].pairwise_cpus
+  for:
+  - entries/pairwise
+- file: upstream_config
+  at: $['{job_section}'].dapi_cp_cpus
+  for:
+  - entries/dapi_cp
+- file: upstream_config
+  at: $['{job_section}'].clumap_cpus
+  for:
+  - entries/clumap
+- file: upstream_config
+  at: $['{job_section}'].rna_restore_cpus
+  for:
+  - entries/rna_restore
+- file: upstream_config
+  at: $['{job_section}'].nuclei_reg_cpus
+  for:
+  - entries/nuclei_reg
+- file: upstream_config
+  at: $['{job_section}'].prepare_layout_cpus
+  for:
+  - entries/prepare_layout
+- file: upstream_config
+  at: $['{job_section}'].prepare_tile_config_cpus
+  for:
+  - entries/prepare_tile_config
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_initial_cpus
+  for:
+  - entries/fiji_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_cpus
+  for:
+  - entries/ashlar_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].prepare_moveimages_cpus
+  for:
+  - entries/prepare_moveimages
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_mosaic_cpus
+  for:
+  - entries/fiji_stitch_mosaic
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_mosaic_cpus
+  for:
+  - entries/ashlar_stitch_mosaic
+- file: upstream_config
+  at: $['{job_section}'].pyreg_cpus
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_cpus
+  for:
+  - entries/matreg
+- file: upstream_config
+  at: $['{job_section}'].reg_compare_cpus
+  for:
+  - entries/reg_compare
+- file: upstream_config
+  at: $['{job_section}'].transform_apply_cpus
+  for:
+  - entries/transform_apply
+- file: upstream_config
+  at: $['{job_section}'].cellreads_cpus
+  for:
+  - entries/cellreads_integration
+- file: upstream_config
+  at: $['{job_section}'].count_matrix_cpus
+  for:
+  - entries/csv_to_count_matrix

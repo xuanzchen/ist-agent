@@ -2,4 +2,6 @@ id: fiji_fusion_preflight_report_name
 meaning: work-directory filename for the optional Fiji fusion-size report
 type: str
 default: fiji_fusion_preflight.json
-set_in: {file: upstream_config, key: prepare_tile_config_fiji_fusion_preflight_report}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].prepare_tile_config_fiji_fusion_preflight_report

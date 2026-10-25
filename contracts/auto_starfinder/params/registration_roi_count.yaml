@@ -3,7 +3,11 @@ meaning: maximum number of highest-texture ROI pairs used for shift consensus
 type: int
 default: 9
 set_in:
-  file: upstream_config
-  keys:
-    pyreg: pyreg_roi_count
-    matreg: matreg_roi_count
+- file: upstream_config
+  at: $['{job_section}'].pyreg_roi_count
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_roi_count
+  for:
+  - entries/matreg

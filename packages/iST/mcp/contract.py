@@ -5,7 +5,8 @@ TOML, INI, CSV, TSV, dotenv) are read into a tree by their standard reader, and 
 into it with JSONPath (RFC 9535), whose `{param}` placeholders are filled from given values. A
 parameter's value is the one given for this run, else the first place in its `set_in` that has
 one, else its default; a value an entry computes while it runs is unknown before the run.
-Values the tools cannot read are given by the agent.
+Values the tools cannot read are given by the agent. In INI, CSV, TSV and dotenv files, which
+have no null, an empty value means not set; in JSON, YAML and TOML, null does.
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ import yaml
 FORMAT = '2.0'
 KINDS = ('entries', 'data', 'params', 'workflows', 'rules', 'issues')
 READABLE = ('json', 'yaml', 'toml', 'ini', 'csv', 'tsv', 'dotenv')
+TEXT_ONLY = ('ini', 'csv', 'tsv', 'dotenv')    # formats without null: an empty value is how they leave a key unset
 SUFFIXES = {'.json': 'json', '.yaml': 'yaml', '.yml': 'yaml', '.cwl': 'yaml', '.toml': 'toml', '.ini': 'ini',
             '.cfg': 'ini', '.csv': 'csv', '.tsv': 'tsv', '.env': 'dotenv'}
 PLACEHOLDER = re.compile(r'\{([A-Za-z_][A-Za-z0-9_]*)\}')
@@ -234,7 +236,9 @@ class Values:
     def __init__(self, c: dict, files: dict[str, str], given: dict | None = None):
         self.c, self.given = c, dict(given or {})
         self.files = {d: Path(p).resolve() for d, p in files.items()}
-        self.trees = {d: read_tree(p, str((c['data'].get(d) or {}).get('format', ''))) for d, p in self.files.items()}
+        formats = {d: str((c['data'].get(d) or {}).get('format', '')) for d in self.files}
+        self.trees = {d: read_tree(p, formats[d]) for d, p in self.files.items()}
+        self.text_only = {d for d, p in self.files.items() if readable_format(formats[d], p) in TEXT_ONLY}
         self.differences: dict[str, str] = {}       # given values that differ from what a file says
 
     def _fill(self, at: str, entry: str | None, depth: int) -> str | None:
@@ -266,6 +270,8 @@ class Values:
             if not matches:
                 continue
             value, where = (matches[0] if len(matches) == 1 else matches), f"{place['file']}:{at}"
+            if value == '' and place['file'] in self.text_only:
+                value = None                              # a key left empty in INI, CSV or dotenv is not set
             if not is_unset(value):
                 return value, where
             unset = unset or (None, where)

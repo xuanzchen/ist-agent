@@ -1,5 +1,8 @@
 id: anchor_file
-meaning: raw file or stack name for the required anchor round; null is accepted but the full pipeline cannot extract it
+meaning: raw file or stack name for the required anchor round; null is accepted but the full pipeline
+  cannot extract it
 type: str
 default: null
-set_in: {file: config_ini, key: file_names.anchor}
+set_in:
+  file: config_ini
+  at: $.file_names.anchor

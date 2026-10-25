@@ -3,4 +3,6 @@ meaning: disk radius for slice-wise morphological background reconstruction; zer
 type: int
 default: 8
 unit: pixel
-set_in: {file: upstream_config, key: gr_radius}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].gr_radius

@@ -2,4 +2,6 @@ id: minimum_print_severity
 meaning: lowest numeric log severity printed to the terminal
 type: int
 default: 20
-set_in: {file: config_ini, key: notifications.minimum_print_severity}
+set_in:
+  file: config_ini
+  at: $.notifications.minimum_print_severity

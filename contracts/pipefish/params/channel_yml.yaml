@@ -4,6 +4,6 @@ type: file
 default: null
 set_in:
 - file: parameter_file
-  key: channel_yml
+  at: $.channel_yml
 - file: inputs_file
-  key: channel_yml
+  at: $.channel_yml

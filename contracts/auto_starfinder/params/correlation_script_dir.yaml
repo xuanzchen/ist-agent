@@ -1,4 +1,6 @@
 id: correlation_script_dir
 meaning: directory containing the externally maintained atlas-correlation runner
 type: dir
-set_in: {file: upstream_config, key: correlation_script_dir}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].correlation_script_dir

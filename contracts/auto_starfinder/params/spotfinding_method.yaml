@@ -2,9 +2,20 @@ id: spotfinding_method
 meaning: detector used to obtain candidate spots before decoding
 type: str
 default: max3d
-choices: [SpotFlow, max3d, log3d, ex_max3d, barcode, barcode_test, will]
+choices:
+- SpotFlow
+- max3d
+- log3d
+- ex_max3d
+- barcode
+- barcode_test
+- will
 set_in:
-  file: upstream_config
-  keys:
-    gspf: gspf_spotfinding_method
-    grd: gd_spotfinding_method
+- file: upstream_config
+  at: $['{job_section}'].gspf_spotfinding_method
+  for:
+  - entries/gspf
+- file: upstream_config
+  at: $['{job_section}'].gd_spotfinding_method
+  for:
+  - entries/grd

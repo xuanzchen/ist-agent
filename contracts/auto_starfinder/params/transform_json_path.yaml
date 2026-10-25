@@ -1,4 +1,6 @@
 id: transform_json_path
 meaning: registration-root-relative backend transform JSON replayed onto its fixed canvas
 type: str
-set_in: {file: upstream_config, key: transform_apply_transform_json}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].transform_apply_transform_json

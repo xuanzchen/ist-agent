@@ -4,7 +4,11 @@ type: float
 default: 1.0
 unit: pixel
 set_in:
-  file: upstream_config
-  keys:
-    pyreg: pyreg_max_roi_spread_px
-    matreg: matreg_max_roi_spread_px
+- file: upstream_config
+  at: $['{job_section}'].pyreg_max_roi_spread_px
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_max_roi_spread_px
+  for:
+  - entries/matreg

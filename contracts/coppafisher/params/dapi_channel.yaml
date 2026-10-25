@@ -2,4 +2,6 @@ id: dapi_channel
 meaning: DAPI channel included for extraction and filtering; null disables DAPI
 type: int
 default: 0
-set_in: {file: config_ini, key: basic_info.dapi_channel}
+set_in:
+  file: config_ini
+  at: $.basic_info.dapi_channel

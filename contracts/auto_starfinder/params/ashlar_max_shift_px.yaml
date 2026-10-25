@@ -3,4 +3,6 @@ meaning: largest corrective tile shift Ashlar accepts after conversion to physic
 type: float
 default: 150
 unit: pixel
-set_in: {file: upstream_config, key: ashlar_stitch_initial_max_shift_px}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_max_shift_px

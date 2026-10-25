@@ -124,7 +124,8 @@ all):
   sizes, offsets, generated names). Runtime state such as "a cache file exists" or "the
   tile had cells" is not a parameter: write it in an algorithm, a note or an issue.
 
-An empty string is a value; `null` or `none` in a parameter file means "not set".
+`null` or `none` in a parameter file means "not set"; so does an empty value in INI, CSV, TSV and
+dotenv files, which have no null. An empty string in JSON, YAML or TOML is a value.
 
 **workflows/**: `goal`*, `launch` (entries that start the whole workflow at once, if the
 source has such a launcher), `steps`* (`- {entry: <id>, when: <condition>}` in run order),

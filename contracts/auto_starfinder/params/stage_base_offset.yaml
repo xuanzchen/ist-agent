@@ -2,15 +2,43 @@ id: stage_base_offset
 meaning: starting offset added while converting chunk-local array IDs to global task IDs
 type: int
 set_in:
-  file: upstream_config
-  keys:
-    gr: gr_offset
-    lr_subtile: lr_subtile_offset
-    lr_fov: lr_fov_offset
-    ls: ls_offset
-    gspf: gspf_offset
-    grd: gd_offset
-    dapi_cp: dapi_cp_offset
-    clumap: clumap_offset
-    rna_restore: rna_restore_offset
-    nuclei_reg: nuclei_reg_offset
+- file: upstream_config
+  at: $['{job_section}'].gr_offset
+  for:
+  - entries/gr
+- file: upstream_config
+  at: $['{job_section}'].lr_subtile_offset
+  for:
+  - entries/lr_subtile
+- file: upstream_config
+  at: $['{job_section}'].lr_fov_offset
+  for:
+  - entries/lr_fov
+- file: upstream_config
+  at: $['{job_section}'].ls_offset
+  for:
+  - entries/ls
+- file: upstream_config
+  at: $['{job_section}'].gspf_offset
+  for:
+  - entries/gspf
+- file: upstream_config
+  at: $['{job_section}'].gd_offset
+  for:
+  - entries/grd
+- file: upstream_config
+  at: $['{job_section}'].dapi_cp_offset
+  for:
+  - entries/dapi_cp
+- file: upstream_config
+  at: $['{job_section}'].clumap_offset
+  for:
+  - entries/clumap
+- file: upstream_config
+  at: $['{job_section}'].rna_restore_offset
+  for:
+  - entries/rna_restore
+- file: upstream_config
+  at: $['{job_section}'].nuclei_reg_offset
+  for:
+  - entries/nuclei_reg

@@ -3,8 +3,15 @@ meaning: tifffile compression codec used for registered OME-BigTIFF output
 type: str
 default: zlib
 set_in:
-  file: upstream_config
-  keys:
-    pyreg: pyreg_compression
-    matreg: matreg_compression
-    transform_apply: transform_apply_compression
+- file: upstream_config
+  at: $['{job_section}'].pyreg_compression
+  for:
+  - entries/pyreg
+- file: upstream_config
+  at: $['{job_section}'].matreg_compression
+  for:
+  - entries/matreg
+- file: upstream_config
+  at: $['{job_section}'].transform_apply_compression
+  for:
+  - entries/transform_apply

@@ -2,8 +2,15 @@ id: stitch_output_prefix
 meaning: basename prepended to mosaic outputs written by a stitching stage
 type: str
 set_in:
-  file: upstream_config
-  keys:
-    ashlar_stitch_initial: ashlar_stitch_initial_output_prefix
-    fiji_stitch_mosaic: fiji_stitch_mosaic_output_prefix
-    ashlar_stitch_mosaic: ashlar_stitch_mosaic_output_prefix
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_initial_output_prefix
+  for:
+  - entries/ashlar_stitch_initial
+- file: upstream_config
+  at: $['{job_section}'].fiji_stitch_mosaic_output_prefix
+  for:
+  - entries/fiji_stitch_mosaic
+- file: upstream_config
+  at: $['{job_section}'].ashlar_stitch_mosaic_output_prefix
+  for:
+  - entries/ashlar_stitch_mosaic

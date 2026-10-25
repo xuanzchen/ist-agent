@@ -1,4 +1,6 @@
 id: output_dir
 meaning: existing directory receiving the notebook, logs, intermediate stores, and diagnostic PDFs
 type: dir
-set_in: {file: config_ini, key: file_names.output_dir}
+set_in:
+  file: config_ini
+  at: $.file_names.output_dir

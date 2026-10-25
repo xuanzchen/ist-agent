@@ -2,4 +2,6 @@ id: gr_hist_channel
 meaning: one-based channel used for within-round histogram matching; zero disables it
 type: int
 default: 2
-set_in: {file: upstream_config, key: gr_hist_channel}
+set_in:
+  file: upstream_config
+  at: $['{job_section}'].gr_hist_channel
