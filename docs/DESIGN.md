@@ -157,8 +157,9 @@ with the tools its round needs.
 4. **Full audit** once: read-only auditor sessions, each given a group of records and the
    source files they cite, return JSON findings; code keeps only findings whose record
    exists (a missing known issue is reported against the record it concerns; the writer
-   names the new issue) and whose cited lines lie inside the source tree. Near its tool-call
-   limit an auditor is asked for its findings and the records it did not finish; those, and a
+   names the new issue) and whose cited lines lie inside the source tree. Every session is
+   told its tool-call and time budget at the start and again at half of it (auditors also per
+   record). Near its tool-call limit an auditor is asked for its findings and the records it did not finish; those, and a
    group that ended without an answer (split in two), are audited again (three tries in all).
    Records never audited do not count as clean; a run stopped by the budget resumes the audit
    where it stopped.
