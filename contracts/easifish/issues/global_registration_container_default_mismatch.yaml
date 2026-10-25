@@ -1,0 +1,9 @@
+id: global_registration_container_default_mismatch
+about:
+- data/global_registered_image
+- params/global_registration_container
+severity: minor
+source: conf/bigstream-modules.config:32; nextflow_schema.json:872-875
+what: Runtime configuration defaults to global-registration.zarr, but schema-driven help advertises global-registration.ome.zarr.
+consequence: Users relying on schema help may look for or plan the wrong default output basename.
+remedy: Follow the runtime default or set global_registration_container explicitly.

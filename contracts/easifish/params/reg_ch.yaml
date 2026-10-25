@@ -1,0 +1,9 @@
+id: reg_ch
+meaning: Fallback fixed global/local channel; each moving channel defaults to its corresponding fixed channel.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --reg_ch
+- file: run_params
+  at: $.reg_ch

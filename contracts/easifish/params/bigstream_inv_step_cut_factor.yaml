@@ -1,0 +1,9 @@
+id: bigstream_inv_step_cut_factor
+meaning: Step cut factor used for generated inverse displacement vector
+type: float
+default: 0.5
+set_in:
+- given: flag
+  name: --bigstream_inv_step_cut_factor
+- file: run_params
+  at: $.bigstream_inv_step_cut_factor

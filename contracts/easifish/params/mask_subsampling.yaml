@@ -1,0 +1,9 @@
+id: mask_subsampling
+meaning: Mask subsampling
+type: int
+default: 2
+set_in:
+- given: flag
+  name: --mask_subsampling
+- file: run_params
+  at: $.mask_subsampling

@@ -1,0 +1,9 @@
+id: segmentation_processsize
+meaning: Cellpose blocksize used for parallelizing the distributed segmentation
+type: str
+default: 256,256,256
+set_in:
+- given: flag
+  name: --segmentation_processsize
+- file: run_params
+  at: $.segmentation_processsize

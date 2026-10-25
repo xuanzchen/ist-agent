@@ -1,0 +1,5 @@
+id: rsfish_max_intensity
+meaning: Maximum input intensities; comma items target selectors -1,0,1,... in order.
+type: str
+default: '4096'
+set_in: [{given: flag, name: --rsfish_max_intensity}, {file: run_params, at: $.rsfish_max_intensity}]

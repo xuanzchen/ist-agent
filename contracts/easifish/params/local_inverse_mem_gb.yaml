@@ -1,0 +1,10 @@
+id: local_inverse_mem_gb
+meaning: Memory used by the main compute inverse process
+type: int
+default: 0
+unit: GB
+set_in:
+- given: flag
+  name: --local_inverse_mem_gb
+- file: run_params
+  at: $.local_inverse_mem_gb

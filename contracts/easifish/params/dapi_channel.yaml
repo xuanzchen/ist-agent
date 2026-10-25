@@ -1,0 +1,4 @@
+id: dapi_channel
+meaning: String or integer DAPI selector for properties; fallback spot exclusion only without spot lists or params.channels.
+default: ''
+set_in: [{given: flag, name: --dapi_channel}, {file: run_params, at: $.dapi_channel}]

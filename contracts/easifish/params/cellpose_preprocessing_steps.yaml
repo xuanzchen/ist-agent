@@ -1,0 +1,9 @@
+id: cellpose_preprocessing_steps
+meaning: Nonempty value passed verbatim to Cellpose as --preprocessing-steps.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --cellpose_preprocessing_steps
+- file: run_params
+  at: $.cellpose_preprocessing_steps

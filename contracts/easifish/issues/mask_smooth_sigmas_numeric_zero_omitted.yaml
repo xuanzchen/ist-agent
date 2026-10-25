@@ -1,0 +1,9 @@
+id: mask_smooth_sigmas_numeric_zero_omitted
+about:
+- entries/registration
+- params/mask_smooth_sigmas
+severity: correctness
+source: nextflow_schema.json:582-585; conf/bigstream-modules.config:308
+what: Schema-valid numeric 0 is false in the argument gate, so the pipeline omits --mask-smooth-sigmas.
+consequence: BigStream receives no explicit zero sigma and applies its omitted-option behavior instead.
+remedy: Supply string '0', or change the gate to test null or empty values explicitly.

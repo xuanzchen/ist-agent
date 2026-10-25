@@ -1,0 +1,5 @@
+id: stitching_writes_image
+meaning: True when Saalfeld runs, or BigStitcher runs with createContainer or fuse selected.
+type: bool
+set_in:
+- computed_by: entries/stitching

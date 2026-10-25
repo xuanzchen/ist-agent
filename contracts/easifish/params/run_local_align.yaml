@@ -1,0 +1,9 @@
+id: run_local_align
+meaning: Run local blockwise alignment only when this and run_registration are both true.
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_local_align
+- file: run_params
+  at: $.run_local_align

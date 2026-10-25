@@ -1,0 +1,9 @@
+id: bigstream_config
+meaning: Location of the YAML bigstream configuration
+type: file
+default: ${projectDir}/conf/bigstream_config.yml
+set_in:
+- given: flag
+  name: --bigstream_config
+- file: run_params
+  at: $.bigstream_config

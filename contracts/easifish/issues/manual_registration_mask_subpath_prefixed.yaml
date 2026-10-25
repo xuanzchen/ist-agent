@@ -1,0 +1,12 @@
+id: manual_registration_mask_subpath_prefixed
+about:
+- entries/registration
+- params/fix_mask_subpath
+- params/mov_mask_subpath
+- data/fix_registration_mask
+- data/moving_registration_mask
+severity: correctness
+source: nextflow_schema.json:509-521; workflows/registration.nf:900-904,957-961
+what: Manual mask subpaths are round-prefixed; permitted truthy integers fail at startsWith, while numeric zero is treated as absent.
+consequence: Valid strings can select a wrong or absent array, nonzero integers crash workflow setup, and dataset 0 is silently dropped.
+remedy: Coerce selectors to strings and preserve manual subpaths exactly; prefix only workflow-generated subpaths.

@@ -1,0 +1,5 @@
+id: fishspots_dask_config
+meaning: Dask YAML staged for the cluster and passed to FISHSPOT even when no cluster is started.
+type: file
+default: ${projectDir}/conf/dask_config.yml
+set_in: [{given: flag, name: --fishspots_dask_config}, {file: run_params, at: $.fishspots_dask_config}]

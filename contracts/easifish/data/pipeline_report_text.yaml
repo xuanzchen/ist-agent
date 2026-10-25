@@ -1,0 +1,5 @@
+id: pipeline_report_text
+meaning: Rendered plain-text completion report created when either email setting is supplied.
+location: {file: "{outdir}/pipeline_info/pipeline_report.txt"}
+format: plain text
+written_when: completion_reports

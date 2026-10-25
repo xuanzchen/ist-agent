@@ -1,0 +1,5 @@
+id: warp_spots_cpus
+meaning: CPU cores requested for each BigStream coordinate-warp task.
+type: int
+default: 1
+set_in: [{given: flag, name: --warp_spots_cpus}, {file: run_params, at: $.warp_spots_cpus}]

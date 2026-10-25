@@ -1,0 +1,9 @@
+id: cellpose_dask_workers
+meaning: Number of cellpose Dask workers
+type: int
+default: 8
+set_in:
+- given: flag
+  name: --cellpose_dask_workers
+- file: run_params
+  at: $.cellpose_dask_workers

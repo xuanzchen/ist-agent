@@ -1,0 +1,9 @@
+id: registration_compression_opts
+meaning: Compression options (JSON) for registration output zarr containers
+type: str
+default: '{"level":5}'
+set_in:
+- given: flag
+  name: --registration_compression_opts
+- file: run_params
+  at: $.registration_compression_opts

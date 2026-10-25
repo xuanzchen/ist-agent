@@ -1,0 +1,10 @@
+id: labeled_spots_output_untracked
+about:
+- entries/spot_count_assign
+- data/labeled_spot_coordinates
+- params/spots_with_labels_output
+severity: correctness
+source: workflows/spot_assignment.nf:53-71; conf/spot-assignment-modules.config:28; modules/local/spots/counts/main.nf:19-25
+what: Every round receives the same labeled-spots path, but the counting process does not declare that side file as a Nextflow output.
+consequence: A relative path remains in an untracked task work directory; an absolute path can be overwritten concurrently by multiple rounds.
+remedy: Derive a unique path per round and declare and publish the side file as a process output.

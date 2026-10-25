@@ -1,0 +1,10 @@
+id: rsfish_spark_worker_defaults_mismatch
+about:
+- entries/spot_extraction
+- params/rsfish_spark_workers
+- params/rsfish_spark_worker_cores
+severity: operational
+source: conf/spot-extraction-modules.config:30-32; nextflow_schema.json:1057-1073
+what: Runtime defaults to one RS-FISH Spark worker with five cores, while schema-generated help advertises two workers with one core each.
+consequence: Users relying on schema help may plan for the wrong worker count and CPU allocation.
+remedy: Set both parameters explicitly and make schema defaults match runtime configuration.

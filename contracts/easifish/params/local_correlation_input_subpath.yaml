@@ -1,0 +1,9 @@
+id: local_correlation_input_subpath
+meaning: Registered-image metric subpath; empty falls back to moving stitched_dataset plus mov_local_subpath.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --local_correlation_input_subpath
+- file: run_params
+  at: $.local_correlation_input_subpath

@@ -1,0 +1,9 @@
+id: segmentation_ids
+meaning: Comma-delimited round IDs; empty selects none unless segmentation_input is set, which selects every metadata item.
+type: str
+default: null
+set_in:
+- given: flag
+  name: --segmentation_ids
+- file: run_params
+  at: $.segmentation_ids

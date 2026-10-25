@@ -1,0 +1,9 @@
+id: spots_image_subpath_ref_numeric_zero
+about:
+- entries/spot_extraction
+- params/spots_image_subpath_ref
+severity: correctness
+source: nextflow_schema.json:1006-1009; workflows/spot_extraction.nf:188-198
+what: The schema accepts integer dataset selectors, but numeric zero is falsey and becomes an empty inspection-image reference.
+consequence: Requesting level 0 as an integer does not pass that reference to spot extraction.
+remedy: Use string '0', or test presence rather than truthiness when constructing the reference.

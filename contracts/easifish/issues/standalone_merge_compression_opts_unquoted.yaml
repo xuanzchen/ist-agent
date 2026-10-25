@@ -1,0 +1,15 @@
+id: standalone_merge_compression_opts_unquoted
+about:
+- entries/segmentation
+- params/run_standalone_merge_labels
+- params/segmentation_compression_opts
+severity: blocking
+source: conf/segmentation-modules.config:163-167; modules/janelia/segtools/distributed/mergelabels/main.nf:70-83
+what: Standalone merge inserts segmentation_compression_opts into its shell command without quoting; the default JSON is split and its quotes are consumed.
+consequence: Merge-labels can receive malformed compressor arguments and fail when standalone merging is enabled.
+remedy: Quote the JSON interpolation as in the Cellpose command, or avoid the unquoted default during standalone merge.
+check:
+  kind: pattern
+  param: segmentation_compression_opts
+  pattern: '^(?!\{"level": 5\}$).*$'
+  when: run_standalone_merge_labels

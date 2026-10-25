@@ -1,0 +1,9 @@
+id: cellprob_threshold
+meaning: Probabilty threshold to control cellpose mask size.
+type: float
+default: 1.0
+set_in:
+- given: flag
+  name: --cellprob_threshold
+- file: run_params
+  at: $.cellprob_threshold

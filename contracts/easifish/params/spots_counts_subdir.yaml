@@ -1,0 +1,5 @@
+id: spots_counts_subdir
+meaning: Output subdirectory for per-round spot count tables.
+type: str
+default: spots-counts
+set_in: [{given: flag, name: --spots_counts_subdir}, {file: run_params, at: $.spots_counts_subdir}]

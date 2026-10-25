@@ -1,0 +1,6 @@
+id: registered_image
+meaning: Moving-round channels warped into the fixed-round coordinate system.
+location: {file: "{outdir}/./{registration_subdir}/{local_registration_container}"}
+format: OME-Zarr image container
+per: [registration_pair]
+written_when: run_registration and run_deformations and deformation_inputs

@@ -1,0 +1,5 @@
+id: source_tiles
+meaning: Local input files selected by each samplesheet filename.
+location: {file: "{indir}/{filename}"}
+per: [filename, round]
+note: The validator accepts arbitrary manifest-listed filenames; .czi is special only to its multi-file pattern check.

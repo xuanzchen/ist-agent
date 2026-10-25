@@ -1,0 +1,4 @@
+id: labels_channel
+meaning: Optional string or integer OME-Zarr channel containing segmentation labels.
+default: ''
+set_in: [{given: flag, name: --labels_channel}, {file: run_params, at: $.labels_channel}]

@@ -1,0 +1,9 @@
+id: spark_driver_cores
+meaning: 'Number of cores allocated for the Spark driver. Default: 1'
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --spark_driver_cores
+- file: run_params
+  at: $.spark_driver_cores

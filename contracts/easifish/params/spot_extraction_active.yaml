@@ -1,0 +1,5 @@
+id: spot_extraction_active
+meaning: Whether detection runs for this round; false when disabled or the round is in the skip list.
+type: bool
+set_in:
+- computed_by: entries/spot_extraction

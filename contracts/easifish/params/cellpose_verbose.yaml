@@ -1,0 +1,9 @@
+id: cellpose_verbose
+meaning: Controls cellpose log verbosity
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --cellpose_verbose
+- file: run_params
+  at: $.cellpose_verbose

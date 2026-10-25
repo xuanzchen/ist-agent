@@ -1,0 +1,9 @@
+id: global_static_transforms
+meaning: List of static transformations applied to global registration
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --global_static_transforms
+- file: run_params
+  at: $.global_static_transforms

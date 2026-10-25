@@ -1,0 +1,9 @@
+id: bigstream_zarr_sharding_factor
+meaning: Zarr 3-only shard factor for global/local alignment, deformation, and inverse outputs; not mask or correlation outputs.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --bigstream_zarr_sharding_factor
+- file: run_params
+  at: $.bigstream_zarr_sharding_factor

@@ -1,0 +1,9 @@
+id: local_deform_cpus
+meaning: Number of cpus used for local deform driver
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --local_deform_cpus
+- file: run_params
+  at: $.local_deform_cpus

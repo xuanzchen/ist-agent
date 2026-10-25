@@ -1,0 +1,9 @@
+id: cellpose_niter
+meaning: Number of iterations for cellpose dynamics (0 lets cellpose determine it automatically based on diameter).
+type: int
+default: 0
+set_in:
+- given: flag
+  name: --cellpose_niter
+- file: run_params
+  at: $.cellpose_niter

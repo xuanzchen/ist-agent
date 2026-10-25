@@ -1,0 +1,9 @@
+id: segmentation_subpaths
+meaning: Comma delimited list of segmentation datasets
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --segmentation_subpaths
+- file: run_params
+  at: $.segmentation_subpaths

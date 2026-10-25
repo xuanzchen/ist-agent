@@ -1,0 +1,9 @@
+id: mov_mask
+meaning: "Mask used for the moving image (applied to both global and local alignment). Absolute path, path relative to the regist\u2026"
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --mov_mask
+- file: run_params
+  at: $.mov_mask

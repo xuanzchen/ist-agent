@@ -1,0 +1,9 @@
+id: cellpose_log_config
+meaning: Cellpose logging configuration
+type: file
+default: ${projectDir}/conf/cellpose_logging_config.ini
+set_in:
+- given: flag
+  name: --cellpose_log_config
+- file: run_params
+  at: $.cellpose_log_config

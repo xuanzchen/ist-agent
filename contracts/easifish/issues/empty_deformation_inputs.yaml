@@ -1,0 +1,17 @@
+id: empty_deformation_inputs
+about:
+- entries/registration
+- params/run_registration
+- params/run_deformations
+- params/run_local_metric
+- params/run_warped_multiscale
+- params/warped_subpaths
+- params/mov_local_subpath
+- params/warped_channels
+- params/channels
+- data/registration_metadata
+severity: correctness
+source: nextflow.config:12-16; lib/ParamUtils.groovy:11-43; workflows/registration.nf:194-275,739-815
+what: Deformation emits no item when both dataset selectors are empty or both channel selectors are empty.
+consequence: Local metric, warped multiscale, final metadata, and downstream registration results silently disappear; a Dask cluster may not stop.
+remedy: Set warped_subpaths or mov_local_subpath and set warped_channels or channels before running deformation.

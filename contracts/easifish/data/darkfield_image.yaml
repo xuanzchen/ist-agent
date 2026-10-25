@@ -1,0 +1,4 @@
+id: darkfield_image
+meaning: Optional precomputed darkfield image used by Saalfeld stitching.
+location: {file: "{darkfield_image}"}
+format: Image

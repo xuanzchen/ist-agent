@@ -1,0 +1,7 @@
+id: help
+meaning: Print standard parameter help and exit before analysis.
+type: bool
+default: false
+set_in:
+  - {given: flag, name: --help}
+  - {file: run_params, at: $.help}

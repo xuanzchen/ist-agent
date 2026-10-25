@@ -1,0 +1,9 @@
+id: flatfieldfile
+meaning: Path to the precomputed flatfield file used for flatfield correction
+type: file
+default: ''
+set_in:
+- given: flag
+  name: --flatfieldfile
+- file: run_params
+  at: $.flatfieldfile

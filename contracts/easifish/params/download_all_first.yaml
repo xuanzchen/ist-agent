@@ -1,0 +1,9 @@
+id: download_all_first
+meaning: Request DOWNLOAD/LINK even if stitching is off, then collect all acquisitions before invoking stitching.
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --download_all_first
+- file: run_params
+  at: $.download_all_first

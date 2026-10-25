@@ -1,0 +1,9 @@
+id: bigstream_inv_use_root
+meaning: Use root for generating the inverse displacement vector
+type: bool
+default: true
+set_in:
+- given: flag
+  name: --bigstream_inv_use_root
+- file: run_params
+  at: $.bigstream_inv_use_root

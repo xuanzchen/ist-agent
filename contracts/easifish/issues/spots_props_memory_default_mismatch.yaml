@@ -1,0 +1,9 @@
+id: spots_props_memory_default_mismatch
+about:
+- entries/extract_spots_props
+- params/spots_props_mem_gb
+severity: operational
+source: conf/spots-features-modules.config:2-3; nextflow_schema.json:1371-1375
+what: Runtime configuration defaults memory to 0, which invokes the cores-times-default_mem_gb_per_cpu calculation, while the schema advertises 2 GB.
+consequence: Omitting the parameter can request different memory than schema-generated help implies.
+remedy: Set spots_props_mem_gb explicitly, and align the runtime and schema defaults.

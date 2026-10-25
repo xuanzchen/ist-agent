@@ -1,0 +1,5 @@
+id: pipeline_report_html
+meaning: Rendered HTML completion report created when either email setting is supplied.
+location: {file: "{outdir}/pipeline_info/pipeline_report.html"}
+format: HTML
+written_when: completion_reports

@@ -1,0 +1,9 @@
+id: sample_channel_axis
+meaning: Channel axis for image to be segmented. For OME ZARRs it's read directly from the OME metadata.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --sample_channel_axis
+- file: run_params
+  at: $.sample_channel_axis

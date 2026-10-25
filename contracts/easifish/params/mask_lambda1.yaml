@@ -1,0 +1,9 @@
+id: mask_lambda1
+meaning: Controls the influence of the background over the foreground when generating the mask.
+type: float
+default: 0
+set_in:
+- given: flag
+  name: --mask_lambda1
+- file: run_params
+  at: $.mask_lambda1

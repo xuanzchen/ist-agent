@@ -1,0 +1,9 @@
+id: segmentation_zarr_sharding_factor
+meaning: Sharding factor (as SX,SY,SZ) for zarr v3 segmentation output. Only used when segmentation_zarr_format is 3
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --segmentation_zarr_sharding_factor
+- file: run_params
+  at: $.segmentation_zarr_sharding_factor

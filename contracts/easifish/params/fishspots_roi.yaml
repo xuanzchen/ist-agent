@@ -1,0 +1,5 @@
+id: fishspots_roi
+meaning: Optional voxel ROI as min-x,min-y,min-z,max-x,max-y,max-z.
+type: str
+default: ''
+set_in: [{given: flag, name: --fishspots_roi}, {file: run_params, at: $.fishspots_roi}]

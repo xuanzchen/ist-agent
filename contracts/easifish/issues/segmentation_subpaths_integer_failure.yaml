@@ -1,0 +1,9 @@
+id: segmentation_subpaths_integer_failure
+about:
+- entries/segmentation
+- params/segmentation_subpaths
+severity: blocking
+source: nextflow_schema.json:1571-1574; workflows/segmentation.nf:43-47; lib/ParamUtils.groovy:65-73
+what: The schema accepts an integer, but zero is treated as absent and any nonzero integer reaches as_list, which calls the string-only tokenize method.
+consequence: Numeric zero selects the whole container instead of dataset 0; another integer can fail before segmentation launches.
+remedy: Supply dataset selectors as strings, or coerce schema-accepted integers to strings before truth and list operations.

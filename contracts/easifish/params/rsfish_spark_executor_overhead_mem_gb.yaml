@@ -1,0 +1,6 @@
+id: rsfish_spark_executor_overhead_mem_gb
+meaning: Memory overhead reserved for each Spark executor and deducted from computed executor heap.
+type: int
+default: 1
+unit: GB
+set_in: [{given: flag, name: --rsfish_spark_executor_overhead_mem_gb}, {file: run_params, at: $.rsfish_spark_executor_overhead_mem_gb}]

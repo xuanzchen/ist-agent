@@ -1,0 +1,9 @@
+id: bigstream_inv_smooth_sigmas
+meaning: Comma separated list of smooth sigmas per level
+type: str
+default: '0.'
+set_in:
+- given: flag
+  name: --bigstream_inv_smooth_sigmas
+- file: run_params
+  at: $.bigstream_inv_smooth_sigmas

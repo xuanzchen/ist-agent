@@ -1,0 +1,7 @@
+id: segmentation_labels
+meaning: Cell labels for selected round datasets, optionally with a multiscale pyramid.
+location: {file: "{outdir}/{segmentation_subdir}/{segmentation_imgname}"}
+format: OME-Zarr label image container
+layout: Round and source dataset subpaths; integer labels, with added coarser scales when enabled.
+per: [round]
+note: Written or modified when segmentation, standalone label merging, or label multiscale is enabled; otherwise only its expected path is emitted.

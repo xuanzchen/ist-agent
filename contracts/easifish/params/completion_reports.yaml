@@ -1,0 +1,5 @@
+id: completion_reports
+meaning: Whether email or email_on_fail is set, causing both completion report files to be rendered.
+type: bool
+set_in:
+- computed_by: entries/main

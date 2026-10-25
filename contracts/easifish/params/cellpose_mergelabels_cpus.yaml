@@ -1,0 +1,9 @@
+id: cellpose_mergelabels_cpus
+meaning: Number of CPUs allocated for the merge labels driver
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --cellpose_mergelabels_cpus
+- file: run_params
+  at: $.cellpose_mergelabels_cpus

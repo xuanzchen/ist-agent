@@ -1,0 +1,14 @@
+id: registration_defaults_mismatch
+about:
+- data/registered_image
+- params/run_registration
+- params/run_global_align
+- params/run_local_align
+- params/run_deformations
+- params/run_warped_multiscale
+- params/local_registration_container
+severity: correctness
+source: conf/bigstream-modules.config:72-85,105-123; nextflow_schema.json:319-335,840-845,909-912,1527-1531
+what: The schema enables registration, global/local alignment, deformation, and warped multiscale, while runtime disables all five; it also advertises registration.ome.zarr while runtime uses registration.zarr.
+consequence: Schema-generated help can lead users to expect skipped stages and a different output basename.
+remedy: Set these parameters explicitly and make schema defaults match runtime configuration.

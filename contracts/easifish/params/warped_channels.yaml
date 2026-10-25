@@ -1,0 +1,9 @@
+id: warped_channels
+meaning: Comma-delimited moving channels to deform; falls back to channels and applies samplesheet output mappings.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --warped_channels
+- file: run_params
+  at: $.warped_channels

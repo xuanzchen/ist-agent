@@ -1,0 +1,9 @@
+id: cellpose_driver_cluster_opts
+meaning: "Cluster options for cellpose driver. When running the segmentation locally (non-distributed) we need the main cellpose\u2026"
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --cellpose_driver_cluster_opts
+- file: run_params
+  at: $.cellpose_driver_cluster_opts

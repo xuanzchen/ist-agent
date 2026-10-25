@@ -1,0 +1,9 @@
+id: stitching_dir
+meaning: Directory for staged input tiles and intermediate stitching results; empty uses {outdir}/stitching.
+type: dir
+default: ''
+set_in:
+- given: flag
+  name: --stitching_dir
+- file: run_params
+  at: $.stitching_dir

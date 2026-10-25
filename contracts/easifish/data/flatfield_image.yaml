@@ -1,0 +1,4 @@
+id: flatfield_image
+meaning: Optional precomputed flatfield image used by Saalfeld stitching.
+location: {file: "{flatfield_image}"}
+format: Image

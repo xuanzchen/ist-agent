@@ -1,0 +1,9 @@
+id: bigstitcher_steps
+meaning: Comma list selecting BigStitcher steps in fixed workflow order; accepted tokens are in rule bigstitcher_step_tokens.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --bigstitcher_steps
+- file: run_params
+  at: $.bigstitcher_steps

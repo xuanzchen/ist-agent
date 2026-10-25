@@ -1,0 +1,10 @@
+id: multiscale_mem_gb
+meaning: Memory resource in GB for multiscale
+type: int
+default: 15
+unit: GB
+set_in:
+- given: flag
+  name: --multiscale_mem_gb
+- file: run_params
+  at: $.multiscale_mem_gb

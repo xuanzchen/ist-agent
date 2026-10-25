@@ -1,0 +1,9 @@
+id: spark_cluster
+meaning: Select distributed Spark; false uses local Spark and permits spark_workers 0 or 1, with zero resolved to one.
+type: bool
+default: true
+set_in:
+- given: flag
+  name: --spark_cluster
+- file: run_params
+  at: $.spark_cluster

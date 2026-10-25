@@ -1,0 +1,9 @@
+id: global_registration_container
+meaning: Name of the global registration container
+type: str
+default: global-registration.zarr
+set_in:
+- given: flag
+  name: --global_registration_container
+- file: run_params
+  at: $.global_registration_container

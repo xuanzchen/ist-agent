@@ -1,0 +1,10 @@
+id: spot_properties_ignore_requested_subpath
+about:
+- entries/extract_spots_props
+- params/spots_subpath
+- data/spot_properties
+severity: correctness
+source: workflows/spots_features.nf:10-67
+what: get_spots_features_subpath returns the requested spots_subpath, but callers discard it and use each registration result's fix or warped subpath.
+consequence: Properties can be measured from an unintended scale; multiple warped subpaths are then deduplicated by image and channel without considering subpath.
+remedy: Use the requested subpath to build image_dataset and include dataset subpath in the deduplication key.

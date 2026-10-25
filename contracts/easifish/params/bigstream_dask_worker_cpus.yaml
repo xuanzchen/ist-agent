@@ -1,0 +1,9 @@
+id: bigstream_dask_worker_cpus
+meaning: Number of CPUs for each bigstream Dask worker
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --bigstream_dask_worker_cpus
+- file: run_params
+  at: $.bigstream_dask_worker_cpus

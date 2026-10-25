@@ -1,0 +1,9 @@
+id: stitching_padding
+meaning: 'Padding for the overlap regions. Default: 0,0,0'
+type: str
+default: 0,0,0
+set_in:
+- given: flag
+  name: --stitching_padding
+- file: run_params
+  at: $.stitching_padding

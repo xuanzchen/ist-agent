@@ -1,0 +1,7 @@
+id: stitching_metadata
+meaning: In-memory per-round paths and dataset names passed to downstream workflows.
+location:
+  object: STITCHING.out.done
+layout: Meta map includes id, stitching_result_dir, stitching_container, stitched_dataset and image metadata.
+per:
+- round

@@ -1,0 +1,9 @@
+id: cellpose_dask_worker_threads
+meaning: Number of concurrent tasks running on a cellpose Dask worker
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --cellpose_dask_worker_threads
+- file: run_params
+  at: $.cellpose_dask_worker_threads

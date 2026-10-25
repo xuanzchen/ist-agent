@@ -1,0 +1,8 @@
+id: cellpose_mask_subpath
+meaning: Mask dataset selector accepted as string or integer; strings lacking the current round id are prefixed with it.
+default: ''
+set_in:
+- given: flag
+  name: --cellpose_mask_subpath
+- file: run_params
+  at: $.cellpose_mask_subpath

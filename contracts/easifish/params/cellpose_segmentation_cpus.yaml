@@ -1,0 +1,9 @@
+id: cellpose_segmentation_cpus
+meaning: Number of CPUs allocated for the segmentation driver
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --cellpose_segmentation_cpus
+- file: run_params
+  at: $.cellpose_segmentation_cpus

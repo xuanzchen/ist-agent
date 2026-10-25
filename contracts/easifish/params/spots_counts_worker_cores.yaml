@@ -1,0 +1,5 @@
+id: spots_counts_worker_cores
+meaning: CPU cores assigned to each local spot-counting Dask worker.
+type: int
+default: 1
+set_in: [{given: flag, name: --spots_counts_worker_cores}, {file: run_params, at: $.spots_counts_worker_cores}]

@@ -1,0 +1,9 @@
+id: stitching_result_dir
+meaning: Directory containing final stitching results
+type: dir
+default: ''
+set_in:
+- given: flag
+  name: --stitching_result_dir
+- file: run_params
+  at: $.stitching_result_dir

@@ -1,0 +1,9 @@
+id: generate_fix_mask
+meaning: "If true, generate the fix foreground mask using bigstream. The same mask is used for both global and local alignment. U\u2026"
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --generate_fix_mask
+- file: run_params
+  at: $.generate_fix_mask

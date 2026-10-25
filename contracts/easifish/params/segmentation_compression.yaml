@@ -1,0 +1,9 @@
+id: segmentation_compression
+meaning: Compression codec used for segmentation output zarr containers
+type: str
+default: zstd
+set_in:
+- given: flag
+  name: --segmentation_compression
+- file: run_params
+  at: $.segmentation_compression

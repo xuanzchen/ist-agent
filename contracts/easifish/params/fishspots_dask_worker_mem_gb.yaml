@@ -1,0 +1,6 @@
+id: fishspots_dask_worker_mem_gb
+meaning: Worker memory; zero uses default memory per CPU times worker CPUs, minus 1 GB.
+type: int
+default: 4
+unit: GB
+set_in: [{given: flag, name: --fishspots_dask_worker_mem_gb}, {file: run_params, at: $.fishspots_dask_worker_mem_gb}]

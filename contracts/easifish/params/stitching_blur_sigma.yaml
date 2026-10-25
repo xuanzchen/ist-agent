@@ -1,0 +1,9 @@
+id: stitching_blur_sigma
+meaning: 'Sigma value of the gaussian blur pre-applied to the images before stitching. Default: 2'
+type: int
+default: 2
+set_in:
+- given: flag
+  name: --stitching_blur_sigma
+- file: run_params
+  at: $.stitching_blur_sigma

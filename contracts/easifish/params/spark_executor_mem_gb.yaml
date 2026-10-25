@@ -1,0 +1,10 @@
+id: spark_executor_mem_gb
+meaning: Executor heap memory; zero derives resolved executor cores times GB per core minus executor overhead.
+type: int
+default: 0
+unit: GB
+set_in:
+- given: flag
+  name: --spark_executor_mem_gb
+- file: run_params
+  at: $.spark_executor_mem_gb

@@ -1,0 +1,9 @@
+id: flatfield_correction
+meaning: Run flatfield estimation; supplied correction files still reach stitching and fusion when false.
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --flatfield_correction
+- file: run_params
+  at: $.flatfield_correction

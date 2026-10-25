@@ -1,0 +1,9 @@
+id: run_inverse
+meaning: With run_registration, compute the inverse local displacement field; global affine inversion is independent.
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_inverse
+- file: run_params
+  at: $.run_inverse

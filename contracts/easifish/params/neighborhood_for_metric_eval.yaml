@@ -1,0 +1,9 @@
+id: neighborhood_for_metric_eval
+meaning: Radius of the neighborhood used for correlation metric evaluation
+type: int
+default: 3
+set_in:
+- given: flag
+  name: --neighborhood_for_metric_eval
+- file: run_params
+  at: $.neighborhood_for_metric_eval

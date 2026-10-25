@@ -1,0 +1,7 @@
+id: local_registration_config_copy
+meaning: BigStream settings copied beside the local deformation results.
+location: {file: "{outdir}/{registration_subdir}/local/{registration_pair}/bigstream_config.yml"}
+format: YAML
+per: [registration_pair]
+written_when: run_registration and run_local_align
+note: local_results_subdir changes the directory; the copy keeps the selected bigstream_config basename, so a custom name is not bigstream_config.yml.

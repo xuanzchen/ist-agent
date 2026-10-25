@@ -1,0 +1,9 @@
+id: mask_lambda2_default_mismatch
+about:
+- entries/registration
+- params/mask_lambda2
+severity: correctness
+source: conf/bigstream-modules.config:55; nextflow_schema.json:570-574
+what: Runtime configuration defaults mask_lambda2 to 4.5, while schema-driven help advertises 2.
+consequence: The generated foreground mask can differ from what an operator relying on schema help expects.
+remedy: Set mask_lambda2 explicitly and align the schema and runtime defaults.

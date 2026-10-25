@@ -1,0 +1,5 @@
+id: rsfish_intensity_method
+meaning: "Codes 0=linear interpolation, 1=Gaussian inlier fit, 2=candidate integration; comma items select -1,0,1,..."
+type: str
+default: '0'
+set_in: [{given: flag, name: --rsfish_intensity_method}, {file: run_params, at: $.rsfish_intensity_method}]

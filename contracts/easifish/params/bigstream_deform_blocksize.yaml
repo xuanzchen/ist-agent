@@ -1,0 +1,9 @@
+id: bigstream_deform_blocksize
+meaning: Deformation zarr spatial chunk size as sizex,sizey,sizez
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --bigstream_deform_blocksize
+- file: run_params
+  at: $.bigstream_deform_blocksize

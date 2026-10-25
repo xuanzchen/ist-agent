@@ -1,0 +1,9 @@
+id: bigstream_inv_iterations
+meaning: "Iterations for generating the inverse deformation field. This can be a comma separated list for using multiple iteratio\u2026"
+type: str
+default: '20'
+set_in:
+- given: flag
+  name: --bigstream_inv_iterations
+- file: run_params
+  at: $.bigstream_inv_iterations

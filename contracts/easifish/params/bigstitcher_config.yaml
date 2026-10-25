@@ -1,0 +1,9 @@
+id: bigstitcher_config
+meaning: YAML whose invoked step maps require classname and may set advancedArgs or step-specific options.
+type: file
+default: ${projectDir}/conf/bigstitcher_config.yml
+set_in:
+- given: flag
+  name: --bigstitcher_config
+- file: run_params
+  at: $.bigstitcher_config

@@ -1,0 +1,9 @@
+id: bigstream_alter_existing_deform
+meaning: If true, alter the existing deformation field in-place rather than creating a new one during local alignment
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --bigstream_alter_existing_deform
+- file: run_params
+  at: $.bigstream_alter_existing_deform

@@ -1,0 +1,6 @@
+id: post_spots_mem_gb
+meaning: Memory for coordinate conversion and skipped-file verification; zero requests 1 GB.
+type: int
+default: 15
+unit: GB
+set_in: [{given: flag, name: --post_spots_mem_gb}, {file: run_params, at: $.post_spots_mem_gb}]

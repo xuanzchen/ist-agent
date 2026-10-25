@@ -1,0 +1,9 @@
+id: cellpose_dashboard_port
+meaning: Default dashboards port of the Dask segmentation cluster
+type: int
+default: 0
+set_in:
+- given: flag
+  name: --cellpose_dashboard_port
+- file: run_params
+  at: $.cellpose_dashboard_port

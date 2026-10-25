@@ -1,0 +1,45 @@
+id: input_check
+file: subworkflows/local/input_check.nf
+kind: workflow
+reads:
+- samplesheet
+- source_tiles
+reads_when:
+  source_tiles: staging_requested
+writes:
+- validated_samplesheet
+- prepared_tiles
+- acquisition_metadata
+- input_check_versions
+params:
+- input
+- indir
+- outdir
+- stitching_dir
+- run_stitching
+- download_all_first
+- staging_requested
+per:
+- filename
+- round
+steps:
+- title: Validate the samplesheet
+  algorithm: Sniff the delimiter, require id and filename, reject blank values, replace spaces in ids with underscores, and require a pattern when one id has multiple CZI files.
+- title: Prepare remote tiles
+  algorithm: For rows with uri, download missing or empty files with curl, verify an optional MD5 checksum, and unzip ZIP inputs when stitching or download_all_first requests preparation.
+- title: Prepare local tiles
+  algorithm: For local rows, create the per-round output directory and symlink each source file when preparation is requested; otherwise retain source paths without linking.
+- title: Group acquisitions
+  algorithm: Group rows by sanitized id, combine row metadata, preserve the first nonblank filename pattern, and emit one metadata map plus file list per round.
+log:
+- .nextflow.log
+- work/*/*/.command.log
+resources:
+  time: 4h; DOWNLOAD requests 48h
+  cpus: 1
+  memory: 6 GB
+env:
+- export PYTHONNOUSERSITE=1
+- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
+- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
+note: DOWNLOAD and LINK run only when staging_requested; skipped remote rows become expected local paths under output_image_dir.

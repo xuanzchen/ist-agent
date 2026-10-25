@@ -1,0 +1,7 @@
+id: version
+meaning: Print the pipeline version and exit before initialization and analysis.
+type: bool
+default: false
+set_in:
+  - {given: flag, name: --version}
+  - {file: run_params, at: $.version}

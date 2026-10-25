@@ -1,0 +1,9 @@
+id: cellpose_use_gpu
+meaning: Use GPU for cellpose segmentation
+type: bool
+default: true
+set_in:
+- given: flag
+  name: --cellpose_use_gpu
+- file: run_params
+  at: $.cellpose_use_gpu

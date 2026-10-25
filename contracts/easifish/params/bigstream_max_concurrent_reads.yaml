@@ -1,0 +1,9 @@
+id: bigstream_max_concurrent_reads
+meaning: Maximum concurrent Zarr reads for local alignment, deformation, and inverse tasks; 0 leaves each tool default.
+type: int
+default: 0
+set_in:
+- given: flag
+  name: --bigstream_max_concurrent_reads
+- file: run_params
+  at: $.bigstream_max_concurrent_reads

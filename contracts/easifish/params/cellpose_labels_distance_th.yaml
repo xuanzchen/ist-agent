@@ -1,0 +1,9 @@
+id: cellpose_labels_distance_th
+meaning: Across labels distance transform threshold for merging labels from adjacent blocks
+type: float
+default: 1.0
+set_in:
+- given: flag
+  name: --cellpose_labels_distance_th
+- file: run_params
+  at: $.cellpose_labels_distance_th

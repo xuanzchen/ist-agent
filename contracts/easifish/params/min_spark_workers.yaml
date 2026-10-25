@@ -1,0 +1,9 @@
+id: min_spark_workers
+meaning: Workers required before stitching; <=0 or >spark_workers is replaced with spark_workers, requiring all.
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --min_spark_workers
+- file: run_params
+  at: $.min_spark_workers

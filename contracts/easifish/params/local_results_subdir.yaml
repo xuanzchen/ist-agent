@@ -1,0 +1,9 @@
+id: local_results_subdir
+meaning: Subdirectory used for local registration results
+type: str
+default: local
+set_in:
+- given: flag
+  name: --local_results_subdir
+- file: run_params
+  at: $.local_results_subdir

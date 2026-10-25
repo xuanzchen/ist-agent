@@ -1,0 +1,9 @@
+id: mov_mask_subpath_integer_failure
+about:
+- entries/registration
+- params/mov_mask_subpath
+severity: blocking
+source: nextflow_schema.json:519-522; workflows/registration.nf:956-961
+what: The schema accepts integers, but a truthy integer reaches the string-only startsWith call while resolving a manual moving mask.
+consequence: Any nonzero integer mov_mask_subpath fails mask resolution; zero is falsey and is treated as no subpath.
+remedy: Supply mov_mask_subpath as a string, or coerce it to a string before startsWith.

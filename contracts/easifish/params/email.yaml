@@ -1,0 +1,7 @@
+id: email
+meaning: Address that receives a completion summary for either success or failure.
+type: str
+default: null
+set_in:
+  - {given: flag, name: --email}
+  - {file: run_params, at: $.email}

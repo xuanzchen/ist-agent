@@ -1,0 +1,9 @@
+id: spark_task_cores
+meaning: Number of cores per Spark task. If 0, defaults to 1.
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --spark_task_cores
+- file: run_params
+  at: $.spark_task_cores

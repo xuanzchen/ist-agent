@@ -1,0 +1,9 @@
+id: local_align_cpus
+meaning: CPUs used for local alignment driver
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --local_align_cpus
+- file: run_params
+  at: $.local_align_cpus

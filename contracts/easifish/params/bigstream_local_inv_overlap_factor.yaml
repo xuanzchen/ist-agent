@@ -1,0 +1,9 @@
+id: bigstream_local_inv_overlap_factor
+meaning: Processing overlap factor used for computing the inverse transform
+type: float
+default: 0.25
+set_in:
+- given: flag
+  name: --bigstream_local_inv_overlap_factor
+- file: run_params
+  at: $.bigstream_local_inv_overlap_factor

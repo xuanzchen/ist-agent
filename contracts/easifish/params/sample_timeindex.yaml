@@ -1,0 +1,9 @@
+id: sample_timeindex
+meaning: String or integer passed to distributed Cellpose as --timeindex.
+
+default: ''
+set_in:
+- given: flag
+  name: --sample_timeindex
+- file: run_params
+  at: $.sample_timeindex

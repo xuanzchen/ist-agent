@@ -1,0 +1,5 @@
+id: fishspots_config_data
+meaning: FISHSPOT filtering, PSF estimation, deconvolution, and spot-detection settings.
+location: {file: "{fishspots_config_data}"}
+format: YAML
+note: Defaults to conf/fishspots_config.yml; --fishspots_config can select another file.

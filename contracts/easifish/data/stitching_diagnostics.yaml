@@ -1,0 +1,7 @@
+id: stitching_diagnostics
+meaning: BigStitcher intensity-match and solved-coefficient artifacts.
+location: {file: "{outdir}/stitching/{round}/intensity/*"}
+format: BigStitcher intensity-match artifacts and Zarr coefficients
+per: [round]
+written_when: bigstitcher_writes_diagnostics
+note: The path uses the default result root; stitching_result_dir replaces outdir when set. Other step internals are container-defined.

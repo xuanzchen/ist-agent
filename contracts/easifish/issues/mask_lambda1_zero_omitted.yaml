@@ -1,0 +1,9 @@
+id: mask_lambda1_zero_omitted
+about:
+- entries/registration
+- params/mask_lambda1
+severity: correctness
+source: conf/bigstream-modules.config:54,305-306; nextflow_schema.json:564-568
+what: The runtime default and schema-valid value 0 is false in the argument gate, so the pipeline omits --lambda1 rather than forwarding zero.
+consequence: BigStream receives no explicit lambda1 value, so its own omitted-option behavior applies.
+remedy: Change the gate to test null or empty values explicitly; the current validated pipeline cannot forward numeric zero.

@@ -1,0 +1,5 @@
+id: bigstream_config_data
+meaning: BigStream global and local registration method settings.
+location: {file: "conf/bigstream_config.yml"}
+format: YAML
+note: Defaults to conf/bigstream_config.yml; --bigstream_config can select another file.

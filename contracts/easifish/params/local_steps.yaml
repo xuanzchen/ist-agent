@@ -1,0 +1,9 @@
+id: local_steps
+meaning: Steps for local alignment - if not set they are read from bigstream config yaml
+type: str
+default: affine,deform
+set_in:
+- given: flag
+  name: --local_steps
+- file: run_params
+  at: $.local_steps

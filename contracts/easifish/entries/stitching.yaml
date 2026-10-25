@@ -1,0 +1,93 @@
+id: stitching
+file: workflows/stitching.nf
+kind: workflow
+reads:
+- site_config
+- acquisition_metadata
+- prepared_tiles
+- bigstitcher_config_data
+- darkfield_image
+- flatfield_image
+reads_when:
+  bigstitcher_config_data: stitching_method == BigStitcher
+  darkfield_image: stitching_method == SaalfeldStitcher and darkfieldfile != ''
+  flatfield_image: stitching_method == SaalfeldStitcher and flatfieldfile != ''
+writes:
+- stitching_workspace
+- stitching_resaved_tiles
+- saalfeld_stitching_workspace
+- saalfeld_flatfields
+- stitched_image
+- stitching_metadata
+- stitching_diagnostics
+params:
+- outdir
+- workdir
+- axis_mapping
+- bigstitcher_config
+- bigstitcher_steps
+- bigstitcher_writes_diagnostics
+- bigstitcher_creates_dataset
+- bigstitcher_resaves_dataset
+- darkfieldfile
+- final_block_size_xy
+- flatfield_correction
+- flatfieldfile
+- min_spark_workers
+- resolution
+- run_stitching
+- spark_cluster
+- spark_driver_cores
+- spark_driver_mem_gb
+- spark_executor_cores
+- spark_executor_mem_gb
+- spark_executor_overhead_mem_gb
+- spark_gb_per_core
+- spark_local_dir
+- spark_max_partition_bytes
+- spark_task_cores
+- spark_worker_cores
+- spark_worker_mem_gb
+- spark_workers
+- stitching_block_size
+- stitching_blur_sigma
+- stitching_channel
+- stitching_dir
+- stitching_method
+- stitching_mode
+- stitching_padding
+- stitching_result_container
+- stitching_result_dir
+- stitching_writes_image
+per:
+- round
+steps:
+- title: Select the stitcher
+  algorithm: Resolve work/result directories and either pass existing result metadata through when disabled, run BigStitcher, or run the Saalfeld Spark workflow.
+- title: Start Spark
+  algorithm: Create one local or distributed Spark context per round; derive worker, executor, driver memory and parallelism from the Spark resource parameters and wait for the required workers.
+- title: Run configured BigStitcher steps
+  algorithm: >-
+    Use the list only to select steps, then execute selected steps in the workflow's fixed order:
+    create/resave, interest-point detection and solving, transform duplication, intensity correction,
+    container creation, and fusion.
+- title: Run Saalfeld stitching
+  algorithm: Parse CZI metadata, convert tiles to N5, optionally estimate flatfield correction, optimize tile positions, then blend and fuse channel outputs into the configured container.
+- title: Stop Spark and emit metadata
+  algorithm: Signal the transient Spark manager/workers to stop and emit each round metadata map with output container and dataset names.
+qc:
+- stitching_diagnostics
+log:
+- '{workdir}/*/stitching/spark/{round}/sparkmaster.log'
+- '{workdir}/*/stitching/spark/{round}/sparkworker-*.log'
+- '{workdir}/*/stitching/spark/{round}/app-*/**/stderr'
+- work/*/*/.command.log
+resources:
+  time: 48h
+  cpus: 'resolved {spark_driver_cores} distributed; resolved driver + {spark_worker_cores} locally'
+  memory: 'resolved {spark_driver_mem_gb} GB distributed; resolved driver + {spark_executor_mem_gb} GB locally'
+env:
+- export PYTHONNOUSERSITE=1
+- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
+- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
+note: Each distributed Spark worker separately requests spark_worker_cores and derived or explicit spark_worker_mem_gb.

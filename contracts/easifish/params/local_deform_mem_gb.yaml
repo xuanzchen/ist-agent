@@ -1,0 +1,10 @@
+id: local_deform_mem_gb
+meaning: Max memory in GB allowed for local deform driver
+type: int
+default: 0
+unit: GB
+set_in:
+- given: flag
+  name: --local_deform_mem_gb
+- file: run_params
+  at: $.local_deform_mem_gb

@@ -1,0 +1,9 @@
+id: bigstream_local_fg_pct
+meaning: Foreground percentage threshold used for local alignment
+type: float
+default: 0.1
+set_in:
+- given: flag
+  name: --bigstream_local_fg_pct
+- file: run_params
+  at: $.bigstream_local_fg_pct

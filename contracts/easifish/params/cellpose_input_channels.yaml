@@ -1,0 +1,8 @@
+id: cellpose_input_channels
+meaning: Segmentation channels, accepted as one numeric channel or a comma-separated string of channels.
+default: ''
+set_in:
+- given: flag
+  name: --cellpose_input_channels
+- file: run_params
+  at: $.cellpose_input_channels

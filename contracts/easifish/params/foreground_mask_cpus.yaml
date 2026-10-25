@@ -1,0 +1,9 @@
+id: foreground_mask_cpus
+meaning: Number of CPUs for foreground mask generation
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --foreground_mask_cpus
+- file: run_params
+  at: $.foreground_mask_cpus

@@ -1,0 +1,9 @@
+id: mask_shrink_factors
+meaning: Comma-separated shrink factors applied to the mask at each resolution level.
+type: str
+default: 1,2
+set_in:
+- given: flag
+  name: --mask_shrink_factors
+- file: run_params
+  at: $.mask_shrink_factors

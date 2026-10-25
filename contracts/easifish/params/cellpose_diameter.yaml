@@ -1,0 +1,8 @@
+id: cellpose_diameter
+meaning: Cell size along X,Y,Z; one string or integer value applies to every axis, while a list string specifies each axis.
+default: '30'
+set_in:
+- given: flag
+  name: --cellpose_diameter
+- file: run_params
+  at: $.cellpose_diameter

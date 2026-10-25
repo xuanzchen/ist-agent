@@ -1,0 +1,5 @@
+id: spot_extraction_metadata
+meaning: One tuple per coordinate CSV with round metadata, source-image path, dataset subpath, and coordinate-file path.
+location:
+  object: SPOT_EXTRACTION.out.done
+per: [round]

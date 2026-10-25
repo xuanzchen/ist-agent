@@ -1,0 +1,9 @@
+id: segmentation_imgname
+meaning: Name of the segmentation image
+type: str
+default: segmentation.zarr
+set_in:
+- given: flag
+  name: --segmentation_imgname
+- file: run_params
+  at: $.segmentation_imgname

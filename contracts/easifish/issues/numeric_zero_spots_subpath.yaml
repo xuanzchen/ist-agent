@@ -1,0 +1,10 @@
+id: numeric_zero_spots_subpath
+about:
+- entries/spot_extraction
+- entries/extract_spots_props
+- params/spots_subpath
+severity: correctness
+source: nextflow_schema.json:996-999; workflows/spot_extraction.nf:190-192
+what: The schema permits integer spots_subpath values; zero is treated as absent, while a truthy integer reaches replace('/', '-') and fails.
+consequence: Dataset 0 silently creates no extraction input, and every nonzero integer fails before tasks launch.
+remedy: Coerce dataset selectors to strings before truth and replace operations, or reject all numeric values.

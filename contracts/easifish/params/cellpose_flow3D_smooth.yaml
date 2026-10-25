@@ -1,0 +1,9 @@
+id: cellpose_flow3D_smooth
+meaning: Cellpose flow3D_smooth parameter
+type: float
+default: 1.0
+set_in:
+- given: flag
+  name: --cellpose_flow3D_smooth
+- file: run_params
+  at: $.cellpose_flow3D_smooth

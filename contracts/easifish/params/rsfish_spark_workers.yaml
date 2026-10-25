@@ -1,0 +1,5 @@
+id: rsfish_spark_workers
+meaning: Number of Spark workers launched for each RS-FISH round.
+type: int
+default: 1
+set_in: [{given: flag, name: --rsfish_spark_workers}, {file: run_params, at: $.rsfish_spark_workers}]

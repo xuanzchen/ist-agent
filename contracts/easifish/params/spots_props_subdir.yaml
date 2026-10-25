@@ -1,0 +1,5 @@
+id: spots_props_subdir
+meaning: Output subdirectory for per-round, per-channel property tables.
+type: str
+default: spots-props
+set_in: [{given: flag, name: --spots_props_subdir}, {file: run_params, at: $.spots_props_subdir}]

@@ -1,0 +1,8 @@
+id: global_registered_image
+meaning: Moving low-resolution image after global affine registration.
+location: {file: "{outdir}/{registration_subdir}/global-registration.zarr"}
+format: OME-Zarr image container
+layout: Each moving round is stored at its stitched_dataset followed by mov_global_subpath, using global_registration_timeindex and the mapped output channel.
+per: [registration_pair]
+written_when: run_registration and run_global_align
+note: global_registration_container changes this default basename.

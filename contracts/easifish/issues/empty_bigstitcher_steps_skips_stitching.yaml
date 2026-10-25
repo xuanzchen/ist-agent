@@ -1,0 +1,12 @@
+id: empty_bigstitcher_steps_skips_stitching
+about:
+- entries/stitching
+- params/run_stitching
+- params/bigstitcher_steps
+- data/stitched_image
+- data/stitching_metadata
+severity: correctness
+source: conf/stitching-modules.config:4-7; subworkflows/local/bigstitcher.nf:69-73
+what: The default empty step list skips all BigStitcher processing even when run_stitching is true.
+consequence: Metadata still advertises the expected stitching result although no result container is created or updated.
+remedy: Set bigstitcher_steps to the required processing chain whenever BigStitcher stitching is enabled.

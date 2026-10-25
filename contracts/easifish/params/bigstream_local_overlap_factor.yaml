@@ -1,0 +1,9 @@
+id: bigstream_local_overlap_factor
+meaning: Block overlap used for local alignment
+type: float
+default: 0.125
+set_in:
+- given: flag
+  name: --bigstream_local_overlap_factor
+- file: run_params
+  at: $.bigstream_local_overlap_factor

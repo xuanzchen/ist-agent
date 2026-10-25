@@ -1,0 +1,8 @@
+id: mov_global_timeindex
+meaning: selected timepoint for moving low resolution image
+default: ''
+set_in:
+- given: flag
+  name: --mov_global_timeindex
+- file: run_params
+  at: $.mov_global_timeindex

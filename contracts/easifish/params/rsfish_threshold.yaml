@@ -1,0 +1,5 @@
+id: rsfish_threshold
+meaning: Comma-separated RS-FISH thresholds for selectors -1,0,1,...; the first value is assigned to selector -1.
+type: str
+default: '0.007'
+set_in: [{given: flag, name: --rsfish_threshold}, {file: run_params, at: $.rsfish_threshold}]

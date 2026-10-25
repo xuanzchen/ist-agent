@@ -1,0 +1,9 @@
+id: global_mov_origin_transform
+meaning: Initial transformation applied to the moving image origin for global registration
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --global_mov_origin_transform
+- file: run_params
+  at: $.global_mov_origin_transform

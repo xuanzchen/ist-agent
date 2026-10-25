@@ -1,0 +1,9 @@
+id: sample_expansion_factor
+meaning: Value passed to distributed Cellpose as --expansion-factor.
+type: float
+default: 1.0
+set_in:
+- given: flag
+  name: --sample_expansion_factor
+- file: run_params
+  at: $.sample_expansion_factor

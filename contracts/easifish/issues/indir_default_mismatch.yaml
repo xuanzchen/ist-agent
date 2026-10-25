@@ -1,0 +1,10 @@
+id: indir_default_mismatch
+about:
+- entries/input_check
+- params/indir
+- params/input
+severity: blocking
+source: nextflow_schema.json:21-25; subworkflows/local/utils_nfcore_easifish_pipeline/main.nf:71-78
+what: Schema help says an unset indir defaults to outdir/input, but runtime uses each samplesheet's parent directory.
+consequence: Relative image paths can resolve under a different directory than schema-guided operators expect, preventing input staging.
+remedy: Set indir explicitly, or align the schema description with runtime behavior.

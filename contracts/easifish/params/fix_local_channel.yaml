@@ -1,0 +1,8 @@
+id: fix_local_channel
+meaning: Fixed-image local channel; local alignment falls back to reg_ch when empty, but deformation does not.
+default: ''
+set_in:
+- given: flag
+  name: --fix_local_channel
+- file: run_params
+  at: $.fix_local_channel

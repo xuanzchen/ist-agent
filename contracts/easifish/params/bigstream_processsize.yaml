@@ -1,0 +1,9 @@
+id: bigstream_processsize
+meaning: Local registration processing block size X,Y,Z; unset uses Zarr 3 shard size or Zarr 2 block size.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --bigstream_processsize
+- file: run_params
+  at: $.bigstream_processsize

@@ -1,0 +1,4 @@
+id: spots_image_subpath_ref
+meaning: String or integer dataset whose shape sets the optional spot-inspection image resolution.
+default: ''
+set_in: [{given: flag, name: --spots_image_subpath_ref}, {file: run_params, at: $.spots_image_subpath_ref}]

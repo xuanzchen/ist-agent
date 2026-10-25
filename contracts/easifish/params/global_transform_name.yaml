@@ -1,0 +1,9 @@
+id: global_transform_name
+meaning: Name of the global affine transform output file
+type: str
+default: global-affine.mat
+set_in:
+- given: flag
+  name: --global_transform_name
+- file: run_params
+  at: $.global_transform_name

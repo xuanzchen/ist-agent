@@ -1,0 +1,9 @@
+id: workdir
+meaning: Shared session workspace used for Spark and Dask coordination files and logs.
+type: str
+default: work
+set_in:
+- given: flag
+  name: --workdir
+- file: run_params
+  at: $.workdir

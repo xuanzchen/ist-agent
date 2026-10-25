@@ -1,0 +1,9 @@
+id: bigstitcher_intensity_step_spelling
+about:
+- entries/stitching
+- params/bigstitcher_steps
+severity: correctness
+source: subworkflows/local/bigstitcher.nf:166-174
+what: The workflow recognizes 'intensitySolve'; a list containing 'intensitySolver' silently skips coefficient solving.
+consequence: Fusion does not receive solved intensity coefficients, so expected inter-tile intensity correction is omitted.
+remedy: Use the exact step token 'intensitySolve' in bigstitcher_steps.

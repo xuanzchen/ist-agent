@@ -1,0 +1,7 @@
+id: show_hidden
+meaning: Include schema parameters marked hidden in generated help output.
+type: bool
+default: false
+set_in:
+  - {given: flag, name: --show_hidden}
+  - {file: run_params, at: $.show_hidden}

@@ -1,0 +1,8 @@
+id: mov_global_channel
+meaning: Moving channel for global registration; empty uses fix_global_channel, then reg_ch.
+default: ''
+set_in:
+- given: flag
+  name: --mov_global_channel
+- file: run_params
+  at: $.mov_global_channel

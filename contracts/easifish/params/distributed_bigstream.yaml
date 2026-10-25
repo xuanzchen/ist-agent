@@ -1,0 +1,9 @@
+id: distributed_bigstream
+meaning: With registration on, start Dask for local align, deform, inverse, or warped pyramid work; never global align.
+type: bool
+default: true
+set_in:
+- given: flag
+  name: --distributed_bigstream
+- file: run_params
+  at: $.distributed_bigstream

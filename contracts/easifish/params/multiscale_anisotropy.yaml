@@ -1,0 +1,9 @@
+id: multiscale_anisotropy
+meaning: If true, preserve anisotropy when generating multiscale pyramids
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --multiscale_anisotropy
+- file: run_params
+  at: $.multiscale_anisotropy

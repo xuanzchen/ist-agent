@@ -1,0 +1,9 @@
+id: bigstream_verbose
+meaning: Set verbosity for bigstream
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --bigstream_verbose
+- file: run_params
+  at: $.bigstream_verbose

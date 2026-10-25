@@ -1,0 +1,12 @@
+id: generated_mask_requires_path
+about:
+- entries/registration
+- params/generate_fix_mask
+- params/generate_mov_mask
+- params/fix_mask
+- params/mov_mask
+severity: correctness
+source: workflows/registration.nf:873-883,931-941
+what: Mask generation runs only when both the generate flag and corresponding mask path are truthy.
+consequence: A generate flag without a mask path silently resolves to no mask instead of producing one.
+remedy: Set fix_mask or mov_mask to the desired output container whenever its generate flag is true.

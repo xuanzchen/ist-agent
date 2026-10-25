@@ -1,0 +1,9 @@
+id: cellpose_mask
+meaning: Path to an existing cellpose mask file. If relative, it is resolved against the output directory.
+type: file
+default: ''
+set_in:
+- given: flag
+  name: --cellpose_mask
+- file: run_params
+  at: $.cellpose_mask

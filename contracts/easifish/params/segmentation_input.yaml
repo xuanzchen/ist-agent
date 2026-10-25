@@ -1,0 +1,9 @@
+id: segmentation_input
+meaning: Segmentation input image - if set this will be the segmentation input
+type: file
+default: ''
+set_in:
+- given: flag
+  name: --segmentation_input
+- file: run_params
+  at: $.segmentation_input

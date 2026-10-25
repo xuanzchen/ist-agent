@@ -1,0 +1,9 @@
+id: run_registration
+meaning: Master-gate align, inverse, and deform flags; it does not gate metrics or warped multiscale generation.
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_registration
+- file: run_params
+  at: $.run_registration

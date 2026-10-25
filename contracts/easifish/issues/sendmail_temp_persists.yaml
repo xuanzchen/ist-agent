@@ -1,0 +1,9 @@
+id: sendmail_temp_persists
+about:
+- entries/main
+- data/pipeline_report_html
+severity: operational
+source: subworkflows/nf-core/utils_nfcore_pipeline/main.nf:305-324
+what: HTML email delivery writes .sendmail_tmp.html in the launch directory and never deletes it.
+consequence: A persistent extra copy of the rendered report, which may include run details, remains outside outdir.
+remedy: Remove .sendmail_tmp.html after the send attempt or write it in an automatically cleaned temporary directory.

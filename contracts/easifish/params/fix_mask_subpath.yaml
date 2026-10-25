@@ -1,0 +1,8 @@
+id: fix_mask_subpath
+meaning: Supplied-mask dataset; for generated masks, overrides fix_global_subpath as source suffix and determines output subpath.
+default: ''
+set_in:
+- given: flag
+  name: --fix_mask_subpath
+- file: run_params
+  at: $.fix_mask_subpath

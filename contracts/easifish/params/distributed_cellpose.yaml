@@ -1,0 +1,9 @@
+id: distributed_cellpose
+meaning: Use a distributed dask cluster to run segmentation
+type: bool
+default: true
+set_in:
+- given: flag
+  name: --distributed_cellpose
+- file: run_params
+  at: $.distributed_cellpose

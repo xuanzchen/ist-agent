@@ -1,0 +1,15 @@
+id: fishspots_psf_not_staged
+about:
+- entries/spot_extraction
+- data/fishspots_psf
+- params/fishspots_psf_file
+severity: blocking
+source: conf/spot-extraction-modules.config:143-148; modules/janelia/spots/fishspots/main.nf:7-18,53-58
+what: The PSF path is interpolated into extra arguments but is not a Nextflow path input, so Nextflow does not stage it.
+consequence: Relative paths, or host paths unavailable at the same container path, make FISHSPOT fail to read the PSF.
+remedy: Use an absolute path visible inside the container at the same location, or declare and pass the PSF as a path input.
+check:
+  kind: pattern
+  param: fishspots_psf_file
+  pattern: '^/.*'
+  when: spots_extraction_method == FISHSPOT and fishspots_psf_file

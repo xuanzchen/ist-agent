@@ -1,0 +1,9 @@
+id: run_segmentation
+meaning: Run Cellpose; if false, emit the expected existing labels path for optional merge or multiscale processing.
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_segmentation
+- file: run_params
+  at: $.run_segmentation

@@ -1,0 +1,9 @@
+id: runtime_opts
+meaning: Container runtime options applied to BigStream and Cellpose tasks.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --runtime_opts
+- file: run_params
+  at: $.runtime_opts

@@ -1,0 +1,5 @@
+id: samplesheet
+meaning: Input tile manifest grouped into acquisition rounds.
+location: {file: "{samplesheet}"}
+format: Delimiter-sniffed tabular text (CSV, TSV, or another csv.Sniffer-recognized dialect)
+layout: One manifest with required id and filename columns; optional pattern, uri, checksum and per-round channel metadata.

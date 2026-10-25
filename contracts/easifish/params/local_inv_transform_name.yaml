@@ -1,0 +1,9 @@
+id: local_inv_transform_name
+meaning: Name of the container for the local inverse deform transformation
+type: str
+default: inv-deform.zarr
+set_in:
+- given: flag
+  name: --local_inv_transform_name
+- file: run_params
+  at: $.local_inv_transform_name

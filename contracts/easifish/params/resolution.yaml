@@ -1,0 +1,9 @@
+id: resolution
+meaning: Physical x,y,z image resolution used while parsing CZI tile metadata.
+type: str
+default: 0.23,0.23,0.42
+set_in:
+- given: flag
+  name: --resolution
+- file: run_params
+  at: $.resolution

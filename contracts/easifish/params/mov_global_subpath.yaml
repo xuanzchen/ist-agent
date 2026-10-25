@@ -1,0 +1,8 @@
+id: mov_global_subpath
+meaning: Dataset suffix appended to the moving round's stitched_dataset for global registration.
+default: ''
+set_in:
+- given: flag
+  name: --mov_global_subpath
+- file: run_params
+  at: $.mov_global_subpath

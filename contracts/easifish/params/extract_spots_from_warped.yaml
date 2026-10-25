@@ -1,0 +1,5 @@
+id: extract_spots_from_warped
+meaning: Detect moving-round spots in registered images, avoiding a later coordinate-warp task.
+type: bool
+default: false
+set_in: [{given: flag, name: --extract_spots_from_warped}, {file: run_params, at: $.extract_spots_from_warped}]

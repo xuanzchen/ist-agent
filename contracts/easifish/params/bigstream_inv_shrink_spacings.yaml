@@ -1,0 +1,9 @@
+id: bigstream_inv_shrink_spacings
+meaning: "Comma separated list of shrink spacing values per level. The number of values here must equal the number of iteration l\u2026"
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --bigstream_inv_shrink_spacings
+- file: run_params
+  at: $.bigstream_inv_shrink_spacings

@@ -1,0 +1,5 @@
+id: fishspots_dask_workers
+meaning: Distributed workers launched per FISHSPOT round; zero is coerced to one.
+type: int
+default: 1
+set_in: [{given: flag, name: --fishspots_dask_workers}, {file: run_params, at: $.fishspots_dask_workers}]

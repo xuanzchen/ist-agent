@@ -1,0 +1,9 @@
+id: cellpose_models_dir
+meaning: Location of the cellpose models
+type: dir
+default: ''
+set_in:
+- given: flag
+  name: --cellpose_models_dir
+- file: run_params
+  at: $.cellpose_models_dir

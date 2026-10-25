@@ -1,0 +1,5 @@
+id: site_config
+meaning: Optional additional Nextflow configuration supplied by the operator.
+location: {file: "{site_config}"}
+format: Nextflow config
+note: Supplied with nextflow -c; its contents and effects are operator-defined.

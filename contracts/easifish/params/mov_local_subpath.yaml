@@ -1,0 +1,8 @@
+id: mov_local_subpath
+meaning: Suffix appended to moving stitched_dataset; fallback warped dataset selector when warped_subpaths is empty.
+default: ''
+set_in:
+- given: flag
+  name: --mov_local_subpath
+- file: run_params
+  at: $.mov_local_subpath

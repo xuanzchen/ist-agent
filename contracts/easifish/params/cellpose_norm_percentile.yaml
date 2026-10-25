@@ -1,0 +1,9 @@
+id: cellpose_norm_percentile
+meaning: Cellpose normalization args the define the low and high percentile
+type: str
+default: 1 99
+set_in:
+- given: flag
+  name: --cellpose_norm_percentile
+- file: run_params
+  at: $.cellpose_norm_percentile

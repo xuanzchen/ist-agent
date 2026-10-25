@@ -1,0 +1,9 @@
+id: mask_lambda2
+meaning: Controls the variance of the foreground region. A larger number means larger segment(s).
+type: float
+default: 4.5
+set_in:
+- given: flag
+  name: --mask_lambda2
+- file: run_params
+  at: $.mask_lambda2

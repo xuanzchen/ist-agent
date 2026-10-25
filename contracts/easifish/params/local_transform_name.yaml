@@ -1,0 +1,9 @@
+id: local_transform_name
+meaning: Name of the container for the local deform transformation
+type: str
+default: deform.zarr
+set_in:
+- given: flag
+  name: --local_transform_name
+- file: run_params
+  at: $.local_transform_name

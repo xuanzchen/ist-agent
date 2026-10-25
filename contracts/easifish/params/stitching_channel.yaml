@@ -1,0 +1,8 @@
+id: stitching_channel
+meaning: String or integer stitching channel selector; all uses every channel.
+default: all
+set_in:
+- given: flag
+  name: --stitching_channel
+- file: run_params
+  at: $.stitching_channel

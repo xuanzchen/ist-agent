@@ -1,0 +1,8 @@
+id: global_registration_timeindex
+meaning: selected timepoint for low resolution alignment output
+default: ''
+set_in:
+- given: flag
+  name: --global_registration_timeindex
+- file: run_params
+  at: $.global_registration_timeindex

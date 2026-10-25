@@ -1,0 +1,9 @@
+id: segmentation_roi
+meaning: ROI for segmentation as zmin,ymin,xmin,zmax,ymax,xmax
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --segmentation_roi
+- file: run_params
+  at: $.segmentation_roi

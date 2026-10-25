@@ -1,0 +1,9 @@
+id: cellpose_do_3D
+meaning: Do cellppose segmentation in 3D. For 3D images this must be true
+type: bool
+default: true
+set_in:
+- given: flag
+  name: --cellpose_do_3D
+- file: run_params
+  at: $.cellpose_do_3D

@@ -1,0 +1,7 @@
+id: monochrome_logs
+meaning: Suppress ANSI colors in completion and status log messages.
+type: bool
+default: false
+set_in:
+  - {given: flag, name: --monochrome_logs}
+  - {file: run_params, at: $.monochrome_logs}

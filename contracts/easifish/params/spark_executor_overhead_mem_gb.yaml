@@ -1,0 +1,10 @@
+id: spark_executor_overhead_mem_gb
+meaning: Executor overhead configured in Spark and subtracted from automatically derived executor heap memory.
+type: int
+default: 0
+unit: GB
+set_in:
+- given: flag
+  name: --spark_executor_overhead_mem_gb
+- file: run_params
+  at: $.spark_executor_overhead_mem_gb

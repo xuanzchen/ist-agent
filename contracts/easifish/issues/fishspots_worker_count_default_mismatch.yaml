@@ -1,0 +1,9 @@
+id: fishspots_worker_count_default_mismatch
+about:
+- entries/spot_extraction
+- params/fishspots_dask_workers
+severity: operational
+source: conf/spot-extraction-modules.config:55; nextflow_schema.json:1186-1191
+what: Runtime configuration defaults to one distributed FISHSPOT worker, while the parameter schema advertises eight.
+consequence: A default run receives one eighth of the worker count shown by schema-derived help.
+remedy: Set fishspots_dask_workers explicitly and make the schema and runtime defaults agree.

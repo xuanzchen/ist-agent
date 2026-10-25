@@ -1,0 +1,11 @@
+id: registration_channel_validation_typo
+about:
+- entries/main
+- entries/registration
+- params/run_registration
+- params/fix_local_channel
+severity: blocking
+source: subworkflows/local/utils_nfcore_easifish_pipeline/main.nf:148-153
+what: Startup validation reads misspelled params.fix_local_channnel when run_registration is true.
+consequence: A local-only registration configured with fix_local_channel but no reg_ch or fix_global_channel is rejected before any task starts.
+remedy: Change fix_local_channnel to fix_local_channel and validate global and local channel requirements only for enabled stages.

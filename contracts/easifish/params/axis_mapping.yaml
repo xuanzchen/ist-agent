@@ -1,0 +1,9 @@
+id: axis_mapping
+meaning: Axis sign/order mapping used while parsing CZI tile metadata.
+type: str
+default: -x,y,z
+set_in:
+- given: flag
+  name: --axis_mapping
+- file: run_params
+  at: $.axis_mapping

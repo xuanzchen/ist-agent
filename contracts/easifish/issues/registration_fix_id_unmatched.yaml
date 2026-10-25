@@ -1,0 +1,15 @@
+id: registration_fix_id_unmatched
+about:
+- entries/registration
+- params/registration_fix_id
+- data/validated_samplesheet
+severity: correctness
+source: workflows/registration.nf:35-54
+what: registration_fix_id is only used as a channel filter; the workflow never checks that exactly one input round has that id.
+consequence: An empty or unknown id makes registration_inputs empty, so registration and dependent outputs silently disappear.
+remedy: Set registration_fix_id to an id present in the samplesheet and validate the match count before constructing pairs.
+check:
+  kind: pattern
+  param: registration_fix_id
+  pattern: '^.+$'
+  when: run_registration

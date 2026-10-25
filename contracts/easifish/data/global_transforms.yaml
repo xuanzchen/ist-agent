@@ -1,0 +1,10 @@
+id: global_transforms
+meaning: Affine transform pair used with the local field to warp the moving image onto the fixed image.
+location:
+  file:
+    - "{outdir}/{registration_subdir}/global/{registration_pair}/global-affine.mat"
+    - "{outdir}/{registration_subdir}/global/{registration_pair}/inv-global-affine.mat"
+format: BigStream matrix files
+per: [registration_pair]
+written_when: run_registration and run_global_align
+note: global_results_subdir and the two transform-name parameters can change these default paths.

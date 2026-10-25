@@ -1,0 +1,9 @@
+id: run_global_align
+meaning: Run global alignment only when this and run_registration are both true.
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_global_align
+- file: run_params
+  at: $.run_global_align

@@ -1,0 +1,10 @@
+id: cellpose_segmentation_mem_gb
+meaning: Segmentation driver memory; zero uses default memory per CPU times the effective CPU count.
+type: int
+default: 0
+unit: GB
+set_in:
+- given: flag
+  name: --cellpose_segmentation_mem_gb
+- file: run_params
+  at: $.cellpose_segmentation_mem_gb

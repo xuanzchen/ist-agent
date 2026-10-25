@@ -1,0 +1,10 @@
+id: global_align_mem_gb
+meaning: Memory for global alignment
+type: int
+default: 0
+unit: GB
+set_in:
+- given: flag
+  name: --global_align_mem_gb
+- file: run_params
+  at: $.global_align_mem_gb

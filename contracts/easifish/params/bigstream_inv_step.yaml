@@ -1,0 +1,9 @@
+id: bigstream_inv_step
+meaning: Step used for generating inverse displacement vector
+type: float
+default: 1.0
+set_in:
+- given: flag
+  name: --bigstream_inv_step
+- file: run_params
+  at: $.bigstream_inv_step

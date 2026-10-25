@@ -1,0 +1,9 @@
+id: saalfeld_flatfields
+meaning: Per-channel flatfield correction directories generated before Saalfeld optimization.
+location:
+  file:
+    - "{outdir}/stitching/{round}/*-flatfield"
+    - "{stitching_dir}/{round}/*-flatfield"
+per: [round]
+written_when: run_stitching and stitching_method == SaalfeldStitcher and flatfield_correction
+note: The outdir pattern applies when stitching_dir is unset; the second is its configured alternate.

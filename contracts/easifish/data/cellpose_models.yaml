@@ -1,0 +1,6 @@
+id: cellpose_models
+meaning: Cellpose model cache used and populated by segmentation.
+location: {file: "{outdir}/{segmentation_subdir}/cellpose-models/*"}
+format: Cellpose model weights
+written_when: run_segmentation
+note: cellpose_models_dir selects an alternate cache directory when set.

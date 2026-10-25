@@ -1,0 +1,9 @@
+id: global_align_cpus
+meaning: Number of CPUs used for global registration
+type: int
+default: 3
+set_in:
+- given: flag
+  name: --global_align_cpus
+- file: run_params
+  at: $.global_align_cpus

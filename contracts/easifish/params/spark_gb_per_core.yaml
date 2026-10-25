@@ -1,0 +1,9 @@
+id: spark_gb_per_core
+meaning: Memory per core used to derive Spark worker, executor, and driver memory.
+type: int
+default: 15
+set_in:
+- given: flag
+  name: --spark_gb_per_core
+- file: run_params
+  at: $.spark_gb_per_core

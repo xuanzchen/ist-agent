@@ -1,0 +1,5 @@
+id: fishspots_verbose
+meaning: Enable verbose FISHSPOT logging.
+type: bool
+default: false
+set_in: [{given: flag, name: --fishspots_verbose}, {file: run_params, at: $.fishspots_verbose}]

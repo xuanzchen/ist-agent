@@ -1,0 +1,5 @@
+id: fishspots_intensity_th_percentiles
+meaning: Two comma-separated percentiles between 0 and 100 used for FISHSPOT intensity thresholding.
+type: str
+default: ''
+set_in: [{given: flag, name: --fishspots_intensity_th_percentiles}, {file: run_params, at: $.fishspots_intensity_th_percentiles}]

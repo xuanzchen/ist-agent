@@ -1,0 +1,9 @@
+id: multiscale_cpus
+meaning: Number of cpus for multiscale
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --multiscale_cpus
+- file: run_params
+  at: $.multiscale_cpus

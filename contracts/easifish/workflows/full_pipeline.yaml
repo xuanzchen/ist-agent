@@ -1,0 +1,13 @@
+id: full_pipeline
+goal: Run EASI-FISH from input validation through image analysis and completion reporting.
+launch: [main]
+steps:
+  - {entry: input_check}
+  - {entry: stitching}
+  - {entry: registration}
+  - {entry: segmentation}
+  - {entry: spot_extraction}
+  - {entry: warp_spots}
+  - {entry: spot_count_assign}
+  - {entry: extract_spots_props}
+note: Independent branches may overlap under Nextflow dataflow scheduling; this is source invocation order.

@@ -1,0 +1,9 @@
+id: run_global_metric
+meaning: If true, compute correlation metric after global registration using the same images and subpaths as global alignment
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_global_metric
+- file: run_params
+  at: $.run_global_metric

@@ -1,0 +1,7 @@
+id: spot_properties_metadata
+meaning: Round metadata, source image and dataset ending in a CSV path, or expected CSV basename when skipped.
+location:
+  object: EXTRACT_SPOTS_PROPS.out.done
+per: [round]
+written_when: spot_properties_input_selected
+note: No tuple is emitted when channel selection or a falsey spots_subpath creates no property input.

@@ -1,0 +1,9 @@
+id: stitching_block_size
+meaning: 'Block size to use when converting input data to n5 before stitching. Default: 128,128,64'
+type: str
+default: 128,128,64
+set_in:
+- given: flag
+  name: --stitching_block_size
+- file: run_params
+  at: $.stitching_block_size

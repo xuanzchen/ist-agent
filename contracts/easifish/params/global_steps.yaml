@@ -1,0 +1,9 @@
+id: global_steps
+meaning: Global steps - if not set they are read from the bigstream config
+type: str
+default: affine
+set_in:
+- given: flag
+  name: --global_steps
+- file: run_params
+  at: $.global_steps

@@ -1,0 +1,5 @@
+id: run_warp_spots
+meaning: Transform moving-round spot coordinates into the fixed-round coordinate system.
+type: bool
+default: true
+set_in: [{given: flag, name: --run_warp_spots}, {file: run_params, at: $.run_warp_spots}]

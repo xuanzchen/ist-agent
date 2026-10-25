@@ -1,0 +1,9 @@
+id: fishspots_worker_memory_default_mismatch
+about:
+- entries/spot_extraction
+- params/fishspots_dask_worker_mem_gb
+severity: operational
+source: conf/spot-extraction-modules.config:58; nextflow_schema.json:1204-1209
+what: Runtime configuration defaults worker memory to 4 GB, while the parameter schema advertises zero.
+consequence: Omitting the parameter requests 4 GB, but explicitly using the advertised zero invokes the CPU-based fallback instead.
+remedy: Set worker memory explicitly and make the schema and runtime defaults agree.

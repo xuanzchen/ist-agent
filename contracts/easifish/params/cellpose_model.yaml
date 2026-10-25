@@ -1,0 +1,9 @@
+id: cellpose_model
+meaning: Cellpose model name
+type: str
+default: cpsam
+set_in:
+- given: flag
+  name: --cellpose_model
+- file: run_params
+  at: $.cellpose_model

@@ -1,0 +1,7 @@
+id: email_on_fail
+meaning: Address that receives a completion summary only when the workflow fails.
+type: str
+default: null
+set_in:
+  - {given: flag, name: --email_on_fail}
+  - {file: run_params, at: $.email_on_fail}

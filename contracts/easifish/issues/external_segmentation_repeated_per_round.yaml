@@ -1,0 +1,12 @@
+id: external_segmentation_repeated_per_round
+about:
+- entries/segmentation
+- params/segmentation_input
+- params/segmentation_ids
+- params/segmentation_subpaths
+- data/segmentation_external_image
+severity: correctness
+source: workflows/segmentation.nf:23-50
+what: A truthy segmentation_input bypasses segmentation_ids, runs once per stitched-round metadata item, and prefixes each dataset with that round id.
+consequence: The same external image is segmented repeatedly and may be read at invented round-prefixed subpaths, yielding duplicate work or failures.
+remedy: Apply segmentation_ids even for external input and use external dataset subpaths exactly, or require an explicit external-input id mapping.

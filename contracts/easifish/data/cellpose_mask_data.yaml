@@ -1,0 +1,5 @@
+id: cellpose_mask_data
+meaning: Optional mask limiting Cellpose inference and label merging.
+location: {file: "{cellpose_mask_data}"}
+format: Zarr or N5 mask container
+per: [round]

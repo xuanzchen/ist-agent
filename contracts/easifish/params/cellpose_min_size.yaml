@@ -1,0 +1,9 @@
+id: cellpose_min_size
+meaning: Minimum number of pixels per mask, can turn off with -1
+type: int
+default: 5
+set_in:
+- given: flag
+  name: --cellpose_min_size
+- file: run_params
+  at: $.cellpose_min_size

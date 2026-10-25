@@ -1,0 +1,9 @@
+id: mask_smoothing_default_mismatch
+about:
+- entries/registration
+- params/mask_smoothing
+severity: correctness
+source: conf/bigstream-modules.config:56; nextflow_schema.json:576-580
+what: Runtime configuration defaults mask_smoothing to 2, while schema-driven help advertises 1.
+consequence: The generated foreground mask can be smoother than an operator relying on schema help expects.
+remedy: Set mask_smoothing explicitly and align the schema and runtime defaults.

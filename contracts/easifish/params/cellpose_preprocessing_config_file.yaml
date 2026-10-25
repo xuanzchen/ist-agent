@@ -1,0 +1,9 @@
+id: cellpose_preprocessing_config_file
+meaning: Preprocessing configuration staged and passed to Cellpose as --preprocessing-config.
+type: file
+default: ''
+set_in:
+- given: flag
+  name: --cellpose_preprocessing_config_file
+- file: run_params
+  at: $.cellpose_preprocessing_config_file

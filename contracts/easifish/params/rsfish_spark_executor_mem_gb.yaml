@@ -1,0 +1,6 @@
+id: rsfish_spark_executor_mem_gb
+meaning: Executor memory; zero computes executor cores times GB per core minus overhead.
+type: int
+default: 0
+unit: GB
+set_in: [{given: flag, name: --rsfish_spark_executor_mem_gb}, {file: run_params, at: $.rsfish_spark_executor_mem_gb}]

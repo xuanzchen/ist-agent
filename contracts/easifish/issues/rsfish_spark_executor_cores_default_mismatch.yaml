@@ -1,0 +1,9 @@
+id: rsfish_spark_executor_cores_default_mismatch
+about:
+- entries/spot_extraction
+- params/rsfish_spark_executor_cores
+severity: operational
+source: conf/spot-extraction-modules.config:34; nextflow_schema.json:1081-1085; subworkflows/janelia/spark_start/main.nf:46-52
+what: Runtime defaults to 5; schema advertises 0 and a worker-core fallback, but explicit zero is normalized to 1.
+consequence: Schema-driven expectations can disagree with executor sizing and calculated parallelism.
+remedy: Set executor cores explicitly, and make schema, runtime default, and zero handling agree.

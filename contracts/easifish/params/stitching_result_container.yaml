@@ -1,0 +1,9 @@
+id: stitching_result_container
+meaning: Name of the stitching result container
+type: str
+default: stitched.ome.zarr
+set_in:
+- given: flag
+  name: --stitching_result_container
+- file: run_params
+  at: $.stitching_result_container

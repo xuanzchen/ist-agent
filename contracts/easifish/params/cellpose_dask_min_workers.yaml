@@ -1,0 +1,9 @@
+id: cellpose_dask_min_workers
+meaning: Workers required before segmentation starts, capped at requested workers; zero is treated as one.
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --cellpose_dask_min_workers
+- file: run_params
+  at: $.cellpose_dask_min_workers

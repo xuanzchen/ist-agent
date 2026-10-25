@@ -1,0 +1,7 @@
+id: validate_params
+meaning: Validate effective parameters against nextflow_schema.json before analysis.
+type: bool
+default: true
+set_in:
+  - {given: flag, name: --validate_params}
+  - {file: run_params, at: $.validate_params}

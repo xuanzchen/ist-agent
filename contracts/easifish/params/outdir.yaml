@@ -1,0 +1,8 @@
+id: outdir
+meaning: Root directory for published pipeline results.
+type: dir
+set_in:
+- given: flag
+  name: --outdir
+- file: run_params
+  at: $.outdir

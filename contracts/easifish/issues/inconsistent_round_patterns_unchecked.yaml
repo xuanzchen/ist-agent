@@ -1,0 +1,10 @@
+id: inconsistent_round_patterns_unchecked
+about:
+- entries/input_check
+- data/samplesheet
+- data/acquisition_metadata
+severity: correctness
+source: subworkflows/local/input_check.nf:68-79
+what: Rows of one round may carry different nonempty filename patterns; grouping silently keeps only the first while samplesheet validation checks only that some pattern exists.
+consequence: Stitching can select the wrong tile set or omit tiles without reporting the contradictory samplesheet metadata.
+remedy: Require all nonempty pattern values within an id group to be identical and reject conflicts during samplesheet validation.

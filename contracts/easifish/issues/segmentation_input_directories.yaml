@@ -1,0 +1,10 @@
+id: segmentation_input_directories
+about:
+- entries/segmentation
+- data/cellpose_models
+- data/segmentation_labels
+severity: blocking
+source: subworkflows/local/cellpose_segmentation.nf:41-60; subworkflows/janelia/dask_start/main.nf:119-126; modules/janelia/segtools/distributed/cellpose/main.nf:12-16,44-48,83-96
+what: The segmentation output and model-cache directories are supplied as Nextflow path inputs before the Cellpose task's mkdir commands run.
+consequence: On a fresh run, Nextflow may reject absent directories during task input staging, before the script can create them.
+remedy: Pre-create both directories or change the workflow to create them before binding them as path inputs.

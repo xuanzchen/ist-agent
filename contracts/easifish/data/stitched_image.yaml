@@ -1,0 +1,8 @@
+id: stitched_image
+meaning: Shared multiscale container holding each reconstructed acquisition round.
+location: {file: "{outdir}/./{stitching_result_container}"}
+format: OME-Zarr or N5 image container
+layout: Each acquisition round is stored under the dataset named by its round id.
+per: [round]
+written_when: stitching_writes_image
+note: This is the default location; when stitching_result_dir is set, it replaces outdir as the result root.

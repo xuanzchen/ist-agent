@@ -1,0 +1,9 @@
+id: bigstream_inv_pad
+meaning: Padding used for generated inverse displacement vector
+type: float
+default: 0.1
+set_in:
+- given: flag
+  name: --bigstream_inv_pad
+- file: run_params
+  at: $.bigstream_inv_pad

@@ -1,0 +1,8 @@
+id: fix_global_channel
+meaning: Fixed-image global channel; an empty value falls back to reg_ch.
+default: ''
+set_in:
+- given: flag
+  name: --fix_global_channel
+- file: run_params
+  at: $.fix_global_channel

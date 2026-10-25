@@ -1,0 +1,6 @@
+id: execution_timeline
+meaning: Nextflow task timeline for the invocation.
+location:
+  file: '{outdir}/pipeline_info/execution_timeline_*.html'
+format: HTML
+written_when: outdir

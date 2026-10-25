@@ -1,0 +1,10 @@
+id: stitching_mode
+meaning: 'Rematching mode (''full'' or ''incremental''). Default: incremental'
+type: str
+default: incremental
+choices: [full, incremental]
+set_in:
+- given: flag
+  name: --stitching_mode
+- file: run_params
+  at: $.stitching_mode

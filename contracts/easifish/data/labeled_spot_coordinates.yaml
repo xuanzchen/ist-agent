@@ -1,0 +1,6 @@
+id: labeled_spot_coordinates
+meaning: Optional spot table augmented with the segmented label assigned to each spot.
+location: {file: "{labeled_spot_coordinates}"}
+per: [round]
+written_when: run_spots_counts and spots_with_labels_output
+note: The exact path string is passed to the counting program; the workflow does not rewrite or publish it.

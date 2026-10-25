@@ -1,0 +1,7 @@
+id: prepared_tiles
+meaning: Downloaded files or symlinks staged by acquisition round for stitching.
+location: {file: "{outdir}/stitching/{round}/*"}
+layout: Each round directory contains downloaded filename paths or local symlinks named by source basename; ZIP downloads are also extracted there.
+per: [filename, round]
+written_when: staging_requested
+note: outdir/stitching is used unless stitching_dir is set; any samplesheet-listed file type can be staged.

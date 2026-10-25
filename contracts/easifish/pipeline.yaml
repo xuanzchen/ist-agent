@@ -1,0 +1,55 @@
+format: '2.0'
+id: easifish
+name: EASI-FISH
+purpose: Reconstruct, register, segment, and quantify multiplexed lightsheet microscopy acquisition rounds.
+assay: EASI-FISH image-based spatial transcriptomics
+source:
+  repository: https://github.com/JaneliaSciComp/easifish
+  revision: a677a11b2b38148e81ff493da10058d44c6cae6f
+requires:
+  - Java and Nextflow 24.10.0 or newer
+  - A supported container runtime, or host tools and JARs for processes not covered by Conda/Mamba
+  - Shared storage and routable networking when distributed Spark or Dask is enabled
+  - Network access unless remote config, plugins, images, and URI inputs are cached
+start: full_pipeline
+repeats:
+  filename:
+    meaning: One image-file row, named by its samplesheet filename value.
+    listed_by: {file: samplesheet, at: "$[*].filename"}
+  round:
+    meaning: One acquisition round, grouping samplesheet rows with the same id.
+    listed_by: {file: samplesheet, at: "$[*].id"}
+  registration_pair:
+    meaning: One fixed-to-moving acquisition-round pair.
+    listed_by: Pair registration_fix_id with every other round; names are fixed-moving.
+configuration: >-
+  One invocation is one run; main initializes inputs, calls EASIFISH, and registers completion
+  handlers (main.nf:27-57). EASIFISH always invokes its eight stage workflows
+  (workflows/easifish.nf:24-135). Defaults start in nextflow.config and the conf/*-modules.config
+  files it includes; selected profiles and -c config are merged, -params-file supplies run values,
+  and command-line parameters take precedence (nextflow.config:9-76,78-168). Each --input item is
+  paired with --indir or its samplesheet parent; there is no internal run selector
+  (subworkflows/local/utils_nfcore_easifish_pipeline/main.nf:67-79). run_* parameters switch work;
+  stitching, registration/global/local/deformation/inverse/metrics/warped pyramids, segmentation,
+  standalone label merging and segmentation pyramids, spot extraction, counts, and properties are
+  off by default; spot warping is on (conf/stitching-modules.config:3-5;
+  conf/bigstream-modules.config:105-123; conf/segmentation-modules.config:10-13;
+  conf/spot-extraction-modules.config:6-9;
+  conf/spot-assignment-modules.config:10; conf/spots-features-modules.config:8;
+  conf/warp-spots-modules.config:2).
+restart: >-
+  Resume with Nextflow -resume; unchanged successful tasks are reused; without it tasks reschedule.
+  Base policy retries exits 130-145 or 104 once, but major stitching, registration, segmentation,
+  spot-warping and extraction processes use terminate; cluster helpers have separate policies
+  (conf/base.config:22-24; conf/stitching-modules.config:44-55;
+  conf/bigstream-modules.config:145-150; conf/segmentation-modules.config:79-84). Disabled stages can
+  pass expected prior outputs to downstream reruns (workflows/registration.nf:356-381). Reports use
+  new timestamps (nextflow.config:210-219).
+environment: >-
+  Java and Nextflow >=24.10.0 load nf-schema 2.7.2 (nextflow.config:192-195,231-238). Profiles select
+  Conda/Mamba or containers; Conda covers only processes declaring it, so a container-free run needs
+  remaining host tools and JARs such as Spark's /app/app.jar (nextflow.config:78-160;
+  subworkflows/janelia/spark_start/main.nf:335-354). Runtime variables are exported
+  (conf/runtimeEnv.config:9-18). Startup may fetch remote config, plugins, images and URI inputs
+  (nextflow.config:67-68). Distributed Spark/Dask needs shared paths and routable workers
+  (subworkflows/janelia/dask_start/main.nf:21-103).

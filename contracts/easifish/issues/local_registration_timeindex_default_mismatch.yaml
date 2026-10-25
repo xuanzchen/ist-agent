@@ -1,0 +1,9 @@
+id: local_registration_timeindex_default_mismatch
+about:
+- entries/registration
+- params/local_registration_timeindex
+severity: correctness
+source: conf/bigstream-modules.config:74-77; nextflow_schema.json:915-919; workflows/registration.nf:772-774; modules/janelia/bigstream/deform/main.nf:55-57
+what: Schema-driven help defaults to string '0', but runtime configuration defaults to empty and omits the deformation output time-index argument.
+consequence: An unset value leaves output timepoint selection to BigStream instead of explicitly selecting timepoint 0.
+remedy: Set local_registration_timeindex explicitly, and align the schema and runtime defaults.

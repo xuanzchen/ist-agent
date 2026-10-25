@@ -1,0 +1,47 @@
+id: main
+file: main.nf
+kind: workflow
+run: nextflow run . -c {site_config} -params-file {run_params}
+reads:
+  - run_params
+  - site_config
+  - samplesheet
+reads_when:
+  samplesheet: version == false and help == false and help_full == false
+writes:
+  - pipeline_parameters_snapshot
+  - execution_timeline
+  - execution_report
+  - pipeline_report_html
+  - pipeline_report_text
+params:
+  - version
+  - validate_params
+  - outdir
+  - help
+  - help_full
+  - show_hidden
+  - email
+  - email_on_fail
+  - completion_reports
+  - plaintext_email
+  - monochrome_logs
+steps:
+  - title: Initialize the pipeline
+    algorithm: >-
+      Exit immediately for version. Otherwise dump effective parameters when outdir is set, then
+      print help and exit when requested; normal runs print a parameter summary, validate
+      nextflow_schema.json when validate_params is true, check required settings, and resolve inputs.
+  - title: Launch EASI-FISH
+    algorithm: >-
+      Pass the resolved samplesheet/input-directory channel and an initially empty software-version
+      channel to the EASIFISH workflow, which invokes the separately described analysis stages.
+  - title: Report completion
+    algorithm: >-
+      Register completion and error callbacks and print final status. Either email setting renders
+      HTML and text reports; email sends on any outcome, while email_on_fail sends only after failure.
+log: .nextflow.log
+note: >-
+  Nextflow writes the timeline and execution report. HTML delivery tries sendmail and falls back to
+  mail only when starting or writing sendmail raises an exception. The launcher has no task resource
+  request or shell environment prelude.

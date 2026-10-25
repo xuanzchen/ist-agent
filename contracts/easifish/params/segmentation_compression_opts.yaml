@@ -1,0 +1,9 @@
+id: segmentation_compression_opts
+meaning: Compression options (JSON) for segmentation output zarr containers
+type: str
+default: '{"level": 5}'
+set_in:
+- given: flag
+  name: --segmentation_compression_opts
+- file: run_params
+  at: $.segmentation_compression_opts

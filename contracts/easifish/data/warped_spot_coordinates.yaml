@@ -1,0 +1,6 @@
+id: warped_spot_coordinates
+meaning: Moving-round spots transformed into the fixed-round coordinate system.
+location: {file: "{outdir}/{warped_spots_subdir}/*/warped-spots-*-coord*.csv"}
+format: CSV
+per: [registration_pair]
+written_when: run_warp_spots and extract_spots_from_warped == false

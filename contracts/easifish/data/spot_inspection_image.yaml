@@ -1,0 +1,7 @@
+id: spot_inspection_image
+meaning: Optional NRRD spot-inspection image shaped from spots_image_subpath_ref.
+location: {file: "{outdir}/{spots_extraction_subdir}/{round}/{spots_image_name}"}
+format: NRRD image
+per: [round]
+written_when: spot_extraction_active and spots_extraction_method == FISHSPOT and spots_image_name
+note: spots_image_subpath_ref selects the shape source and is typically, but not necessarily, lower resolution.

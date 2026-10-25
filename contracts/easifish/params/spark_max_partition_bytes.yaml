@@ -1,0 +1,9 @@
+id: spark_max_partition_bytes
+meaning: Maximum number of bytes to pack into a single partition when reading files. If empty, uses Spark default.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --spark_max_partition_bytes
+- file: run_params
+  at: $.spark_max_partition_bytes

@@ -1,0 +1,9 @@
+id: run_segmentation_multiscale
+meaning: If true generate the pyramid for the labels image
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_segmentation_multiscale
+- file: run_params
+  at: $.run_segmentation_multiscale

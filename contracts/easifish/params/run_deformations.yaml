@@ -1,0 +1,9 @@
+id: run_deformations
+meaning: With run_registration, apply global affine and local displacement fields to each warped dataset/channel combination.
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_deformations
+- file: run_params
+  at: $.run_deformations

@@ -1,0 +1,5 @@
+id: rsfish_spark_max_partition_bytes
+meaning: Optional Spark maximum bytes packed into one input partition.
+type: str
+default: ''
+set_in: [{given: flag, name: --rsfish_spark_max_partition_bytes}, {file: run_params, at: $.rsfish_spark_max_partition_bytes}]

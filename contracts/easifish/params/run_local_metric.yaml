@@ -1,0 +1,9 @@
+id: run_local_metric
+meaning: If true, compute correlation metric after local registration (deformations)
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_local_metric
+- file: run_params
+  at: $.run_local_metric

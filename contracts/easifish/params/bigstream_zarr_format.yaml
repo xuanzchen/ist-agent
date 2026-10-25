@@ -1,0 +1,10 @@
+id: bigstream_zarr_format
+meaning: Zarr format version for all bigstream registration containers (2 or 3)
+type: int
+default: 3
+choices: [2, 3]
+set_in:
+- given: flag
+  name: --bigstream_zarr_format
+- file: run_params
+  at: $.bigstream_zarr_format

@@ -1,0 +1,5 @@
+id: run_spot_extraction
+meaning: Run detection then coordinate conversion; false converts voxel CSVs and emits an empty item when input is missing.
+type: bool
+default: false
+set_in: [{given: flag, name: --run_spot_extraction}, {file: run_params, at: $.run_spot_extraction}]

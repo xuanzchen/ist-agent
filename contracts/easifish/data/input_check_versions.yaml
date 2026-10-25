@@ -1,0 +1,5 @@
+id: input_check_versions
+meaning: Python version captured by the samplesheet validation process.
+location:
+  managed: versions.yml
+format: YAML

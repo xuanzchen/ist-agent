@@ -1,0 +1,51 @@
+id: warp_spots
+file: workflows/warp_spots.nf
+kind: workflow
+reads:
+- site_config
+- registration_metadata
+- spot_extraction_metadata
+- spot_coordinates
+- registered_spot_coordinates
+- stitched_image
+- global_transforms
+- inverse_local_transform
+reads_when:
+  registered_spot_coordinates: extract_spots_from_warped
+  stitched_image: run_warp_spots and extract_spots_from_warped == false
+  global_transforms: run_warp_spots and extract_spots_from_warped == false
+  inverse_local_transform: run_warp_spots and extract_spots_from_warped == false
+writes:
+- warped_spot_coordinates
+- warped_spots_metadata
+params:
+- outdir
+- run_warp_spots
+- extract_spots_from_warped
+- warped_spots_subdir
+- warp_spots_cpus
+- warp_spots_mem_in_gb
+- volume_expansion
+- use_inverse_transforms
+- bigstream_verbose
+- runtime_opts
+per: [registration_pair]
+steps:
+- title: Match spots to registration
+  algorithm: Index inverse affine and dense transforms by moving-round ID, retain the fixed-round coordinates unchanged, and match moving spot files by round.
+- title: Build coordinate transforms
+  algorithm: For each unique moving coordinate file, combine its source image and dataset with inverse global affine and inverse dense displacement paths.
+- title: Warp moving coordinates
+  algorithm: When enabled and spots were extracted before registration, apply BigStream coordinate transforms, optional inverse ordering, and volume expansion.
+- title: Emit fixed and moving spots
+  algorithm: Concatenate unchanged fixed coordinates with transformed or expected moving coordinates and attach source-image and registration metadata.
+log: work/*/*/.command.log
+resources:
+  time: 48h
+  cpus: '{warp_spots_cpus}'
+  memory: '{warp_spots_mem_in_gb} GB'
+env:
+- export PYTHONNOUSERSITE=1
+- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
+- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
+note: Warping is skipped when extract_spots_from_warped is true; disabled execution propagates the expected output path without creating it.

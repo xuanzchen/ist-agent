@@ -1,0 +1,9 @@
+id: local_inverse_cpus
+meaning: Number of cpus used for the main compute inverse process
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --local_inverse_cpus
+- file: run_params
+  at: $.local_inverse_cpus

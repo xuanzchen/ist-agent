@@ -1,0 +1,9 @@
+id: segmentation_process_overlap
+meaning: Blocks overlap used for distributed segmentation
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --segmentation_process_overlap
+- file: run_params
+  at: $.segmentation_process_overlap

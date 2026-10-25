@@ -1,0 +1,9 @@
+id: bigstream_dask_min_workers
+meaning: Workers required before registration starts, capped at the requested worker count.
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --bigstream_dask_min_workers
+- file: run_params
+  at: $.bigstream_dask_min_workers

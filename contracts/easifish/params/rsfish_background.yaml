@@ -1,0 +1,5 @@
+id: rsfish_background
+meaning: "Codes 0=None, 1=Mean, 2=Median, 3=RANSAC Mean, 4=RANSAC Median; comma items select -1,0,1,..."
+type: str
+default: '0'
+set_in: [{given: flag, name: --rsfish_background}, {file: run_params, at: $.rsfish_background}]

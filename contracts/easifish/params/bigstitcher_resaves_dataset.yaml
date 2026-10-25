@@ -1,0 +1,5 @@
+id: bigstitcher_resaves_dataset
+meaning: Whether active BigStitcher steps include resave.
+type: bool
+set_in:
+- computed_by: entries/stitching

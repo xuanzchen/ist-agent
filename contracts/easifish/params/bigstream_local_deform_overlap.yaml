@@ -1,0 +1,9 @@
+id: bigstream_local_deform_overlap
+meaning: Block overlap factor used for applying the deformation transform
+type: float
+default: 0.125
+set_in:
+- given: flag
+  name: --bigstream_local_deform_overlap
+- file: run_params
+  at: $.bigstream_local_deform_overlap

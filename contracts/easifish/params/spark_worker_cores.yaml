@@ -1,0 +1,9 @@
+id: spark_worker_cores
+meaning: Cores allocated to each Spark worker.
+type: int
+default: 1
+set_in:
+- given: flag
+  name: --spark_worker_cores
+- file: run_params
+  at: $.spark_worker_cores

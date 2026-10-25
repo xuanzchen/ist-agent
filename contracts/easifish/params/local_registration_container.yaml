@@ -1,0 +1,9 @@
+id: local_registration_container
+meaning: Name of the final registration container
+type: str
+default: registration.zarr
+set_in:
+- given: flag
+  name: --local_registration_container
+- file: run_params
+  at: $.local_registration_container

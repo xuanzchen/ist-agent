@@ -1,0 +1,9 @@
+id: spark_executor_cores
+meaning: Cores per Spark executor; zero resolves to 1.
+type: int
+default: 0
+set_in:
+- given: flag
+  name: --spark_executor_cores
+- file: run_params
+  at: $.spark_executor_cores

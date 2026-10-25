@@ -1,0 +1,5 @@
+id: spots_extraction_subdir
+meaning: Output subdirectory for spots detected from stitched images.
+type: str
+default: spots
+set_in: [{given: flag, name: --spots_extraction_subdir}, {file: run_params, at: $.spots_extraction_subdir}]

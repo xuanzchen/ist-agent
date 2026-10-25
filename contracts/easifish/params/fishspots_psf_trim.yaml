@@ -1,0 +1,6 @@
+id: fishspots_psf_trim
+meaning: Voxels trimmed from PSF edges; zero omits the option and uses the tool default.
+type: int
+default: 4
+unit: voxels
+set_in: [{given: flag, name: --fishspots_psf_trim}, {file: run_params, at: $.fishspots_psf_trim}]

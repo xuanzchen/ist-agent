@@ -1,0 +1,5 @@
+id: spot_properties_input_selected
+meaning: Whether this round has a truthy spots_subpath and at least one selected spot channel.
+type: bool
+set_in:
+- computed_by: entries/extract_spots_props

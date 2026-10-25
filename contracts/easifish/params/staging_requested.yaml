@@ -1,0 +1,5 @@
+id: staging_requested
+meaning: Whether tiles are staged, true when run_stitching or download_all_first is true.
+type: bool
+set_in:
+- computed_by: entries/input_check

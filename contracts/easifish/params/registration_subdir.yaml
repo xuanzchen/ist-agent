@@ -1,0 +1,9 @@
+id: registration_subdir
+meaning: Registration results subdirectory resolved beneath outdir.
+type: str
+default: registration
+set_in:
+- given: flag
+  name: --registration_subdir
+- file: run_params
+  at: $.registration_subdir

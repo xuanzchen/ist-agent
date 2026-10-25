@@ -1,0 +1,11 @@
+id: spots_excluded_channels_ignored
+about:
+- entries/spot_extraction
+- entries/extract_spots_props
+- params/channels
+- params/spots_excluded_channels
+severity: correctness
+source: lib/SpotsUtils.groovy:25-31
+what: When no explicit spot-channel list is present, channel selection reads params.channels as the exclusion list instead of params.spots_excluded_channels.
+consequence: All fallback sample channels can be removed; property tasks silently disappear, while extraction backends may receive no included-channel list.
+remedy: Build excluded_channels from params.spots_excluded_channels and retain params.channels only as the fallback sample-channel list.

@@ -1,0 +1,9 @@
+id: final_block_size_xy
+meaning: Scalar passed as --n5BlockSize; the schema calls it the Z-dimension retiling block size.
+type: int
+default: 512
+set_in:
+- given: flag
+  name: --final_block_size_xy
+- file: run_params
+  at: $.final_block_size_xy

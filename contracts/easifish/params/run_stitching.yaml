@@ -1,0 +1,9 @@
+id: run_stitching
+meaning: If true run stitching
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_stitching
+- file: run_params
+  at: $.run_stitching

@@ -1,0 +1,9 @@
+id: local_correlation_output_subpath
+meaning: Suffix after the always-prepended registration-pair id in the local metric output container.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --local_correlation_output_subpath
+- file: run_params
+  at: $.local_correlation_output_subpath

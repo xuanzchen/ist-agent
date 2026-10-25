@@ -1,0 +1,5 @@
+id: fishspots_config
+meaning: YAML file controlling FISHSPOT filtering, PSF estimation, deconvolution, and detection.
+type: file
+default: ${projectDir}/conf/fishspots_config.yml
+set_in: [{given: flag, name: --fishspots_config}, {file: run_params, at: $.fishspots_config}]

@@ -1,0 +1,5 @@
+id: fishspots_blocksize
+meaning: FISHSPOT block-processing size passed verbatim as --blocksize.
+type: str
+default: 128,128,128
+set_in: [{given: flag, name: --fishspots_blocksize}, {file: run_params, at: $.fishspots_blocksize}]

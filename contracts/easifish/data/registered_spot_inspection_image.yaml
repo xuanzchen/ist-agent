@@ -1,0 +1,7 @@
+id: registered_spot_inspection_image
+meaning: Optional inspection image of spots detected directly from a registered moving image.
+location: {file: "{outdir}/{warped_spots_subdir}/{round}/./{spots_image_name}"}
+format: NRRD image
+per: [round]
+written_when: run_spot_extraction and extract_spots_from_warped and spots_extraction_method == FISHSPOT and spots_image_name != ""
+note: Only unskipped moving rounds use this path; an empty image name does not request an image.

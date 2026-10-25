@@ -1,0 +1,6 @@
+id: rsfish_spark_gb_per_core
+meaning: Memory per core used to compute zero-valued RS-FISH Spark memory settings.
+type: int
+default: 15
+unit: GB
+set_in: [{given: flag, name: --rsfish_spark_gb_per_core}, {file: run_params, at: $.rsfish_spark_gb_per_core}]

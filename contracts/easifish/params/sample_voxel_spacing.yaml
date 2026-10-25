@@ -1,0 +1,9 @@
+id: sample_voxel_spacing
+meaning: String passed to distributed Cellpose as --voxel-spacing.
+type: str
+default: ''
+set_in:
+- given: flag
+  name: --sample_voxel_spacing
+- file: run_params
+  at: $.sample_voxel_spacing

@@ -1,0 +1,6 @@
+id: spots_props_mem_gb
+meaning: Property-task memory; runtime zero computes cores times default memory per CPU, despite schema default 2.
+type: int
+default: 0
+unit: GB
+set_in: [{given: flag, name: --spots_props_mem_gb}, {file: run_params, at: $.spots_props_mem_gb}]

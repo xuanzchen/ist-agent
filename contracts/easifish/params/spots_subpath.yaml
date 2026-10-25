@@ -1,0 +1,4 @@
+id: spots_subpath
+meaning: String or integer dataset selector for spot extraction and the gate for property tasks.
+default: '0'
+set_in: [{given: flag, name: --spots_subpath}, {file: run_params, at: $.spots_subpath}]

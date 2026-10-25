@@ -1,0 +1,12 @@
+id: segmentation_zarr_format
+meaning: Zarr format version (2 or 3) for segmentation output zarr containers
+type: int
+default: 3
+choices:
+- 2
+- 3
+set_in:
+- given: flag
+  name: --segmentation_zarr_format
+- file: run_params
+  at: $.segmentation_zarr_format

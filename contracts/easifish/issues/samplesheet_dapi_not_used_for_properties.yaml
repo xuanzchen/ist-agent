@@ -1,0 +1,10 @@
+id: samplesheet_dapi_not_used_for_properties
+about:
+- entries/extract_spots_props
+- data/samplesheet
+- params/dapi_channel
+severity: correctness
+source: workflows/spots_features.nf:22-53,82-96
+what: Per-round dapi_channel metadata selects spot channels, but auxiliary DAPI property measurement always uses global params.dapi_channel.
+consequence: A samplesheet-only DAPI channel is omitted or the wrong global channel is measured as the DAPI reference.
+remedy: Carry each round's dapi_channel into fixed and moving property tuples, then apply registration channel mapping where needed.

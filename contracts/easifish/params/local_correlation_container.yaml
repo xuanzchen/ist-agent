@@ -1,0 +1,9 @@
+id: local_correlation_container
+meaning: Output zarr container name for the local correlation metric
+type: str
+default: correlation-metric.zarr
+set_in:
+- given: flag
+  name: --local_correlation_container
+- file: run_params
+  at: $.local_correlation_container

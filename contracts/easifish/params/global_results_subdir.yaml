@@ -1,0 +1,9 @@
+id: global_results_subdir
+meaning: Subdirectory used for global registration results
+type: str
+default: global
+set_in:
+- given: flag
+  name: --global_results_subdir
+- file: run_params
+  at: $.global_results_subdir

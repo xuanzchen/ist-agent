@@ -1,0 +1,9 @@
+id: fix_global_timeindex_default_mismatch
+about:
+- entries/registration
+- params/fix_global_timeindex
+severity: correctness
+source: conf/bigstream-modules.config:13-15; nextflow_schema.json:399-403; modules/janelia/bigstream/globalalign/main.nf:40-42
+what: The schema advertises default string '0', but runtime configuration defaults to empty and omits the fixed time-index argument.
+consequence: An unset parameter leaves timepoint selection to BigStream rather than explicitly selecting timepoint 0 as help suggests.
+remedy: Set fix_global_timeindex explicitly, and align the schema and runtime defaults.

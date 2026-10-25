@@ -1,0 +1,9 @@
+id: deform_subpath_ignored
+about:
+- entries/registration
+- data/local_transform
+severity: correctness
+source: workflows/registration.nf:547-553
+what: Local registration passes an empty transform subpath instead of params.deform_subpath; no workflow code reads that parameter.
+consequence: Setting deform_subpath has no effect, and inverse, deformation, and spot-warp stages use the moving-image subpath fallback.
+remedy: Pass params.deform_subpath as local_transform_subpath or remove the unsupported parameter.

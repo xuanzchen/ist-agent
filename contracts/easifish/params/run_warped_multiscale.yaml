@@ -1,0 +1,9 @@
+id: run_warped_multiscale
+meaning: If true generate multiscale pyramids for warped datasets; if false pass them through without generation.
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --run_warped_multiscale
+- file: run_params
+  at: $.run_warped_multiscale

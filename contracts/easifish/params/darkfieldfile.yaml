@@ -1,0 +1,9 @@
+id: darkfieldfile
+meaning: Path to the precomputed darkfield file used for flatfield correction
+type: file
+default: ''
+set_in:
+- given: flag
+  name: --darkfieldfile
+- file: run_params
+  at: $.darkfieldfile

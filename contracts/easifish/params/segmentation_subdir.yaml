@@ -1,0 +1,9 @@
+id: segmentation_subdir
+meaning: Relative path of the segmentation result
+type: str
+default: segmentation
+set_in:
+- given: flag
+  name: --segmentation_subdir
+- file: run_params
+  at: $.segmentation_subdir

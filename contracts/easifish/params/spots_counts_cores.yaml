@@ -1,0 +1,5 @@
+id: spots_counts_cores
+meaning: CPU cores requested for each spot assignment and counting task.
+type: int
+default: 1
+set_in: [{given: flag, name: --spots_counts_cores}, {file: run_params, at: $.spots_counts_cores}]

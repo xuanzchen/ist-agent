@@ -1,0 +1,8 @@
+id: input
+meaning: Path to one or more CSV samplesheet files. Multiple files can be provided as a comma-separated list of paths.
+type: str
+set_in:
+- given: flag
+  name: --input
+- file: run_params
+  at: $.input

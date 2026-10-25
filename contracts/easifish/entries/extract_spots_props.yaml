@@ -1,0 +1,56 @@
+id: extract_spots_props
+file: workflows/spots_features.nf
+kind: workflow
+reads:
+- registration_metadata
+- segmentation_metadata
+- stitched_image
+- registered_image
+- segmentation_labels
+reads_when:
+  stitched_image: run_spots_properties
+  registered_image: run_spots_properties
+  segmentation_labels: run_spots_properties
+writes:
+- spot_properties
+- spot_properties_metadata
+params:
+- outdir
+- run_spots_properties
+- spots_props_subdir
+- spots_props_cores
+- spots_props_mem_gb
+- spots_props_process_blocksize
+- spots_timeindex
+- labels_timeindex
+- labels_channel
+- dapi_channel
+- bleeding_channel
+- channels
+- spots_channels
+- spots_subpath
+- spot_properties_input_selected
+- volume_expansion
+- default_mem_gb_per_cpu
+per: [round]
+steps:
+- title: Select fixed and registered channels
+  algorithm: Derive spot channels for each fixed and moving round, map channel IDs after registration, and deduplicate images by fixed ID, image ID, and channel.
+- title: Join images to labels
+  algorithm: Join all selected images to the fixed-round segmentation and replace each image dataset's scale with the labels dataset scale.
+- title: Resolve auxiliary channels
+  algorithm: Build optional DAPI and bleedthrough dataset paths, applying registration channel mappings for moving images.
+- title: Measure labeled regions
+  algorithm: For each selected image channel, measure labeled-cell spot properties with optional DAPI, bleedthrough, timepoint, channel, expansion, and serial block settings.
+- title: Emit property paths
+  algorithm: Write one per-round, per-channel properties CSV and emit its source image and dataset; when disabled, emit only expected names.
+log: work/*/*/.command.log
+resources:
+  time: 48h
+  cpus: '{spots_props_cores}'
+  memory: '{spots_props_mem_gb} GB; zero uses CPUs times default_mem_gb_per_cpu'
+env:
+- export PYTHONNOUSERSITE=1
+- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
+- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
+note: No property tasks are created when channel selection returns no spot channels or spots_subpath is empty.

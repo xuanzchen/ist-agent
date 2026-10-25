@@ -1,0 +1,8 @@
+id: fix_local_subpath
+meaning: Suffix appended to the fixed stitched_dataset for local registration; empty selects that dataset root.
+default: ''
+set_in:
+- given: flag
+  name: --fix_local_subpath
+- file: run_params
+  at: $.fix_local_subpath

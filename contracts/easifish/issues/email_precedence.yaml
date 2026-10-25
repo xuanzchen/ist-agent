@@ -1,0 +1,10 @@
+id: email_precedence
+about:
+- entries/main
+- params/email
+- params/email_on_fail
+severity: operational
+source: subworkflows/nf-core/utils_nfcore_pipeline/main.nf:280-283
+what: When both addresses are set, email always wins; email_on_fail is ignored even when the workflow fails.
+consequence: The intended failure-only recipient receives no failure report.
+remedy: Leave email unset when failure reports must go to email_on_fail, or change the completion logic to notify both.

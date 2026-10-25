@@ -1,0 +1,10 @@
+id: default_mem_gb_per_cpu
+meaning: Fallback memory in GB per CPU when a stage memory parameter is zero.
+type: int
+default: 15
+unit: GB
+set_in:
+- given: flag
+  name: --default_mem_gb_per_cpu
+- file: run_params
+  at: $.default_mem_gb_per_cpu

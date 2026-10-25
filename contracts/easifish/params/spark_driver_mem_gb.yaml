@@ -1,0 +1,10 @@
+id: spark_driver_mem_gb
+meaning: 'Amount of memory to allocate for the Spark driver. Default: 14g'
+type: int
+default: 14
+unit: GB
+set_in:
+- given: flag
+  name: --spark_driver_mem_gb
+- file: run_params
+  at: $.spark_driver_mem_gb

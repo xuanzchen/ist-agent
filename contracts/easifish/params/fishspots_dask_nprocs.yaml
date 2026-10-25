@@ -1,0 +1,5 @@
+id: fishspots_dask_nprocs
+meaning: Processes started by each distributed FISHSPOT Dask worker task.
+type: int
+default: 1
+set_in: [{given: flag, name: --fishspots_dask_nprocs}, {file: run_params, at: $.fishspots_dask_nprocs}]

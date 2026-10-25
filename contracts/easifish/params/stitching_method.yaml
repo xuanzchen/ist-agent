@@ -1,0 +1,12 @@
+id: stitching_method
+meaning: 'Stitching method to use: BigStitcher or SaalfeldStitcher'
+type: str
+default: BigStitcher
+choices:
+- BigStitcher
+- SaalfeldStitcher
+set_in:
+- given: flag
+  name: --stitching_method
+- file: run_params
+  at: $.stitching_method

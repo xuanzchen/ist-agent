@@ -1,0 +1,8 @@
+id: validated_samplesheet
+meaning: Normalized samplesheet after required-column and row checks.
+location:
+  managed: samplesheet.valid.csv
+format: CSV
+per:
+- filename
+- round

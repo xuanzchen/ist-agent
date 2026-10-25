@@ -1,0 +1,10 @@
+id: local_align_mem_gb
+meaning: Memory (GB) used for local alignment driver
+type: int
+default: 0
+unit: GB
+set_in:
+- given: flag
+  name: --local_align_mem_gb
+- file: run_params
+  at: $.local_align_mem_gb

@@ -1,0 +1,6 @@
+id: segmentation_metadata
+meaning: In-memory source and label paths; fully skipped work omits the label subpath from its shorter tuple.
+location:
+  object: SEGMENTATION.out.done
+per:
+- round

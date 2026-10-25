@@ -1,0 +1,9 @@
+id: volume_expansion
+meaning: Expansion for fixed/moving registration, spot extraction and warping, spot counting, and region properties.
+type: int
+default: 0
+set_in:
+- given: flag
+  name: --volume_expansion
+- file: run_params
+  at: $.volume_expansion

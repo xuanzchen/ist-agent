@@ -1,0 +1,7 @@
+id: registered_spot_coordinates
+meaning: Coordinate CSV files emitted after processing spots from registered moving-round images.
+location: {file: "{outdir}/{warped_spots_subdir}/{round}/./spots-*-coord*.csv"}
+format: CSV
+per: [round]
+written_when: extract_spots_from_warped
+note: Only moving rounds use this directory; existing voxel CSVs are also processed when extraction is disabled or a round is skipped.

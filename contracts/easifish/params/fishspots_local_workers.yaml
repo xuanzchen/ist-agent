@@ -1,0 +1,5 @@
+id: fishspots_local_workers
+meaning: Local Dask processes created inside FISHSPOT when distributed extraction is disabled.
+type: int
+default: 0
+set_in: [{given: flag, name: --fishspots_local_workers}, {file: run_params, at: $.fishspots_local_workers}]

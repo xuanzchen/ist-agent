@@ -1,0 +1,9 @@
+id: cellpose_no_resampling
+meaning: "This is the cellpose no_resample command line argument which if set disables flows resampling to original image size be\u2026"
+type: bool
+default: false
+set_in:
+- given: flag
+  name: --cellpose_no_resampling
+- file: run_params
+  at: $.cellpose_no_resampling
