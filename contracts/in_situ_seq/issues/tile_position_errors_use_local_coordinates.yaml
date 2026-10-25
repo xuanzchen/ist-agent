@@ -1,0 +1,7 @@
+id: tile_position_errors_use_local_coordinates
+about: [entries/decoding, data/decoding_tile_positions, params/tile_position_file, data/beforeqt_details]
+severity: correctness
+source: lib/decoding.m:44-47,115-124
+what: Any error while matching or adding supplied tile origins is caught and replaced with tile-local X/Y coordinates without a warning.
+consequence: A missing tile row, duplicate origin, or shape mismatch can make different tiles overlap spatially while decoding still reports successful global positions.
+remedy: Fall back only when no tile-position file was requested; otherwise validate one origin per input tile and propagate errors.

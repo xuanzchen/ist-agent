@@ -1,0 +1,7 @@
+id: tiling_manifest_csv_unescaped
+about: [entries/seqtiling, data/tiled_image_manifest, params/channel_order, params/image_folder, params/base_prefix, params/channel_prefix, params/image_suffix]
+severity: correctness
+source: lib/seqtiling.m:33-41,52-58,85-92, lib/lineformat.m:8-9
+what: Manifest headers and generated image paths are written as comma-delimited text without CSV quoting or escaping.
+consequence: A comma or newline in a channel label or generated path corrupts manifest columns and can misdirect downstream image loading.
+remedy: Keep channel labels and generated paths free of commas and newlines, or add CSV escaping to the writer.

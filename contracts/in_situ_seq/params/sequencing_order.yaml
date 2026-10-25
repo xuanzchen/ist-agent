@@ -1,0 +1,4 @@
+id: sequencing_order
+meaning: Digit sequence selecting barcode positions and input rounds; 0 marks a skipped round
+type: str
+set_in: {file: in_situ_parameters, at: "$.d.sequencing_order"}

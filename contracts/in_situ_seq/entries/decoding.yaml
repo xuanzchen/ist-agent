@@ -1,0 +1,59 @@
+id: decoding
+file: lib/decoding.m
+kind: stage
+reads: [blob_measurements, barcode_taglist, decoding_tile_positions]
+reads_when:
+  barcode_taglist: taglist_file
+  decoding_tile_positions: tile_position_file
+writes:
+  - beforeqt_details
+  - beforeqt_code_counts
+  - beforeqt_gene_counts
+  - beforeqt_quality_counts
+  - beforeqt_mat
+  - beforeqt_qc_figures
+params:
+  - blob_measurements_file
+  - intensity_columns
+  - position_parent_columns
+  - num_hybs
+  - taglist_file
+  - tile_position_file
+  - decoding_output_dir
+  - require_parent_cell
+  - require_alignment
+  - alignment_min_threshold
+  - abnormal_sequencing
+  - sequencing_order
+  - save_beforeqt_mat
+steps:
+  - title: Prepare expected barcodes
+    algorithm: >-
+      Import code and gene columns from the tag list, optionally remove positions marked 0
+      and reorder codes according to sequencing_order, reject a code assigned to multiple
+      genes, and convert A/C/G/T codes to decimal sequences of digits 1 through 4.
+  - title: Normalize blob measurements
+    algorithm: >-
+      Import the CellProfiler CSV, retain its first three identifiers, map configured general
+      stain, alignment, A/C/G/T, X/Y, and parent-cell columns into 12 fields, substitute 1e-6
+      for missing signal fields and zero for a missing parent-cell field. Require only that
+      the total row count is divisible by num_hybs; per-blob round completeness is not checked.
+  - title: Call and locate reads
+    algorithm: >-
+      Within each tile, order rows by blob object, choose the maximum A/C/G/T channel per
+      hybridization, calculate max/sum quality, and collect minimum anchor and alignment.
+      Add manifest tile origins to local X/Y when available and multiply local parent-cell ids
+      by one plus the cumulative number of cells in prior tiles.
+  - title: Filter and annotate pre-threshold reads
+    algorithm: >-
+      Keep reads whose minimum quality and anchor are positive, additionally requiring a
+      parent cell or alignment above alignment_min_threshold when enabled, and stop if no
+      reads remain. Convert calls to barcodes, map expected codes to genes, label other codes
+      NNNN, and identify unexpected A/C/G/T homomers.
+  - title: Report pre-threshold decoding
+    algorithm: >-
+      Write per-read details, code and gene counts, and quality-threshold counts from 0 to 1
+      in 0.05 increments. Create count and quality figures and optionally save intermediate
+      arrays to beforeQT.mat.
+qc: [beforeqt_code_counts, beforeqt_gene_counts, beforeqt_quality_counts, beforeqt_qc_figures]
+note: Called inside the launcher MATLAB process; progress goes to the MATLAB console and no file log, resource request, or stage-specific environment setup is declared.

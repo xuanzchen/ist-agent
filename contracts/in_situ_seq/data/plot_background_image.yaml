@@ -1,0 +1,6 @@
+id: plot_background_image
+meaning: Reference image displayed behind decoded spatial read calls
+location: {file: "./././{background_image_file}"}
+format: image readable by MATLAB imread
+layout: Two-dimensional image displayed with automatic intensity scaling.
+note: For the relative script path, ./././ names the same background_image_file passed to imread; no wildcard is used.

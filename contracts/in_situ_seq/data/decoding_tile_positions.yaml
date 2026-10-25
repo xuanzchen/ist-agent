@@ -1,0 +1,8 @@
+id: decoding_tile_positions
+meaning: Optional tile ids and global X/Y origins used to offset local blob coordinates
+location: {file: "././{tile_position_file}"}
+format: CSV
+layout: Header followed by tile id, X origin, Y origin, and any ignored trailing columns.
+note: >-
+  For the relative path configured by the script, ././ names the same exact tile_position_file,
+  with no wildcard expansion. It can equal the tiled_image_manifest path.

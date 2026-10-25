@@ -1,0 +1,4 @@
+id: position_parent_columns
+meaning: One-based columns for X, Y, and parent cell; X/Y must be nonzero and zero parent means unavailable
+type: int[3]
+set_in: {file: in_situ_parameters, at: "$.d.XYPosition_ParentCell_column_number"}

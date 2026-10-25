@@ -1,0 +1,5 @@
+id: beforeqt_gene_counts
+meaning: Pre-threshold read counts grouped by gene with unexpected homomers separated
+location: {file: "{decoding_output_dir}/beforeQT_gene_n_count.csv"}
+format: CSV
+layout: Columns GeneName and Count; NNNN and Homomer follow named genes when present.

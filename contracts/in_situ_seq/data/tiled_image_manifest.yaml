@@ -1,0 +1,8 @@
+id: tiled_image_manifest
+meaning: Tile coordinates and image paths for each hybridization and channel
+location: {file: "{tiling_csv_prefix}.csv"}
+format: CSV
+layout: >-
+  Columns Metadata_position, Tile_xPos, Tile_yPos, Hyb_step, then Image_PathName_* and
+  Image_FileName_* pairs. With exactly one recognized anchor alias, its original channel
+  header becomes Spec_blob and a General_blob copy from that channel's first base is appended.

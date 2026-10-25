@@ -1,0 +1,3 @@
+id: taglist_file
+meaning: Expected tags as a CSV path or old-style MATLAB cell list; an empty character path means no expected barcodes
+set_in: {file: in_situ_parameters, at: "$.d.taglist"}

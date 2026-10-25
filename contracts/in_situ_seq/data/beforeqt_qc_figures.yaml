@@ -1,0 +1,5 @@
+id: beforeqt_qc_figures
+meaning: Interactive figures summarizing pre-threshold gene, barcode, and quality distributions
+location: {object: MATLAB figures created by decoding}
+format: MATLAB figure objects
+layout: Gene and barcode bar plots with count tables plus a stacked quality-threshold bar plot and table.

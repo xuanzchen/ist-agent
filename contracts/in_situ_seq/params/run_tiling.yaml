@@ -1,0 +1,4 @@
+id: run_tiling
+meaning: Whether the launcher runs image tiling before the other selected stages
+type: bool
+set_in: {file: in_situ_parameters, at: "$.run_Tiling_YN"}

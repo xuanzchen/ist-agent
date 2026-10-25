@@ -1,0 +1,4 @@
+id: tile_position_file
+meaning: Tile-origin CSV used for global coordinates; an empty value leaves coordinates tile-local
+type: file
+set_in: {file: in_situ_parameters, at: "$.d.csv_file_contain_tile_position"}

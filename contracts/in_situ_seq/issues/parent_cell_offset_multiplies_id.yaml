@@ -1,0 +1,7 @@
+id: parent_cell_offset_multiplies_id
+about: [entries/decoding, params/position_parent_columns, data/beforeqt_details]
+severity: correctness
+source: lib/decoding.m:126-131
+what: To globalize parent-cell ids, decoding computes local_id + local_id*startcell instead of local_id + startcell.
+consequence: From the second tile onward, every local cell id above one is assigned an incorrect inflated parent id, corrupting per-cell grouping in the details output.
+remedy: Add the cumulative prior-cell count once to each positive local id, preserving zero as no parent.

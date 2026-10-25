@@ -1,0 +1,4 @@
+id: base_end
+meaning: Last hybridization number included in tiling
+type: int
+set_in: {file: in_situ_parameters, at: "$.t.base_end"}

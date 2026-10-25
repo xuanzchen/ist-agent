@@ -1,0 +1,4 @@
+id: channel_order
+meaning: Ordered labels; one lowercase (anchor|general)([ _](stain|blob))? match and one nuclei|dapi|hoechst match get handling
+type: str[]
+set_in: {file: in_situ_parameters, at: "$.t.channel_order"}

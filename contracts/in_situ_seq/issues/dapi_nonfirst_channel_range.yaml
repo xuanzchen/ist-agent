@@ -1,0 +1,7 @@
+id: dapi_nonfirst_channel_range
+about: [entries/seqtiling, params/channel_start, params/channel_order, data/tiled_image_manifest]
+severity: correctness
+source: lib/seqtiling.m:75-81
+what: For a recognized nuclei channel, the target manifest column is relative to channel_order but the source column offset uses the absolute configured channel number.
+consequence: When channel_start is not one, DAPI paths are copied from the wrong column or indexing exceeds the manifest width.
+remedy: Use cNuclei for both manifest offsets, or require channel_start=1 whenever channel_order contains a nuclei label.

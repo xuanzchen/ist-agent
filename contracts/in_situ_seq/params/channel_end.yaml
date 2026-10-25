@@ -1,0 +1,4 @@
+id: channel_end
+meaning: Last image-channel number included in tiling
+type: int
+set_in: {file: in_situ_parameters, at: "$.t.channel_end"}

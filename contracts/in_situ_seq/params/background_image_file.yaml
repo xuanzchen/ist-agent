@@ -1,0 +1,4 @@
+id: background_image_file
+meaning: Reference image displayed behind spatial read calls unless a blank background is selected
+type: file
+set_in: {file: in_situ_parameters, at: "$.p.background_image"}

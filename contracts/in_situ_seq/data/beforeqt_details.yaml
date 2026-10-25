@@ -1,0 +1,5 @@
+id: beforeqt_details
+meaning: Decoded per-read calls that pass the decoding stage's basic inclusion checks
+location: {file: "{decoding_output_dir}/beforeQT_details.csv"}
+format: CSV
+layout: Columns Read, Gene, PosX, PosY, ParentCell, Tile, MinAnchor, MinQuality, MinAlign.

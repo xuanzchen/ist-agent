@@ -1,0 +1,4 @@
+id: plot_scale
+meaning: Factor transforming decoded coordinates into background-image coordinates
+type: float
+set_in: {file: in_situ_parameters, at: "$.p.scale"}

@@ -1,0 +1,6 @@
+id: beforeqt_mat
+meaning: Optional MATLAB workspace arrays from decoding before read annotation and reporting
+location: {file: "{decoding_output_dir}/beforeQT.mat"}
+format: MATLAB MAT-file
+layout: Variables toinclude, readsNum, originalChannel, propsReads, hybMinProps, and propsPerBase.
+written_when: save_beforeqt_mat

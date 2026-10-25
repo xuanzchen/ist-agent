@@ -1,0 +1,5 @@
+id: tile_size
+meaning: Width and height of each square output tile
+type: int
+unit: pixels
+set_in: {file: in_situ_parameters, at: "$.t.tile_size"}

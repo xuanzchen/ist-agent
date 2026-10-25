@@ -1,0 +1,4 @@
+id: plot_uses_beforeqt
+meaning: True when either pre-threshold reads or the reference-stain view selects beforeQT details
+type: bool
+set_in: {computed_by: entries/seqplotting}

@@ -1,0 +1,6 @@
+id: thresholded_gene_counts
+meaning: Gene-level read counts after both configured thresholds
+location:
+  file: "{decoding_output_dir}/QT_{quality_threshold}_{general_stain_threshold}_gene_n_count.csv"
+format: CSV
+layout: Columns GeneName and Count; NNNN and Homomer follow named genes when present.

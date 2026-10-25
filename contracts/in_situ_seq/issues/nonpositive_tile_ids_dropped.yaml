@@ -1,0 +1,7 @@
+id: nonpositive_tile_ids_dropped
+about: [entries/decoding, data/blob_measurements]
+severity: correctness
+source: lib/decoding.m:54,59-68,77-84,130-151
+what: Decoding iterates integer tile ids from one through the maximum and matches them exactly, without validating the tile-id column.
+consequence: Rows whose tile id is zero, negative, or noninteger are never processed; their preallocated read slots remain zero and are silently dropped if other valid reads survive.
+remedy: Require positive integer tile ids, or iterate the distinct ids present in the input.

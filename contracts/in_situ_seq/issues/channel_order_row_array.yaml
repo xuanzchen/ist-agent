@@ -1,0 +1,7 @@
+id: channel_order_row_array
+about: [entries/seqtiling, params/channel_order, data/tiled_image_manifest]
+severity: correctness
+source: lib/seqtiling.m:52-58,68-72,85-87
+what: seqtiling expects channel_order to be a MATLAB row cell array when it concatenates and reshapes manifest headers.
+consequence: A column cell array misorders path/name headers against their data and can abort General_blob header appending when an anchor alias matches.
+remedy: Supply channel_order as a 1-by-N MATLAB cell array in channel index order.

@@ -1,0 +1,4 @@
+id: run_thresholding
+meaning: Whether the launcher applies quality and general-stain thresholds to decoded calls
+type: bool
+set_in: {file: in_situ_parameters, at: "$.run_Threshold_YN"}

@@ -1,0 +1,4 @@
+id: images_in_subfolders
+meaning: Whether each hybridization image is read from a base-prefixed subdirectory
+type: bool
+set_in: {file: in_situ_parameters, at: "$.t.in_subfolder_YN"}

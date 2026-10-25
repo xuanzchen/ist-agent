@@ -1,0 +1,41 @@
+id: seqplotting
+file: lib/seqplotting.m
+kind: stage
+reads: [beforeqt_details, thresholded_details, barcode_taglist, plot_background_image]
+reads_when:
+  beforeqt_details: plot_uses_beforeqt
+  thresholded_details: plot_uses_beforeqt == false
+  barcode_taglist: taglist_file
+  plot_background_image: plot_white_background == false
+writes: [spatial_read_plot]
+params:
+  - decoding_output_dir
+  - taglist_file
+  - quality_threshold
+  - general_stain_threshold
+  - background_image_file
+  - plot_scale
+  - plot_white_background
+  - exclude_nnnn
+  - plot_reads_before_qt
+  - plot_reference_stain
+  - plot_uses_beforeqt
+steps:
+  - title: Choose plotting reads
+    algorithm: >-
+      Read beforeQT details when pre-threshold reads or reference stain is requested;
+      otherwise read the threshold-specific details. Extract gene labels and the first two
+      numeric columns as X/Y positions.
+  - title: Prepare labels and symbols
+    algorithm: >-
+      Restrict tag-list genes to detected names, remove duplicate names while retaining
+      original legend order, use supplied third-column symbols or a built-in symbol cycle,
+      and optionally add NNNN with symbol ch.
+  - title: Draw spatial calls
+    algorithm: >-
+      Plot on a gray blank coordinate plane when requested; otherwise display the background
+      image and transform coordinates by plot_scale. Plot either all blobs as points for the
+      reference view or each detected gene with its symbol, then reorder and filter the legend.
+note: >-
+  The result is an in-memory MATLAB figure, not a separate QC artifact. The source declares no
+  save path, file log, resource request, or stage-specific environment setup.

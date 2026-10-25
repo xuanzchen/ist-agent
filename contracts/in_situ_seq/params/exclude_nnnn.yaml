@@ -1,0 +1,4 @@
+id: exclude_nnnn
+meaning: Whether to suppress automatic addition of detected NNNN; an explicit NNNN tag-list gene remains selected
+type: bool
+set_in: {file: in_situ_parameters, at: "$.p.exclude_NNNN_YN"}

@@ -1,0 +1,9 @@
+id: independent_stage_inputs
+about: [entries/in_situ_sequencing, entries/qthreshold, entries/seqplotting, params/run_decoding, params/run_thresholding, params/run_plotting_global]
+severity: operational
+source: InSituSequencing.m:68-79, lib/qthreshold.m:9-13, lib/seqplotting.m:10-17
+what: "Stage switches are independent: thresholding and plotting open their expected intermediate immediately even when its producer is disabled."
+consequence: >-
+  Restart combinations fail when an intermediate is absent or consume a stale file. Plotting
+  needs a threshold-specific filename only when both pre-threshold and reference-stain plots are off.
+remedy: Before disabling an upstream stage, verify that the exact required intermediate exists and belongs to the same data and parameter set; remove stale outputs between experiments.

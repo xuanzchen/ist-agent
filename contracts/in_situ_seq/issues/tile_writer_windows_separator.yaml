@@ -1,0 +1,7 @@
+id: tile_writer_windows_separator
+about: [entries/seqtiling, data/tiled_images, data/tiled_image_manifest]
+severity: correctness
+source: lib/tileimage.m:14-23, lib/imfiles_in_grid.m:68-73
+what: tileimage builds each output pathname with a literal backslash, while the manifest helper uses the platform filesep.
+consequence: On POSIX, TIFFs are written as backslash-containing names outside the created tile directory, while the manifest points to nonexistent files inside it.
+remedy: Build tile paths with fullfile(outdir, filename) rather than concatenating a backslash.

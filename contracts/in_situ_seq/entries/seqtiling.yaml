@@ -1,0 +1,40 @@
+id: seqtiling
+file: lib/seqtiling.m
+kind: stage
+reads: [sequencing_images_flat, sequencing_images_subfolder]
+reads_when:
+  sequencing_images_flat: images_in_subfolders == false
+  sequencing_images_subfolder: images_in_subfolders
+writes: [tiled_images, tiled_image_manifest]
+params:
+  - image_folder
+  - base_prefix
+  - images_in_subfolders
+  - channel_prefix
+  - image_suffix
+  - base_start
+  - base_end
+  - channel_start
+  - channel_end
+  - tile_size
+  - channel_order
+  - tiling_csv_prefix
+steps:
+  - title: Validate the image series
+    algorithm: >-
+      Apply the function's uint8 count check to the configured base and channel ranges and
+      require one channel_order label per channel. Read every image header, take the maximum width and
+      height, and compute a ceil(maximum/tile_size) common grid and per-image zero padding.
+  - title: Pad and tile every image
+    algorithm: >-
+      Read each base/channel image, zero-pad its right and lower edges to the common grid,
+      split it into non-overlapping tile_size-square regions, and write numbered TIFF tiles
+      in a directory specific to that base and channel.
+  - title: Write the tile manifest
+    algorithm: >-
+      Emit tile id, zero-based X/Y tile origins, hybridization, and path/name pairs for each
+      channel. If exactly one anchor label is recognized, add General_blob from the first
+      base; if exactly one nuclei label is recognized, reuse its first-base path for all bases.
+note: >-
+  Called inside the launcher MATLAB process; progress is console-only. The source declares no
+  separate QC artifact, file log, resource request, or stage-specific environment setup.

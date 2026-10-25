@@ -1,0 +1,4 @@
+id: image_suffix
+meaning: Source image filename suffix, including its extension separator
+type: str
+set_in: {file: in_situ_parameters, at: "$.t.filename_suffix"}

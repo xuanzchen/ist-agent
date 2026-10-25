@@ -1,0 +1,4 @@
+id: plot_reference_stain
+meaning: Whether to plot every pre-threshold blob as an unlabeled reference point set
+type: bool
+set_in: {file: in_situ_parameters, at: "$.p.plot_ref_general_stain"}

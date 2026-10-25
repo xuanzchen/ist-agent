@@ -1,0 +1,5 @@
+id: beforeqt_code_counts
+meaning: Pre-threshold counts for each distinct called barcode and assigned gene
+location: {file: "{decoding_output_dir}/beforeQT_code_n_count.csv"}
+format: CSV
+layout: Columns Code, Count, GeneName; expected codes precede unexpected codes after count sorting.

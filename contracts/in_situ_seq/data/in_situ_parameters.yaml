@@ -1,0 +1,7 @@
+id: in_situ_parameters
+meaning: User-edited MATLAB assignments controlling one in situ sequencing run
+location: {file: "InSituSequencing.m"}
+format: MATLAB script
+layout: >-
+  Top-level run_Tiling_YN, run_Decode_YN, run_Threshold_YN, and run_Plotting_Global_YN scalars
+  gate stages; t, d, q, and p structs hold tiling, decoding, thresholding, and plotting settings.

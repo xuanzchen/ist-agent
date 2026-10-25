@@ -1,0 +1,4 @@
+id: run_decoding
+meaning: Whether the launcher decodes blob measurements into spatial barcode calls
+type: bool
+set_in: {file: in_situ_parameters, at: "$.run_Decode_YN"}

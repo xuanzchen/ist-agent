@@ -1,0 +1,29 @@
+id: qthreshold
+file: lib/qthreshold.m
+kind: stage
+reads: [beforeqt_details]
+writes:
+  - thresholded_details
+  - thresholded_details_no_nnnn
+  - thresholded_code_counts
+  - thresholded_gene_counts
+  - threshold_qc_figures
+params: [decoding_output_dir, quality_threshold, general_stain_threshold]
+steps:
+  - title: Select reads by quality and stain
+    algorithm: >-
+      Locate detail columns whose headers contain quality and general or anchor, then keep
+      rows with MinQuality strictly above quality_threshold and MinAnchor strictly above
+      general_stain_threshold. Stop if no row remains.
+  - title: Recount retained reads
+    algorithm: >-
+      Count retained barcodes and gene labels, preserve the code-to-gene mapping, classify
+      NNNN as unexpected, and relabel unexpected homopolymer barcodes as Homomer in gene
+      counts.
+  - title: Write thresholded results
+    algorithm: >-
+      Write code counts, gene counts, all retained detail rows, and a second detail table
+      excluding Gene NNNN. Create read-count and gene-count table/bar figures for the chosen
+      quality threshold.
+qc: [thresholded_code_counts, thresholded_gene_counts, threshold_qc_figures]
+note: Called inside the launcher MATLAB process; progress goes to the MATLAB console and no file log, resource request, or stage-specific environment setup is declared.

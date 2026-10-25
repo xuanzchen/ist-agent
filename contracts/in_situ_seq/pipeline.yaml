@@ -1,0 +1,46 @@
+format: '2.0'
+id: in_situ_seq
+name: In situ sequencing processing pipeline
+purpose: Tile microscopy images, decode in situ sequencing reads, threshold them, and plot spatial calls.
+assay: image-based in situ sequencing
+source:
+  repository: https://github.com/Moldia/in_situ_seq.git
+  revision: be3153954f1d31e350120fb222771b75fe1ebdf8
+requires:
+  - MATLAB with the repository lib directory on the MATLAB path
+start: in_situ_sequencing_workflow
+repeats:
+  hybridization:
+    meaning: Sequencing base or hybridization index processed across the configured range
+    listed_by: Integers from t.base_start through t.base_end for tiling and 1 through d.num_hybs for decoding.
+  channel:
+    meaning: Image channel index tiled for every configured hybridization
+    listed_by: Integers from t.channel_start through t.channel_end in InSituSequencing.m.
+  tile:
+    meaning: Spatial image tile identifier processed during tiling and decoding
+    listed_by: Tiling computes the image-grid tiles; decoding uses integers 1 through the largest tile id in its input CSV.
+configuration: >-
+  One run is one experiment encoded by editing the t, d, q, and p structs directly in
+  InSituSequencing.m; the file contains no multiple-run selector, config loader, or CLI
+  overrides, so these assignments are the effective settings (InSituSequencing.m:18-59).
+  Four run_*_YN values independently gate stages in fixed order
+  (InSituSequencing.m:12-16,68-79). By default tiling is off while decoding,
+  thresholding, and plotting are on; parent-cell and alignment checks, abnormal-order
+  decoding, NNNN exclusion, pre-threshold plotting, and reference-stain plotting are
+  also off (InSituSequencing.m:13-16,42-46,57-59). All four stages off is rejected
+  (InSituSequencing.m:63-66).
+restart: >-
+  There is no checkpoint or existing-output skip: every enabled stage runs again, and
+  tiling, decoding, and thresholding open their CSV outputs for writing
+  (InSituSequencing.m:68-79; lib/seqtiling.m:89-93; lib/decoding.m:207-235;
+  lib/qthreshold.m:49-80). To continue after a stop, keep required intermediate files,
+  set completed run_*_YN switches to 0, and enable the desired stage and downstream
+  stages; plotting recreates an in-memory figure and the script closes prior figures at
+  startup (InSituSequencing.m:10,68-79; lib/seqplotting.m:61-82).
+environment: >-
+  Run from the repository root in MATLAB after adding lib to the MATLAB path; the
+  shipped paths are relative (readme.md:6-10; InSituSequencing.m:21-53). The repository
+  was tested with MATLAB R2016b and R2018a and declares no additional MathWorks product
+  requirement (readme.md:7-8). Plotting uses MATLAB figure, image-display, and legend
+  calls; no scheduler, container, module setup, or network service is defined
+  (lib/seqplotting.m:61-81).

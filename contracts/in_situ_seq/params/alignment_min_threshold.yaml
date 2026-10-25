@@ -1,0 +1,4 @@
+id: alignment_min_threshold
+meaning: Strict lower bound on each retained read's minimum alignment score when alignment filtering is enabled
+type: float
+set_in: {file: in_situ_parameters, at: "$.d.alignment_min_threshold"}

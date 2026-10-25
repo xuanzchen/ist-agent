@@ -1,0 +1,4 @@
+id: quality_threshold
+meaning: Strict lower bound on a read's minimum max-channel to total-channel intensity ratio
+type: float
+set_in: {file: in_situ_parameters, at: "$.q.quality_threshold"}

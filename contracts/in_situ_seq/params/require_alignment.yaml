@@ -1,0 +1,4 @@
+id: require_alignment
+meaning: Whether decoding filters reads by their minimum alignment score
+type: bool
+set_in: {file: in_situ_parameters, at: "$.d.check_alignment_YN"}

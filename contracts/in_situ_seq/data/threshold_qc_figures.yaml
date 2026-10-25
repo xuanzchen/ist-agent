@@ -1,0 +1,5 @@
+id: threshold_qc_figures
+meaning: Interactive figures summarizing retained barcode and gene counts
+location: {object: MATLAB figures created by qthreshold}
+format: MATLAB figure objects
+layout: Barcode and gene bar plots paired with interactive name-and-count tables.

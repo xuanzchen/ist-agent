@@ -1,0 +1,4 @@
+id: base_start
+meaning: First hybridization number included in tiling
+type: int
+set_in: {file: in_situ_parameters, at: "$.t.base_start"}

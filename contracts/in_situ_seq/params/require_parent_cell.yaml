@@ -1,0 +1,4 @@
+id: require_parent_cell
+meaning: Whether decoding discards reads without a positive parent-cell id
+type: bool
+set_in: {file: in_situ_parameters, at: "$.d.check_parent_cell_YN"}

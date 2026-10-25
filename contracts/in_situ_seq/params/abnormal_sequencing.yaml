@@ -1,0 +1,4 @@
+id: abnormal_sequencing
+meaning: Whether sequencing_order removes skipped rounds and reorders expected barcode positions
+type: bool
+set_in: {file: in_situ_parameters, at: "$.d.abnormal_sequencing_YN"}

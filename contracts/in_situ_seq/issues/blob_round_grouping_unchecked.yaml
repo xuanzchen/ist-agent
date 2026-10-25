@@ -1,0 +1,7 @@
+id: blob_round_grouping_unchecked
+about: [entries/decoding, params/num_hybs, data/blob_measurements]
+severity: correctness
+source: lib/decoding.m:54-56,77-86,95-113
+what: Decoding checks only total row divisibility, then groups by blob id and reshapes rows in their existing order without checking each tile/blob has num_hybs rows in round order.
+consequence: Missing or duplicate per-blob rows can crash reshaping, while reordered hybridization rows silently permute bases and produce wrong barcodes.
+remedy: Validate exactly one row per expected round for every tile/blob and sort each group by an explicit round identifier before reshaping.

@@ -1,0 +1,9 @@
+id: in_situ_sequencing_workflow
+goal: Run the selected tiling, decoding, thresholding, and spatial plotting stages in order.
+launch: [in_situ_sequencing]
+steps:
+  - {entry: seqtiling, when: run_tiling}
+  - {entry: decoding, when: run_decoding}
+  - {entry: qthreshold, when: run_thresholding}
+  - {entry: seqplotting, when: run_plotting_global}
+note: These are the potential stages in order; the launcher applies the run_*_YN gates documented in pipeline configuration.
