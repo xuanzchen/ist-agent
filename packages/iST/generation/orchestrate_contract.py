@@ -9,8 +9,10 @@ earlier conversation. Code decides what happens next:
 The writer changes only the contract and checks.yaml (the source checkout and the real input
 files are mounted read-only by the launcher, and code checks the checkout after every writer
 round). Auditors and the verifier have read-only tools and a bare profile; code keeps only
-findings whose record exists and whose cited lines lie inside the source tree. A failed audit
-session is retried once and never counts as clean. The writer answers each finding (RESPOND_BATCH
+findings whose record exists and whose cited lines lie inside the source tree. Near its tool-call
+limit an auditor is asked for its findings and the records it did not finish; those, and a group
+that ended without an answer (split in two), are audited again, up to AUDIT_TRIES tries; records
+never audited do not count as clean. The writer answers each finding (RESPOND_BATCH
 per session): fixed (the cited field or an issue about the record must change; the verifier
 then judges it), disputed (with its own source citation) or declined (with a reason). Reality
 problems may be declared not applicable, and so may a suspected per-stage setting family (one
@@ -73,6 +75,10 @@ WAIVABLE = ('reality', 'size', 'check')  # gap kinds the writer may declare not 
 RESPOND_BATCH = 25                       # audit findings the writer answers in one session
 VERIFY_BATCH = 25                        # claimed fixes one verifier session judges
 UNREACHED_LIMIT = 3                      # sessions in a row with no model reply before the run stops
+AUDIT_TRIES = 3                          # a group that ends without an answer is split in two for the next try
+AUDIT_WRAP_UP = ('Stop reading now and reply with the JSON array of the findings you have. Add one item '
+                 '{"not_audited": ["<kind>/<id>.yaml", ...]} naming every record you did not check completely; '
+                 'they are audited again in a smaller group.')
 
 
 def about(text: str) -> list[str]:
@@ -200,9 +206,11 @@ class Run:
         return head + ('+dirty:' + hashlib.sha256(dirty.encode()).hexdigest()[:8] if dirty.strip() else '')
 
     # ------------------------------------------------------------ sessions
-    def session(self, role: str, prompt: str, name: str, minutes: int, calls: int, count_time: bool = True) -> dict:
+    def session(self, role: str, prompt: str, name: str, minutes: int, calls: int, count_time: bool = True,
+                wrap_up: str | None = None) -> dict:
         """Run one fresh Magenta session; return its answer, cost and whether it completed.
-        Nothing starts once the budget is spent, so queued parallel sessions stop too."""
+        Nothing starts once the budget is spent, so queued parallel sessions stop too. Near its
+        tool-call limit the session is asked for its answer (wrap_up says in what form)."""
         if (reason := self.halt_reason()):
             return {'name': name, 'role': role, 'status': 'skipped', 'error': reason, 'answer': '', 'ok': False}
         folder = self.work / 'sessions' / name
@@ -211,6 +219,8 @@ class Run:
                'IST_MAX_TOOL_CALLS': str(calls), 'IST_AGENT_TOOLS': WRITER_TOOLS if role == 'writer' else READER_TOOLS,
                'IST_EGRESS_WRAPPER': os.environ.get('IST_INNER_EGRESS_WRAPPER', os.environ.get('IST_EGRESS_WRAPPER', ''))}
         env['IST_BARE_PROFILE'] = '1'          # the prompt says everything; the processor's instructions do not apply
+        if wrap_up:
+            env['IST_WRAP_UP_MESSAGE'] = wrap_up
         if role == 'verifier':
             env['IST_THINKING_LEVEL'] = 'medium'          # a targeted judgement of one diff per finding
         started = time.time()
@@ -503,30 +513,38 @@ class Run:
     def full_audit(self) -> bool:
         groups = self.audit_groups()
         hashes = self.hashes()                 # a resumed run audits only groups not yet audited as they are
-        pending = [i for i, g in enumerate(groups) if any(self.state['audited'].get(r) != hashes.get(r) for r in g)]
-        for attempt in (1, 2):
+        pending = [g for g in groups if any(self.state['audited'].get(r) != hashes.get(r) for r in g)]
+        for attempt in range(1, AUDIT_TRIES + 1):
             if not pending or self.halt_reason():
                 break
             results = {}
             with futures.ThreadPoolExecutor(max_workers=self.task.get('auditors', 4)) as pool:
                 block = time.time()
-                jobs = {pool.submit(self.session, 'auditor', self.audit_prompt(groups[i]), f'audit-{i}-try{attempt}', 25, 120, False): i
-                        for i in pending}
+                jobs = {pool.submit(self.session, 'auditor', self.audit_prompt(group), f'audit-{n}-try{attempt}', 25, 120,
+                                    False, AUDIT_WRAP_UP): n for n, group in enumerate(pending)}
                 for job in futures.as_completed(jobs):
                     results[jobs[job]] = job.result()
             with self.lock:
                 self.state['active_seconds'] += time.time() - block       # parallel sessions count once
             retry, hashes = [], self.hashes()
-            for i, result in sorted(results.items()):
+            for n, result in sorted(results.items()):
+                group = pending[n]
                 items = self.parse_array(result['answer'])
-                if not result['ok'] or items is None:
-                    retry.append(i)
+                if not result['ok'] or items is None:            # no answer: try again in halves
+                    half = (len(group) + 1) // 2
+                    retry += [part for part in (group[:half], group[half:]) if part]
                     continue
-                self.accept_findings(items, f'audit-{i}')
-                for r in groups[i]:
-                    self.state['audited'][r] = hashes.get(r)
+                named = {self.record_path(str(r)) for item in items if isinstance(item, dict)
+                         for r in as_list(item.get('not_audited'))}
+                left = [r for r in group if r in named]
+                self.accept_findings([i for i in items if not (isinstance(i, dict) and 'not_audited' in i)], f'audit-{n}')
+                for r in group:
+                    if r not in left:
+                        self.state['audited'][r] = hashes.get(r)
+                if left:                                          # answered in part: the rest in a smaller group
+                    retry.append(left)
             pending = retry
-        self.state['never_audited'] = [r for i in pending for r in groups[i]]
+        self.state['never_audited'] = [r for group in pending for r in group]
         if not (pending and self.halt_reason()):     # stopped by the budget: a resumed run continues the audit
             self.state['phase'] = 'respond'
         self.save()

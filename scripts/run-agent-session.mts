@@ -229,6 +229,15 @@ try {
       log({time: new Date().toISOString(), ...event, args});
       if (!interactive) process.stdout.write(JSON.stringify({event: event.type, tool: event.toolName, arguments: args}) + "\n");
       const callLimit = Number(process.env.IST_MAX_TOOL_CALLS ?? 150);
+      // Before the hard limit, ask once for the answer from what the session has, so its work is not lost.
+      const wrapUpAt = callLimit - Number(process.env.IST_WRAP_UP_CALLS ?? Math.max(10, Math.round(callLimit * 0.15)));
+      if (!interactive && !receipt.wrap_up_at_call && receipt.calls.length >= wrapUpAt) {
+        receipt.wrap_up_at_call = receipt.calls.length;
+        const used = `You have used ${receipt.calls.length} of the ${callLimit} tool calls this session allows. `;
+        session.steer(used + (process.env.IST_WRAP_UP_MESSAGE || "Stop investigating: make no more tool calls unless " +
+          "one is needed to write your answer, and give your final answer now, in the form you were asked for, from " +
+          "what you have. Say what you did not get to.")).catch((error: any) => log({wrap_up_error: String(error)}));
+      }
       if (receipt.calls.length > callLimit) { receipt.limit_reached = `${callLimit} tool calls`; void session.abort(); }
     } else if (event.type === "tool_execution_end") {
       const call = receipt.calls.find((c: any) => c.id === event.toolCallId);

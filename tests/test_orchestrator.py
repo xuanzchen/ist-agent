@@ -72,6 +72,20 @@ FAKE = textwrap.dedent(r'''
         rec = yaml.safe_load((contract / 'issues/low_threshold.yaml').read_text())
         rec['check'] = {'kind': 'at_least', 'param': 'threshold', 'min': 1}
         put('issues/low_threshold.yaml', rec)
+    elif 'You audit part of a pipeline contract' in prompt and os.environ.get('FAKE_AUDIT_PARTIAL'):
+        records = re.findall(r'^- \S+/contract/(\S+)$', prompt, re.M)
+        if 'not_audited' not in os.environ.get('IST_WRAP_UP_MESSAGE', ''):
+            answer = 'no wrap-up message'                  # not an answer: the test fails
+        elif len(records) > 1:                             # ran out of tool calls with the last record left
+            answer = json.dumps([{'not_audited': [records[-1]]}])
+        else:
+            answer = '[]'
+    elif 'You audit part of a pipeline contract' in prompt and os.environ.get('FAKE_AUDIT_CAP') \
+            and len(re.findall(r'^- \S+/contract/', prompt, re.M)) > 2:
+        (session / 'events.jsonl').write_text(json.dumps({'event': 'assistant_end', 'usage': {'cost': {'total': 0.01}}}))
+        (session / 'receipt.json').write_text(json.dumps({'status': 'failed'})); sys.exit(1)   # hit the hard limit
+    elif 'You audit part of a pipeline contract' in prompt and os.environ.get('FAKE_AUDIT_CAP'):
+        answer = '[]'
     elif 'You audit part of a pipeline contract' in prompt and os.environ.get('FAKE_AUDIT_FAIL'):
         (session / 'events.jsonl').write_text(json.dumps({'event': 'assistant_end', 'usage': {'cost': {'total': 0.01}}}))
         (session / 'receipt.json').write_text(json.dumps({'status': 'failed'})); sys.exit(1)   # reached the model, then failed
@@ -145,7 +159,8 @@ class Orchestrator(unittest.TestCase):
         task.write_text(yaml.safe_dump({'name': 'toy', 'source': str(source), 'workdir': str(work), 'scope': 'count.sh',
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
-        for key in ('FAKE_AUDIT_FAIL', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED', 'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE', 'FAKE_PROMPTS'):
+        for key in ('FAKE_AUDIT_FAIL', 'FAKE_AUDIT_PARTIAL', 'FAKE_AUDIT_CAP', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED',
+                    'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE', 'FAKE_PROMPTS'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run
@@ -156,6 +171,18 @@ class Orchestrator(unittest.TestCase):
         report = self.setup_run(FAKE_AUDIT_FAIL='1')
         self.assertTrue(report['stop'].startswith('audit sessions failed'), report['stop'])
         self.assertTrue(report['never_audited'])
+
+    def test_records_an_auditor_did_not_finish_are_audited_again(self):
+        report = self.setup_run(FAKE_AUDIT_PARTIAL='1')
+        self.assertEqual(report['never_audited'], [], report)
+        self.assertEqual(report['stop'], 'checks clean and no audit finding open', report)
+        self.assertTrue(any(r.startswith('audit-0-try2') for r in report['rounds']), report['rounds'])
+
+    def test_a_group_without_answer_is_split(self):
+        report = self.setup_run(FAKE_AUDIT_CAP='1')
+        self.assertEqual(report['never_audited'], [], report)
+        self.assertEqual(report['stop'], 'checks clean and no audit finding open', report)
+        self.assertTrue(any(r.startswith('audit-') and 'try2' in r.split(':')[0] for r in report['rounds']), report['rounds'])
 
     def test_fix_without_change_ends_unresolved(self):
         report = self.setup_run(FAKE_FIX_NOCHANGE='1')
