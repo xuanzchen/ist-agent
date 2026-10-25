@@ -220,7 +220,9 @@ make later runs of that pipeline more reliable and cheaper without making them l
   phase starts. Each runs with the frozen memory and without memory, 3 times per condition;
   model, contract, tools and prompts are the same in both. A learning curve (one sequence
   run with accumulating memory and without) is secondary.
-- **Measures per run**: success (the outputs match the lab's reference); failed submissions
+- **Measures per run**: success (the outputs match the lab's: decoded spots byte for byte; a task's
+  further checks for gene counts, taken from the lab's per-spot normalization report, and for
+  aligned nuclei images and their shifts); failed submissions
   and failed jobs; CPU hours of failed jobs (from Slurm); model cost, tokens, wake-ups and
   wall time; memory side effects (a memory check that refuses a working setting, or
   misleading advice).

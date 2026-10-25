@@ -13,6 +13,7 @@ the lab's and the run's failures, wasted CPU hours and model cost are written to
 from __future__ import annotations
 
 import argparse
+import csv
 import filecmp
 import json
 import os
@@ -20,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -79,6 +81,64 @@ def sacct(job_ids: list[str]) -> list[dict]:
     return rows
 
 
+def newest(workspace: Path, pattern: str) -> Path | None:
+    found = [p for p in workspace.glob(pattern) if p.is_file()]
+    return max(found, key=lambda p: p.stat().st_mtime) if found else None
+
+
+def counts_in_report(report: Path, fovs: set[str] | None) -> Counter:
+    """Gene counts of the given positions from the lab's gene_normalization_report.tsv, which
+    lists every counted spot (position, raw label, gene symbol, suffix)."""
+    counts = Counter()
+    with report.open() as rows:
+        next(rows)
+        for row in rows:
+            position, _, symbol = row.rstrip('\n').split('\t')[:3]
+            if fovs is None or position in fovs:
+                counts[symbol] += 1
+    return counts
+
+
+def further_checks(workspace: Path, task: dict) -> list[dict]:
+    """The task's `checks`, beyond the decoded spots, against the lab's outputs:
+      gene_counts     {ours, reference}  our gene count table equals the lab's counts of these
+                                         fields of view, taken from its normalization report
+      identical_files {ours, reference}  per field of view (and per `channel`, if listed)
+      same_lines      {ours, reference, starting}  the lines starting so are the same
+    Patterns take {sample}, {fov} and {channel}; `ours` is a glob inside the workspace."""
+    out = []
+    for check in task.get('checks') or []:
+        kind, fill = check['kind'], {'sample': task['sample']}
+        if kind == 'gene_counts':
+            ours = newest(workspace, check['ours'].format(**fill))
+            reference = counts_in_report(Path(check['reference'].format(**fill)), set(task['fovs']))
+            mine = {}
+            if ours:
+                with ours.open() as table:
+                    mine = {r['gene_symbol']: int(r['gene_counts']) for r in csv.DictReader(table)}
+            differ = sorted(g for g in set(reference) | set(mine) if reference.get(g, 0) != mine.get(g, 0))
+            out.append({'check': 'gene counts', 'ours': str(ours) if ours else None,
+                        'ok': bool(reference) and bool(ours) and not differ, 'genes': len(reference),
+                        'spots': sum(reference.values()), 'differing_genes': len(differ), 'examples': differ[:5]})
+            continue
+        for fov in task['fovs']:
+            for channel in check.get('channel') or [None]:
+                fill.update(fov=fov, channel=channel)
+                ours = newest(workspace, check['ours'].format(**fill))
+                reference = Path(check['reference'].format(**fill))
+                label = ' '.join(x for x in (kind.replace('_', ' '), channel, fov) if x)
+                if not ours or not reference.is_file():
+                    out.append({'check': label, 'ours': str(ours) if ours else None, 'ok': False})
+                elif kind == 'identical_files':
+                    out.append({'check': label, 'ours': str(ours), 'ok': filecmp.cmp(ours, reference, shallow=False)})
+                else:
+                    lines = [[x.strip() for x in p.read_text(errors='replace').splitlines()
+                              if x.strip().startswith(check['starting'])] for p in (ours, reference)]
+                    out.append({'check': label, 'ours': str(ours), 'ok': bool(lines[1]) and lines[0] == lines[1],
+                                'lines': lines[0][:3], 'reference_lines': lines[1][:3]})
+    return out
+
+
 def collect(workspace: Path, task: dict, condition: str, memory: Path | None, before: int, started: float) -> dict:
     sample = task['sample']
     matches = []
@@ -87,6 +147,7 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
         ours = sorted(workspace.glob(task['output'].format(sample=sample, fov=fov)))
         matches.append({'fov': fov, 'ours': str(ours[0]) if ours else None,
                         'identical': bool(ours) and reference.is_file() and filecmp.cmp(ours[0], reference, shallow=False)})
+    checks = further_checks(workspace, task)
     runs = [json.loads(p.read_text()) for p in sorted((workspace / '.ist/runs').glob('*/run.json'))]
     failed_submissions = sum(1 for r in runs for c in r.get('commands', []) if c.get('returncode') not in (0, None)
                              or ('returncode' in c and c['returncode'] is None))
@@ -108,8 +169,9 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
     log = workspace / '.ist/supervise.log'
     return {
         'run': workspace.name, 'task': task['id'], 'condition': condition,
-        'success': all(m['identical'] for m in matches), 'fovs_matching': sum(m['identical'] for m in matches),
-        'matches': matches, 'runs_started': sum(1 for r in runs if r.get('submitted')),
+        'success': all(m['identical'] for m in matches) and all(c['ok'] for c in checks),
+        'fovs_matching': sum(m['identical'] for m in matches), 'matches': matches, 'checks': checks,
+        'runs_started': sum(1 for r in runs if r.get('submitted')),
         'failed_submissions': failed_submissions,
         'failed_jobs': sum(1 for j in jobs if j['state'] in FAILED),
         'failed_cpu_hours': round(sum(j['cpu_seconds'] for j in jobs if j['state'] in FAILED) / 3600, 2),

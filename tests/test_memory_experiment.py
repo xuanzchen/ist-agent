@@ -55,6 +55,36 @@ class MemoryExperiment(unittest.TestCase):
             subprocess.run(['chmod', '-R', 'u+w', str(target)])
             subprocess.run(['rm', '-rf', str(target)])
 
+    def test_further_checks_compare_with_the_lab(self):
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        lab, ws = tmp / 'lab', tmp / 'ws'
+        (lab / 'reg/Position001/log').mkdir(parents=True)
+        (lab / 'report.tsv').write_text('position\traw_gene\tgene_symbol\tsuffix\nPosition001\tA_ntRNA\tA\tntRNA\n'
+                                        'Position001\tA_rbRNA\tA\trbRNA\nPosition002\tB_ntRNA\tB\tntRNA\nPosition009\tC\tC\t\n')
+        (lab / 'reg/DAPI').mkdir()
+        (lab / 'reg/DAPI/Position001.tif').write_bytes(b'image')
+        (lab / 'reg/Position001/log/shift.txt').write_text('moving_round: IF\nShifted by 5  7  1\n')
+        (ws / 'S1/02_registration001/00_gene_counts').mkdir(parents=True)
+        (ws / 'S1/02_registration001/00_gene_counts/S1_gene_counts.csv').write_text('gene_symbol,gene_counts\nA,2\nB,1\n')
+        (ws / 'S1/02_registration001/aligned/DAPI').mkdir(parents=True)
+        (ws / 'S1/02_registration001/aligned/DAPI/Position001.tif').write_bytes(b'image')
+        (ws / 'S1/02_registration001/Position001/log').mkdir(parents=True)
+        (ws / 'S1/02_registration001/Position001/log/shift.txt').write_text('Shifted by 5  7  1\n')
+        task = {'sample': 'S1', 'fovs': ['Position001', 'Position002'], 'checks': [
+            {'kind': 'gene_counts', 'ours': '**/{sample}/02_registration*/*/*_gene_counts.csv',
+             'reference': str(lab / 'report.tsv')},
+            {'kind': 'identical_files', 'channel': ['DAPI'], 'ours': '**/{sample}/02_registration*/*/{channel}/{fov}.tif',
+             'reference': str(lab / 'reg/{channel}/{fov}.tif')},
+            {'kind': 'same_lines', 'starting': 'Shifted by', 'ours': '**/{sample}/02_registration*/{fov}/log/*.txt',
+             'reference': str(lab / 'reg/{fov}/log/shift.txt')}]}
+        results = {c['check']: c['ok'] for c in run_task.further_checks(ws, task)}
+        self.assertEqual(results, {'gene counts': True, 'identical files DAPI Position001': True,
+                                   'identical files DAPI Position002': False, 'same lines Position001': True,
+                                   'same lines Position002': False})
+        (ws / 'S1/02_registration001/00_gene_counts/S1_gene_counts.csv').write_text('gene_symbol,gene_counts\nA,2\n')
+        self.assertFalse(run_task.further_checks(ws, task)[0]['ok'])          # a skipped field of view shows
+
     def test_proxy_address_comes_from_the_site_settings(self):
         import run_task
         site = Path(tempfile.mkdtemp()) / 'site.json'
