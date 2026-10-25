@@ -16,11 +16,11 @@ never audited do not count as clean. The writer answers each finding (RESPOND_BA
 per session): fixed (the cited field or an issue about the record must change; the verifier
 then judges it), disputed (with its own source citation) or declined (with a reason). Reality
 problems may be declared not applicable, and so may a suspected per-stage setting family (one
-setting read under prefixed keys, which should be one parameter with one place per stage). Entries are written
-in at most MAX_WRITE_GROUPS sessions; a failed writing round is tried once more. Stop when the checks are
-clean and no finding is open; when the open problems stop changing for two writer rounds; at
-the budget (dollars and active minutes, checked before every session); or when sessions in a
-row end without reaching the model.
+setting read under prefixed keys, which should be one parameter with one place per stage).
+Entries are written in at most MAX_WRITE_GROUPS sessions; a failed writing round is tried once
+more. Stop when the checks are clean and no finding is open; when the open problems stop
+changing for two writer rounds; at the budget (dollars and active minutes, checked before every
+session); or when sessions in a row end without reaching the model.
 State: WORKDIR/state.json; report: WORKDIR/report.yaml. Running it again resumes.
 
     python orchestrate_contract.py TASK.yaml
@@ -350,8 +350,11 @@ class Run:
     def skeleton_prompt(self) -> str:
         return (self.common() + "\nThis round: write pipeline.yaml, one entries/ record per entry in scope with only "
                 "file, kind, run and per, the workflows/ records, and checks.yaml. List every script or job the launcher "
-                "starts and every step of the workflow file the user runs; a step that is itself a workflow is one "
-                "entry. Do not write data, params, steps or issues yet. Finish with the list of entry ids in run order.")
+                "starts, every process or rule an engine runs and every stage a command runs in turn; a step that is "
+                "itself a workflow is one entry. In pipeline.yaml also write the configuration, restart and environment "
+                "notes, with source lines: how one run is put together and chosen, what overrides what, what is off by "
+                "default, what a rerun skips, what it needs to run. Do not write data, params, steps or issues yet. "
+                "Finish with the list of entry ids in run order.")
 
     def regroup_prompt(self, shared: list[str]) -> str:
         lines = '\n'.join(f'- {n[len("size: "):][:400]}' for n in shared[:MAX_GAPS])
