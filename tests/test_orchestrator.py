@@ -235,6 +235,24 @@ class Orchestrator(unittest.TestCase):
         self.assertTrue(audits and all('pipeline.yaml' in a for a in audits), audits)
         self.assertFalse(any('params/threshold.yaml' in a for a in audits))     # unchanged: stays audited
 
+    def test_findings_about_pipeline_yaml_and_several_points_of_one_field_are_kept(self):
+        from orchestrate_contract import Run
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / 'contract').mkdir()
+        (tmp / 'contract/pipeline.yaml').write_text('id: toy\nconfiguration: one run is one file\n')
+        (tmp / 'src').mkdir()
+        (tmp / 'src/a.txt').write_text('a\nb\nc\n')
+        run = Run.__new__(Run)
+        run.contract, run.source, run.state = tmp / 'contract', tmp / 'src', {'findings': [], 'rejected': []}
+        items = [{'record': 'pipeline/pipeline.yaml', 'field': 'configuration', 'claim': 'one run is one file',
+                  'verdict': 'wrong', 'source': 'a.txt:1', 'correction': 'a run may also be given inline'},
+                 {'record': 'pipeline', 'field': 'configuration', 'claim': 'missing', 'verdict': 'missing',
+                  'source': 'a.txt:2', 'correction': 'say that file inputs cannot come from the JSON'},
+                 {'record': 'pipeline.yaml', 'field': 'configuration', 'claim': 'missing', 'verdict': 'missing',
+                  'source': 'a.txt:3', 'correction': 'say that a second input is required for sorting'}]
+        self.assertEqual(len(run.accept_findings(items, 'audit')), 3, run.state['rejected'])
+        self.assertTrue(all(f['record'] == 'pipeline.yaml' for f in run.state['findings']))
+
     def test_failed_audit_is_not_clean(self):
         report = self.setup_run(FAKE_AUDIT_FAIL='1')
         self.assertTrue(report['stop'].startswith('audit sessions failed'), report['stop'])

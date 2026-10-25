@@ -23,7 +23,7 @@ changing for two writer rounds; at the budget (dollars and active minutes, check
 session); or when sessions in a row end without reaching the model.
 State: WORKDIR/state.json; report: WORKDIR/report.yaml. Running it again resumes.
 
-    python orchestrate_contract.py TASK.yaml
+    python orchestrate_contract.py TASK.yaml [--reconsider-rejected]
 
 TASK.yaml: name (pipeline id), source, workdir, scope, parameter_files ([{path, describes}]),
 outputs ({folder, instance, describes}), known_good (the parameter files come from a run that
@@ -82,6 +82,13 @@ AUDIT_CALLS = 120                        # tool calls per audit session
 AUDIT_WRAP_UP = ('Stop reading now and reply with the JSON array of the findings you have. Add one item '
                  '{"not_audited": ["<kind>/<id>.yaml", ...]} naming every record you did not check completely; '
                  'they are audited again in a smaller group.')
+
+
+def finding_key(item: dict) -> tuple:
+    """What makes two findings the same: record, field and the claim (for a missing fact, what is
+    missing)."""
+    what = item.get('correction') if item.get('verdict') == 'missing' else item.get('claim')
+    return item.get('record'), str(item.get('field', '')), norm(str(what or ''))[:60]
 
 
 def about(text: str) -> list[str]:
@@ -486,6 +493,8 @@ class Run:
 
     def record_path(self, record: str) -> str | None:
         text = str(record).removeprefix(str(self.contract) + '/')
+        if text in ('pipeline', 'pipeline/pipeline', 'pipeline/pipeline.yaml'):      # its kind is "pipeline"
+            text = 'pipeline.yaml'
         for candidate in (text, f'{text}.yaml'):
             if candidate.split('/')[0] in KINDS + ('pipeline.yaml',) and (self.contract / candidate).is_file():
                 return candidate
@@ -515,8 +524,8 @@ class Run:
             item['record'] = record
             text = (self.contract / record).read_text()
             item['claim_found'] = item['verdict'] == 'missing' or norm(item.get('claim', ''))[:40] in norm(text)
-            key = (record, str(item.get('field', '')))
-            previous = [f for f in self.state['findings'] if (f['record'], str(f.get('field', ''))) == key]
+            key = finding_key(item)                       # several points about one long field stay apart
+            previous = [f for f in self.state['findings'] if finding_key(f) == key]
             if previous:
                 previous[-1].setdefault('raised_again', 0)
                 previous[-1]['raised_again'] += 1
@@ -786,5 +795,20 @@ class Run:
         print(yaml.safe_dump({k: summary[k] for k in ('stop', 'usd', 'active_minutes', 'findings')}, sort_keys=False))
 
 
+    def reconsider_rejected(self) -> int:
+        """Accept again the findings code rejected because it did not recognize their record (an
+        auditor naming pipeline.yaml as pipeline/pipeline.yaml); continue with respond when any is."""
+        again = [r for r in self.state['rejected'] if r.get('reason') == 'record does not exist']
+        self.state['rejected'] = [r for r in self.state['rejected'] if r not in again]
+        accepted = self.accept_findings([r['item'] for r in again], 'reconsidered')
+        if accepted and self.state['phase'] == 'check':
+            self.state['phase'] = 'respond'
+        self.save()
+        return len(accepted)
+
+
 if __name__ == '__main__':
-    Run(Path(sys.argv[1])).run()
+    run = Run(Path(sys.argv[1]))
+    if '--reconsider-rejected' in sys.argv[2:]:
+        print(f'{run.reconsider_rejected()} rejected findings accepted again')
+    run.run()
