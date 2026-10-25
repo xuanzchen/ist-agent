@@ -391,10 +391,11 @@ class Run:
 
     def skeleton_prompt(self) -> str:
         return (self.common() + "\nThis round: write pipeline.yaml, one entries/ record per entry in scope with only "
-                "file, kind, run and per, the workflows/ records, and checks.yaml. List every script or job the launcher "
-                "starts, every process or rule an engine runs and every stage a command runs in turn, as steps of the "
-                "workflow that does the work (a wrapper that only sets up a run and calls one workflow is the launcher); "
-                "a step of it that is itself a workflow is one entry. In pipeline.yaml also write the configuration, "
+                "file, kind, run and per, the workflows/ records, and checks.yaml. The entries are the steps of the "
+                "workflow or command that does the work, one level deep (rule 2): every script or job the launcher "
+                "starts, every process, rule or nested workflow the top workflow calls, every stage a command runs in "
+                "turn. A wrapper that only sets up a run and calls one workflow is the launcher. A nested workflow is "
+                "one entry and nothing inside it is an entry. In pipeline.yaml also write the configuration, "
                 "restart and environment notes, with source lines: how one run is put together and chosen, what "
                 "overrides what, what is off by default, what a rerun skips, what it needs to run. Do not write data, "
                 "params, steps or issues yet. Finish with the list of entry ids in run order.")

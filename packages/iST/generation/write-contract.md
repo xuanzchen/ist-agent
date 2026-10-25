@@ -19,17 +19,17 @@ have: write it in words.
    must agree, a stage that is off by default and fails silently) go in `issues/`, each
    pointing at the records it concerns.
 2. **Describe the pipeline by its entries**: whatever a user runs (a script, a command, a
-   notebook, a workflow file, a function) and each step that the launcher, the workflow engine
-   or another entry starts on its own: every script or job a launcher submits, every process
-   or rule an engine runs, every stage a command runs in turn. A step started by something
-   else has kind `stage` and no `run`; a step that needs a person (a visual check, a manual
-   annotation) has kind `manual`. Entries are the steps of the workflow that does the work: a
-   wrapper that only sets up a run and calls one workflow (an nf-core `main.nf`) is the
-   launcher, not that level. A step of it that is itself a workflow is ONE entry: its inner
-   steps and its plumbing (reading a schema, staging inputs, making a temp name, splitting
-   work into chunks) are its `steps`. Two entries rarely share a `file`; the check reports
-   it. An entry's `file` is the file that runs; a file another entry generates is written
-   `generated:<data id>`.
+   notebook, a workflow file, a function) and the steps of the workflow or command that does
+   the work, one level deep: every script or job a launcher submits, every process, rule or
+   nested workflow the top workflow calls, every stage a command runs in turn. A wrapper that
+   only sets up a run and calls one workflow (an nf-core `main.nf`) is the launcher; the
+   steps of the workflow it calls are the entries. A step that is itself a workflow is ONE
+   entry and nothing inside it is an entry: its processes and its plumbing (reading a schema,
+   staging inputs, starting and stopping a compute cluster, making a temp name, splitting
+   work into chunks) are its `steps`. A step started by something else has kind `stage` and
+   no `run`; a step that needs a person (a visual check, a manual annotation) has kind
+   `manual`. Two entries rarely share a `file`; the check reports it. An entry's `file` is
+   the file that runs; a file another entry generates is written `generated:<data id>`.
 3. **One fact once.** Every record has an `id`: its file name without `.yaml`, lowercase or
    the native name, unique across all kinds. Records refer to each other only by id.
 4. **Absent, not empty.** If the pipeline has no config file, no scheduler or no engine, the
