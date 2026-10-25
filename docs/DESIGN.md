@@ -36,77 +36,116 @@ native pipeline code + Slurm + data (native repository unchanged)
 - **Tools**: a standard MCP server, loadable by Magenta (`runtime = "mcp"`), Claude Code
   and Codex. Code does what code does better; the agent does what needs judgement.
 
-## Contract format (version 1.1)
+## Contract format (version 2.0)
 
-Frozen 2026-10-08 (v1.0 on 2026-10-07); `packages/iST/mcp/validate.py` enforces it and the
-writing guide (`packages/iST/generation/write-contract.md`)
-teaches it. Any change needs the user's agreement and must update all three together.
+Agreed with the user on 2026-10-26; it replaces 1.1 (2026-10-08), which had grown around
+Auto_starFinder. `packages/iST/mcp/validate.py` enforces it and the writing guide
+(`packages/iST/generation/write-contract.md`) teaches it. Any change needs the user's agreement
+and must update all three together.
 
-Like a Bio-Babel package contract, it fixes kinds of records, not what a pipeline must
-contain. Our unit is the **entry**: whatever the pipeline is run through — a script, a
-command, a notebook, a workflow file or a function. A config file is data an entry reads
-and a place where parameters are set; a scheduler is part of how an entry runs.
+A contract tells an agent how to operate one pipeline, and gives the tools just enough
+structure to start runs, check them before they start and follow them. The agent is general;
+the contract is a guide, not a cage. What it does not describe, the agent reads in the source
+and runs as an ad hoc command, with the same records and safety checks.
 
-One folder per pipeline revision, one subfolder per kind, one file per record, each with
-an `id` equal to its file name and unique across kinds; records refer to each other as
+What belongs in the format:
+
+1. **Only what pipelines of different kinds share.** A structure enters the format only when
+   pipelines that are run in different ways need it. What only one pipeline does (which INI
+   section is a run, which file overrides which, how its stages are switched) is prose for the
+   agent: the `configuration`, `restart` and `environment` notes, `note` fields and issues.
+   The count of pipelines that use each field (over all contracts) shows what to remove.
+2. **The tools know no pipeline's conventions.** They read only the formats listed below, with
+   their standard readers, and point into them with JSONPath (RFC 9535). Any other value is
+   given by the agent.
+3. **Missing structure never blocks.** Everything is optional except `id`, `name`, `purpose`,
+   `source` and one way to start the pipeline. The tools refuse only for safety (writing
+   outside the allowed folders), for a blocking known issue (unless forced with a reason), and
+   for an entry that needs a person.
+4. **Generality is tested on pipelines the format was not designed from.** It was designed from
+   Auto_starFinder, PIPEFISH, coppafisher, easifish and MERlin, which differ in how they start
+   (a generated Slurm controller, CWL, a Python command, Nextflow, Snakemake behind a command)
+   and in where values live. It is tested on hold-outs (Baysor, the Nilsson lab's
+   `in_situ_seq`); a hold-out that needs a change is a finding, and the change follows rule 1.
+
+One folder per pipeline revision, one subfolder per kind, one file per record, each with an
+`id` equal to its file name and unique across kinds; records refer to each other as
 `<kind>/<id>`.
 
 | Kind | Each record states |
 |---|---|
-| `pipeline.yaml` | `format: 1.1`, `id` (stable across revisions), name, purpose, assay, source revision, `requires`, `start` (workflow); optional `repeats` (each `listed_by` a command, a `range` or a sentence) and `paths` (named path templates) |
-| `entries/` | `file`, `kind`, optional `run` (the command that runs this entry on its own; absent when only a launcher can start it), `reads` / `writes`, `reads_when`, `params`, `per`, `steps` (title + algorithm), `qc`, `log` (where its logs go), `resources` (time, cpus, memory, gpus, partition), `env` (setup lines run before `run`), `note` |
-| `data/` | `meaning`, `location` (one of `file`, `object`, `workflow_input`, `managed`; `published` adds where an engine copies managed data), `format`, `layout`, `per`, `written_when` (only if it differs from the writing step's condition), `sections` (INI sections that are separate runs), `note` |
-| `params/` | `meaning`, `type`, `default`, `choices`, `unit`, `set_in` (required; list order is the native precedence), `note` |
-| `workflows/` | `goal`, `launch` (entries that start the whole workflow at once), `steps` (entries in run order, each with an optional `when`), `note` |
-| `rules/` | a constraint the source declares across records: `statement`, `applies_to`; a value `table` (`key`, `columns`, `rows`) can define derived parameters |
-| `issues/` | a problem found while reading: `about`, `severity`, `source`, `what`, `consequence`, `remedy`, optional executable `check` |
+| `pipeline.yaml` | `format: 2.0`, `id` (stable across revisions), name, purpose, assay, source repository and revision, `requires`, `start` (a workflow or entry); optional `repeats`; notes for the agent, each citing the source: `configuration` (which files, flags and defaults make up one run, how one run is chosen, which source overrides which, how stages are switched), `restart` (what a rerun skips, reuses or overwrites, and how to continue) and `environment` (interpreters, modules, environments, containers, network) |
+| `entries/` | `file`, `kind` (`script`, `command`, `notebook`, `workflow`, `function`, `stage` for a step that an engine or another entry starts, `manual` for a step that needs a person), optional `run` (the command that starts it on its own), `env` (setup lines before `run`), `reads` / `writes`, `reads_when`, `params`, `per`, `steps` (title and algorithm), `qc`, `log`, `resources`, `note` |
+| `data/` | `meaning`, `location` (a `file` template; `managed` by an engine, optionally `published` to a path; an `object` in memory; a `workflow_input`), `format`, `layout`, `per`, `written_when`, `note` |
+| `params/` | `meaning`, `type`, `default`, `choices`, `unit`, `set_in` (places, in the native precedence), `note` |
+| `workflows/` | `goal`, `launch` (entries that start it), `steps` (entries in run order, each with an optional `when`), `note` |
+| `rules/` | a constraint the source declares across records: `statement`, `applies_to` |
+| `issues/` | a problem found while reading: `about`, `severity`, `source`, `what`, `consequence`, `remedy`, optional `check` |
 
-`set_in` places: a parameter-file key (`{file, key}`, a dotted path for a nested key in JSON or
-YAML, or `{file, keys: {entry: key}}` when each entry reads a different key); a value given
-when running (`{given: flag | argument | variable | cell | input, name}`, supplied to the tools
-as `values`); a rule table column
-(`{derived: rules/<id>}`); a value an entry computes and passes on while running
-(`{computed_by: entries/<id>}`, e.g. array sizes, offsets, generated names). Runtime state
-such as "a cache file exists" is not a parameter. An empty string is a value; `null` and
-`none` in a parameter file mean "not set".
+**Places** (`set_in`):
 
-Severity: `blocking` — the run fails or must not be started; `correctness` — it runs but
-results are wrong or incomplete; `operational` — running or recovery is affected, results
-are not; `minor`.
+- `{file: <data id>, at: <JSONPath>}`: a value in a parameter file. `at` may hold `{param}`
+  placeholders filled from given values, such as the INI section that holds this run:
+  `$['{job_section}'].run_stitch`; `for: [entries/<id>, ...]` limits a place to the entries
+  that read it (one setting that each stage reads under its own key is one parameter with one
+  place per stage).
+- `{given: flag | argument | variable | cell | input, name}`: given when starting the run
+  (command-line flags and arguments, environment variables, notebook parameter cells, engine
+  inputs); the agent supplies it as `values`.
+- `{computed_by: entries/<id>}`: computed while the pipeline runs (array sizes, offsets,
+  generated names); unknown before.
+- A value written in code (a variable in a MATLAB or Python script) is a place in that file;
+  scripts are not a readable format, so the agent gives the value, and changing it means
+  editing a copy of the code, a new run identity.
 
-Check kinds (in `issues/` with contract ids; in memory with native names): `allowed_values`,
-`at_least`, `at_most_one_set`, `equals_template`, `max_sections`,
-`distinct_across_sections`, `repeat_names`, `tiff_planes_at_most`, `not_in_both_files`;
-any check may carry `when` (a condition) to apply only then. Conditions are `param` (true
-for a bool, "has a value" otherwise), `param == value`, `param != value`, joined by `and`.
+**Readable formats**, each read into a tree by its standard reader: JSON, YAML and TOML as
+parsed; INI as sections → keys, with the `DEFAULT` section's values in every section and
+`%(name)s` interpolation, as Python's `configparser` reads them; CSV and TSV as a list of rows
+(column → text); dotenv as `KEY = value`. A value in any other format (a Nextflow config, a
+script) is given.
 
-Principles:
+**Values.** The agent may give any parameter's value, naming where it found it; a given value
+is used. A value the tools can also read is compared with the given one, and a difference is
+a warning. A parameter nothing sets is reported with its places, so the agent can find it.
+`null` and `none` in a parameter file mean "not set"; an empty string is a value.
 
-1. Only what the source shows; a kind or field the pipeline does not have stays absent.
-   Problems are `issues/`, not edits to the records they concern.
-2. Describe the pipeline by its entries; every script or step a launcher starts separately
-   is its own entry. The steps inside an entry explain results and failures.
-3. Each fact once; records refer to each other by id. Workflow inputs and outputs, and
-   which entries use a parameter, are derived, not written.
-4. Short: prose has length limits; settings that repeat per entry are one record with
-   `keys`; a launcher lists only the parameters it uses itself.
+**Repeats** (`pipeline.repeats`, used by `per`): `listed_by` is a `range`, a place in a
+parameter file (`{file, at}`), a file pattern (`files`), a `command`, or a sentence, in which
+case the agent lists them.
 
-Instances: `contracts/auto_starfinder/` (generated by run o3 from Auto_starFinder 514ce35)
-and `contracts/pipefish/` (hand-written reference). Memory: `memory/<pipeline id>.yaml`, an
+**Checks** (in `issues/` with contract ids; in memory with native names): `allowed_values`,
+`at_least`, `at_most`, `pattern` (a regular expression the value must match),
+`at_most_one_set`, `equals_template`; any check may carry `when`. Conditions are `param` (true
+for a bool, "has a value" otherwise), `param == value`, `param != value`, joined by `and`. A
+problem no such check can test stays an issue in words, for the agent to judge.
+
+Severity: `blocking`: the run fails or must not be started; `correctness`: it runs but results
+are wrong or incomplete; `operational`: running or recovery is affected, results are not;
+`minor`.
+
+Writing principles: only what the source shows, and a field the pipeline has no use for stays
+absent; problems are issues, not edits to the records they concern; every step a launcher
+starts separately is its own entry; each fact once, records referring to each other by id;
+short prose.
+
+Instances: `contracts/auto_starfinder/` (generated from Auto_starFinder 514ce35),
+`contracts/pipefish/` (hand-written reference) and `contracts/coppafisher/` (generated from
+coppafisher 1.14.0), all converted from 1.1. Memory: `memory/<pipeline id>.yaml`, an
 `experience:` list written by `record_experience`.
 
 ## Using a contract (processor workflow)
 
 Overview → pre-run check (fix settings until it passes) → run → progress (diagnose
 failures from logs, adjust and rerun) → results → record experience. Tools know only the
-seven kinds above; everything pipeline-specific comes from the contract and memory.
+seven kinds above; everything pipeline-specific comes from the contract's records and notes,
+from the source, and from memory.
 
 | Tool | Does |
 |---|---|
-| read contract | No id: overview (workflows, entries, parameter files, inputs and outputs, issue list, record counts). With an id: that record, its known issues and, with memory on, run experience naming its native keys or file |
-| pre-run check | For a planned run (workflow or entry, parameter files, given `values`): refuses unreadable files and parameter files with no matching run; parameter types and choices for every entry that would run, launchers included; inputs present (workflow inputs read from the job file); outputs that would be overwritten; outputs that an earlier run of the workspace, its jobs still queued or running, writes too (a warning, also shown with the commands); outputs and logs outside the folders a run may write (`IST_WRITE_ROOTS`, by default the workspace), which block and cannot be forced; issue checks; then, with memory on, memory checks. Identical problems are reported once |
-| run | Executes the declared `env` and `run` lines from the pipeline checkout, with every filled value quoted; scheduler submissions are recorded with their job ids, other commands start detached with logs in the run folder. Builds every command before creating the run folder; `submit=false` only shows them; a blocked check refuses unless a reason is given |
-| progress | Per entry and run unit: files it should write (expanded over `per`) present, missing or older than the run; job states of this run; log locations of entries with problems |
+| read contract | No id: overview (workflows, entries, parameter files, inputs and outputs, the configuration, restart and environment notes, issue list, record counts). With an id: that record, its known issues and, with memory on, run experience naming its native keys or file |
+| pre-run check | For a planned run (workflow or entry, parameter files, given `values`): refuses unreadable parameter files; reads every value it can from its place, compares it with a given one and reports parameters nothing sets; types and choices for every entry that would run, launchers included; inputs present (workflow inputs read from the job file); outputs that would be overwritten; outputs that an earlier run of the workspace, its jobs still queued or running, writes too (a warning, also shown with the commands); outputs and logs outside the folders a run may write (`IST_WRITE_ROOTS`, by default the workspace), which block and cannot be forced; entries that need a person; issue checks; then, with memory on, memory checks. Identical problems are reported once |
+| run | Executes the declared `env` and `run` lines from the pipeline checkout, with every filled value quoted; scheduler submissions are recorded with their job ids, other commands start detached with logs in the run folder. Builds every command before creating the run folder; `submit=false` only shows them; a blocked check refuses unless a reason is given; a `manual` entry is refused (a person does it). An **ad hoc command** the contract does not describe runs the same way when the agent names the files it writes (they must lie in the allowed folders) and why it is needed; it gets a run record and is not checked against the contract |
+| progress | Per entry: files it should write (expanded over `per`) present, missing or older than the run; for an ad hoc command, the files it named; job states of this run; log locations of entries with problems |
 | results | Checks outputs against their declared format and layout; reads declared `qc` outputs (not yet built) |
 | record experience | After resolving a run problem: one memory entry in native names (`when` keys, scripts or log text; cause with source lines; fix; optional `prevent` check). Refused without a started run of this workspace as evidence, with keys the contract does not know, with a `prevent` that does not translate into a pre-run check, or with memory off. The same id again counts one more sighting |
 
@@ -259,7 +298,8 @@ make later runs of that pipeline more reliable and cheaper without making them l
 ## Order of work
 
 1. Clean the repository. Done 2026-10-01 (tag `archive/before-cleanup-20261001`).
-2. Contract format. v1.0 2026-10-07, v1.1 2026-10-08.
+2. Contract format. v1.0 2026-10-07, v1.1 2026-10-08, v2.0 2026-10-26 (general across five
+   pipelines; see the format section).
 3. MCP tools: read contract, pre-run check, run, progress (done; revised after the
    2026-10-08 review); record experience (done 2026-10-08); results to do. Magenta loads two
    declarations, `tools/ist-processor/` (read only) and `tools/ist-processor-run/` (workspace
@@ -269,8 +309,10 @@ make later runs of that pipeline more reliable and cheaper without making them l
 6. One real run with a generated contract on 1–2 GBM FOVs (`module load matlab/2023a`). Done
    2026-10-09: the processor ran spot decoding on GBM010 Position001–002 with the o3 contract;
    the decoded spots match the lab's earlier outputs byte for byte (model cost $2.89).
-7. STATES_analysis (same lineage), then PIPEFISH; accumulate run memory; memory on/off
-   experiments.
+7. More pipelines, to make the format general (decided 2026-10-26): coppafisher (ISS),
+   easifish (EASI-FISH, Nextflow) and MERlin (MERFISH) beside Auto_starFinder and PIPEFISH;
+   format 2.0 from all five; hold-outs Baysor and `in_situ_seq` to test it. Contracts and a
+   benchmark across pipelines come before the memory experiment.
 
 Builder and optimizer wait; they will reuse the same contract and tools.
 
