@@ -1,6 +1,6 @@
 kind = "tool"
 name = "ist-processor-run"
-description = "iST start_run and record_experience: writes a run folder and, when asked, submits the run; records run experience in memory (standard MCP server in packages/iST/mcp)."
+description = "iST start_run, run_command and record_experience: writes a run folder and, when asked, starts the run (a contract entry or an ad hoc command); records run experience in memory (standard MCP server in packages/iST/mcp)."
 runtime = "mcp"
 command = "../../../mcp/run.sh"
 args = ["--with-memory", "--tools", "run"]

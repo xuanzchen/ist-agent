@@ -1,7 +1,7 @@
-"""Check a contract folder against format 1.1 (docs/DESIGN.md); optionally against reality.
+"""Check a contract folder against format 2.0 (docs/DESIGN.md); optionally against reality.
 
     python validate.py CONTRACT_DIR --source NATIVE_DIR
-        [--config DATA_ID=PATH ...] [--unit SECTION] [--target WORKFLOW]   pre-run check on real files
+        [--config DATA_ID=PATH ...] [--target WORKFLOW]   pre-run check on real files
         [--outputs REPEAT=NAME ...]                    predicted outputs of that instance vs disk
         [--values PARAM=VALUE ...]                     values given at run time
 
@@ -16,41 +16,53 @@ import re
 import sys
 from pathlib import Path
 
+import jsonpath
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contract import (FORMAT, KINDS, PLACEHOLDER, ContractError, Values, as_list, citations, file_patterns,  # noqa: E402
                       list_repeat, location, plan, writes_now)
 
+NOTES = ('configuration', 'restart', 'environment')     # prose for the agent, each citing the source
 FIELDS = {
-    'pipeline': {'format', 'id', 'name', 'purpose', 'assay', 'source', 'requires', 'start', 'repeats', 'paths'},
+    'pipeline': {'format', 'id', 'name', 'purpose', 'assay', 'source', 'requires', 'start', 'repeats', *NOTES},
     'entries': {'id', 'file', 'kind', 'run', 'reads', 'reads_when', 'writes', 'params', 'per', 'steps', 'qc',
                 'log', 'resources', 'env', 'note'},
-    'data': {'id', 'meaning', 'location', 'format', 'layout', 'per', 'written_when', 'sections', 'note'},
+    'data': {'id', 'meaning', 'location', 'format', 'layout', 'per', 'written_when', 'note'},
     'params': {'id', 'meaning', 'type', 'default', 'choices', 'unit', 'set_in', 'note'},
     'workflows': {'id', 'goal', 'launch', 'steps', 'note'},
-    'rules': {'id', 'statement', 'applies_to', 'table'},
+    'rules': {'id', 'statement', 'applies_to'},
     'issues': {'id', 'about', 'severity', 'source', 'what', 'consequence', 'remedy', 'check'},
 }
 REQUIRED = {
     'pipeline': {'format', 'id', 'name', 'purpose', 'source', 'start'},
-    'entries': {'file', 'kind'}, 'data': {'meaning', 'location'}, 'params': {'meaning', 'type', 'set_in'},
+    'entries': {'file', 'kind'}, 'data': {'meaning', 'location'}, 'params': {'meaning', 'set_in'},
     'workflows': {'goal', 'steps'}, 'rules': {'statement', 'applies_to'},
     'issues': {'about', 'severity', 'source', 'what'},
 }
-ENTRY_KINDS = {'script', 'command', 'notebook', 'workflow-file', 'function'}
+ENTRY_KINDS = {'script', 'command', 'notebook', 'workflow', 'function', 'stage', 'manual'}
 LOCATION_KINDS = {'file', 'object', 'workflow_input', 'managed'}
 GIVEN_KINDS = {'flag', 'argument', 'variable', 'cell', 'input'}
 RESOURCES = {'time', 'cpus', 'memory', 'gpus', 'partition'}
 SEVERITIES = {'blocking', 'correctness', 'operational', 'minor'}
 CHECK_FIELDS = {
-    'allowed_values': {'param', 'allowed'}, 'at_least': {'param', 'min'}, 'at_most_one_set': {'params'},
-    'equals_template': {'param', 'template'}, 'max_sections': {'data', 'max'},
-    'distinct_across_sections': {'template'}, 'repeat_names': {'repeat', 'pattern'},
-    'tiff_planes_at_most': {'data', 'param'}, 'not_in_both_files': {'files'},
+    'allowed_values': {'param', 'allowed'}, 'at_least': {'param', 'min'}, 'at_most': {'param', 'max'},
+    'pattern': {'param', 'pattern'}, 'at_most_one_set': {'params'}, 'equals_template': {'param', 'template'},
 }
+LISTED_BY = {'range', 'file', 'files', 'command'}
 LIMITS = {'algorithm': 600, 'meaning': 120, 'note': 300, 'statement': 400, 'goal': 120, 'title': 80,
-          'what': 400, 'consequence': 300, 'remedy': 300}
+          'what': 400, 'consequence': 300, 'remedy': 300, 'configuration': 1200, 'restart': 600, 'environment': 600}
+
+
+def jsonpath_error(at: str) -> str | None:
+    """Why `at` is not a JSONPath (placeholders count as names), or None."""
+    if not str(at).startswith('$'):
+        return 'must start with $'
+    try:
+        jsonpath.compile(PLACEHOLDER.sub('x', str(at)))
+    except jsonpath.JSONPathError as error:
+        return str(error).splitlines()[0]
+    return None
 TYPE = re.compile(r'(int|float|bool|str|dir|file|json|record)(\[\d*\])?')
 CONDITION_PART = re.compile(r'\s*([A-Za-z_]\w*)\s*(?:(==|!=)\s*(\S+))?\s*')
 
@@ -100,7 +112,6 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
     pipeline = recs['pipeline']
     data, params, entries, rules, issues = (recs[k] for k in ('data', 'params', 'entries', 'rules', 'issues'))
     repeats = pipeline.get('repeats') or {}
-    paths = pipeline.get('paths') or {}
 
     # fields, required fields, empty values, length limits, unique ids
     for kind in ('pipeline',) + KINDS:
@@ -123,22 +134,41 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
             if rid in seen:
                 errors.append(f'{kind}/{rid}: id also used by {seen[rid]}/{rid}; ids must be unique across kinds')
             seen.setdefault(rid, kind)
-    names = set(data) | set(params) | set(paths) | set(repeats)
+    names = set(data) | set(params) | set(repeats)
 
     def refs_ok(where, text):
         for token in PLACEHOLDER.findall(str(text)):
             if token not in names:
-                errors.append(f'{where}: placeholder {{{token}}} is not a declared parameter, data, path or repeat')
+                errors.append(f'{where}: placeholder {{{token}}} is not a declared parameter, data or repeat')
+
+    def at_ok(where, at):
+        if (why := jsonpath_error(at)):
+            errors.append(f'{where}: at {at!r} is not a JSONPath ({why})')
+        for token in PLACEHOLDER.findall(str(at)):
+            if token not in params:
+                errors.append(f'{where}: placeholder {{{token}}} in at is not a declared parameter')
 
     # pipeline
-    if pipeline.get('start') not in recs['workflows']:
-        errors.append(f'pipeline.yaml: start {pipeline.get("start")!r} is not a workflow')
-    for k, v in paths.items():
-        refs_ok(f'pipeline.paths.{k}', v)
+    if pipeline.get('start') not in recs['workflows'] and pipeline.get('start') not in entries:
+        errors.append(f'pipeline.yaml: start {pipeline.get("start")!r} is not a workflow or entry')
     for k, rep in repeats.items():
         spec = (rep or {}).get('listed_by') if isinstance(rep, dict) else None
-        if isinstance(spec, dict) and 'command' in spec:
-            refs_ok(f'pipeline.repeats.{k}', spec['command'])
+        if isinstance(spec, dict):
+            if len(set(spec) & LISTED_BY) != 1:
+                errors.append(f'pipeline.repeats.{k}: listed_by needs exactly one of {sorted(LISTED_BY)} (or a sentence)')
+            if 'command' in spec:
+                refs_ok(f'pipeline.repeats.{k}', spec['command'])
+            if 'files' in spec:
+                refs_ok(f'pipeline.repeats.{k}', spec['files'])
+            if 'file' in spec:
+                if spec['file'] not in data:
+                    errors.append(f'pipeline.repeats.{k}: listed_by file {spec["file"]!r} is not in data/')
+                at_ok(f'pipeline.repeats.{k}', spec.get('at', ''))
+        elif spec is not None and not isinstance(spec, str):
+            errors.append(f'pipeline.repeats.{k}: listed_by must be a mapping or a sentence')
+    for note in NOTES:
+        if note in pipeline and not isinstance(pipeline[note], str):
+            errors.append(f'pipeline.yaml: {note} is a note in words')
 
     # entries
     readers, writers, used = {}, {}, set()
@@ -227,26 +257,23 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
             if 'file' in place:
                 if place['file'] not in data:
                     errors.append(f'{where}: set_in file {place["file"]!r} is not in data/')
-                if ('key' in place) == ('keys' in place):
-                    errors.append(f'{where}: a file place needs exactly one of key or keys')
-                if isinstance(place.get('keys'), dict):
-                    for e in place['keys']:
-                        if e not in entries:
-                            errors.append(f'{where}: keys names entry {e!r}, which is not declared')
+                if 'at' not in place:
+                    errors.append(f'{where}: a file place needs at (a JSONPath); key and keys are format 1.1')
+                else:
+                    at_ok(where, place['at'])
+                for e in as_list(place.get('for')):
+                    if str(e).removeprefix('entries/') not in entries:
+                        errors.append(f'{where}: for names {e!r}, which is not a declared entry')
+                if extra := set(place) - {'file', 'at', 'for'}:
+                    errors.append(f'{where}: a file place has unknown keys {sorted(extra)}')
             elif 'given' in place:
                 if place['given'] not in GIVEN_KINDS or not place.get('name'):
                     errors.append(f'{where}: a given place needs given in {sorted(GIVEN_KINDS)} and a name')
-            elif 'derived' in place:
-                rule = rules.get(str(place['derived']).removeprefix('rules/'))
-                if not str(place['derived']).startswith('rules/') or rule is None:
-                    errors.append(f'{where}: derived {place["derived"]!r} must be rules/<id> of a declared rule')
-                elif pid not in as_list((rule.get('table') or {}).get('columns')):
-                    errors.append(f'{where}: derived from {place["derived"]}, whose table has no column {pid}')
             elif 'computed_by' in place:
                 if str(place['computed_by']).removeprefix('entries/') not in entries:
                     errors.append(f'{where}: computed_by {place["computed_by"]!r} is not a declared entry')
             else:
-                errors.append(f'{where}: set_in place {place} is not file/key, file/keys, given, derived or computed_by')
+                errors.append(f'{where}: set_in place {place} is not file/at, given or computed_by')
 
     # workflows
     for wid, w in recs['workflows'].items():
@@ -272,18 +299,6 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
                 errors.append(f'{where}: applies_to {ref} is not declared')
             if kind == 'params':
                 used.add(target)
-        table = r.get('table')
-        if table is not None:
-            cols = as_list(table.get('columns'))
-            if table.get('key') not in params:
-                errors.append(f'{where}: table key {table.get("key")!r} is not a declared parameter')
-            used.add(table.get('key'))
-            for col in cols:
-                if col not in params:
-                    errors.append(f'{where}: table column {col!r} is not a declared parameter')
-            for key, row in (table.get('rows') or {}).items():
-                if len(as_list(row)) != len(cols):
-                    errors.append(f'{where}: table row {key!r} has {len(as_list(row))} values for {len(cols)} columns')
 
     # issues
     for iid, issue in issues.items():
@@ -309,28 +324,29 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
             used.add(p)
             if p not in params:
                 errors.append(f'{where}: check names parameter {p!r}, which is not declared')
-        for field, pool, label in (('data', data, 'data'), ('repeat', repeats, 'repeat')):
-            if field in check and check[field] not in pool:
-                errors.append(f'{where}: check {field} {check[field]!r} is not a declared {label}')
-        for d in as_list(check.get('files')):
-            if d not in data:
-                errors.append(f'{where}: check files names {d!r}, which is not in data/')
+        if check['kind'] == 'pattern':
+            try:
+                re.compile(str(check.get('pattern', '')))
+            except re.error as error:
+                errors.append(f'{where}: check pattern is not a regular expression ({error})')
         if 'template' in check:
             refs_ok(f'{where}.check', check['template'])
             used.update(t for t in PLACEHOLDER.findall(str(check['template'])) if t in params)
         errors += condition_errors(check.get('when'), set(params), f'{where}.check.when')
 
-    # parameters used only inside locations, paths or logs still count as used
-    for text in [yaml.safe_dump(location(d)) for d in data.values()] + [str(v) for v in paths.values()] + \
+    # parameters used only inside locations, logs or other places still count as used
+    for text in [yaml.safe_dump(location(d)) for d in data.values()] + \
+            [str(pl.get('at', '')) for p in params.values() for pl in as_list(p.get('set_in')) if isinstance(pl, dict)] + \
+            [yaml.safe_dump(r) for r in repeats.values()] + \
             [str(line) for e in entries.values() for line in as_list(e.get('log'))]:
         used.update(t for t in PLACEHOLDER.findall(text) if t in params)
     for pid, p in params.items():
         kinds = {next(iter(pl)) for pl in as_list(p.get('set_in')) if isinstance(pl, dict) and pl}
-        if pid not in used and not kinds & {'derived', 'computed_by'}:
+        if pid not in used and not kinds & {'computed_by'}:
             notes.append(f'params/{pid}: no entry, workflow, rule, issue or location uses it')
     for suffix, members in per_entry_families(params):
         notes.append(f'size: {len(members)} parameters read *_{suffix} per stage ({", ".join(members[:4])}, ...); '
-                     f'if they are one setting, write one parameter with keys')
+                     f'if they are one setting, write one parameter with one place per stage (for)')
     shared = {}
     for eid, e in entries.items():
         shared.setdefault(str(e.get('file')), []).append(eid)
@@ -348,9 +364,10 @@ def per_entry_families(params: dict, minimum: int = 5) -> list[tuple[str, list[s
     The second condition keeps out unrelated settings that merely end alike (*_dir, *_mode)."""
     keys = {}
     for pid, p in params.items():
-        places = [pl for pl in as_list(p.get('set_in')) if isinstance(pl, dict) and 'key' in pl]
-        if len(places) == 1 and 'keys' not in places[0]:
-            keys[pid] = str(places[0]['key']).lower().split('_')
+        places = [pl for pl in as_list(p.get('set_in')) if isinstance(pl, dict) and 'at' in pl]
+        names = re.findall(r"[A-Za-z_][\w]*", str(places[0]['at'])) if len(places) == 1 else []
+        if names:
+            keys[pid] = names[-1].lower().split('_')
     counts = {}
     for pid, tokens in keys.items():
         for n in range(1, len(tokens)):
@@ -466,7 +483,6 @@ def main() -> int:
     parser.add_argument('contract', type=Path)
     parser.add_argument('--source', type=Path)
     parser.add_argument('--config', action='append', default=[], help='DATA_ID=PATH of a real parameter file')
-    parser.add_argument('--unit', help='parameter-file section to use')
     parser.add_argument('--target', help='workflow or entry for the pre-run check (default: pipeline start)')
     parser.add_argument('--outputs', action='append', default=[], help='REPEAT=NAME instance to compare with disk')
     parser.add_argument('--values', action='append', default=[], help='PARAM=VALUE given at run time')
@@ -484,16 +500,17 @@ def main() -> int:
     files = dict(item.split('=', 1) for item in args.config)
     given = dict(item.split('=', 1) for item in args.values)
     target = args.target or c['pipeline'].get('start')
-    report = check_run(c, target, files, args.unit, str(args.source) if args.source else None, None, given)
+    report = check_run(c, target, files, str(args.source) if args.source else None, None, given)
     print(f"check_run {target}: {report['verdict']}")
     for p in report['problems']:
         print(f"  {p['level']:5} {p['where']}: {p['problem'][:220]}")
-    for unit, info in report['runs'].items():
-        print(f'  {unit}: entries {info.get("entries")} repeats {info.get("repeats")} inputs {info.get("inputs")}')
+    info = report['run']
+    print(f'  entries {info.get("entries")} repeats {info.get("repeats")} inputs {info.get("inputs")}')
+    for line in report.get('not_read', []):
+        print('  not read:', line)
     if args.outputs:
         try:
-            unit = args.unit or Values.units(c, files)[0]
-            values = Values(c, files, unit, given)
+            values = Values(c, files, given)
             _, enabled, _ = plan(c, target, values)
         except ContractError as error:
             print(f'reality cannot compare outputs: {error}')

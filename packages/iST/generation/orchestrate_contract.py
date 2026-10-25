@@ -16,7 +16,7 @@ never audited do not count as clean. The writer answers each finding (RESPOND_BA
 per session): fixed (the cited field or an issue about the record must change; the verifier
 then judges it), disputed (with its own source citation) or declined (with a reason). Reality
 problems may be declared not applicable, and so may a suspected per-stage setting family (one
-setting read under prefixed keys, which should be one parameter with keys). Entries are written
+setting read under prefixed keys, which should be one parameter with one place per stage). Entries are written
 in at most MAX_WRITE_GROUPS sessions; a failed writing round is tried once more. Stop when the checks are
 clean and no finding is open; when the open problems stop changing for two writer rounds; at
 the budget (dollars and active minutes, checked before every session); or when sessions in a
@@ -298,7 +298,15 @@ class Run:
             files = {k: str(Path(v).resolve()) for k, v in spec['parameter_files'].items()}
             target = c['pipeline'].get('start')
             try:
-                report = check_run(c, target, files, None, str(self.source), None, spec.get('values') or {})
+                report = check_run(c, target, files, str(self.source), None, spec.get('values') or {})
+                values = Values(c, files)
+                for pid in spec.get('values') or {}:          # a value a readable file sets must come from it
+                    places = [pl for pl in as_list(c['params'].get(pid, {}).get('set_in')) if isinstance(pl, dict)]
+                    if pid in c['params'] and not any('given' in pl or 'computed_by' in pl for pl in places) \
+                            and not values.unreadable_places(pid) and values.from_files(pid) is not None:
+                        gaps.append({'kind': 'contract', 'text': f'checks.yaml values sets {pid}, which the given parameter '
+                                     'files set; values are only for what is given at run time or set in files the tools '
+                                     'do not read'})
                 for p in report['problems']:
                     if p['level'] != 'block':
                         continue
@@ -310,7 +318,7 @@ class Run:
                     reality = re.search(r'expected input location|does not exist|not in \[|no .* found', p['problem'])
                     gaps.append({'kind': 'reality' if reality else 'contract', 'text': f"check_run {p['where']}: {p['problem']}"})
                 if spec.get('outputs'):
-                    values = Values(c, files, Values.units(c, files)[0], spec.get('values') or {})
+                    values = Values(c, files, spec.get('values') or {})
                     _, enabled, _ = plan(c, target, values)
                     for f in compare_outputs(c, values, spec['outputs'], enabled, self.source):
                         gaps.append({'kind': 'contract' if f.startswith('cannot place') else 'reality', 'text': f})

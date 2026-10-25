@@ -1,29 +1,36 @@
-"""Read a contract (docs/DESIGN.md, format 1.1) and resolve it against one run.
+"""Read a contract (docs/DESIGN.md, format 2.0) and resolve it against one run.
 
-Nothing here knows a particular pipeline. A parameter's value comes from the first place in
-its `set_in` that has one: a parameter-file key (INI, YAML or JSON, read with standard
-readers), a value given for this run, a rule-table column, or a value an entry computes while
-it runs (unknown before the run). A data record with `sections` says which INI sections of a
-parameter file are separate runs.
+Nothing here knows a particular pipeline. Parameter files in a readable format (JSON, YAML,
+TOML, INI, CSV, TSV, dotenv) are read into a tree by their standard reader, and a place points
+into it with JSONPath (RFC 9535), whose `{param}` placeholders are filled from given values. A
+parameter's value is the one given for this run, else the first place in its `set_in` that has
+one, else its default; a value an entry computes while it runs is unknown before the run.
+Values the tools cannot read are given by the agent.
 """
 from __future__ import annotations
 
 import configparser
-import fnmatch
+import csv
+import glob
 import itertools
 import json
 import re
 import shlex
 import subprocess
+import tomllib
 from pathlib import Path
 
+import jsonpath
 import yaml
 
-FORMAT = '1.1'
+FORMAT = '2.0'
 KINDS = ('entries', 'data', 'params', 'workflows', 'rules', 'issues')
+READABLE = ('json', 'yaml', 'toml', 'ini', 'csv', 'tsv', 'dotenv')
+SUFFIXES = {'.json': 'json', '.yaml': 'yaml', '.yml': 'yaml', '.cwl': 'yaml', '.toml': 'toml', '.ini': 'ini',
+            '.cfg': 'ini', '.csv': 'csv', '.tsv': 'tsv', '.env': 'dotenv'}
 PLACEHOLDER = re.compile(r'\{([A-Za-z_][A-Za-z0-9_]*)\}')
 UNSET = ('null', 'none')
-MISSING = object()               # key absent from a parameter file
+NOT_READABLE = object()          # a parameter file the tools do not read: its values are given
 
 
 CITATION = re.compile(r'(?:(.+?):)?(\d+)(?:-(\d+))?')
@@ -87,45 +94,90 @@ def file_patterns(record: dict) -> list[str]:
 
 
 def parameter_files(c: dict) -> list[str]:
-    """Data ids that parameters are read from."""
+    """Data ids that parameters are set in."""
     ids = {place.get('file') for p in c['params'].values() for place in as_list(p.get('set_in'))
            if isinstance(place, dict) and place.get('file')}
     return sorted(i for i in ids if i)
 
 
-def read_parameter_file(path: Path, fmt: str = ''):
-    """Parse a parameter file; raise ContractError if it is missing or unreadable."""
+def readable_format(declared: str, path: Path) -> str | None:
+    """The readable format of a parameter file: named in the data record's `format`, else by
+    its suffix; None when the tools do not read it."""
+    hint = str(declared or '').lower()
+    for name in READABLE:
+        if re.search(rf'\b{name}\b', hint):
+            return name
+    if re.search(r'[a-z]', hint) and not any(n in hint for n in ('yml', 'cfg')):
+        return None                      # the record names another format (a Nextflow config, a script)
+    return SUFFIXES.get(Path(path).suffix.lower())
+
+
+def read_ini(path: Path) -> dict:
+    """Sections → keys, the DEFAULT values in every section, interpolation applied, as Python's
+    configparser reads an INI file; key case kept."""
+    parser = configparser.ConfigParser(interpolation=configparser.BasicInterpolation(), inline_comment_prefixes=(';',))
+    parser.optionxform = str
+    if not parser.read(path, encoding='utf-8'):
+        raise ContractError(f'cannot read {path}')
+
+    def items(section):
+        out = {}
+        for key in (parser.options(section) if section != parser.default_section else parser.defaults()):
+            try:
+                out[key] = parser.get(section, key)
+            except configparser.InterpolationError:
+                out[key] = parser.get(section, key, raw=True)
+        return out
+    return {parser.default_section: items(parser.default_section), **{s: items(s) for s in parser.sections()}}
+
+
+def read_dotenv(text: str) -> dict:
+    out = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.removeprefix('export ').split('=', 1)
+        value = value.strip()
+        if len(value) > 1 and value[0] == value[-1] and value[0] in '"\'':
+            value = value[1:-1]
+        out[key.strip()] = value
+    return out
+
+
+def read_tree(path: Path, declared: str = ''):
+    """A parameter file as a tree (maps, lists, values); NOT_READABLE for formats the tools do
+    not read; ContractError when the file is missing or cannot be parsed."""
     path = Path(path)
     if not path.is_file():
         raise ContractError(f'parameter file {path} does not exist')
-    hint = (fmt or '').lower()
+    kind = readable_format(declared, path)
+    if kind is None:
+        return NOT_READABLE
     try:
-        if path.suffix.lower() in ('.ini', '.cfg', '.conf') or 'ini' in hint.split():
-            parser = configparser.ConfigParser(interpolation=configparser.BasicInterpolation(),
-                                               inline_comment_prefixes=(';',))
-            if not parser.read(path, encoding='utf-8'):
-                raise ContractError(f'cannot read {path}')
-            return parser
-        if path.suffix.lower() == '.json' or hint.startswith('json'):
-            return json.loads(path.read_text())
-        return yaml.safe_load(path.read_text())
-    except (configparser.Error, ValueError, yaml.YAMLError, UnicodeDecodeError) as error:
-        raise ContractError(f'cannot parse {path}: {str(error).splitlines()[0]}') from error
+        if kind == 'ini':
+            return read_ini(path)
+        text = path.read_text()
+        if kind == 'json':
+            return json.loads(text)
+        if kind == 'toml':
+            return tomllib.loads(text)
+        if kind in ('csv', 'tsv'):
+            return [dict(row) for row in csv.DictReader(text.splitlines(), delimiter=',' if kind == 'csv' else '\t')]
+        if kind == 'dotenv':
+            return read_dotenv(text)
+        return yaml.safe_load(text)
+    except (configparser.Error, ValueError, yaml.YAMLError, UnicodeDecodeError, tomllib.TOMLDecodeError,
+            csv.Error) as error:
+        raise ContractError(f'cannot parse {path} as {kind}: {str(error).splitlines()[0]}') from error
 
 
-def key_value(parsed, key: str):
-    """The value at `key` in a parsed JSON or YAML file: the key itself, else a dotted path
-    into nested maps (`fov_positioning.x_locs`); MISSING when absent."""
-    if not isinstance(parsed, dict):
-        return MISSING
-    if key in parsed:
-        return parsed[key]
-    node = parsed
-    for part in str(key).split('.'):
-        if not isinstance(node, dict) or part not in node:
-            return MISSING
-        node = node[part]
-    return node
+def find(tree, at: str) -> list:
+    """The values at a JSONPath in a tree."""
+    try:
+        return jsonpath.findall(at, tree)
+    except jsonpath.JSONPathError as error:
+        raise ContractError(f'invalid JSONPath {at!r}: {error}') from error
 
 
 def is_unset(value) -> bool:
@@ -160,113 +212,106 @@ def shell_escape(value: str, context: str) -> str:
     return shlex.quote(value)
 
 
+def describe_place(place: dict) -> str:
+    if 'file' in place:
+        return f"{place['file']} at {place.get('at')}"
+    if 'given' in place:
+        return f"{place['given']} {place.get('name')}"
+    if 'computed_by' in place:
+        return f"computed by {place['computed_by']}"
+    return str(place)
+
+
+def place_applies(place: dict, entry: str | None) -> bool:
+    """A place limited by `for` applies only to those entries (and to no lookup without one)."""
+    limited = [str(e).removeprefix('entries/') for e in as_list(place.get('for'))]
+    return not limited or (entry is not None and entry in limited)
+
+
 class Values:
-    """Parameter values of one run unit (one INI section, or the whole parameter file)."""
+    """Parameter values of one run: given values, the parameter files and the defaults."""
 
-    def __init__(self, c: dict, files: dict[str, str], unit: str | None = None, given: dict | None = None):
-        self.c, self.unit, self.given = c, unit, dict(given or {})
+    def __init__(self, c: dict, files: dict[str, str], given: dict | None = None):
+        self.c, self.given = c, dict(given or {})
         self.files = {d: Path(p).resolve() for d, p in files.items()}
-        self.parsed = {d: read_parameter_file(p, str((c['data'].get(d) or {}).get('format', '')))
-                       for d, p in self.files.items()}
+        self.trees = {d: read_tree(p, str((c['data'].get(d) or {}).get('format', ''))) for d, p in self.files.items()}
+        self.differences: dict[str, str] = {}       # given values that differ from what a file says
 
-    @staticmethod
-    def units(c: dict, files: dict[str, str]) -> list[str | None]:
-        """Runs described by the given files: the matching INI sections, else one unit."""
-        for did, path in files.items():
-            pattern = str((c['data'].get(did) or {}).get('sections') or '').split()
-            if not pattern:
+    def _fill(self, at: str, entry: str | None, depth: int) -> str | None:
+        """The JSONPath with its placeholders filled, or None when one has no value."""
+        out = at
+        for name in dict.fromkeys(PLACEHOLDER.findall(at)):
+            value = self.given.get(name)
+            if value is None and name in self.c['params'] and depth < 4:
+                value, _ = self.get(name, entry, depth + 1)
+            if value is None:
+                return None
+            out = out.replace('{' + name + '}', scalar_text(value))
+        return out
+
+    def from_files(self, pid: str, entry: str | None = None, depth: int = 0):
+        """(value, where) from the first readable place that has the key; (None, where) for a
+        key set to null; None when no readable place has it."""
+        unset = None
+        for place in as_list((self.c['params'].get(pid) or {}).get('set_in')):
+            if not isinstance(place, dict) or 'file' not in place or not place_applies(place, entry):
                 continue
-            parsed = read_parameter_file(Path(path), str((c['data'].get(did) or {}).get('format', '')))
-            if not isinstance(parsed, configparser.ConfigParser):
-                raise ContractError(f'data/{did} declares sections but {path} is not an INI file')
-            units = [s for s in parsed.sections() if fnmatch.fnmatch(s.lower(), pattern[0].lower())]
-            if not units:
-                raise ContractError(f'{path} has no section matching {pattern[0]!r} (sections: {parsed.sections()})')
-            return units
-        return [None]
+            tree = self.trees.get(place['file'])
+            if tree is None or tree is NOT_READABLE:
+                continue
+            at = self._fill(str(place.get('at') or ''), entry, depth)
+            if at is None:
+                continue
+            matches = find(tree, at)
+            if not matches:
+                continue
+            value, where = (matches[0] if len(matches) == 1 else matches), f"{place['file']}:{at}"
+            if not is_unset(value):
+                return value, where
+            unset = unset or (None, where)
+        return unset
 
-    def _from_file(self, did: str, key: str):
-        parsed = self.parsed.get(did)
-        if parsed is None:
-            return MISSING
-        if isinstance(parsed, configparser.ConfigParser):
-            section = self.unit if self.unit and parsed.has_section(self.unit) else parsed.default_section
-            if not parsed.has_option(section, key):
-                return MISSING
-            try:
-                return parsed.get(section, key)
-            except configparser.Error as error:
-                raise ContractError(f'data/{did}: cannot read {key}: {error}') from error
-        return key_value(parsed, key)
-
-    def get(self, pid: str, entry: str | None = None):
-        """Return (value, where). `where` is 'file:key', 'given', 'derived', 'default',
-        'computed by entries/x', or None when nothing sets it. A key set to null/none
-        counts as set (where is its file:key) with value None."""
+    def get(self, pid: str, entry: str | None = None, depth: int = 0):
+        """Return (value, where). `where` is '<data id>:<path>', 'given', 'default',
+        'computed by entries/x', or None when nothing sets it. A key set to null/none counts as
+        set (where is its place) with value None."""
         record = self.c['params'].get(pid)
         if record is None:
             raise KeyError(pid)
-        explicit, computed = None, None
-        for place in as_list(record.get('set_in')):
-            if not isinstance(place, dict):
-                continue
-            if 'computed_by' in place or 'given' in place:
-                if pid in self.given:
-                    return self.given[pid], 'given'
-                if 'computed_by' in place:
-                    computed = computed or f"computed by {place['computed_by']}"
-                continue
-            if 'derived' in place:
-                return self._derived(pid, str(place['derived']), entry), 'derived'
-            keys = place.get('keys')
-            key = keys.get(entry) if isinstance(keys, dict) and entry else place.get('key')
-            if key is None and isinstance(keys, dict) and not entry:
-                continue
-            if key is None:
-                continue
-            value = self._from_file(place.get('file'), key)
-            if value is MISSING:
-                continue
-            if not is_unset(value):
-                return value, f"{place.get('file')}:{key}"
-            explicit = explicit or (None, f"{place.get('file')}:{key}")
+        read = self.from_files(pid, entry, depth)
         if pid in self.given:
+            if read and read[0] is not None and scalar_text(read[0]) != scalar_text(self.given[pid]):
+                self.differences[pid] = (f'{pid} is given as {scalar_text(self.given[pid])!r}, but {read[1]} '
+                                         f'has {scalar_text(read[0])!r}')
             return self.given[pid], 'given'
-        if explicit:
-            return explicit
+        if read:
+            return read
+        computed = next((p['computed_by'] for p in as_list(record.get('set_in'))
+                         if isinstance(p, dict) and 'computed_by' in p), None)
         if computed:
-            return None, computed
+            return None, f'computed by {computed}'
         if 'default' in record:
             return record['default'], 'default'
         return None, None
 
-    def _derived(self, pid: str, rule_ref: str, entry):
-        rule = self.c['rules'].get(rule_ref.split('/', 1)[-1])
-        table = (rule or {}).get('table') or {}
-        if pid not in as_list(table.get('columns')):
-            raise Unsupported(f'{rule_ref} has no table column {pid}')
-        key_value, _ = self.get(table['key'], entry)
-        row = (table.get('rows') or {}).get(str(key_value))
-        return None if row is None else row[table['columns'].index(pid)]
+    def unreadable_places(self, pid: str) -> list[str]:
+        """Places of a parameter in files the tools do not read (their values must be given)."""
+        return [describe_place(p) for p in as_list((self.c['params'].get(pid) or {}).get('set_in'))
+                if isinstance(p, dict) and 'file' in p and self.trees.get(p['file']) is NOT_READABLE]
 
     def text(self, template: str, entry: str | None = None, instance: dict | None = None,
              chosen: dict | None = None, shell: bool = False) -> tuple[str, list[str]]:
         """Fill {name} placeholders; return the text and the names left unresolved. With
         shell=True every filled value is quoted for the quoting context it sits in."""
         missing: list[str] = []
-        paths = self.c['pipeline'].get('paths') or {}
 
-        def value_of(name: str, depth: int = 0):
+        def value_of(name: str):
             if instance and name in instance:
                 return str(instance[name])
             if chosen and name in chosen:
                 return str(chosen[name])
             if name in self.files:
                 return str(self.files[name])
-            if name in paths and depth < 8:
-                inner, lost = self.text(str(paths[name]), entry, instance, chosen)
-                missing.extend(lost)
-                return inner if not lost else None
             if name in self.c['params']:
                 try:
                     value, _ = self.get(name, entry)
@@ -327,10 +372,30 @@ class Values:
 
 
 def list_repeat(c: dict, name: str, values: Values, cwd: Path | None = None) -> list[str]:
+    """The items of a repeat: given in values, else by its `listed_by` (a range, a place in a
+    parameter file, a file pattern or a command); a sentence means the agent lists them."""
+    if name in values.given:
+        return [scalar_text(v) for v in as_list(values.given[name])]
     spec = ((c['pipeline'].get('repeats') or {}).get(name) or {}).get('listed_by')
     if isinstance(spec, dict) and 'range' in spec:
         low, high = spec['range']
         return [str(i) for i in range(int(low), int(high) + 1)]
+    if isinstance(spec, dict) and 'file' in spec:
+        tree = values.trees.get(spec['file'])
+        at = values._fill(str(spec.get('at') or ''), None, 0)
+        if tree is None or tree is NOT_READABLE or at is None:
+            raise Unsupported(f'cannot list {name}: {spec["file"]} is not given or not readable, or {spec.get("at")} '
+                              'is not filled; give the list in values')
+        return list(dict.fromkeys(scalar_text(v) for v in find(tree, at)))
+    if isinstance(spec, dict) and 'files' in spec:
+        pattern, missing = values.text(str(spec['files']))
+        if missing:
+            raise Unsupported(f'cannot list {name}: unresolved {missing}')
+        if cwd is not None and not Path(pattern).is_absolute():
+            pattern = str(cwd / pattern)
+        paths = sorted(glob.glob(pattern))
+        how = spec.get('names', 'basename')
+        return [p if how == 'path' else Path(p).stem if how == 'stem' else Path(p).name for p in paths]
     if isinstance(spec, dict) and 'command' in spec:
         command, missing = values.text(str(spec['command']), shell=True)
         if missing:
@@ -340,7 +405,7 @@ def list_repeat(c: dict, name: str, values: Values, cwd: Path | None = None) -> 
         if spec.get('names') == 'basename':
             names = [Path(n).name for n in names]
         return names
-    raise Unsupported(f'repeat {name!r} has no executable listed_by')
+    raise Unsupported(f'repeat {name!r} is listed by a sentence; give its items in values as {name}: [...]')
 
 
 def plan(c: dict, target: str, values: Values) -> tuple[list[str], list[str], list[dict]]:

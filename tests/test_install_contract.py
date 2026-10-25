@@ -36,7 +36,7 @@ class InstallContract(unittest.TestCase):
         subprocess.run(['git', '-C', str(self.repo), *GIT, 'add', '.'], check=True)
         subprocess.run(['git', '-C', str(self.repo), *GIT, 'commit', '-qm', 'start'], check=True)
         write(self.work / 'contract', {
-            'pipeline.yaml': {'format': '1.1', 'id': 'toy', 'name': 'Toy', 'purpose': 'count lines',
+            'pipeline.yaml': {'format': '2.0', 'id': 'toy', 'name': 'Toy', 'purpose': 'count lines',
                               'source': {'repository': 'x', 'revision': 'b' * 40}, 'start': 'all'},
             'entries/count.yaml': {'id': 'count', 'file': 'count.sh', 'kind': 'script', 'run': 'bash count.sh'},
             'workflows/all.yaml': {'id': 'all', 'goal': 'count', 'launch': ['count'], 'steps': [{'entry': 'count'}]}})

@@ -39,12 +39,12 @@ class ContractDiff(unittest.TestCase):
                             'cfg.ini': '[DEFAULT]\nalpha = 1\nbeta = 3\ngamma = 4\n', 'added.py': 'print(1)\n'}, 'new')
         contract = repo / 'contract'
         records = {
-            'pipeline.yaml': {'format': '1.1', 'id': 't', 'name': 't', 'purpose': 'p', 'source': {'repository': 'r', 'revision': old},
+            'pipeline.yaml': {'format': '2.0', 'id': 't', 'name': 't', 'purpose': 'p', 'source': {'repository': 'r', 'revision': old},
                               'start': 'w'},
             'entries/run.yaml': {'id': 'run', 'file': 'run.sh', 'kind': 'script'},
             'entries/other.yaml': {'id': 'other', 'file': 'other.sh', 'kind': 'script'},
             'entries/helper.yaml': {'id': 'helper', 'file': 'other.sh', 'kind': 'script'},
-            'params/beta.yaml': {'id': 'beta', 'meaning': 'b', 'type': 'int', 'set_in': {'file': 'cfg', 'key': 'beta'}},
+            'params/beta.yaml': {'id': 'beta', 'meaning': 'b', 'type': 'int', 'set_in': {'file': 'cfg', 'at': '$.beta'}},
             'issues/early.yaml': {'id': 'early', 'about': ['entries/run'], 'severity': 'minor', 'source': 'run.sh:2-3', 'what': 'w'},
             'issues/hit.yaml': {'id': 'hit', 'about': ['entries/run'], 'severity': 'minor', 'source': 'run.sh:7', 'what': 'w'},
             'issues/far.yaml': {'id': 'far', 'about': ['entries/run'], 'severity': 'minor', 'source': 'run.sh:10', 'what': 'w'},

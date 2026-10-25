@@ -34,11 +34,14 @@ FAKE = textwrap.dedent(r'''
     if os.environ.get('FAKE_PROMPTS'):
         (Path(os.environ['FAKE_PROMPTS']) / f'{time.time_ns()}.txt').write_text(prompt)
     if 'This round: write pipeline.yaml' in prompt:
-        put('pipeline.yaml', {'format': '1.1', 'id': 'toy', 'name': 'toy', 'purpose': 'count', 'source': {'repository': 'x'},
+        put('pipeline.yaml', {'format': '2.0', 'id': 'toy', 'name': 'toy', 'purpose': 'count', 'source': {'repository': 'x'},
                               'start': 'all'})
         put('entries/count.yaml', {'id': 'count', 'file': 'count.sh', 'kind': 'script', 'run': 'bash count.sh {threshold}'})
         put('workflows/all.yaml', {'id': 'all', 'goal': 'count', 'launch': ['count'], 'steps': [{'entry': 'count'}]})
-        (work / 'checks.yaml').write_text(yaml.safe_dump({'parameter_files': {'settings': os.environ['FAKE_SETTINGS']}}))
+        spec = {'parameter_files': {'settings': os.environ['FAKE_SETTINGS']}}
+        if os.environ.get('FAKE_VALUES'):
+            spec['values'] = {'threshold': 7}            # hides what the parameter file says
+        (work / 'checks.yaml').write_text(yaml.safe_dump(spec))
         if os.environ.get('FAKE_SHARED'):
             put('entries/count_part.yaml', {'id': 'count_part', 'file': 'count.sh', 'kind': 'command'})
     elif 'The skeleton has entries that share a file' in prompt:
@@ -51,7 +54,7 @@ FAKE = textwrap.dedent(r'''
         put('data/settings.yaml', {'id': 'settings', 'meaning': 'settings', 'location': {'file': '{settings}'}})
         put('data/counts.yaml', {'id': 'counts', 'meaning': 'counts', 'location': {'file': 'counts.txt'}})
         put('params/threshold.yaml', {'id': 'threshold', 'meaning': 'minimum value counted', 'type': 'int',
-                                      'set_in': {'file': 'settings', 'key': 'threshold'}})
+                                      'set_in': {'file': 'settings', 'at': '$.threshold'}})
     elif 'This round: update entries' in prompt:
         rec = yaml.safe_load((contract / 'entries/count.yaml').read_text())
         rec['steps'][0]['algorithm'] = 'Counts lines at or above twice the threshold.'
@@ -160,12 +163,16 @@ class Orchestrator(unittest.TestCase):
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
         for key in ('FAKE_AUDIT_FAIL', 'FAKE_AUDIT_PARTIAL', 'FAKE_AUDIT_CAP', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED',
-                    'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE', 'FAKE_PROMPTS'):
+                    'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE', 'FAKE_PROMPTS', 'FAKE_VALUES'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run
         Run(task).run()
         return yaml.safe_load((work / 'report.yaml').read_text())
+
+    def test_checks_may_not_give_values_the_parameter_files_set(self):
+        report = self.setup_run(FAKE_VALUES='1')
+        self.assertTrue(any('checks.yaml values sets threshold' in p for p in report['remaining_problems']), report)
 
     def test_failed_audit_is_not_clean(self):
         report = self.setup_run(FAKE_AUDIT_FAIL='1')
@@ -238,7 +245,7 @@ class Orchestrator(unittest.TestCase):
         settings = tmp / 'settings.yaml'
         settings.write_text('threshold: 3\n')
         records = {
-            'pipeline.yaml': {'format': '1.1', 'id': 'toy', 'name': 'toy', 'purpose': 'count', 'start': 'all',
+            'pipeline.yaml': {'format': '2.0', 'id': 'toy', 'name': 'toy', 'purpose': 'count', 'start': 'all',
                               'source': {'repository': 'x', 'revision': old}},
             'entries/count.yaml': {'id': 'count', 'file': 'count.sh', 'kind': 'script', 'run': 'bash count.sh {threshold}',
                                    'reads': ['settings'], 'writes': ['counts'], 'params': ['threshold'],
@@ -247,7 +254,7 @@ class Orchestrator(unittest.TestCase):
             'data/settings.yaml': {'id': 'settings', 'meaning': 'settings', 'location': {'file': '{settings}'}},
             'data/counts.yaml': {'id': 'counts', 'meaning': 'counts', 'location': {'file': 'counts.txt'}},
             'params/threshold.yaml': {'id': 'threshold', 'meaning': 'minimum value counted', 'type': 'int',
-                                      'set_in': {'file': 'settings', 'key': 'threshold'}},
+                                      'set_in': {'file': 'settings', 'at': '$.threshold'}},
         }
         for name, record in records.items():
             (contract / name).parent.mkdir(parents=True, exist_ok=True)
@@ -288,9 +295,9 @@ class Orchestrator(unittest.TestCase):
 
     def test_per_stage_settings_are_found(self):
         from validate import per_entry_families
-        params = {f'{s}_{k}': {'set_in': {'file': 'cfg', 'key': f'{s}_{k}'}}
+        params = {f'{s}_{k}': {'set_in': {'file': 'cfg', 'at': f'$.{s}_{k}'}}
                   for s in ('gr', 'ls', 'gd', 'lr_fov', 'ash') for k in ('partition', 'cpus')}
-        params.update({f'{p}_dir': {'set_in': {'file': 'cfg', 'key': f'{p}_dir'}} for p in ('fiji', 'out', 'atlas', 'tmp', 'log')})
+        params.update({f'{p}_dir': {'set_in': {'file': 'cfg', 'at': f'$.{p}_dir'}} for p in ('fiji', 'out', 'atlas', 'tmp', 'log')})
         self.assertEqual([s for s, _ in per_entry_families(params)], ['cpus', 'partition'])
 
 

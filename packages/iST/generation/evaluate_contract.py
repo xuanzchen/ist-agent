@@ -77,7 +77,7 @@ def run_time_values(c: dict, files: dict, given: dict | None) -> tuple[dict, lis
     leaves out (a job name, an output folder): a case tests the contract, not the user's choices."""
     values = dict(given or {})
     try:
-        current = Values(c, files, Values.units(c, files)[0], values)
+        current = Values(c, files, values)
     except ContractError:
         return values, []                     # unreadable files: the pre-run check reports them
     filled = []
@@ -109,8 +109,7 @@ def functional(c: dict, suite: dict, source: Path) -> list[dict]:
             values, filled = run_time_values(c, files, case.get('values'))
             if filled:
                 row['placeholders'] = filled
-            report = check_run(c, case.get('target') or c['pipeline'].get('start'), files, None, str(source), None,
-                               values)
+            report = check_run(c, case.get('target') or c['pipeline'].get('start'), files, str(source), None, values)
             row['verdict'] = report['verdict']
             row['blocks'] = sorted({p['where'] for p in report['problems'] if p['level'] == 'block'})[:8]
         except (ContractError, KeyError, ValueError, TypeError) as error:
@@ -126,7 +125,7 @@ def functional(c: dict, suite: dict, source: Path) -> list[dict]:
         try:
             files = map_files(c, case['parameter_files'])
             given, _ = run_time_values(c, files, case.get('values'))
-            values = Values(c, files, Values.units(c, files)[0], given)
+            values = Values(c, files, given)
             target = case.get('target') or c['pipeline'].get('start')
             for eid in launch_entries(c, target):
                 build_command(c, eid, values, chosen_files(c, files))
@@ -232,7 +231,7 @@ def main():
         if suite.get('outputs'):
             try:
                 files = map_files(c, suite['outputs']['parameter_files'])
-                values = Values(c, files, Values.units(c, files)[0])
+                values = Values(c, files)
                 _, enabled, _ = plan(c, c['pipeline'].get('start'), values)
                 repeat = next((r for r in (c['pipeline'].get('repeats') or {})
                                if 'position' in r.lower() or 'fov' in r.lower()), None)

@@ -1,14 +1,14 @@
 """iST processor tools as a standard MCP server (stdio).
 
-Contracts follow docs/DESIGN.md (format 1.1): one folder per pipeline revision with
+Contracts follow docs/DESIGN.md (format 2.0): one folder per pipeline revision with
 pipeline.yaml and one file per record under entries/, data/, params/, workflows/, rules/,
 issues/. Memory is optional; without --memory no memory is returned and no memory check runs.
 
     python server.py --contracts DIR [--contracts DIR ...] [--memory DIR] [--tools read|run]
 
-`read` serves read_contract, check_run and run_progress; `run` serves start_run, which writes
-a run folder and can execute commands, and record_experience, which writes memory, so hosts can
-grant them separately.
+`read` serves read_contract, check_run and run_progress; `run` serves start_run and run_command,
+which write a run folder and can execute commands, and record_experience, which writes memory,
+so hosts can grant them separately.
 """
 from __future__ import annotations
 
@@ -21,10 +21,10 @@ import yaml
 from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from checks import check_run as _check_run                              # noqa: E402
+from checks import check_run as _check_run, native_names as place_names   # noqa: E402
 from contract import KINDS, ContractError, as_list, load, memory_key, parameter_files, to_json  # noqa: E402
 from memory import record_experience as _record_experience             # noqa: E402
-from runs import run_progress as _run_progress, start_run as _start_run  # noqa: E402
+from runs import run_command as _run_command, run_progress as _run_progress, start_run as _start_run  # noqa: E402
 
 
 def dump(value) -> str:
@@ -36,8 +36,7 @@ def native_names(c: dict, kind: str, record: dict) -> set:
     if kind == 'params':
         for place in as_list(record.get('set_in')):
             if isinstance(place, dict):
-                keys = place.get('keys')
-                names |= set(keys.values()) if isinstance(keys, dict) else {place.get('key'), place.get('name')}
+                names |= place_names(place)
     if kind == 'entries':
         names.add(record.get('file'))
     return {str(n).lower() for n in names if n}
@@ -77,6 +76,7 @@ def overview(c: dict) -> dict:
                    if any(isinstance(pl, dict) and 'given' in pl for pl in as_list(r.get('set_in'))))
     return {
         'pipeline': {k: c['pipeline'].get(k) for k in ('id', 'name', 'purpose', 'assay', 'source', 'requires', 'start', 'format')},
+        'notes': {k: c['pipeline'][k] for k in ('configuration', 'restart', 'environment') if c['pipeline'].get(k)},
         'repeats': {k: v.get('meaning') for k, v in (c['pipeline'].get('repeats') or {}).items()},
         'workflows': {wid: {'goal': w.get('goal'), 'launch': w.get('launch'),
                             'steps': [s['entry'] + (f" (when {s['when']})" if s.get('when') else '')
@@ -195,28 +195,31 @@ def build(contracts: list[Path] | Path, memory: Path | None, tools: str = 'read'
             return dump(result)
 
         @server.tool()
-        def check_run(pipeline: str, target: str, parameter_files: dict[str, str], run_unit: str | None = None,
-                      pipeline_dir: str | None = None, values: dict | None = None, workspace: str | None = None) -> str:
+        def check_run(pipeline: str, target: str, parameter_files: dict[str, str], pipeline_dir: str | None = None,
+                      values: dict | None = None, workspace: str | None = None) -> str:
             """Check a planned run before starting it. Nothing is executed or changed.
 
             target: a workflow id or an entry id. parameter_files: the files that set this run's
-            parameters, keyed by their data id (see read_contract's `parameter_files`).
-            values: parameter values given at run time, e.g. {"controller_job_name": "gbm010"}.
-            run_unit: check one INI section only. pipeline_dir: the native checkout (enables the
-            code-revision check and resolves relative paths). workspace: your working directory
-            (absolute path); runs, their logs and outputs stay inside it.
-            Returns verdict ok/blocked, problems with fixes, entries that would run, input counts.
+            parameters, keyed by their data id (see read_contract's `parameter_files`); the tools
+            read JSON, YAML, TOML, INI, CSV, TSV and dotenv files. values: parameter values you
+            give, e.g. {"job_section": "JOB_010"} or a value set in a file the tools do not read;
+            a given value is used, and one that differs from what a file says is reported. A repeat
+            listed by a sentence is given as a list, e.g. {"position": ["Position001"]}.
+            pipeline_dir: the native checkout (enables the code-revision check and resolves relative
+            paths). workspace: your working directory (absolute path); runs, their logs and outputs
+            stay inside it. Returns verdict ok/blocked, problems with fixes, entries that would run,
+            input counts.
             """
             ws = session.workspace(workspace)
-            return dump(_check_run(session.contract(pipeline), target, parameter_files, run_unit, pipeline_dir,
+            return dump(_check_run(session.contract(pipeline), target, parameter_files, pipeline_dir,
                                    session.memory_for(ws), values))
 
         @server.tool()
         def run_progress(pipeline: str, run_id: str, workspace: str | None = None) -> str:
-            """Progress of a run started with start_run: per entry and run unit, how many of the files
-            it should write were written by this run, are missing, or are older than the run; recent
-            logs of unfinished entries; job states of this run. workspace: the run's working
-            directory (absolute path)."""
+            """Progress of a run started with start_run or run_command: per entry, how many of the
+            files it should write were written by this run, are missing, or are older than the run
+            (for run_command, the files you named); recent logs of unfinished entries; job states of
+            this run. workspace: the run's working directory (absolute path)."""
             session.workspace(workspace)
             return dump(_run_progress(session.contract(pipeline), run_id))
 
@@ -228,12 +231,27 @@ def build(contracts: list[Path] | Path, memory: Path | None, tools: str = 'read'
             """Start a workflow (through its declared launch entries) or an entry that can run alone,
             exactly as the contract's env and run lines say, from pipeline_dir. With submit=false
             (default) nothing is executed: the commands are only shown. With submit=true they run;
-            a blocked pre-run check refuses unless allow_blocked=true and a reason is given.
-            values: parameter values given at run time. workspace: your working directory (absolute
-            path); runs, their logs and outputs stay inside it. Returns the run_id for run_progress."""
+            a blocked pre-run check refuses unless allow_blocked=true and a reason is given; an entry
+            that needs a person is refused. values: as for check_run. workspace: your working
+            directory (absolute path); runs, their logs and outputs stay inside it. Returns the
+            run_id for run_progress."""
             ws = session.workspace(workspace)
             return dump(_start_run(session.contract(pipeline), target, parameter_files, pipeline_dir,
                                    session.memory_for(ws), submit, allow_blocked, reason, values))
+
+        @server.tool()
+        def run_command(pipeline: str, command: str, writes: list[str], reason: str, cwd: str, submit: bool = False,
+                        workspace: str | None = None) -> str:
+            """Run a command the contract does not describe (a step it lacks, a helper, a fix-up),
+            with the same run record and safety check as start_run but no contract checks. command:
+            one shell command line, run with a login shell from cwd; sbatch submissions record their
+            job ids. writes: every file or folder it writes, which must lie inside the allowed
+            folders. reason: why the contract's entries do not do this. With submit=false (default)
+            nothing runs. pipeline: the pipeline it belongs to. workspace: your working directory
+            (absolute path). Returns the run_id for run_progress."""
+            session.workspace(workspace)
+            session.contract(pipeline)
+            return dump(_run_command(command, writes, reason, cwd, pipeline, submit))
 
         @server.tool()
         def record_experience(pipeline: str, id: str, when: list[dict], what: str, cause: str, fix: str,

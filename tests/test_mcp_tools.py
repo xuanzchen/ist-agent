@@ -16,7 +16,7 @@ from runs import run_progress, start_run   # noqa: E402
 from validate import structure        # noqa: E402
 
 TOY = {
-    'pipeline.yaml': {'format': '1.1', 'id': 'toy', 'name': 'toy', 'purpose': 'test', 'source': {'repository': 'local'},
+    'pipeline.yaml': {'format': '2.0', 'id': 'toy', 'name': 'toy', 'purpose': 'test', 'source': {'repository': 'local'},
                       'start': 'all', 'repeats': {'item': {'meaning': 'one item', 'listed_by': {'range': [1, 3]}}}},
     'entries/make.yaml': {'id': 'make', 'file': 'make.sh', 'kind': 'script',
                           'run': 'bash make.sh {out_dir} {mode} {tag}', 'per': ['item'], 'log': '{out_dir}/make.log',
@@ -30,13 +30,13 @@ TOY = {
                         'written_when': 'with_extra'},
     'data/final.yaml': {'id': 'final', 'meaning': 'final output', 'location': {'file': '{out_dir}/final.txt'}},
     'params/out_dir.yaml': {'id': 'out_dir', 'meaning': 'output folder', 'type': 'dir',
-                            'set_in': {'file': 'settings', 'key': 'out_dir'}},
+                            'set_in': {'file': 'settings', 'at': '$.out_dir'}},
     'params/mode.yaml': {'id': 'mode', 'meaning': 'mode', 'type': 'str', 'default': 'fast',
-                         'choices': ['fast', 'slow', 'bad'], 'set_in': {'file': 'settings', 'key': 'mode'}},
+                         'choices': ['fast', 'slow', 'bad'], 'set_in': {'file': 'settings', 'at': '$.mode'}},
     'params/tag.yaml': {'id': 'tag', 'meaning': 'label given when running', 'type': 'str',
                         'set_in': {'given': 'argument', 'name': 'tag'}},
     'params/with_extra.yaml': {'id': 'with_extra', 'meaning': 'also write extra.txt', 'type': 'bool', 'default': True,
-                               'set_in': {'file': 'settings', 'key': 'with_extra'}},
+                               'set_in': {'file': 'settings', 'at': '$.with_extra'}},
     'workflows/all.yaml': {'id': 'all', 'goal': 'make parts', 'launch': ['make'],
                            'steps': [{'entry': 'make'}, {'entry': 'use'}]},
     'issues/no_bad_mode.yaml': {'id': 'no_bad_mode', 'about': ['params/mode'], 'severity': 'blocking',
@@ -93,16 +93,97 @@ class Tools(unittest.TestCase):
         dry = start_run(self.c, 'all', self.settings(), str(self.native), values={'tag': 'my tag'})
         self.assertIn("'my tag'", dry['commands'][0]['command'])
 
-    def test_missing_or_unmatched_parameter_file_blocks(self):
+    def test_missing_parameter_file_blocks(self):
         report = check_run(self.c, 'all', {'settings': str(self.tmp / 'nope.yaml')}, given={'tag': 't'})
         self.assertEqual(report['verdict'], 'blocked')
+
+    def ini_contract(self):
+        """The toy read from an INI file whose sections are runs; a given value names this run's."""
         ini = self.tmp / 'run.ini'
-        ini.write_text('[other]\nout_dir = x\n')
-        self.c['data']['settings']['sections'] = 'JOB_*'
+        ini.write_text(f'[DEFAULT]\nroot = {self.tmp}\nmode = slow\n[job_1]\nout_dir = %(root)s/out\n[job_2]\nout_dir = /x\n')
+        self.c['data']['settings']['format'] = 'INI'
+        self.c['params']['job'] = {'id': 'job', 'meaning': 'section of this run', 'type': 'str',
+                                   'set_in': {'given': 'argument', 'name': 'job'}}
+        for pid in ('out_dir', 'mode', 'with_extra'):
+            self.c['params'][pid]['set_in'] = {'file': 'settings', 'at': f"$['{{job}}'].{pid}"}
+        return {'settings': str(ini)}
+
+    def test_ini_sections_chosen_by_a_given_value(self):
+        files = self.ini_contract()
+        values = Values(self.c, files, {'job': 'job_1'})
+        self.assertEqual(values.get('out_dir', 'make'), (f'{self.tmp}/out', 'settings:$[\'job_1\'].out_dir'))
+        self.assertEqual(values.get('mode', 'make')[0], 'slow')                  # DEFAULT holds it for every section
+        self.assertEqual(Values(self.c, files, {'job': 'job_2'}).get('out_dir', 'make')[0], '/x')
+        report = check_run(self.c, 'all', files, given={'tag': 't'})              # which section: not given
+        self.assertIn('params/out_dir', self.wheres(report))
+
+    def test_places_in_other_readable_formats(self):
+        from contract import find, read_tree
+        sheet = self.tmp / 'sheet.csv'
+        sheet.write_text('id,filename\nt1,a.czi\nt1,b.czi\nt2,c.czi\n')
+        self.assertEqual(find(read_tree(sheet), '$[*].id'), ['t1', 't1', 't2'])
+        env = self.tmp / 'home.env'
+        env.write_text('# paths\nexport DATA_HOME="/data"\nANALYSIS_HOME=/analysis\n')
+        self.assertEqual(read_tree(env, 'dotenv'), {'DATA_HOME': '/data', 'ANALYSIS_HOME': '/analysis'})
+        toml = self.tmp / 'baysor.toml'
+        toml.write_text('[segmentation]\nscale = 50\n')
+        self.assertEqual(find(read_tree(toml), '$.segmentation.scale'), [50])
+        tasks = self.tmp / 'analysis.json'
+        tasks.write_text(json.dumps({'analysis_tasks': [{'task': 'Warp', 'parameters': {'x': 1}},
+                                                        {'task': 'Decode', 'parameters': {'x': 2}}]}))
+        self.assertEqual(find(read_tree(tasks), "$.analysis_tasks[?@.task == 'Decode'].parameters.x"), [2])
+        self.c['pipeline']['repeats']['item'] = {'meaning': 'a round', 'listed_by': {'file': 'sheet', 'at': '$[*].id'}}
+        self.c['data']['sheet'] = {'id': 'sheet', 'meaning': 'samplesheet', 'location': {'file': '{sheet}'}, 'format': 'CSV'}
+        from contract import list_repeat
+        self.assertEqual(list_repeat(self.c, 'item', Values(self.c, {**self.settings(), 'sheet': str(sheet)})), ['t1', 't2'])
+
+    def test_values_in_files_the_tools_do_not_read_are_given(self):
+        config = self.tmp / 'site.config'
+        config.write_text("params { mode = 'fast' }\n")
+        self.c['data']['site'] = {'id': 'site', 'meaning': 'engine config', 'location': {'file': '{site}'},
+                                  'format': 'Nextflow config'}
+        self.c['params']['mode']['set_in'] = [{'file': 'site', 'at': '$.params.mode'}]
+        self.c['params']['mode'].pop('default')
+        files = {**self.settings(), 'site': str(config)}
+        report = check_run(self.c, 'all', files, given={'tag': 't'})
+        missing = next(p for p in report['problems'] if p['where'] == 'params/mode')
+        self.assertIn('do not read', missing['fix'])
+        self.assertTrue(report['not_read'])
+        self.assertEqual(check_run(self.c, 'all', files, given={'tag': 't', 'mode': 'fast'})['verdict'], 'ok')
+
+    def test_a_given_value_that_differs_from_the_file_is_reported(self):
+        report = check_run(self.c, 'all', self.settings(mode='slow'), given={'tag': 't', 'mode': 'fast'})
+        self.assertIn('params/mode', self.wheres(report, 'warn'))
+
+    def test_manual_steps_and_ad_hoc_commands(self):
+        from runs import run_command
+        self.c['entries']['use']['kind'] = 'manual'
+        report = check_run(self.c, 'all', self.settings(), given={'tag': 't'})
+        self.assertIn('entries/use', self.wheres(report, 'warn'))
+        self.assertEqual(start_run(self.c, 'use', self.settings(), str(self.native))['status'], 'refused')
         with self.assertRaises(ContractError):
-            Values.units(self.c, {'settings': str(ini)})
-        ini.write_text('[job_1]\nout_dir = x\n')
-        self.assertEqual(Values.units(self.c, {'settings': str(ini)}), ['job_1'])
+            run_command('echo x', [], 'no writes named', str(self.native), 'toy')
+        os.environ['IST_WRITE_ROOTS'] = str(self.out)
+        try:
+            refused = run_command(f'echo x > {self.tmp}/away.txt', [str(self.tmp / 'away.txt')], 'test', str(self.native), 'toy')
+            self.assertEqual(refused['status'], 'refused')
+            done = run_command(f'echo x > {self.out}/note.txt', [str(self.out / 'note.txt')], 'a helper the contract lacks',
+                               str(self.native), 'toy', submit=True)
+        finally:
+            os.environ.pop('IST_WRITE_ROOTS')
+        for _ in range(100):
+            if (self.out / 'note.txt').exists():
+                break
+            time.sleep(0.1)
+        progress = run_progress(self.c, done['run_id'])
+        self.assertEqual(progress['entries']['adhoc'].get('written_by_this_run'), 1, progress)
+
+    def test_pattern_and_at_most_checks(self):
+        self.c['issues']['tag_shape'] = {'id': 'tag_shape', 'about': ['params/tag'], 'severity': 'blocking',
+                                         'source': 'make.sh:1', 'what': 'tags must be lowercase words',
+                                         'check': {'kind': 'pattern', 'param': 'tag', 'pattern': '[a-z]+'}}
+        self.assertIn('issues/tag_shape', self.wheres(check_run(self.c, 'all', self.settings(), given={'tag': 'T1'})))
+        self.assertNotIn('issues/tag_shape', self.wheres(check_run(self.c, 'all', self.settings(), given={'tag': 'ok'})))
 
     def test_values_are_quoted_not_executed(self):
         evil = self.settings(mode='fast"; touch PWNED; "')
@@ -125,7 +206,7 @@ class Tools(unittest.TestCase):
         dry = start_run(self.c, 'all', files, str(self.native), values={'tag': 't'})
         self.assertFalse(dry['submitted'])
         self.assertFalse(list(self.out.glob('part_*')))
-        before = run_progress(self.c, dry['run_id'])['by_run']['None']['make']
+        before = run_progress(self.c, dry['run_id'])['entries']['make']
         self.assertEqual((before['expected'], before['state']), (4, 'not started'))
         (self.out / 'part_1.txt').write_text('old')
         old = time.time() - 3600
@@ -137,7 +218,7 @@ class Tools(unittest.TestCase):
                 break
             time.sleep(0.1)
         time.sleep(0.3)
-        after = run_progress(self.c, done['run_id'])['by_run']['None']['make']
+        after = run_progress(self.c, done['run_id'])['entries']['make']
         self.assertEqual((after['written_by_this_run'], after['state']), (4, 'done'))
         record = json.loads((self.tmp / 'workspace/.ist/runs' / done['run_id'] / 'run.json').read_text())
         self.assertEqual(len(record['parameter_files']['settings']['sha256']), 64)
@@ -230,12 +311,12 @@ class Tools(unittest.TestCase):
         self.assertEqual(len(list(self.out.glob('part_*'))), 3)
 
     def test_empty_value_alone_is_no_argument(self):
-        values = Values(self.c, self.settings(), None, {'tag': ''})
+        values = Values(self.c, self.settings(), {'tag': ''})
         self.assertEqual(values.text('run --mode {mode} {tag} --x', 'make', shell=True)[0], 'run --mode fast  --x')
         self.assertEqual(values.text("run --tag='{tag}'", 'make', shell=True)[0], "run --tag=''")
 
     def test_dotted_key_reads_a_nested_value(self):
-        self.c['params']['mode']['set_in'] = {'file': 'settings', 'key': 'opts.mode'}
+        self.c['params']['mode']['set_in'] = {'file': 'settings', 'at': '$.opts.mode'}
         bad = check_run(self.c, 'all', self.settings(opts={'mode': 'bad'}), given={'tag': 't'})
         self.assertIn('issues/no_bad_mode', self.wheres(bad))
         ok = check_run(self.c, 'all', self.settings(opts={'mode': 'slow'}), given={'tag': 't'})

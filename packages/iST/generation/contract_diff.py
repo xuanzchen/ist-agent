@@ -18,6 +18,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'packages/iST/mcp'))
+from checks import native_names                          # noqa: E402
 from contract import KINDS, as_list, citations          # noqa: E402
 from validate import structure                           # noqa: E402
 
@@ -121,10 +122,11 @@ def reaches(graph: dict[str, set[str]], start: str, depth: int = 2) -> set[str]:
 
 
 def native_keys(record: dict) -> set[str]:
+    """The names a parameter's places give it in the native files (see checks.native_names)."""
     keys = set()
     for place in as_list(record.get('set_in')):
         if isinstance(place, dict):
-            keys |= set((place.get('keys') or {}).values()) if isinstance(place.get('keys'), dict) else {place.get('key')}
+            keys |= native_names(place)
     return {str(k).lower() for k in keys if k}
 
 

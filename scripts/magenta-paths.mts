@@ -16,7 +16,7 @@ export async function agentProfile() {
   // generating (the orchestrator's writer, auditor and verifier sessions) gets its tools per session.
   const allTools = role === "processing"
     ? ["read", "write", "edit", "bash", "todo", "ist_read_contract", "ist_check_run", "ist_run_progress",
-       "ist_start_run", "ist_record_experience"]
+       "ist_start_run", "ist_run_command", "ist_record_experience"]
     : ["read", "write", "edit", "bash", "todo"];
   // A host orchestrator can narrow one session's tools, e.g. a read-only reviewer.
   const tools = process.env.IST_AGENT_TOOLS ? process.env.IST_AGENT_TOOLS.split(",").map(t => t.trim()).filter(Boolean) : allTools;
