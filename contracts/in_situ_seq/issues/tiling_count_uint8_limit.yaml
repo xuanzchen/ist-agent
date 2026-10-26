@@ -5,3 +5,4 @@ source: lib/seqtiling.m:8-11,96-104
 what: The inclusive base and channel counts are compared with their uint8 conversions, so a count above 255 fails validation.
 consequence: An otherwise positive integer range containing more than 255 bases or channels aborts before tiling.
 remedy: Keep each inclusive range at 255 entries or fewer, or replace the uint8-based validation.
+check: {kind: formula, holds: "base_end - base_start + 1 <= 255 and channel_end - channel_start + 1 <= 255"}

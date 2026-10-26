@@ -5,3 +5,4 @@ source: coppafisher/pipeline/find_spots.py:62,86-105
 what: The included anchor image indexes threshold lists through a map containing only use_channels, with no anchor-channel membership check.
 consequence: If anchor_channel is absent from use_channels, spot finding raises KeyError on the anchor image.
 remedy: Include anchor_channel in use_channels, or validate it and handle its threshold separately.
+check: {kind: formula, holds: "anchor_channel in use_channels"}

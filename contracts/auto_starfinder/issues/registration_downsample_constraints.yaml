@@ -5,3 +5,4 @@ source: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:140
 what: Each Python overview requires overview_block_px not be smaller than the downsample factor used for that overview.
 consequence: Python registration fails when the block is below overview_downsample; transform application fails when it is below preview_downsample.
 remedy: Set overview_block_px at least as large as both applicable factors; their fixed minimums are checked separately.
+check: {kind: formula, holds: "(not run_mosaic_registration_python or registration_overview_block_px >= registration_overview_downsample) and (not run_apply_mosaic_transform or registration_overview_block_px >= registration_preview_downsample)"}

@@ -5,3 +5,4 @@ source: coppafisher/pipeline/register.py:139-156
 what: Configuration permits null dapi_channel, but registration unconditionally indexes anchor and sequencing DAPI images.
 consequence: A null channel gives optical-flow registration invalid image arrays, so the full pipeline cannot complete.
 remedy: Configure a valid DAPI channel before running the full pipeline.
+check: {kind: formula, holds: "dapi_channel != None"}

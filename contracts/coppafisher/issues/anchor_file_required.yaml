@@ -5,3 +5,4 @@ source: coppafisher/setup/file_names.py:74-99
 what: A null anchor omits the anchor file from tile_unfiltered although basic info still creates an anchor-round index and extraction requests it.
 consequence: Extraction indexes an absent anchor-round slot, so the full pipeline cannot run without an anchor file.
 remedy: Set file_names.anchor to the raw file or stack name for the anchor round.
+check: {kind: formula, holds: "anchor_file != None"}
