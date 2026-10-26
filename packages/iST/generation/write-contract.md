@@ -146,11 +146,17 @@ produce wrong or partial results, or mislead: `about`* (list of `<kind>/<id>`), 
   `{kind: allowed_values, param, allowed}`, `{kind: at_least, param, min}`,
   `{kind: at_most, param, max}`, `{kind: pattern, param, pattern}` (a regular expression the
   value must match), `{kind: at_most_one_set, params}`, `{kind: equals_template, param,
-  template}`; any check may add `when: <condition>` to apply only then. A check must not
-  refuse settings that work: list every value that works in `allowed`. Add a check only where
+  template}`, `{kind: formula, holds: "<formula>"}` for a relation between parameters (`end >=
+  start`, `y_col == x_col + 1`, `anchor in channels`, `len(order) == rounds`, `x != None`, `not
+  flag or a <= b`); any check may add `when: <condition>` to apply only then. A formula uses
+  parameter ids, numbers, strings, None/True/False, lists, `x[i]`, `+ - * / // %`, comparisons,
+  `in`, `and`/`or`/`not` and `len()`. A parameter set to null or left empty is None; the
+  formula does not apply when it compares, adds, measures or looks inside None, or names a
+  parameter nothing sets. A check applies when an entry in the issue's `about` would run.
+  A check must not refuse settings that work: list every value that works in `allowed`. Add a check only where
   the source shows the failure; a failure that rests on how an engine or library outside the
   source behaves is an assumption, stated as one in `consequence`, with no check. A problem
-  these kinds cannot test stays an issue in words.
+  that depends on the contents of data files, not on parameter values, stays an issue in words.
 
 Conditions are `param` (true for a bool, "has a value" otherwise), `param == value` or
 `param != value`, joined by `and`.

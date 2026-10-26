@@ -10,11 +10,13 @@ have no null, an empty value means not set; in JSON, YAML and TOML, null does.
 """
 from __future__ import annotations
 
+import ast
 import configparser
 import csv
 import glob
 import itertools
 import json
+import operator
 import re
 import shlex
 import subprocess
@@ -205,6 +207,137 @@ def scalar_text(value) -> str:
     if isinstance(value, list):
         return ','.join(scalar_text(v) for v in value)
     return str(value)
+
+
+# ---------------------------------------------------------------- formulas (check kind `formula`)
+
+FUNCTIONS = {'len': len}
+ARITHMETIC = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+              ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod}
+COMPARE = {ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt, ast.LtE: operator.le,
+           ast.Gt: operator.gt, ast.GtE: operator.ge,
+           ast.In: lambda a, b: a in b, ast.NotIn: lambda a, b: a not in b}
+ORDERED = (ast.Lt, ast.LtE, ast.Gt, ast.GtE)
+
+
+class Unknown(Exception):
+    """A value a formula needs is not known before the run."""
+
+
+def dotted(node) -> str | None:
+    """`a` or `a.b` for a name or a chain of attributes on one (native keys may hold dots)."""
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute) and (base := dotted(node.value)):
+        return f'{base}.{node.attr}'
+    return None
+
+
+def formula_nodes(node, text: str) -> list[tuple[ast.expr, str]]:
+    """The names in a formula as (node, name). ContractError on anything a formula may not use:
+    it holds names, numbers, strings, None/True/False, lists, x[i], + - * / // %, comparisons,
+    in, and/or/not and len()."""
+    if (name := dotted(node)) is not None:
+        return [(node, name)]
+    if isinstance(node, ast.Constant) and (node.value is None or isinstance(node.value, (bool, int, float, str))):
+        return []
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in FUNCTIONS and not node.keywords:
+        children = node.args
+    elif isinstance(node, ast.Subscript):
+        children = [node.value, node.slice]
+    elif isinstance(node, ast.BoolOp):
+        children = node.values
+    elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.Not, ast.USub, ast.UAdd)):
+        children = [node.operand]
+    elif isinstance(node, ast.BinOp) and type(node.op) in ARITHMETIC:
+        children = [node.left, node.right]
+    elif isinstance(node, ast.Compare) and all(type(op) in COMPARE for op in node.ops):
+        children = [node.left, *node.comparators]
+    elif isinstance(node, (ast.List, ast.Tuple)):
+        children = node.elts
+    else:
+        raise ContractError(f'formula {text!r} uses {ast.get_source_segment(text, node) or type(node).__name__!r}, '
+                            'which a formula may not')
+    return [found for child in children for found in formula_nodes(child, text)]
+
+
+def parse_formula(expr) -> tuple[str, ast.expr, list[tuple[ast.expr, str]]]:
+    """(the formula on one line, its parsed body, its names)."""
+    text = ' '.join(str(expr or '').split())
+    try:
+        body = ast.parse(text, mode='eval').body
+    except SyntaxError as error:
+        raise ContractError(f'formula {text!r} is not an expression ({error.msg})') from None
+    return text, body, formula_nodes(body, text)
+
+
+def formula_names(expr) -> list[str]:
+    return list(dict.fromkeys(name for _, name in parse_formula(expr)[2]))
+
+
+def rename_formula(expr, rename) -> str:
+    """The formula with every name replaced by rename(name)."""
+    text, _, found = parse_formula(expr)
+    raw = text.encode()                           # ast offsets count UTF-8 bytes
+    for node, name in sorted(found, key=lambda f: f[0].col_offset, reverse=True):
+        raw = raw[:node.col_offset] + rename(name).encode() + raw[node.end_col_offset:]
+    return raw.decode()
+
+
+def formula_holds(expr, value_of) -> bool | None:
+    """Whether the formula holds; None when a value it needs is unknown. value_of(name) returns
+    the value (None when the parameter has none) or raises Unknown. Ordering, arithmetic, `in` a
+    list and len() of a parameter with no value are unknown, so the check does not apply."""
+    def need(value):
+        if value is None:
+            raise Unknown
+        return value
+
+    def value(node):
+        if (name := dotted(node)) is not None:
+            return value_of(name)
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, (ast.List, ast.Tuple)):
+            return [value(e) for e in node.elts]
+        if isinstance(node, ast.Call):
+            return FUNCTIONS[node.func.id](*[need(value(a)) for a in node.args])
+        if isinstance(node, ast.Subscript):
+            return need(value(node.value))[need(value(node.slice))]
+        if isinstance(node, ast.BoolOp):          # unknown only when the known parts do not decide it
+            decides, unknown = isinstance(node.op, ast.Or), False
+            for part in node.values:
+                try:
+                    if bool(value(part)) == decides:
+                        return decides
+                except Unknown:
+                    unknown = True
+            if unknown:
+                raise Unknown
+            return not decides
+        if isinstance(node, ast.UnaryOp):
+            if isinstance(node.op, ast.Not):
+                return not value(node.operand)
+            operand = need(value(node.operand))
+            return -operand if isinstance(node.op, ast.USub) else +operand
+        if isinstance(node, ast.BinOp):
+            return ARITHMETIC[type(node.op)](need(value(node.left)), need(value(node.right)))
+        left = value(node.left)                    # ast.Compare
+        for op, comparator in zip(node.ops, node.comparators):
+            right = value(comparator)
+            if isinstance(op, ORDERED):
+                need(left), need(right)
+            elif isinstance(op, (ast.In, ast.NotIn)):
+                need(right)
+            if not COMPARE[type(op)](left, right):
+                return False
+            left = right
+        return True
+
+    try:
+        return bool(value(parse_formula(expr)[1]))
+    except Unknown:
+        return None
 
 
 def shell_escape(value: str, context: str) -> str:

@@ -118,9 +118,13 @@ case the agent lists them.
 
 **Checks** (in `issues/` with contract ids; in memory with native names): `allowed_values`,
 `at_least`, `at_most`, `pattern` (a regular expression the value must match),
-`at_most_one_set`, `equals_template`; any check may carry `when`. Conditions are `param` (true
-for a bool, "has a value" otherwise), `param == value`, `param != value`, joined by `and`. A
-problem no such check can test stays an issue in words, for the agent to judge.
+`at_most_one_set`, `equals_template`, and `formula` for relations between parameters
+(`holds: "base_end >= base_start"`: names, numbers, strings, lists, `x[i]`, arithmetic,
+comparisons, `in`, and/or/not, `len()`; a formula that needs a value nothing gives does not
+apply); any check may carry `when`. Conditions are `param` (true for a bool, "has a value"
+otherwise), `param == value`, `param != value`, joined by `and`. An issue's check applies when
+an entry in its `about` would run. A problem that depends on the contents of data files stays
+an issue in words, for the agent to judge.
 
 Severity: `blocking`: the run fails or must not be started; `correctness`: it runs but results
 are wrong or incomplete; `operational`: running or recovery is affected, results are not;
@@ -330,8 +334,9 @@ Builder and optimizer wait; they will reuse the same contract and tools.
   1.1; easifish generated; Baysor and `in_situ_seq` generated as hold-outs, which the format
   was not designed on. Each passes the pre-run check on its known-good inputs, or blocks only
   for what those inputs really lack. MERlin waits for its data (Brain Image Library offline
-  while it moves). Check kinds cannot compare two parameters (`end >= start`); such issues
-  carry no `check` (auto_starfinder 3, `in_situ_seq` 4).
+  while it moves). The hold-outs showed that checks could not relate two parameters (`end >=
+  start`); the `formula` kind was added for them on 2026-10-26, so the two are no longer
+  untouched hold-outs.
 - Memory off: a workspace holding `.ist/memory-off` starts the MCP server without memory.
   Magenta passes only a few variables to tool processes, so an experiment gives a run its own
   memory by mounting that folder over `memory/` in the run's sandbox (experiments/memory),

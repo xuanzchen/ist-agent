@@ -366,6 +366,60 @@ class Tools(unittest.TestCase):
         self.assertEqual(citations('a.py:10-12,40; b/c.sh:7, notes.txt'),
                          [('a.py', 10, 12), ('a.py', 40, 40), ('b/c.sh', 7, 7), ('notes.txt', None, None)])
 
+    def range_contract(self, holds, about=('entries/make',)):
+        for pid in ('low', 'high'):
+            self.c['params'][pid] = {'id': pid, 'meaning': pid, 'type': 'int', 'set_in': {'file': 'settings', 'at': f'$.limits.{pid}'}}
+        self.c['entries']['make']['params'] += ['low', 'high']
+        self.c['issues']['empty_range'] = {'id': 'empty_range', 'about': list(about), 'severity': 'blocking',
+                                           'source': 'make.sh:1', 'what': 'an empty range fails',
+                                           'check': {'kind': 'formula', 'holds': holds}}
+
+    def test_formula_relates_parameters(self):
+        self.range_contract('high >= low and len(tag) <= 5')
+        given = {'tag': 't'}
+        ok = check_run(self.c, 'all', self.settings(limits={'low': 1, 'high': 3}), given=given)
+        self.assertNotIn('issues/empty_range', self.wheres(ok))
+        bad = check_run(self.c, 'all', self.settings(limits={'low': '4', 'high': 3}), given=given)
+        self.assertIn('high=3, low=4, tag=t', next(p['problem'] for p in bad['problems'] if p['where'] == 'issues/empty_range'))
+        long_tag = check_run(self.c, 'all', self.settings(limits={'low': 1, 'high': 3}), given={'tag': 'too long'})
+        self.assertIn('issues/empty_range', self.wheres(long_tag))
+        unknown = check_run(self.c, 'all', self.settings(limits={'low': 4}), given=given)    # nothing sets high
+        self.assertNotIn('issues/empty_range', [p['where'] for p in unknown['problems']])
+
+    def test_formula_applies_only_when_its_entries_run(self):
+        self.range_contract('high >= low', about=('entries/use',))
+        bad = self.settings(limits={'low': 4, 'high': 3})
+        self.assertIn('issues/empty_range', self.wheres(check_run(self.c, 'all', bad, given={'tag': 't'})))
+        self.assertNotIn('issues/empty_range', self.wheres(check_run(self.c, 'make', bad, given={'tag': 't'})))
+
+    def test_formula_values_and_names(self):
+        from checks import translate_memory_check
+        from contract import formula_holds, formula_names
+        values = {'a': None, 'b': 2, 'flag': False, 'chans': [1, 2], 'cols': [8, 9, 0]}
+        holds = lambda f: formula_holds(f, values.get)                       # noqa: E731
+        self.assertIs(holds('a != None'), False)                             # null is a value a formula can test
+        self.assertIsNone(holds('a >= 1'))                                   # but not order: unknown
+        self.assertIs(holds('not flag or a >= 1'), True)
+        self.assertIs(holds('b in chans and cols[1] == cols[0] + 1'), True)
+        self.assertIs(holds('3 in chans'), False)
+        for bad in ('open(b)', 'b if a else 1', '[x for x in chans]', 'chans[0:1]', 'b >=', 'len(x=b)'):
+            with self.assertRaises(ContractError, msg=bad):
+                formula_names(bad)
+        self.range_contract('high >= low')
+        check, error = translate_memory_check(self.c, {'kind': 'formula', 'holds': 'limits.high >= limits.low'})
+        self.assertEqual((check['holds'], error), ('high >= low', None))
+        self.assertIn('nope', translate_memory_check(self.c, {'kind': 'formula', 'holds': 'nope > 1'})[1])
+
+    def test_formula_is_validated(self):
+        self.range_contract('high >= lo')
+        for name, record in (('params/low.yaml', self.c['params']['low']), ('params/high.yaml', self.c['params']['high']),
+                             ('entries/make.yaml', self.c['entries']['make']),
+                             ('issues/empty_range.yaml', self.c['issues']['empty_range'])):
+            (self.contracts / 'toy' / name).write_text(yaml.safe_dump(record))
+        errors, _, _ = structure(self.contracts / 'toy', self.native)
+        self.assertEqual([e for e in errors if 'empty_range' in e],
+                         ["issues/empty_range: check names parameter 'lo', which is not declared"])
+
 
 if __name__ == '__main__':
     unittest.main()

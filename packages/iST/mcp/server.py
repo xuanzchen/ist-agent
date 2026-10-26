@@ -22,7 +22,7 @@ from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from checks import check_run as _check_run, native_names as place_names   # noqa: E402
-from contract import KINDS, ContractError, as_list, load, memory_key, parameter_files, to_json  # noqa: E402
+from contract import KINDS, ContractError, as_list, formula_names, load, memory_key, parameter_files, to_json  # noqa: E402
 from memory import record_experience as _record_experience             # noqa: E402
 from runs import run_command as _run_command, run_progress as _run_progress, start_run as _start_run  # noqa: E402
 
@@ -58,6 +58,10 @@ def memory_for(memory: Path | None, c: dict, kind: str, record: dict) -> list:
             if isinstance(part, dict):
                 for field in ('key', 'keys', 'script'):
                     mentioned |= {str(v).lower() for v in as_list(part.get(field))}
+                try:
+                    mentioned |= {n.lower() for n in formula_names(part['holds'])} if part.get('holds') else set()
+                except ContractError:
+                    pass
         if mentioned & names or any(n.endswith(m) for n in names for m in mentioned if '/' in m):
             hits.append(item)
     return hits
@@ -264,8 +268,9 @@ def build(contracts: list[Path] | Path, memory: Path | None, tools: str = 'read'
             {"script": "<path in the checkout>"}, {"error": "<text quoted from a log>"}]. cause: the root
             cause; source: the code lines that show it ("path:line[-line]"). fix: what resolved it.
             prevent: a pre-run check written with native keys, e.g. {"kind": "allowed_values",
-            "key": "<config key>", "allowed": [...]}, {"kind": "at_least", "key": ..., "min": n}; it
-            may add "when": "<config key> == value". run_id: the run where it happened (evidence).
+            "key": "<config key>", "allowed": [...]}, {"kind": "at_least", "key": ..., "min": n},
+            {"kind": "formula", "holds": "<config key> >= <other config key>"}; it may add
+            "when": "<config key> == value". run_id: the run where it happened (evidence).
             workspace: the run's working directory (absolute path). The same id again counts one
             more sighting. Refused when memory is off.
             """

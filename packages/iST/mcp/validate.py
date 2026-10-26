@@ -21,7 +21,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contract import (FORMAT, KINDS, PLACEHOLDER, ContractError, Values, as_list, citations, file_patterns,  # noqa: E402
-                      list_repeat, location, plan, writes_now)
+                      formula_names, list_repeat, location, plan, writes_now)
 
 NOTES = ('configuration', 'restart', 'environment')     # prose for the agent, each citing the source
 FIELDS = {
@@ -48,6 +48,7 @@ SEVERITIES = {'blocking', 'correctness', 'operational', 'minor'}
 CHECK_FIELDS = {
     'allowed_values': {'param', 'allowed'}, 'at_least': {'param', 'min'}, 'at_most': {'param', 'max'},
     'pattern': {'param', 'pattern'}, 'at_most_one_set': {'params'}, 'equals_template': {'param', 'template'},
+    'formula': {'holds'},
 }
 LISTED_BY = {'range', 'file', 'files', 'command'}
 LIMITS = {'algorithm': 600, 'meaning': 120, 'note': 300, 'statement': 400, 'goal': 120, 'title': 80,
@@ -320,7 +321,13 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
             continue
         if lost := CHECK_FIELDS[check['kind']] - set(check):
             errors.append(f'{where}: check {check["kind"]} needs {sorted(lost)}')
-        for p in as_list(check.get('param')) + as_list(check.get('params')):
+        named = []
+        if check['kind'] == 'formula' and 'holds' in check:
+            try:
+                named = formula_names(check['holds'])
+            except ContractError as error:
+                errors.append(f'{where}: check {error}')
+        for p in as_list(check.get('param')) + as_list(check.get('params')) + named:
             used.add(p)
             if p not in params:
                 errors.append(f'{where}: check names parameter {p!r}, which is not declared')

@@ -2,14 +2,17 @@
 on, memory checks, for one planned run (docs/DESIGN.md, format 2.0).
 
 Check kinds (the `check` of an issue uses contract ids; the `prevent` of a memory entry uses
-native names: `key`/`keys` for config keys, `{native_key}` in templates). Every kind accepts
-`when` (a condition) to apply only then.
+native names: `key`/`keys` for config keys, `{native_key}` in templates, names in formulas).
+Every kind accepts `when` (a condition) to apply only then.
   allowed_values   {param, allowed}    value must be one of `allowed`
   at_least         {param, min}        numeric value >= min
   at_most          {param, max}        numeric value <= max
   pattern          {param, pattern}    value (each item of a list) matches the regular expression
   at_most_one_set  {params}            at most one has a value (false/0 of a bool is unset)
   equals_template  {param, template}   value equals the filled template
+  formula          {holds}             the formula over parameter names holds (contract.formula_holds)
+An issue's check applies when an entry the issue is about would run; with no entry in `about`
+(and in memory), when the parameters it tests belong to an entry that would run.
 """
 from __future__ import annotations
 
@@ -25,14 +28,14 @@ from pathlib import Path
 
 import yaml
 
-from contract import (NOT_READABLE, ContractError, Unsupported, Values, as_list, describe_place, expected_files,
-                      is_unset, list_repeat, location, memory_key, parameter_files, plan, read_tree, scalar_text,
-                      truthy, writes_now)
+from contract import (NOT_READABLE, ContractError, Unknown, Unsupported, Values, as_list, describe_place,
+                      expected_files, formula_holds, formula_names, is_unset, list_repeat, location, memory_key,
+                      parameter_files, plan, read_tree, rename_formula, scalar_text, truthy, writes_now)
 
 BLOCK, WARN = 'block', 'warn'
 OUTSIDE = 'would write outside the allowed folders'      # start_run refuses this even when forced
 BUSY = 'whose jobs are still queued or running'          # start_run shows this warning with its commands
-CHECK_KINDS = ('allowed_values', 'at_least', 'at_most', 'pattern', 'at_most_one_set', 'equals_template')
+CHECK_KINDS = ('allowed_values', 'at_least', 'at_most', 'pattern', 'at_most_one_set', 'equals_template', 'formula')
 NUMBER = {'int': int, 'float': float}
 
 
@@ -112,6 +115,25 @@ def list_items(kind, value) -> list:
     if '[' not in str(kind or ''):
         return [value]
     return value if isinstance(value, list) else [v.strip() for v in str(value).strip('[]').split(',') if v.strip()]
+
+
+def formula_value(kind, value):
+    """A parameter value as a formula sees it: numbers, booleans and list items by the declared
+    type, None when it has no value."""
+    kind = str(kind or '')
+    base = kind.split('[')[0]
+    if is_unset(value) or (base != 'str' and isinstance(value, str) and not value.strip()):
+        return None
+    if '[' in kind:
+        return [formula_value(base, item) for item in list_items(kind, value)]
+    if base == 'bool':
+        return truthy(value)
+    if base in NUMBER:
+        number = float(str(value).strip())
+        return int(number) if base == 'int' and number.is_integer() else number
+    if base in ('record', 'json') and isinstance(value, (dict, list)):
+        return value
+    return scalar_text(value)
 
 
 def type_error(kind, value) -> str | None:
@@ -204,6 +226,20 @@ def translate_memory_check(c: dict, check: dict) -> tuple[dict | None, str | Non
             if None in params:
                 return None, f'this contract sets none of {[n for n, p in zip(names, params) if p is None]}'
             out[target] = params[0] if field == 'key' else params
+    if 'holds' in out:
+        unknown = []
+
+        def rename(name):
+            pid = native_key_to_param(c, name)
+            if pid is None:
+                unknown.append(name)
+            return pid or name
+        try:
+            out['holds'] = rename_formula(out['holds'], rename)
+        except ContractError as error:
+            return None, str(error)
+        if unknown:
+            return None, f'this contract sets none of {unknown}'
     for field in ('template',):
         if field in out:
             def swap(match):
@@ -222,7 +258,8 @@ def translate_memory_check(c: dict, check: dict) -> tuple[dict | None, str | Non
 
 def check_rules(c: dict, memory: Path | None) -> list[dict]:
     rules = [{'where': f'issues/{iid}', 'severity': issue.get('severity'), 'remedy': issue.get('remedy'),
-              'check': issue['check']}
+              'check': issue['check'],
+              'entries': [str(r).removeprefix('entries/') for r in as_list(issue.get('about')) if str(r).startswith('entries/')]}
              for iid, issue in (c.get('issues') or {}).items() if isinstance(issue.get('check'), dict)]
     path = memory / f'{memory_key(c)}.yaml' if memory else None
     if not path or not path.is_file():
@@ -248,17 +285,24 @@ def run_rule(rule, c, values, entries) -> list[dict]:
         if check.get('when') is not None and values.condition(check['when'], entries[0] if entries else None) is not True:
             return []
         used = {p for e in entries for p in as_list(c['entries'][e].get('params'))}
+        about = rule.get('entries')
+        if about and not set(about) & set(entries):
+            return []                                     # no step its issue is about would run
 
-        def value(pid):
+        def placed(pid):
             for e in entries:
                 if pid in as_list(c['entries'][e].get('params')):
-                    return values.get(pid, e)[0]
-            return values.get(pid)[0]
+                    return values.get(pid, e)
+            return values.get(pid)
+
+        def value(pid):
+            return placed(pid)[0]
 
         def fail(text):
             return [problem(level, where, text, fix)]
         param = check.get('param')
-        if kind in ('allowed_values', 'at_least', 'at_most', 'pattern', 'equals_template') and param not in used:
+        if not about and kind in ('allowed_values', 'at_least', 'at_most', 'pattern', 'equals_template') \
+                and param not in used:
             return []
         if kind == 'allowed_values':
             v = value(param)
@@ -295,9 +339,23 @@ def run_rule(rule, c, values, entries) -> list[dict]:
                 return [problem(WARN, where, f'cannot fill {missing} to check {param}')]
             if scalar_text(actual) != expected:
                 return fail(f"{param}={scalar_text(actual)!r} but this run produces {expected!r}")
+        elif kind == 'formula':
+            names = formula_names(check['holds'])
+            if not about and not set(names) <= used:
+                return []
+
+            def known(name):
+                v, at = placed(name)
+                if at is None or at.startswith('computed'):
+                    raise Unknown(name)                   # nothing sets it before the run
+                return formula_value(c['params'][name].get('type'), v)
+            if formula_holds(check['holds'], known) is False:
+                shown = ', '.join(f'{n}={scalar_text(value(n))}' for n in names)
+                return fail(f"{check['holds']} does not hold ({shown})")
         else:
             return [problem(WARN, where, f'check kind {kind!r} is not one of {list(CHECK_KINDS)}')]
-    except (KeyError, ValueError, TypeError, OSError, re.error, Unsupported, ContractError) as error:
+    except (KeyError, ValueError, TypeError, IndexError, ZeroDivisionError, OSError, re.error, Unsupported,
+            ContractError) as error:
         return [problem(WARN, where, f'check could not be evaluated: {type(error).__name__}: {error}')]
     return []
 
