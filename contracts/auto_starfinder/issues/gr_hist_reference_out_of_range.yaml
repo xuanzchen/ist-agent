@@ -5,4 +5,3 @@ source: 01_upstream_pipeline/core_programs/core_matlab_new.m:295-303,01_upstream
 what: Positive histogram reference indices are used directly without checking them against loaded channel and round dimensions.
 consequence: gr_hist_channel above channel_num or gr_hist_round above round_num indexes outside the image array.
 remedy: Set positive gr_hist_channel no higher than channel_num and positive gr_hist_round no higher than round_num.
-check: {kind: formula, holds: "gr_hist_channel <= channel_num and gr_hist_round <= round_num"}

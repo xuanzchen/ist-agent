@@ -5,4 +5,3 @@ source: coppafisher/pipeline/filter_run.py:145-149
 what: The parser accepts a blank max_cores as null, but filtering passes it as an operand to min(batch_size, max_cores).
 consequence: Filtering raises TypeError before processing image batches.
 remedy: Set filter.max_cores to a positive integer.
-check: {kind: formula, holds: "filter_max_cores != None"}

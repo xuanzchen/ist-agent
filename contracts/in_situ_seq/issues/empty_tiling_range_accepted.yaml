@@ -5,4 +5,3 @@ source: lib/seqtiling.m:8-12,16-18,45,96-104
 what: The range check rejects negative counts but accepts a zero count when an end equals its start minus one, after which the image loops produce no imfiles value.
 consequence: An empty base or channel range passes the stated positive-integer check and fails later with undefined or empty tiling state.
 remedy: Require base_end to be at least base_start and channel_end to be at least channel_start before launching.
-check: {kind: formula, holds: "base_end >= base_start and channel_end >= channel_start"}

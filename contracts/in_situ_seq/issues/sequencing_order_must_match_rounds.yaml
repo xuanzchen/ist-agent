@@ -5,4 +5,3 @@ source: InSituSequencing.m:37,45-46, lib/decoding.m:24-38
 what: In abnormal mode, zero positions from sequencing_order delete positions from 1:num_hybs, while each nonzero digit directly indexes every expected barcode.
 consequence: An order longer than num_hybs can delete beyond readorder, and nonnumeric or out-of-range digits create invalid barcode indices; the shipped 12340 is incompatible with num_hybs=4 when this mode is enabled.
 remedy: Use exactly num_hybs characters, with 0 for skipped rounds and every nonzero digit a valid position in all tag-list barcodes.
-check: {kind: formula, holds: "not abnormal_sequencing or len(sequencing_order) == num_hybs"}

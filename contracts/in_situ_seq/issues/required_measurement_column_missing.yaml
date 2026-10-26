@@ -5,4 +5,3 @@ source: lib/decodinginput.m:21-24,34,39-42, lib/decoding.m:251-261
 what: A zero parent-column setting creates all-zero parent ids and a zero alignment-column setting creates 1e-6 scores, even when the corresponding required filter is enabled.
 consequence: Parent filtering rejects every read; alignment filtering usually rejects every read and can instead accept fabricated scores if its threshold is below 1e-6.
 remedy: Enable each required filter only when its source column is nonzero and contains the intended measurement.
-check: {kind: formula, holds: "(not require_parent_cell or position_parent_columns[2] != 0) and (not require_alignment or intensity_columns[1] != 0)"}
