@@ -10,3 +10,6 @@ source: workflows/registration.nf:873-883,931-941
 what: Mask generation runs only when both the generate flag and corresponding mask path are truthy.
 consequence: A generate flag without a mask path silently resolves to no mask instead of producing one.
 remedy: Set fix_mask or mov_mask to the desired output container whenever its generate flag is true.
+check:
+  kind: formula
+  holds: (not generate_fix_mask or fix_mask) and (not generate_mov_mask or mov_mask)

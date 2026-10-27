@@ -1,15 +1,12 @@
 id: registration_fix_id_unmatched
 about:
 - entries/registration
+- entries/spot_extraction
+- params/run_registration
 - params/registration_fix_id
 - data/validated_samplesheet
 severity: correctness
-source: workflows/registration.nf:35-54
-what: registration_fix_id is only used as a channel filter; the workflow never checks that exactly one input round has that id.
-consequence: An empty or unknown id makes registration_inputs empty, so registration and dependent outputs silently disappear.
-remedy: Set registration_fix_id to an id present in the samplesheet and validate the match count before constructing pairs.
-check:
-  kind: pattern
-  param: registration_fix_id
-  pattern: '^.+$'
-  when: run_registration
+source: workflows/registration.nf:35-54; workflows/spot_extraction.nf:164-176; subworkflows/local/input_check.nf:68-87
+what: No validation requires one fixed acquisition matching registration_fix_id and at least one differently named moving acquisition; the ID also selects the spot-image source.
+consequence: An unknown or sole ID empties registration inputs; the ID also determines whether spots use stitched or aligned moving images.
+remedy: Require one grouped acquisition with registration_fix_id and at least one other acquisition before constructing registration pairs.

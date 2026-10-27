@@ -1,9 +1,19 @@
 id: sendmail_temp_persists
 about:
 - entries/main
+- entries/input_check
+- entries/stitching
+- entries/registration
+- entries/segmentation
+- entries/spot_extraction
+- entries/warp_spots
+- entries/spot_count_assign
+- entries/extract_spots_props
+- params/email
+- params/email_on_fail
 - data/pipeline_report_html
 severity: operational
-source: subworkflows/nf-core/utils_nfcore_pipeline/main.nf:305-324
-what: HTML email delivery writes .sendmail_tmp.html in the launch directory and never deletes it.
-consequence: A persistent extra copy of the rendered report, which may include run details, remains outside outdir.
+source: subworkflows/nf-core/utils_nfcore_pipeline/main.nf:280-283,297-313; assets/sendmail_template.txt:1-17
+what: An email attempt writes .sendmail_tmp.html in launchDir and never deletes it; email_on_fail does so after a failed run.
+consequence: A multipart MIME payload containing the HTML report and embedded image persists in launchDir, outside outdir when they differ.
 remedy: Remove .sendmail_tmp.html after the send attempt or write it in an automatically cleaned temporary directory.

@@ -1,6 +1,10 @@
 id: empty_deformation_inputs
 about:
 - entries/registration
+- entries/spot_extraction
+- entries/warp_spots
+- entries/spot_count_assign
+- entries/extract_spots_props
 - params/run_registration
 - params/run_deformations
 - params/run_local_metric
@@ -10,8 +14,13 @@ about:
 - params/warped_channels
 - params/channels
 - data/registration_metadata
-severity: correctness
-source: nextflow.config:12-16; lib/ParamUtils.groovy:11-43; workflows/registration.nf:194-275,739-815
-what: Deformation emits no item when both dataset selectors are empty or both channel selectors are empty.
-consequence: Local metric, warped multiscale, final metadata, and downstream registration results silently disappear; a Dask cluster may not stop.
-remedy: Set warped_subpaths or mov_local_subpath and set warped_channels or channels before running deformation.
+severity: blocking
+source: nextflow_schema.json:476-479,669-672; lib/ParamUtils.groovy:11-43,65-73; workflows/registration.nf:194-275,739-815
+what: >-
+  Deformation emits nothing for empty selectors. The schema also permits integer dataset selectors:
+  0 is treated as empty, while a nonzero integer reaches tokenize(',') and can fail.
+consequence: Numeric 0 silently drops local metric, warped multiscale, metadata, and downstream results; another integer can fail the run, and a Dask cluster may not stop.
+remedy: Supply numeric dataset subpaths as strings; set warped_subpaths or mov_local_subpath and warped_channels or channels.
+check:
+  kind: formula
+  holds: not (run_registration or run_deformations or run_local_metric or run_warped_multiscale) or ((warped_subpaths or mov_local_subpath) and (warped_channels or channels))

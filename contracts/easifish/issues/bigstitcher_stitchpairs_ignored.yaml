@@ -1,10 +1,12 @@
 id: bigstitcher_stitchpairs_ignored
 about:
 - entries/stitching
+- params/run_stitching
+- params/stitching_method
 - params/bigstitcher_steps
 - data/bigstitcher_config_data
 severity: correctness
-source: subworkflows/local/bigstitcher.nf:100-195
-what: The implementation has no stitchPairs branch although the schema advertises that token and the shipped YAML config defines it.
-consequence: Including stitchPairs is silently ignored, so pairwise tile correlations are not computed before solvePairs.
-remedy: Add a stitchPairs SPARK_RUNAPP branch or remove the token from the supported-step documentation and configuration.
+source: nextflow_schema.json:206-208; conf/bigstitcher_config.yml:63-78; subworkflows/local/bigstitcher.nf:100-195
+what: The schema and shipped config expose stitchPairs and stitchSolve, but the workflow matches neither token.
+consequence: Each token has no effect; unless an implemented equivalent is also listed, its pairwise correlation or solver work does not run.
+remedy: Implement branches or aliases for both tokens, or remove them from the schema and shipped configuration.

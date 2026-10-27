@@ -1,5 +1,6 @@
 id: warped_spots_path_uncreated_when_skipped
 about:
+- entries/spot_extraction
 - entries/warp_spots
 - entries/spot_count_assign
 - data/warped_spot_coordinates
@@ -11,3 +12,6 @@ source: workflows/spot_extraction.nf:164-177; workflows/warp_spots.nf:142-153; w
 what: The skip branch advertises a warped-prefixed destination without creating it instead of propagating the existing coordinate file.
 consequence: Metadata is always wrong when extracting from warped images; with warping disabled, the advertised parent directory may not exist and downstream path staging can fail.
 remedy: Emit the source coordinate path whenever no coordinate transform runs.
+check:
+  kind: formula
+  holds: run_warp_spots and not extract_spots_from_warped

@@ -1,9 +1,22 @@
 id: plaintext_email_ignored
 about:
 - entries/main
+- entries/input_check
+- entries/stitching
+- entries/registration
+- entries/segmentation
+- entries/spot_extraction
+- entries/warp_spots
+- entries/spot_count_assign
+- entries/extract_spots_props
 - params/plaintext_email
+- params/email
+- params/email_on_fail
 severity: correctness
 source: subworkflows/nf-core/utils_nfcore_pipeline/main.nf:303-321
 what: The plaintext branch constructs but does not throw an exception, then both delivery paths send HTML.
 consequence: Enabling plaintext_email does not produce a plain-text completion email.
 remedy: Throw to the fallback and send email_txt without an HTML content type, or implement a direct plain-text branch.
+check:
+  kind: formula
+  holds: not plaintext_email or (not email and not email_on_fail)

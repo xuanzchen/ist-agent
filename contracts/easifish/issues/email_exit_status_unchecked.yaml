@@ -2,7 +2,7 @@ id: email_exit_status_unchecked
 about:
 - entries/main
 severity: operational
-source: subworkflows/nf-core/utils_nfcore_pipeline/main.nf:310-322
-what: The sendmail and mail process exit statuses are not checked before successful-delivery messages are logged.
-consequence: A command that starts but exits unsuccessfully can lose the report, log false success, and prevent sendmail-to-mail fallback.
+source: subworkflows/nf-core/utils_nfcore_pipeline/main.nf:305-322
+what: Both sendmail and mail use execute() without waiting for or checking exit status; fallback only follows an exception, yet success is logged immediately.
+consequence: A nonzero sendmail or mail exit can lose the report and log false success; sendmail failure may not trigger the mail fallback.
 remedy: Wait for each process, check its exit code, and trigger fallback or fail visibly when delivery fails.
