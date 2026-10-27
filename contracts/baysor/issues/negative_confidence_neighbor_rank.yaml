@@ -1,5 +1,5 @@
 id: negative_confidence_neighbor_rank
-about: [entries/estimate_confidence, params/confidence_nn_id]
+about: [entries/baysor_run, entries/baysor_preview, entries/baysor_segfree, entries/estimate_confidence, params/confidence_nn_id]
 severity: correctness
 source: src/utils/options.cpp:102-109, src/processing/data_processing/noise_estimation.cpp:268-282
 what: Zero confidence_nn_id derives from min_molecules_per_cell, but a negative value bypasses that fill and later derives a different gene-count-based rank.
