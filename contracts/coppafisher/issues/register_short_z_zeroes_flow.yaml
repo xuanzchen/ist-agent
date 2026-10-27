@@ -5,3 +5,10 @@ source: coppafisher/register/base.py:272-307
 what: Z-flow regression discards the last 2*window_radius planes; when the stack has no more planes, it fits no samples and replaces all Z flow with zero.
 consequence: Default window_radius=8 silently erases Z registration whenever the selected stack has 16 or fewer planes.
 remedy: Preserve smoothed Z flow when the regression crop is empty, or use a Z-specific crop bounded by stack depth.
+check:
+  kind: formula
+  holds: >-
+    (len(use_z) == 2 and
+    ((use_z[1] - use_z[0] + 1 > 2 * register_window_radius) or
+    (use_z[0] - use_z[1] + 1 > 2 * register_window_radius))) or
+    (len(use_z) != 2 and len(use_z) > 2 * register_window_radius)

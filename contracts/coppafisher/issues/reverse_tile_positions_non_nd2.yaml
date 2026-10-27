@@ -1,7 +1,10 @@
 id: reverse_tile_positions_non_nd2
-about: [params/reverse_tile_positions_x, params/reverse_tile_positions_y, data/basic_info_page]
+about: [entries/run_pipeline, params/raw_extension, params/reverse_tile_positions_x, params/reverse_tile_positions_y, data/basic_info_page]
 severity: correctness
 source: coppafisher/pipeline/basic_info.py:48-65
 what: Tile-position reversal is applied only by ordinary ND2 metadata loading; NPY, TIFF, and JOBS metadata paths ignore both settings.
 consequence: For non-ND2 input, requested axis reversals are silently omitted and tile positions can be wrong.
 remedy: Pre-reverse non-ND2 metadata positions or apply both settings consistently in every metadata path.
+check:
+  kind: formula
+  holds: "raw_extension == '.nd2' or (not reverse_tile_positions_x and not reverse_tile_positions_y)"
