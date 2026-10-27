@@ -1,0 +1,10 @@
+id: matreg_application_downsample_constraint
+about: [entries/matreg, params/registration_preview_downsample, params/registration_overview_block_px]
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/26_register_mosaic_matlab.sh:180-193,01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py:13-19,372-376,01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:140-143
+what: Matlab registration application requires its overview block not be smaller than its preview downsample factor.
+consequence: The Matlab registration stage fails while generating its application preview when the block is smaller.
+remedy: Set matreg_overview_block_px at least as large as matreg_preview_downsample.
+check:
+  kind: formula
+  holds: registration_overview_block_px >= registration_preview_downsample

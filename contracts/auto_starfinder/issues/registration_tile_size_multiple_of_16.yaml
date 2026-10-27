@@ -5,4 +5,6 @@ source: 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py:484
 what: Transform application requires registration_tile_size_px to be at least 16 and exactly divisible by 16.
 consequence: Python or Matlab registration and standalone transform application fail when their application step receives another value.
 remedy: Set each enabled stage's registration_tile_size_px value to a multiple of 16 no smaller than 16.
-check: {kind: at_least, param: registration_tile_size_px, min: 16}
+check:
+  kind: formula
+  holds: registration_tile_size_px >= 16 and registration_tile_size_px % 16 == 0

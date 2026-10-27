@@ -5,3 +5,6 @@ source: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:403
 what: Registration can request fewer ROI pairs than the minimum required for consensus; neither launcher validates the relationship.
 consequence: Python necessarily fails its usable-ROI check, while Matlab passes too few selected shifts into consensus and cannot accept them.
 remedy: Set registration_roi_count greater than or equal to registration_min_valid_rois for each enabled backend.
+check:
+  kind: formula
+  holds: registration_roi_count >= registration_min_valid_rois

@@ -1,5 +1,5 @@
 id: generator_nonpositive_parallel_tasks
-about: [entries/generate, params/stage_parallel_tasks]
+about: [entries/gr, entries/lr_subtile, entries/lr_fov, entries/ls, entries/gspf, entries/grd, entries/dapi_cp, entries/clumap, entries/rna_restore, entries/nuclei_reg, params/stage_parallel_tasks]
 severity: blocking
 source: 01_upstream_pipeline/generator_upstream_pipeline.py:880-890
 what: Array generation interpolates stage_parallel_tasks into Slurm array syntax without validating it is positive.

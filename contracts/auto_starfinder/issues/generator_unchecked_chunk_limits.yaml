@@ -1,5 +1,5 @@
 id: generator_unchecked_chunk_limits
-about: [entries/generate, params/stage_chunk_tasks]
+about: [entries/gr, entries/lr_subtile, entries/lr_fov, entries/ls, entries/gspf, entries/grd, entries/dapi_cp, entries/clumap, entries/rna_restore, entries/nuclei_reg, params/stage_chunk_tasks]
 severity: blocking
 source: 01_upstream_pipeline/generator_upstream_pipeline.py:876-888
 what: Array generation passes stage_chunk_tasks to range without validating it is positive.
