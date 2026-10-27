@@ -1,0 +1,9 @@
+id: use_ref_img
+meaning: use the primary-image maximum projection as the spot-detection reference image
+type: bool
+default: false
+set_in:
+- file: parameter_file
+  at: $.use_ref_img
+- file: inputs_file
+  at: $.use_ref_img

@@ -10,7 +10,5 @@ what: run_baysor true with skip_seg true still starts Baysor, but the skipped se
 consequence: Baysor cannot start because its required segmented input is absent.
 remedy: Keep skip_seg false whenever run_baysor is true.
 check:
-  kind: allowed_values
-  param: skip_seg
-  allowed: [false]
-  when: run_baysor == true
+  kind: formula
+  holds: not run_baysor or not skip_seg

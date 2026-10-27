@@ -1,0 +1,14 @@
+id: baysor_2d_only
+about:
+- params/run_baysor
+- params/is_volume
+- params/zplane_count
+- entries/baysor
+severity: blocking
+source: README.md:168-169,365-366; steps/baysor.cwl:21-39
+what: Baysor is documented to work only with 2-D datasets; its wrapper accepts x and y coordinate-column options but no z-column option.
+consequence: Starting it on a dataset with multiple z planes violates the documented constraint, so its output is unsupported.
+remedy: Check the input dataset's actual z-plane count and keep run_baysor false unless it is 2-D; is_volume does not establish dimensionality.
+check:
+  kind: formula
+  holds: not run_baysor or zplane_count == None or zplane_count == 1

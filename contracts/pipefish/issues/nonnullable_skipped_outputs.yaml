@@ -2,6 +2,7 @@ id: nonnullable_skipped_outputs
 about:
 - entries/pipeline
 - entries/sorter
+- entries/spacetx_conversion
 - entries/processing
 - entries/cellpose
 - entries/segmentation
@@ -10,5 +11,5 @@ about:
 severity: minor
 source: pipeline.cwl:588-619
 what: Top-level outputs 1, 2, 3, 5A-C, 5, 6 and 7 are non-null Directory values although their source steps have conditions and emit null when skipped.
-consequence: An assumption about the runner, not shown by the source. cwltool 3.3 accepts it (tested 2026-10-08 with a minimal workflow); the run succeeds and skipped stages' outputs are null. A stricter CWL runner might reject the output types.
-remedy: With cwltool nothing is needed; expect no output folder for a skipped stage.
+consequence: The repository does not pin or test how a CWL runner handles null sources for these non-null workflow outputs, so skip behavior at output collection is uncertain.
+remedy: Validate skip behavior with the chosen runner before a run, or make the conditionally sourced workflow outputs nullable.

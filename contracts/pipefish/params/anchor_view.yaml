@@ -1,0 +1,9 @@
+id: anchor_view
+meaning: auxiliary view to use as the spot-detection reference image; null uses no anchor view
+type: str
+default: null
+set_in:
+- file: parameter_file
+  at: $.anchor_view
+- file: inputs_file
+  at: $.anchor_view

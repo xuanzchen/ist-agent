@@ -1,9 +1,7 @@
 id: decoding_blob
-meaning: BlobDetector settings plus one decoder; alternative to decoding_pixel
+meaning: direct-job BlobDetector and decoder settings; decode_method selects blob decoding
 type: record
 default: null
 set_in:
-- file: parameter_file
-  at: $.decoding_blob
 - file: inputs_file
   at: $.decoding_blob

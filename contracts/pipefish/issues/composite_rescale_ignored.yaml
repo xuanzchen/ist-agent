@@ -1,0 +1,11 @@
+id: composite_rescale_ignored
+about:
+- params/rescale
+- params/decoding_blob
+- params/decoding_config
+- entries/starfish_runner
+severity: correctness
+source: bin/starfishDriver.py:897-952
+what: When postcodeDecode and composite_decode select the composite branch, rescale is never tested; createComposite applies only its percentile scaling.
+consequence: Setting rescale true does not perform iterative intensity rescaling for a composite postcodeDecode run.
+remedy: Do not rely on rescale for composite postcodeDecode; configure composite_pmin and composite_pmax for its percentile scaling.

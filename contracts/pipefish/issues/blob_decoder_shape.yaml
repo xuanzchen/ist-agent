@@ -1,0 +1,40 @@
+id: blob_decoder_shape
+about:
+- params/decoding_blob
+- params/decoding_config
+- entries/starfish_runner
+severity: blocking
+source: steps/starfishRunner.cwl:106-165,489-604; bin/starfishDriver.py:86-115,1169-1218
+what: CWL decoder record variants are not tied to decode_method. The driver requires a valid trace_building_strategy only for PerRoundMaxChannel and MetricDistance.
+consequence: Those two methods raise on a missing or invalid strategy; other record/method mismatches pass unrelated or missing fields onward to the selected decoder.
+remedy: Match decoder fields to decode_method; for PerRoundMaxChannel or MetricDistance use SEQUENTIAL, EXACT_MATCH or NEAREST_NEIGHBOR.
+check:
+  kind: formula
+  holds: >-
+    ((decoding_config != None and
+    "decode_method" in decoding_config and
+    decoding_config["decode_method"] != None) and
+    (decoding_config["decode_method"] not in ["PerRoundMaxChannel", "MetricDistance"] or
+    ("decoder" in decoding_config and
+    "trace_building_strategy" in decoding_config["decoder"] and
+    decoding_config["decoder"]["trace_building_strategy"] in ["SEQUENTIAL", "EXACT_MATCH", "NEAREST_NEIGHBOR"] and
+    (decoding_config["decode_method"] != "MetricDistance" or
+    ("max_distance" in decoding_config["decoder"] and
+    decoding_config["decoder"]["max_distance"] != None and
+    "min_intensity" in decoding_config["decoder"] and
+    decoding_config["decoder"]["min_intensity"] != None and
+    decoding_config["decoder"]["min_intensity"] != 0))))) or
+    ((decoding_config == None or
+    "decode_method" not in decoding_config or
+    decoding_config["decode_method"] == None) and
+    (decoding_blob == None or
+    ("decode_method" in decoding_blob and
+    (decoding_blob["decode_method"] not in ["PerRoundMaxChannel", "MetricDistance"] or
+    ("decoder" in decoding_blob and
+    "trace_building_strategy" in decoding_blob["decoder"] and
+    decoding_blob["decoder"]["trace_building_strategy"] in ["SEQUENTIAL", "EXACT_MATCH", "NEAREST_NEIGHBOR"] and
+    (decoding_blob["decode_method"] != "MetricDistance" or
+    ("max_distance" in decoding_blob["decoder"] and
+    decoding_blob["decoder"]["max_distance"] != None and
+    "min_intensity" in decoding_blob["decoder"] and
+    decoding_blob["decoder"]["min_intensity"] != None)))))))

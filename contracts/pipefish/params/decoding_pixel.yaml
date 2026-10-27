@@ -1,9 +1,7 @@
 id: decoding_pixel
-meaning: PixelSpotDecoder settings; alternative to decoding_blob
+meaning: direct-job pixel settings for pixel decoding and iterative rescaling in the ordinary per-FOV branch
 type: record
 default: null
 set_in:
-- file: parameter_file
-  at: $.decoding_pixel
 - file: inputs_file
   at: $.decoding_pixel

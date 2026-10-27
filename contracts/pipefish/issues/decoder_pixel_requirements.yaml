@@ -1,0 +1,42 @@
+id: decoder_pixel_requirements
+about:
+- params/decoding_blob
+- params/decoding_pixel
+- params/decoding_config
+- params/rescale
+- entries/starfish_runner
+severity: blocking
+source: pipeline.cwl:306-346; steps/starfishRunner.cwl:68-78,489-530,728-746; bin/starfishDriver.py:897-952
+what: Pixel decoding needs both thresholds. Iterative rescaling also needs them in the ordinary per-FOV branch; composite postcodeDecode bypasses that branch. The outer dummy records are not accepted by execute_runner.
+consequence: Missing thresholds fail pixel decoding or ordinary rescaling; dummy records fail the inner CWL input type.
+remedy: Supply both thresholds unless executable blob settings select an unrescaled run or composite postcodeDecode.
+check:
+  kind: formula
+  holds: >-
+    (decoding_pixel != None and
+    "distance_threshold" in decoding_pixel and
+    decoding_pixel["distance_threshold"] != None and
+    "magnitude_threshold" in decoding_pixel and
+    decoding_pixel["magnitude_threshold"] != None) or
+    (decoding_config != None and
+    "distance_threshold" in decoding_config and
+    decoding_config["distance_threshold"] != None and
+    "magnitude_threshold" in decoding_config and
+    decoding_config["magnitude_threshold"] != None) or
+    (decoding_config != None and
+    "decode_method" in decoding_config and
+    decoding_config["decode_method"] != None and
+    (not rescale or
+    (decoding_config["decode_method"] == "postcodeDecode" and
+    "composite_decode" in decoding_config and
+    decoding_config["composite_decode"] == True))) or
+    ((decoding_config == None or
+    "decode_method" not in decoding_config or
+    decoding_config["decode_method"] == None) and
+    decoding_blob != None and
+    "decode_method" in decoding_blob and
+    decoding_blob["decode_method"] != None and
+    (not rescale or
+    (decoding_blob["decode_method"] == "postcodeDecode" and
+    "composite_decode" in decoding_blob and
+    decoding_blob["composite_decode"] == True)))

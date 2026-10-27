@@ -1,28 +1,36 @@
 id: starfish_runner
 file: steps/starfishRunner.cwl
 kind: workflow
-per:
-- fov
+run: cwltool steps/starfishRunner.cwl {inputs_file}
 reads:
 - processed_experiment
 - spacetx_experiment
 - external_experiment
-- codebook
+- parameter_file
+reads_when:
+  parameter_file: parameter_json
 writes:
 - decoded_spots
 params:
 - decoding_blob
 - decoding_pixel
+- decoding_config
+- rescale
 - is_volume
 - scatter_into_n
 - selected_fovs
 - n_processes
-note: reads the first present of processed_experiment, spacetx_experiment, external_experiment
+- fov_count
+- level_method
+- use_ref_img
+- anchor_view
+- not_filtered_results
+- dir_size
+resources:
+  cpus: '{n_processes}'
+  memory: approximately 4 * dir_size / fov_count MiB for pixel or 10 * dir_size / fov_count MiB for blob decoding
+log: '{outdir}/4_Decoded/*_starfish_runner.log'
+note: Reads the first present experiment directory. Each decoding job requests dir_size MiB of temporary space; null n_processes leaves the core request unset.
 steps:
 - title: Spot detection and decoding
-  algorithm: 'decoding_blob: starfish BlobDetector per round and channel, then one decoder (PerRoundMaxChannel,
-    MetricDistance, CheckAll, SimpleLookupDecoder or postcodeDecode). decoding_pixel: PixelSpotDecoder
-    decodes every pixel and merges connected components. is_volume selects 3-D detection. selected_fovs
-    are split into scatter_into_n chunks.
-
-    '
+  algorithm: Load the experiment and call BlobDetector.run plus the configured decoder.run for blob mode, or PixelSpotDecoder.run for pixel mode. postcodeDecode with composite_decode builds one composite; otherwise decode selected FOVs individually. Split selected/all FOVs into chunk jobs and pool outputs.

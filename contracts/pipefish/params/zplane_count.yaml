@@ -1,0 +1,8 @@
+id: zplane_count
+meaning: number of z-planes in each image
+type: int
+set_in:
+- file: parameter_file
+  at: $.zplane_count
+- file: inputs_file
+  at: $.zplane_count

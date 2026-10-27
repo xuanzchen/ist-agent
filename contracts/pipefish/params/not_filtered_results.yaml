@@ -1,0 +1,9 @@
+id: not_filtered_results
+meaning: retain decoded rows without a target or without passing threshold filters
+type: bool
+default: false
+set_in:
+- file: parameter_file
+  at: $.not_filtered_results
+- file: inputs_file
+  at: $.not_filtered_results

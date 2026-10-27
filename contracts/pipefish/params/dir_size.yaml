@@ -1,0 +1,9 @@
+id: dir_size
+meaning: experiment-directory size used to request decoding scratch space and estimate RAM
+type: int
+unit: MiB
+set_in:
+- file: inputs_file
+  at: $.dir_size
+  for: [entries/starfish_runner]
+- computed_by: entries/pipeline

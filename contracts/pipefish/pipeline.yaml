@@ -13,10 +13,12 @@ configuration: >-
   Run pipeline.cwl once with cwltool, using either a YAML job or inline CWL inputs; a job may
   name one parameter_json and there is no section selector (README.md:69-70,82-86). File
   inputs cannot come from parameter_json: supply them in the job or inline (README.md:82-86).
-  Resolution is parameter-specific: many step scalars prefer parsed JSON, stage-control
-  booleans OR JSON with direct values, and channels_per_reg prefers direct or computed values
-  before JSON (pipeline.cwl:707-716,1008-1018,1119-1128,1198-1208;
-  steps/processing.cwl:434-453). Defaults are distributed among pipeline.cwl, step CWLs and
+  Resolution is parameter-specific: stage controls OR JSON with direct values; numerous
+  scalar selectors test truthiness, so JSON false, zero or empty values fall through,
+  while some selectors use first_non_null or explicit null tests. channels_per_reg prefers
+  direct or computed values before JSON (pipeline.cwl:707-716;
+  steps/processing.cwl:350-585; steps/starfishRunner.cwl:665-725). Defaults are distributed
+  among pipeline.cwl, step CWLs and
   Python drivers (pipeline.cwl:210-213,568-586; bin/imgProcessing.py:604-636;
   bin/starfishDriver.py:1246-1256). skip_formatting, skip_processing, skip_seg and skip_qc
   disable stages; decoding always runs. Formatting, processing, segmentation and QC default

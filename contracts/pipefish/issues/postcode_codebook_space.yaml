@@ -1,0 +1,13 @@
+id: postcode_codebook_space
+about:
+- params/decoding_blob
+- params/decoding_config
+- data/spacetx_experiment
+- data/processed_experiment
+- data/external_experiment
+- entries/starfish_runner
+severity: blocking
+source: bin/starfishDriver.py:1177-1190
+what: postcodeDecode requires the count of targets whose names lack "blank" to be less than channels raised to rounds.
+consequence: It raises whenever the nonblank-target count is at least the barcode-space size, even if blank targets are also present.
+remedy: Ensure nonblank targets number less than channels^rounds; blank naming helps only when it lowers that count below the bound.
