@@ -72,6 +72,7 @@ def install(workdir: Path, repo: Path, accept: str | None = None, commit: bool =
         marked = mark_memory(repo / 'memory' / f"{pipeline['id']}.yaml", changed, update['old'], new)
     findings = report.get('findings') or {}
     subject = (f"contracts({pipeline['id']}): update {update['old'][:7]} -> {new[:7]}" if update
+               else f"contracts({pipeline['id']}): revised after a guide change" if state.get('revise')
                else f"contracts({pipeline['id']}): generated from {new[:7]}")
     body = [f"{pipeline.get('name', pipeline['id'])} at {new}.",
             'Records: ' + ', '.join(f'{len(recs[k])} {k}' for k in KINDS) + '.',
@@ -79,6 +80,8 @@ def install(workdir: Path, repo: Path, accept: str | None = None, commit: bool =
             'Audit findings: ' + ', '.join(f'{v} {k}' for k, v in findings.items() if v) + '.' if findings else '']
     if update:
         body.append(f"Update: {update.get('affected_records')} of {update.get('total_records')} records affected.")
+    if state.get('revise') and task.get('revise_note'):
+        body.append(f"Revision: {task['revise_note']}")
     if marked:
         body.append(f"Memory entries to recheck: {', '.join(marked)}.")
     if accept:
