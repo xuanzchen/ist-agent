@@ -5,4 +5,4 @@ source: lib/seqtiling.m:16-18,32,107-126
 what: Tiling uses each configured base number directly as a MATLAB array index, so base_start at or below zero reaches an invalid index.
 consequence: Tiling aborts while checking dimensions or storing tile paths.
 remedy: Use one-based positive base numbers.
-check: {kind: at_least, param: base_start, min: 1, when: run_tiling}
+check: {kind: at_least, param: base_start, min: 1}
