@@ -215,14 +215,16 @@ with the tools its round needs.
    (outside the scope, or not needed by an operator).
 6. **Verify** (sessions of 25 fixes, medium thinking): given each finding, the writer's change
    and the cited lines, judge whether it is resolved and whether the change introduced an
-   error.
+   error. A record the verifier saw whole in a resolved fix counts as audited.
 7. **Stop** when the checks are clean and every finding is resolved, disputed or left
    unresolved after two attempts; when the open problems stop changing; at the budget (cost
    and active time, checked before every session); or when sessions in a row do not reach
-   the model.
+   the model. Before stopping, records the writer added or changed while answering that no
+   auditor or verifier saw (an issue rewritten under a new id, a parameter added on the way)
+   are audited and answered in turn, at most twice.
 
 The report lists waived problems with reasons, disputed and unresolved findings, records
-never audited, and cost per round. `install_contract.py WORKDIR` then copies the contract into `contracts/<pipeline id>/` and commits
+never audited, records changed or deleted after the audit, and cost per round. `install_contract.py WORKDIR` then copies the contract into `contracts/<pipeline id>/` and commits
 it, with the revision, size, cost and what became of the audit findings; a run that did not end
 clean installs only with a stated reason. Pushing stays with the user.
 

@@ -122,6 +122,9 @@ FAKE = textwrap.dedent(r'''
         rec = yaml.safe_load((contract / 'entries/count.yaml').read_text())
         rec['steps'][0]['algorithm'] = 'Counts lines at or above the threshold.'
         put('entries/count.yaml', rec)
+        if os.environ.get('FAKE_EXTRA'):                   # a record no finding is about
+            put('issues/extra.yaml', {'id': 'extra', 'about': ['data/counts'], 'severity': 'minor', 'source': 'count.sh:2',
+                                      'what': 'counts.txt is overwritten by every run'})
         out = re.search(r'Write (\S+responses-\d+\.json)', prompt).group(1)
         findings = json.loads(Path(re.search(r'are in (\S+open-findings\.json)', prompt).group(1)).read_text())
         Path(out).write_text(json.dumps([{'id': f['id'], 'action': 'fixed', 'note': 'changed to >='} for f in findings]))
@@ -147,6 +150,17 @@ class Orchestrator(unittest.TestCase):
         names = [r['name'] for r in state['rounds']]
         self.assertEqual(names[:3], ['write-skeleton', 'write-group-1', 'write-issues'])
         self.assertTrue(any(n.startswith('audit-') for n in names) and any(n.startswith('verify-') for n in names))
+        last_verify = max(i for i, n in enumerate(names) if n.startswith('verify-'))
+        self.assertFalse(any(n.startswith('audit-') for n in names[last_verify:]), names)   # the verifier saw the fix
+
+    def test_records_written_while_answering_are_audited_before_stopping(self):
+        report = self.setup_run(FAKE_EXTRA='1')
+        names = [r['name'] for r in json.loads((Path(os.environ['FAKE_WORK']) / 'state.json').read_text())['rounds']]
+        last_verify = max(i for i, n in enumerate(names) if n.startswith('verify-'))
+        self.assertTrue(any(n.startswith('audit-') for n in names[last_verify:]), names)
+        self.assertEqual(report['findings']['fixed'], 1, report)       # the verified record is not audited again
+        self.assertEqual(report['changed_after_audit'], [], report)
+        self.assertEqual(report['stop'], 'checks clean and no audit finding open', report)
 
     def setup_run(self, fields=None, **env):
         tmp = Path(tempfile.mkdtemp())
@@ -167,7 +181,7 @@ class Orchestrator(unittest.TestCase):
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
         for key in ('FAKE_AUDIT_FAIL', 'FAKE_AUDIT_PARTIAL', 'FAKE_AUDIT_CAP', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED',
-                    'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE', 'FAKE_PROMPTS', 'FAKE_VALUES'):
+                    'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE', 'FAKE_PROMPTS', 'FAKE_VALUES', 'FAKE_EXTRA'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run

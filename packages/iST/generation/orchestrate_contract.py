@@ -4,7 +4,7 @@ Every round is a fresh Magenta session that receives file paths and the open pro
 earlier conversation. Code decides what happens next:
 
   write (skeleton, entry groups, issues) -> check -> repair* -> full audit
-      -> (respond -> check -> repair* -> verify)* -> stop
+      -> (respond -> check -> repair* -> verify)* -> audit of what changed since -> ... -> stop
 
 The writer changes only the contract and checks.yaml (the source checkout and the real input
 files are mounted read-only by the launcher, and code checks the checkout after every writer
@@ -14,7 +14,9 @@ limit an auditor is asked for its findings and the records it did not finish; th
 that ended without an answer (split in two), are audited again, up to AUDIT_TRIES tries; records
 never audited do not count as clean. The writer answers each finding (RESPOND_BATCH
 per session): fixed (the cited field or an issue about the record must change; the verifier
-then judges it), disputed (with its own source citation) or declined (with a reason). Reality
+then judges it; the records it saw in full count as audited), disputed (with its own source
+citation) or declined (with a reason). Before stopping, records the writer added or changed that no
+auditor or verifier saw are audited, up to FINAL_AUDITS times. Reality
 problems may be declared not applicable, and so may a suspected per-stage setting family (one
 setting read under prefixed keys, which should be one parameter with one place per stage).
 Entries are written in at most MAX_WRITE_GROUPS sessions; a failed writing round is tried once
@@ -80,6 +82,8 @@ VERIFY_BATCH = 25                        # claimed fixes one verifier session ju
 UNREACHED_LIMIT = 3                      # sessions in a row with no model reply before the run stops
 AUDIT_TRIES = 3                          # a group that ends without an answer is split in two for the next try
 AUDIT_CALLS = 120                        # tool calls per audit session
+FINAL_AUDITS = 2                         # audits, before stopping, of records changed since and not verified
+VERIFY_DIFF = 6000                       # characters of diff a verifier sees per finding
 AUDIT_WRAP_UP = ('Stop reading now and reply with the JSON array of the findings you have. Add one item '
                  '{"not_audited": ["<kind>/<id>.yaml", ...]} naming every record you did not check completely; '
                  'they are audited again in a smaller group.')
@@ -492,7 +496,7 @@ class Run:
 
     def verify_prompt(self, items: list[dict]) -> str:
         path = self.work / 'verify-input.json'
-        path.write_text(json.dumps(items, indent=1))
+        path.write_text(json.dumps([{k: v for k, v in i.items() if k != 'records'} for i in items], indent=1))
         return (f"A writer changed a pipeline contract (format {GUIDE}) to answer audit findings. {path} lists, per finding, "
                 f"the finding, the writer's note, the diff of the records it changed, and the cited source lines; the "
                 f"source is {self.source}. For each finding decide whether the change resolves it correctly, and whether "
@@ -664,16 +668,22 @@ class Run:
             elif a.get('action') == 'fixed':
                 changed = [r for r in set(before) | set(after) if before.get(r) != after.get(r)]
                 ref = f['record'].rsplit('.', 1)[0]
-                related = [r for r in changed if r == f['record'] or
-                           (r.startswith('issues/') and ref in about(after.get(r, '')))]
+                related = [r for r in changed if r == f['record'] or       # an issue deleted counts too
+                           (r.startswith('issues/') and ref in about(after.get(r) or before.get(r, '')))]
                 if not related:
                     f['feedback'] = f"marked fixed, but neither {f['record']} nor an issue about it changed"
                 else:
-                    diff = '\n'.join(''.join(difflib.unified_diff(before.get(r, '').splitlines(True), after.get(r, '').splitlines(True),
-                                                                  f'before/{r}', f'after/{r}')) for r in related)[:6000]
+                    diffs = {r: ''.join(difflib.unified_diff(before.get(r, '').splitlines(True), after.get(r, '').splitlines(True),
+                                                             f'before/{r}', f'after/{r}')) for r in related}
+                    seen, size = {}, 0                    # records the verifier sees whole, with their text now
+                    for r, d in diffs.items():
+                        size += len(d) + 1
+                        if size <= VERIFY_DIFF:
+                            seen[r] = hashlib.sha256(after[r].encode()).hexdigest()[:16] if r in after else None
                     f['status'] = 'claimed'
                     to_verify.append({'id': f['id'], 'finding': {k: f.get(k) for k in ('record', 'field', 'claim', 'verdict', 'correction')},
-                                      'writer_note': a.get('note'), 'diff': diff, 'cited_source': self.source_lines(f['source'])})
+                                      'writer_note': a.get('note'), 'diff': '\n'.join(diffs.values())[:VERIFY_DIFF],
+                                      'cited_source': self.source_lines(f['source']), 'records': seen})
             if f['status'] == 'open' and f['attempts'] >= self.task.get('max_attempts', 2):
                 f['status'] = 'unresolved'
         self.save()
@@ -691,6 +701,11 @@ class Run:
                     f['status'] = 'fixed_unverified'
                 elif v.get('resolved') is True:
                     f['status'] = 'fixed'
+                    for r, h in item.get('records', {}).items():       # judged as they are now
+                        if h:
+                            self.state['audited'][r] = h
+                        else:
+                            self.state['audited'].pop(r, None)
                 else:
                     f['status'] = 'open' if f['attempts'] < self.task.get('max_attempts', 2) else 'unresolved'
                     f['feedback'] = f"verifier: {v.get('reason')}"
@@ -699,6 +714,10 @@ class Run:
                                            'verdict': 'wrong', 'source': v['source'], 'correction': v.get('reason', '')}],
                                          'verify')
         self.save()
+
+    def unaudited(self) -> list[str]:
+        """Records whose text now no auditor or verifier has seen."""
+        return [r for r, h in self.hashes().items() if self.state['audited'].get(r) != h]
 
     # ------------------------------------------------------------ main loop
     def guard_source(self) -> bool:
@@ -786,6 +805,10 @@ class Run:
                 continue
             open_findings = [f for f in self.state['findings'] if f['status'] == 'open']
             if not open_findings:
+                if self.unaudited() and self.state.get('final_audits', 0) < FINAL_AUDITS and not self.halt_reason():
+                    self.state['final_audits'] = self.state.get('final_audits', 0) + 1
+                    self.state['phase'] = 'check'          # what the writer added or changed since
+                    continue
                 self.state['stop'] = 'checks clean and no audit finding open'
                 break
             if self.stalled(gaps):
@@ -818,6 +841,8 @@ class Run:
             'remaining_problems': [g['text'][:200] for g in self.state.get('last_gaps', [])],
             'waived_by_writer': list(self.state['waived'].values()),
             'never_audited': self.state.get('never_audited', []),
+            'changed_after_audit': self.unaudited(),
+            'deleted_after_audit': sorted(set(self.state['audited']) - set(self.hashes())),
             'for_the_user': [{k: f.get(k) for k in ('id', 'status', 'record', 'field', 'claim', 'source', 'dispute', 'declined', 'feedback')}
                              for f in findings if f['status'] in ('disputed', 'declined', 'unresolved', 'fixed_unverified', 'open')],
         }
