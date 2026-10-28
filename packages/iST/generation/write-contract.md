@@ -152,8 +152,9 @@ produce wrong or partial results, or mislead: `about`* (list of `<kind>/<id>`), 
   start`, `y_col == x_col + 1`, `anchor in channels`, `len(order) == rounds`, `x != None`, `not
   flag or a <= b`); any check may add `when: <condition>` to apply only then. A formula uses
   parameter ids, numbers, strings, None/True/False, lists, `x[i]`, `+ - * / // %`, comparisons,
-  `in`, `and`/`or`/`not`, `len()` and `lower()`. A parameter set to null or left empty is None
-  (test it with `x != None`, never against `""`); the
+  `in`, `and`/`or`/`not`, `len()` and `lower()`. A parameter set to null, left empty or set
+  to the text none or null (any case) is None (test it with `x != None`, never against `""`
+  or `"none"`); the
   formula does not apply when it compares, adds, measures or looks inside None, or names a
   parameter nothing sets. A formula states one condition the source tests or fails on; when
   stating the problem would mean redoing the pipeline's own logic (which of several places

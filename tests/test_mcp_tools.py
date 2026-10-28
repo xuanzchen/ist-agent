@@ -426,10 +426,11 @@ class Tools(unittest.TestCase):
         (self.contracts / 'toy/issues/empty_range.yaml').write_text(yaml.safe_dump(self.c['issues']['empty_range']))
         errors, _, _ = structure(self.contracts / 'toy', self.native)
         self.assertTrue(any(e.startswith('issues/empty_range') and 'holds has 297 characters besides spaces; limit 200' in e for e in errors), errors)
-        self.c['issues']['empty_range']['check']['holds'] = 'high != ""'
-        (self.contracts / 'toy/issues/empty_range.yaml').write_text(yaml.safe_dump(self.c['issues']['empty_range']))
-        errors, _, _ = structure(self.contracts / 'toy', self.native)
-        self.assertTrue(any('compares with an empty string' in e for e in errors), errors)
+        for unset in ('high != ""', 'lower(high) == "none"'):
+            self.c['issues']['empty_range']['check']['holds'] = unset
+            (self.contracts / 'toy/issues/empty_range.yaml').write_text(yaml.safe_dump(self.c['issues']['empty_range']))
+            errors, _, _ = structure(self.contracts / 'toy', self.native)
+            self.assertTrue(any('compares with an empty string or the text none' in e for e in errors), (unset, errors))
 
 
 if __name__ == '__main__':
