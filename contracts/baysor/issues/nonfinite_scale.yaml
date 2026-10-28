@@ -5,3 +5,6 @@ source: src/utils/options.cpp:229-256,319-320,349-361, src/cli/main.cpp:86-93,14
 what: Scale is parsed as a double but not checked for finiteness; NaN evades <=0 checks and positive infinity is accepted.
 consequence: NaN or infinity can propagate into shape priors, component covariances, and noise density and corrupt segmentation.
 remedy: Supply a finite positive scale. NaN can be replaced by an enabled usable prior estimate, but positive infinity disables prior estimation and must be replaced.
+check:
+  kind: formula
+  holds: 'scale - scale == 0 or (not scale > 0 and prior_type != None and estimate_scale_from_prior)'
