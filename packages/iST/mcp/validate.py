@@ -52,7 +52,8 @@ CHECK_FIELDS = {
 }
 LISTED_BY = {'range', 'file', 'files', 'command'}
 LIMITS = {'algorithm': 600, 'meaning': 120, 'note': 300, 'statement': 400, 'goal': 120, 'title': 80,
-          'what': 400, 'consequence': 300, 'remedy': 300, 'configuration': 1200, 'restart': 600, 'environment': 600}
+          'what': 400, 'consequence': 300, 'remedy': 300, 'configuration': 1200, 'restart': 600, 'environment': 600,
+          'holds': 250}
 
 
 def jsonpath_error(at: str) -> str | None:

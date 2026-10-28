@@ -362,8 +362,8 @@ class Run:
             about = [a for a in as_list(issue.get('about')) if str(a).startswith('params/')]
             if issue.get('severity') == 'blocking' and about and not issue.get('check'):
                 gaps.append({'kind': 'check', 'text': f"issues/{iid} is blocking and about {', '.join(about[:3])} but has "
-                             "no check; add one if parameter values show the problem before running (a formula can "
-                             "relate several parameters)"})
+                             "no check; add one if parameter values show the problem before running and a short check "
+                             "states it (a formula can relate several parameters), otherwise keep it in words"})
         spec, spec_problems = self.check_spec()
         gaps += [{'kind': 'contract', 'text': p} for p in spec_problems]
         if not errors and not spec_problems and spec.get('parameter_files'):
@@ -459,7 +459,8 @@ class Run:
                 "not add records the source does not support just to silence a problem. A [reality] problem that "
                 "cannot be fixed honestly (outside the scope, a property of the data) may be declared not applicable; "
                 "so may a [size] problem whose parameters are different settings, not one setting per stage, and a "
-                "[check] problem whose cause cannot be seen in parameter values before running. "
+                "[check] problem whose cause cannot be seen in parameter values before running, or that only a long "
+                "formula redoing the pipeline's own logic could state. "
                 f"Write {responses} as a JSON array of {{\"id\": ..., \"action\": \"fixed|not_applicable\", \"reason\": ...}}.")
 
     def audit_prompt(self, records: list[str]) -> str:

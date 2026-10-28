@@ -36,11 +36,13 @@ have: write it in words.
    related fields do not appear. Never write empty lists or empty strings as placeholders.
 5. **Short.** `meaning` ≤ 120 characters, `title` ≤ 80, `algorithm` ≤ 600, `note` ≤ 300,
    `statement` and `what` ≤ 400, `consequence` and `remedy` ≤ 300, `configuration` ≤ 1200,
-   `restart` and `environment` ≤ 600.
+   `restart` and `environment` ≤ 600, a formula's `holds` ≤ 250.
 6. **Useful to an operator.** A setting that every stage reads under its own prefixed key
    (`gr_partition`, `ls_partition`, …; CPUs, array sizes, waits, script paths) is ONE
    parameter with one place per stage (`for`), not one record per stage; the check reports
-   such families. A launcher lists only the parameters it uses itself, not every value it
+   such families. One setting that can be given in several places (a parameter file and a
+   workflow input, two files) is one parameter whose `set_in` lists them in precedence
+   order, not one parameter per place. A launcher lists only the parameters it uses itself, not every value it
    passes on. `written_when` only where an output is conditional inside its entry. A
    parameter's meaning says what its values do, never just its name in words.
 
@@ -152,7 +154,11 @@ produce wrong or partial results, or mislead: `about`* (list of `<kind>/<id>`), 
   parameter ids, numbers, strings, None/True/False, lists, `x[i]`, `+ - * / // %`, comparisons,
   `in`, `and`/`or`/`not` and `len()`. A parameter set to null or left empty is None; the
   formula does not apply when it compares, adds, measures or looks inside None, or names a
-  parameter nothing sets. A check applies when an entry in the issue's `about` would run.
+  parameter nothing sets. A formula states one condition the source tests or fails on; when
+  stating the problem would mean redoing the pipeline's own logic (which of several places
+  applies, which branch runs) or it does not fit in 250 characters, the issue stays in words.
+  A short check that misses a rare case is better than a long one nobody can verify by
+  reading. A check applies when an entry in the issue's `about` would run.
   A check must not refuse settings that work: list every value that works in `allowed`. Add a check only where
   the source shows the failure; a failure that rests on how an engine or library outside the
   source behaves is an assumption, stated as one in `consequence`, with no check. A problem

@@ -419,6 +419,10 @@ class Tools(unittest.TestCase):
         errors, _, _ = structure(self.contracts / 'toy', self.native)
         self.assertEqual([e for e in errors if 'empty_range' in e],
                          ["issues/empty_range: check names parameter 'lo', which is not declared"])
+        self.c['issues']['empty_range']['check']['holds'] = ' and '.join(['high >= low'] * 25)
+        (self.contracts / 'toy/issues/empty_range.yaml').write_text(yaml.safe_dump(self.c['issues']['empty_range']))
+        errors, _, _ = structure(self.contracts / 'toy', self.native)
+        self.assertTrue(any(e.startswith('issues/empty_range') and 'holds has 395 characters; limit 250' in e for e in errors), errors)
 
 
 if __name__ == '__main__':
