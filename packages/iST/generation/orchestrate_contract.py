@@ -121,6 +121,7 @@ class Run:
             'active_seconds': 0.0, 'audited': {}, 'stall': {'signature': None, 'count': 0}, 'stop': None}
         self.state['stop'] = None                      # a resumed run continues
         self.state['unreached'] = 0
+        self.state['stall'] = {'signature': None, 'count': 0}     # and counts its rounds afresh
         self.source_head = self.git_state()
         self.lock = threading.RLock()          # parallel auditor sessions update the state
         if self.task.get('update_from') and 'update' not in self.state:
