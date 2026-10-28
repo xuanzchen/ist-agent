@@ -77,7 +77,7 @@ def install(workdir: Path, repo: Path, accept: str | None = None, commit: bool =
     body = [f"{pipeline.get('name', pipeline['id'])} at {new}.",
             'Records: ' + ', '.join(f'{len(recs[k])} {k}' for k in KINDS) + '.',
             f"Generation: {report.get('usd', '?')} dollars, stop: {report.get('stop', '?')}.",
-            'Audit findings: ' + ', '.join(f'{v} {k}' for k, v in findings.items() if v) + '.' if findings else '']
+            'Audit findings: ' + ', '.join(f'{v} {k}' for k, v in findings.items() if v) + '.' if any(findings.values()) else '']
     if update:
         body.append(f"Update: {update.get('affected_records')} of {update.get('total_records')} records affected.")
     if state.get('revise') and task.get('revise_note'):
