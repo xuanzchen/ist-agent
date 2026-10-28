@@ -120,8 +120,8 @@ case the agent lists them.
 `at_least`, `at_most`, `pattern` (a regular expression the value must match),
 `at_most_one_set`, `equals_template`, and `formula` for relations between parameters
 (`holds: "base_end >= base_start"`: names, numbers, strings, lists, `x[i]`, arithmetic,
-comparisons, `in`, and/or/not, `len()`; a formula that needs a value nothing gives does not
-apply; at most 250 characters, one condition the source tests: a problem that only a formula
+comparisons, `in`, and/or/not, `len()`, `lower()`; a formula that needs a value nothing gives
+does not apply; at most 200 characters besides spaces, one condition the source tests: a problem that only a formula
 redoing the pipeline's own logic could state stays in words); any check may carry `when`. Conditions are `param` (true for a bool, "has a value"
 otherwise), `param == value`, `param != value`, joined by `and`. An issue's check applies when
 an entry in its `about` would run. A problem that depends on the contents of data files stays

@@ -36,7 +36,7 @@ have: write it in words.
    related fields do not appear. Never write empty lists or empty strings as placeholders.
 5. **Short.** `meaning` ≤ 120 characters, `title` ≤ 80, `algorithm` ≤ 600, `note` ≤ 300,
    `statement` and `what` ≤ 400, `consequence` and `remedy` ≤ 300, `configuration` ≤ 1200,
-   `restart` and `environment` ≤ 600, a formula's `holds` ≤ 250.
+   `restart` and `environment` ≤ 600, a formula's `holds` ≤ 200 besides spaces.
 6. **Useful to an operator.** A setting that every stage reads under its own prefixed key
    (`gr_partition`, `ls_partition`, …; CPUs, array sizes, waits, script paths) is ONE
    parameter with one place per stage (`for`), not one record per stage; the check reports
@@ -152,11 +152,12 @@ produce wrong or partial results, or mislead: `about`* (list of `<kind>/<id>`), 
   start`, `y_col == x_col + 1`, `anchor in channels`, `len(order) == rounds`, `x != None`, `not
   flag or a <= b`); any check may add `when: <condition>` to apply only then. A formula uses
   parameter ids, numbers, strings, None/True/False, lists, `x[i]`, `+ - * / // %`, comparisons,
-  `in`, `and`/`or`/`not` and `len()`. A parameter set to null or left empty is None; the
+  `in`, `and`/`or`/`not`, `len()` and `lower()`. A parameter set to null or left empty is None; the
   formula does not apply when it compares, adds, measures or looks inside None, or names a
   parameter nothing sets. A formula states one condition the source tests or fails on; when
   stating the problem would mean redoing the pipeline's own logic (which of several places
-  applies, which branch runs) or it does not fit in 250 characters, the issue stays in words.
+  applies, which branch runs) or it does not fit in 200 characters besides spaces, the issue
+  stays in words.
   A short check that misses a rare case is better than a long one nobody can verify by
   reading. A check applies when an entry in the issue's `about` would run.
   A check must not refuse settings that work: list every value that works in `allowed`. Add a check only where

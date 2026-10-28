@@ -211,7 +211,7 @@ def scalar_text(value) -> str:
 
 # ---------------------------------------------------------------- formulas (check kind `formula`)
 
-FUNCTIONS = {'len': len}
+FUNCTIONS = {'len': len, 'lower': lambda text: str(text).lower()}
 ARITHMETIC = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
               ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod}
 COMPARE = {ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt, ast.LtE: operator.le,
@@ -236,7 +236,7 @@ def dotted(node) -> str | None:
 def formula_nodes(node, text: str) -> list[tuple[ast.expr, str]]:
     """The names in a formula as (node, name). ContractError on anything a formula may not use:
     it holds names, numbers, strings, None/True/False, lists, x[i], + - * / // %, comparisons,
-    in, and/or/not and len()."""
+    in, and/or/not, len() and lower()."""
     if (name := dotted(node)) is not None:
         return [(node, name)]
     if isinstance(node, ast.Constant) and (node.value is None or isinstance(node.value, (bool, int, float, str))):
@@ -287,7 +287,7 @@ def rename_formula(expr, rename) -> str:
 def formula_holds(expr, value_of) -> bool | None:
     """Whether the formula holds; None when a value it needs is unknown. value_of(name) returns
     the value (None when the parameter has none) or raises Unknown. Ordering, arithmetic, `in` a
-    list and len() of a parameter with no value are unknown, so the check does not apply."""
+    list, len() and lower() of a parameter with no value are unknown, so the check does not apply."""
     def need(value):
         if value is None:
             raise Unknown

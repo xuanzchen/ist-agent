@@ -402,6 +402,9 @@ class Tools(unittest.TestCase):
         self.assertIs(holds('not flag or a >= 1'), True)
         self.assertIs(holds('b in chans and cols[1] == cols[0] + 1'), True)
         self.assertIs(holds('3 in chans'), False)
+        values.update(mode='Boundary')
+        self.assertIs(holds('lower(mode) != "boundary" or b > 5'), False)
+        self.assertIsNone(holds('lower(a) == "none"'))                       # no value: does not apply
         for bad in ('open(b)', 'b if a else 1', '[x for x in chans]', 'chans[0:1]', 'b >=', 'len(x=b)'):
             with self.assertRaises(ContractError, msg=bad):
                 formula_names(bad)
@@ -422,7 +425,7 @@ class Tools(unittest.TestCase):
         self.c['issues']['empty_range']['check']['holds'] = ' and '.join(['high >= low'] * 25)
         (self.contracts / 'toy/issues/empty_range.yaml').write_text(yaml.safe_dump(self.c['issues']['empty_range']))
         errors, _, _ = structure(self.contracts / 'toy', self.native)
-        self.assertTrue(any(e.startswith('issues/empty_range') and 'holds has 395 characters; limit 250' in e for e in errors), errors)
+        self.assertTrue(any(e.startswith('issues/empty_range') and 'holds has 297 characters besides spaces; limit 200' in e for e in errors), errors)
 
 
 if __name__ == '__main__':

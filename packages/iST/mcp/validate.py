@@ -53,7 +53,7 @@ CHECK_FIELDS = {
 LISTED_BY = {'range', 'file', 'files', 'command'}
 LIMITS = {'algorithm': 600, 'meaning': 120, 'note': 300, 'statement': 400, 'goal': 120, 'title': 80,
           'what': 400, 'consequence': 300, 'remedy': 300, 'configuration': 1200, 'restart': 600, 'environment': 600,
-          'holds': 250}
+          'holds': 200}
 
 
 def jsonpath_error(at: str) -> str | None:
@@ -395,8 +395,12 @@ def per_entry_families(params: dict, minimum: int = 5) -> list[tuple[str, list[s
 def walk_limits(obj, where, errors):
     if isinstance(obj, dict):
         for key, value in obj.items():
-            if key in LIMITS and isinstance(value, str) and len(value) > LIMITS[key]:
-                errors.append(f'{where}: {key} has {len(value)} characters; limit {LIMITS[key]}')
+            if key in LIMITS and isinstance(value, str):
+                spaced = key != 'holds'                  # a formula cannot fit by losing its spaces
+                size = len(value) if spaced else len(''.join(value.split()))
+                if size > LIMITS[key]:
+                    errors.append(f"{where}: {key} has {size} characters{'' if spaced else ' besides spaces'}; "
+                                  f"limit {LIMITS[key]}")
             walk_limits(value, where, errors)
     elif isinstance(obj, list):
         for value in obj:
