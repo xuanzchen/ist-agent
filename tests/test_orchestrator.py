@@ -23,6 +23,8 @@ FAKE = textwrap.dedent(r'''
     if os.environ.get('FAKE_DOWN'):
         sys.exit(1)                                # no session starts: the model cannot be reached
     prompt = sys.argv[2]
+    if os.environ.get('FAKE_RESPOND_DOWN') and 'Independent auditors checked the contract' in prompt:
+        sys.exit(1)                                # the writer's answer never reaches the model
     work = Path(os.environ['FAKE_WORK'])
     contract = work / 'contract'
     session = Path.cwd() / '.ist/sessions' / f'{sys.argv[1]}-{time.time_ns()}'
@@ -181,7 +183,8 @@ class Orchestrator(unittest.TestCase):
                                         'parameter_files': [{'path': str(settings), 'describes': 'settings'}],
                                         'budget_usd': 5, 'budget_minutes': 30, 'auditors': 2, **(fields or {})}))
         for key in ('FAKE_AUDIT_FAIL', 'FAKE_AUDIT_PARTIAL', 'FAKE_AUDIT_CAP', 'FAKE_FIX_NOCHANGE', 'FAKE_DOWN', 'FAKE_SHARED',
-                    'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE', 'FAKE_PROMPTS', 'FAKE_VALUES', 'FAKE_EXTRA'):
+                    'FAKE_ISSUE', 'FAKE_STRICT', 'FAKE_NEW_ISSUE', 'FAKE_PROMPTS', 'FAKE_VALUES', 'FAKE_EXTRA',
+                    'FAKE_RESPOND_DOWN'):
             os.environ.pop(key, None)
         os.environ.update({'IST_ORCH_IST': str(fake), 'FAKE_WORK': str(work), 'FAKE_SETTINGS': str(settings), **env})
         from orchestrate_contract import Run
@@ -296,6 +299,11 @@ class Orchestrator(unittest.TestCase):
         names = [r['name'] for r in json.loads((work / 'state.json').read_text())['rounds']]
         self.assertEqual(names, ['write-skeleton', 'write-group-1'])
         self.assertTrue(report['stop'].startswith('budget'), report['stop'])
+
+    def test_an_unreached_answer_leaves_the_findings_open(self):
+        report = self.setup_run(FAKE_RESPOND_DOWN='1')
+        self.assertIn('did not reach the model', report['stop'])
+        self.assertEqual((report['findings']['open'], report['findings']['unresolved']), (1, 0), report)
 
     def test_unreachable_model_stops_the_run(self):
         report = self.setup_run(FAKE_DOWN='1')

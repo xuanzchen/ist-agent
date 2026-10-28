@@ -818,11 +818,15 @@ class Run:
             before = self.records()
             responses = self.work / f'responses-{len(self.state["rounds"])}.json'
             batch = sorted(open_findings, key=lambda f: f['record'])[:RESPOND_BATCH]     # nearby records together
-            self.session('writer', self.respond_prompt([{k: f.get(k) for k in ('id', 'record', 'field', 'claim', 'verdict',
-                                                                                  'source', 'correction', 'feedback')}
-                                                         for f in batch], responses),
-                         f'respond-{len(self.state["rounds"])}', 40, 250)
+            result = self.session('writer', self.respond_prompt([{k: f.get(k) for k in ('id', 'record', 'field', 'claim',
+                                                                                           'verdict', 'source', 'correction',
+                                                                                           'feedback')}
+                                                                  for f in batch], responses),
+                                  f'respond-{len(self.state["rounds"])}', 40, 250)
             if not self.guard_source():
+                break
+            if not (result['usd'] or result['tool_calls']):      # the findings keep their attempts; resume later
+                self.state['stop'] = self.halt_reason() or f"{result['name']} did not reach the model"
                 break
             to_verify = self.apply_responses(responses, before, {f['id'] for f in batch})
             self.state['pending_verify'] = to_verify
