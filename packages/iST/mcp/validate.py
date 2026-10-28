@@ -10,6 +10,7 @@ ERROR lines must be fixed; note lines are for review; exit status 1 on any ERROR
 from __future__ import annotations
 
 import argparse
+import ast
 import fnmatch
 import glob
 import re
@@ -21,7 +22,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contract import (FORMAT, KINDS, PLACEHOLDER, ContractError, Values, as_list, citations, file_patterns,  # noqa: E402
-                      formula_names, list_repeat, location, plan, writes_now)
+                      formula_names, list_repeat, location, parse_formula, plan, writes_now)
 
 NOTES = ('configuration', 'restart', 'environment')     # prose for the agent, each citing the source
 FIELDS = {
@@ -326,6 +327,11 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
         if check['kind'] == 'formula' and 'holds' in check:
             try:
                 named = formula_names(check['holds'])
+                body = parse_formula(check['holds'])[1]
+                if any(isinstance(n, ast.Constant) and isinstance(n.value, str) and not n.value.strip()
+                       for n in ast.walk(body)):
+                    errors.append(f'{where}: check compares with an empty string; a value left empty is None in a '
+                                  'formula, so test it with != None')
             except ContractError as error:
                 errors.append(f'{where}: check {error}')
         for p in as_list(check.get('param')) + as_list(check.get('params')) + named:

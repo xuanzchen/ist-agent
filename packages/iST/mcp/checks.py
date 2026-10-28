@@ -119,10 +119,10 @@ def list_items(kind, value) -> list:
 
 def formula_value(kind, value):
     """A parameter value as a formula sees it: numbers, booleans and list items by the declared
-    type, None when it has no value."""
+    type, None when it has no value (also an empty string, whatever the type)."""
     kind = str(kind or '')
     base = kind.split('[')[0]
-    if is_unset(value) or (base != 'str' and isinstance(value, str) and not value.strip()):
+    if is_unset(value) or (isinstance(value, str) and not value.strip()):
         return None
     if '[' in kind:
         return [formula_value(base, item) for item in list_items(kind, value)]
