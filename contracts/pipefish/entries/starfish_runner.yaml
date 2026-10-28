@@ -3,6 +3,7 @@ file: steps/starfishRunner.cwl
 kind: workflow
 run: cwltool steps/starfishRunner.cwl {inputs_file}
 reads:
+- inputs_file
 - processed_experiment
 - spacetx_experiment
 - external_experiment
@@ -12,6 +13,7 @@ reads_when:
 writes:
 - decoded_spots
 params:
+- parameter_json
 - decoding_blob
 - decoding_pixel
 - decoding_config

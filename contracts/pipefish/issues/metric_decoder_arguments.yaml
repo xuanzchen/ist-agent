@@ -1,0 +1,17 @@
+id: metric_decoder_arguments
+about:
+- params/decoding_blob
+- params/decoding_config
+- entries/starfish_runner
+severity: blocking
+source: steps/starfishRunner.cwl:106-165,489-604,727-774; bin/starfishDriver.py:1040-1043,1193-1215
+what: Effective MetricDistance settings from either source need nonzero max_distance and min_intensity because addKwarg omits numeric zero. JSON reconstruction also selects its metric variant only when min_intensity is truthy; zero selects the per-round variant.
+consequence: Missing or zero direct or JSON arguments fail decoder setup; zero JSON min_intensity first reconstructs the wrong variant.
+remedy: Set nonzero max_distance and min_intensity in the effective direct or parameter-JSON MetricDistance record.
+check:
+  kind: formula
+  holds: >-
+    "decode_method" not in decoding_config or
+    decoding_config["decode_method"] != "MetricDistance" or
+    (decoding_config["decoder"]["max_distance"] and
+    decoding_config["decoder"]["min_intensity"])

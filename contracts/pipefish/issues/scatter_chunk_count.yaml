@@ -6,20 +6,12 @@ about:
 - entries/starfish_runner
 severity: blocking
 source: steps/starfishRunner.cwl:240-266
-what: scatter_into_n is not validated before it sizes the chunk array and divides the selected FOV list.
-consequence: A negative count throws. A positive count can leave sparse null chunks that violate int[][] whenever fewer than n loop iterations fill the n-slot array.
-remedy: Choose n >= 1 so ceil(L / ceil(L / n)) equals n, where L is selected_fovs length, or fov_count only when selected_fovs is null.
+what: With selected_fovs null, scatter_into_n is not validated before the fov_count-derived list is divided.
+consequence: A negative count fails; a positive count can leave sparse null chunks that violate int[][]. Zero avoids sparse slots.
+remedy: Use zero, or n >= 1 with (n-1) * ceil(fov_count/n) less than fov_count.
 check:
   kind: formula
   holds: >-
-    scatter_into_n == None or
-    (scatter_into_n >= 1 and
-    ((selected_fovs != None and
-    scatter_into_n <= len(selected_fovs) and
-    (scatter_into_n - 1) *
-    ((len(selected_fovs) + scatter_into_n - 1) // scatter_into_n) <
-    len(selected_fovs)) or
-    (selected_fovs == None and
-    scatter_into_n <= fov_count and
-    (scatter_into_n - 1) *
-    ((fov_count + scatter_into_n - 1) // scatter_into_n) < fov_count)))
+    scatter_into_n==None or selected_fovs!=None or scatter_into_n==0 or
+    (scatter_into_n>=1 and (scatter_into_n-1)*
+    ((fov_count+scatter_into_n-1)//scatter_into_n)<fov_count)

@@ -1,5 +1,5 @@
 id: scatter_into_n
-meaning: number of parallel decoding chunks; null runs all FOVs in one job
+meaning: requested decoding chunks; null runs one job, and zero also makes one chunk for a nonempty FOV list
 type: int
 default: null
 set_in:

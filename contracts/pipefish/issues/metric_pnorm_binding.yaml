@@ -4,23 +4,10 @@ about:
 - params/decoding_config
 - entries/starfish_runner
 severity: blocking
-source: steps/starfishRunner.cwl:548-550; bin/starfishDriver.py:1046-1102
-what: MetricDistance decoder.pnorm is bound to --int, but starfishDriver defines --metric and --pnorm and has no --int argument.
-consequence: Any non-null MetricDistance decoder.pnorm makes argument parsing fail.
-remedy: Leave decoder.pnorm null in this revision; use only driver options that the CWL binds to declared flags.
+source: steps/starfishRunner.cwl:551-554,727-774; bin/starfishDriver.py:1062-1102
+what: A MetricDistance decoder.pnorm that reaches execute_runner is bound to --int, but starfishDriver declares --pnorm and no --int option.
+consequence: Such a pnorm fails argument parsing. JSON MetricDistance with min_intensity zero instead selects the per-round record, so its pnorm is dropped before parsing, though that decoder configuration is still invalid.
+remedy: Leave MetricDistance decoder.pnorm null; zero min_intensity is not a workaround because it reconstructs the wrong decoder variant.
 check:
   kind: formula
-  holds: >-
-    ((decoding_config != None and
-    "decode_method" in decoding_config and
-    decoding_config["decode_method"] != None) and
-    ("decoder" not in decoding_config or
-    "pnorm" not in decoding_config["decoder"] or
-    decoding_config["decoder"]["pnorm"] == None)) or
-    ((decoding_config == None or
-    "decode_method" not in decoding_config or
-    decoding_config["decode_method"] == None) and
-    (decoding_blob == None or
-    "decoder" not in decoding_blob or
-    "pnorm" not in decoding_blob["decoder"] or
-    decoding_blob["decoder"]["pnorm"] == None))
+  holds: 'not decoding_config or"decode_method"not in decoding_config or decoding_config["decode_method"]!="MetricDistance"or"pnorm"not in decoding_config["decoder"]or decoding_config["decoder"]["pnorm"]==None'

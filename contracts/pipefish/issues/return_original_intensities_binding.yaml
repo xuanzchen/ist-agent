@@ -3,24 +3,8 @@ about:
 - params/decoding_blob
 - params/decoding_config
 - entries/starfish_runner
-severity: blocking
-source: bin/starfishDriver.py:86-115,1085,1222-1234
-what: return_original_intensities is added to decodeRunnerKwargs instead of the decoderKwargs passed to the decoder constructor.
-consequence: If parsed as true, decodeRunner receives an unsupported keyword and blob decoding fails.
-remedy: Leave return_original_intensities unset in this revision.
-check:
-  kind: formula
-  holds: >-
-    ((decoding_config != None and
-    "decode_method" in decoding_config and
-    decoding_config["decode_method"] != None) and
-    ("decoder" not in decoding_config or
-    "return_original_intensities" not in decoding_config["decoder"] or
-    not decoding_config["decoder"]["return_original_intensities"])) or
-    ((decoding_config == None or
-    "decode_method" not in decoding_config or
-    decoding_config["decode_method"] == None) and
-    (decoding_blob == None or
-    "decoder" not in decoding_blob or
-    "return_original_intensities" not in decoding_blob["decoder"] or
-    not decoding_blob["decoder"]["return_original_intensities"]))
+severity: correctness
+source: steps/starfishRunner.cwl:567-570; bin/starfishDriver.py:1040-1043,1085,1234
+what: True is emitted as a bare --return-original-intensities prefix. argparse uses nargs='?' without const, parses the bare flag as None, and addKwarg omits it; false emits no flag.
+consequence: The requested return_original_intensities setting is silently ignored rather than passed to the decoder.
+remedy: Do not rely on return_original_intensities in this revision; fix the boolean binding before using the setting.
