@@ -1,0 +1,5 @@
+id: rna_restore_rotation
+meaning: clockwise rotation applied to original x-y coordinates before nearest-neighbor matching
+type: float
+unit: degrees
+set_in: {file: batch_config, at: "$['{job_section}'].rna_restore_rotation_deg"}

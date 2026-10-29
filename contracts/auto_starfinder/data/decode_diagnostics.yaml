@@ -1,0 +1,11 @@
+id: decode_diagnostics
+meaning: raw read sequences, per-round quality scores, and intensity evidence for decoding
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/global_rawReads_{spot_finding_method}_{spot_intensity_threshold}_*.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/global_rawSpots_Scores_{spot_finding_method}_{spot_intensity_threshold}_*.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/global_rawSpots_allIntensity_{spot_finding_method}_{spot_intensity_threshold}_*.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/global_goodSpots_goodAllIntensity_{spot_finding_method}_{spot_intensity_threshold}_NeThresh*_*.csv"
+format: CSV
+layout: raw colorseq rows; spot coordinates plus round scores; or spots plus five intensity statistics per round
+per: [sample, fov]

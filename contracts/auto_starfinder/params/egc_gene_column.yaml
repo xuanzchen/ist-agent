@@ -1,0 +1,4 @@
+id: egc_gene_column
+meaning: decoded-spot table column whose labels are normalized and counted
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].egc_gene_column"}

@@ -1,8 +1,0 @@
-id: rna_restore_rotation_deg
-meaning: clockwise rotation applied to raw XY coordinates before matching processed spots
-type: float
-default: 0
-unit: degree
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].rna_restore_rotation_deg

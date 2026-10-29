@@ -1,0 +1,12 @@
+id: python_mosaic_partial_outputs_block_retry
+about:
+  - entries/mosaic_registration_python
+  - data/python_mosaic_transform
+  - data/python_mosaic_registration_diagnostics
+severity: operational
+source: 01_upstream_pipeline/02_FovIntegration/25_register_mosaic_python.sh:185-202,225-226; 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:655-675
+what: >-
+  Registration writes its JSON and CSV files before the wrapper applies the transform. If application
+  then fails, those registration files remain and default overwrite=false rejects the next attempt.
+consequence: A normal rerun cannot recover from an application failure even after its cause is fixed.
+remedy: Delete the partial registration files or set mosaic_overwrite=true before retrying; ideally publish all stage outputs atomically.

@@ -1,8 +1,4 @@
 id: atlas_gene_counts_file
-meaning: gene-count file to analyze; literal auto makes the wrapper discover registration-level gene-count
-  outputs
+meaning: gene-count path, registration-relative path, or auto to discover all sample count tables
 type: str
-default: ''
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].atlas_gene_counts_file
+set_in: {file: batch_config, at: "$['{job_section}'].atlas_gene_counts_file"}

@@ -1,6 +1,0 @@
-id: ashlar_initial_coordinates
-meaning: Ashlar global coordinates and corrections relative to the initial positions
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{stitch_output_prefix}_coordinates.csv"
-format: CSV
-layout: columns filename, global_y, global_x, shift_y, shift_x in pixels

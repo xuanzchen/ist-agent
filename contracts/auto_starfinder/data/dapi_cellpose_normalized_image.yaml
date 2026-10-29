@@ -1,0 +1,7 @@
+id: dapi_cellpose_normalized_image
+meaning: percentile-normalized maximum projection used for Cellpose nuclei segmentation
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/dapi_cellpose/{fov}_dapi2d_cellpose_norm.tif"
+format: TIFF
+layout: two-dimensional y by x floating-point image scaled to [0,1]
+per: [sample, fov]

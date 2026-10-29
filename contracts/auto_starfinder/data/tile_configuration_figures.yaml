@@ -1,0 +1,6 @@
+id: tile_configuration_figures
+meaning: tile-footprint and tile-center diagnostic plots for the initial layout
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/tile_*.png"
+format: PNG images
+per: [sample]

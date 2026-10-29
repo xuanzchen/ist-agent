@@ -1,6 +1,0 @@
-id: ashlar_edge_alignment
-meaning: pairwise Ashlar alignment shifts, errors and rejection decisions
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{stitch_output_prefix}_edge_alignment.csv"
-format: CSV
-layout: one neighbor edge per row with nominal geometry, shift, raw and filtered errors, threshold, and acceptance flags

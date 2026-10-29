@@ -1,0 +1,9 @@
+id: fov_integration_raw_tiffs
+meaning: raw field channel stacks from the configured round used by an FOV-integration stage
+location:
+  file:
+    - "{project_root}/{project_name}/01_data/{nuclei_moving_round}/{fov}/*.tif"
+    - "{project_root}/{project_name}/01_data/{layout_raw_round}/{fov}/*.tif"
+format: multipage TIFF
+layout: One [y,x,z] stack per channel token and field.
+per: [sample, fov]

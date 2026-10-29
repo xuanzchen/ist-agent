@@ -1,69 +1,68 @@
 id: prepare_tile_config
 file: 01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh
-kind: script
-run: >-
-  sbatch --parsable -J prepare_tile_config -p {stage_partition} -c {stage_cpus} {stage_script}
-  --script_dir {stage_script_dir} --conda_sh {conda_sh} --project_root {project_root}
-  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
-  --stitching_workdir {stitching_workdir} --source_channel_dir {source_channel}
-  --match_string {tile_match_string} --pixel_size_um {tile_pixel_size_um}
-  --image_xy {tile_image_xy} --overlap_ratio {tile_overlap_ratio}
-  --output_config {initial_tile_config_name} --invert_y {tile_invert_y}
-  --maf_file {tile_maf_file} --microscope {tile_microscope}
-  --run_fiji_fusion_preflight {run_fiji_fusion_preflight}
-  --fiji_fusion_preflight_report {fiji_fusion_preflight_report_name}
-  --position_offset {sample_position_offset}
-reads: [stitch_channel_tiles, olympus_vsi_tiles, microscope_stage_metadata]
+kind: stage
+per: [sample]
+reads:
+  - initial_stitch_source_images
+  - microscope_acquisition_metadata
 reads_when:
-  stitch_channel_tiles: tile_microscope == Leica
-  olympus_vsi_tiles: tile_microscope == Olympus
-  microscope_stage_metadata: tile_microscope == Leica
+  microscope_acquisition_metadata: tile_config_microscope == Leica
 writes:
+  - generated_tile_configuration
   - initial_tile_configuration
   - tile_configuration_summary
-  - tile_layout_figures
+  - tile_configuration_figures
   - fiji_fusion_preflight
 params:
-  - stage_script
-  - stage_script_dir
-  - stage_partition
-  - stage_cpus
-  - conda_sh
+  - job_section
   - project_root
   - project_name
-  - regdir_suffix
+  - registration_dir_suffix
+  - conda_sh
+  - stitch_log
+  - job_suffix
   - stitching_workdir
-  - source_channel
-  - tile_match_string
-  - tile_pixel_size_um
-  - tile_image_xy
-  - tile_overlap_ratio
+  - initial_stitch_source_channel
+  - tile_config_match_string
+  - tile_config_pixel_size
+  - tile_config_image_xy
+  - tile_config_overlap_ratio
   - initial_tile_config_name
-  - tile_invert_y
-  - tile_maf_file
-  - sample_position_offset
-  - tile_microscope
+  - tile_config_invert_y
+  - tile_config_maf_file
+  - tile_config_position_offset
+  - tile_config_microscope
   - run_fiji_fusion_preflight
-  - fiji_fusion_preflight_report_name
+  - fiji_fusion_preflight_name
+  - compute_partition
+  - compute_cpus
 steps:
-  - title: Read physical tile positions
-    algorithm: In Leica mode parse XYZStagePointDefinition XY coordinates from MAF XML and skip sample_position_offset records; in Olympus mode read OME PositionX and PositionY from each matching VSI file.
-  - title: Match images to stage positions
-    algorithm: In Leica mode sort TIFFs by Position number, pair them with the separate MAF-position list and truncate to the shorter list. In Olympus mode sort VSI files by match-string index and use each selected file's own stage position without pairing or truncation.
-  - title: Convert positions to Fiji coordinates
-    algorithm: Subtract minimum physical X and Y, divide by tile_pixel_size_um, optionally reflect Y around its maximum, and write zero-based floating-point XYZ coordinates to TileConfiguration.txt and the configured copy.
-  - title: Report tile geometry
-    algorithm: Write a coordinate-and-size CSV plus labeled tile-footprint and center plots, using tile_image_xy and tile_overlap_ratio for extents and expected spacing.
-  - title: Check Fiji fusion size
-    algorithm: When enabled, calculate the coordinate bounding-box width, height and pixel count, compare pixel count strictly below 2147483647, and write the safe decision and recommendation as JSON.
-qc: [tile_configuration_summary, fiji_fusion_preflight]
+  - title: Recover acquisition coordinates
+    algorithm: >-
+      For Leica, parse stage X/Y coordinates from the MAF XML, discard tile_config_position_offset
+      positions, and pair remaining coordinates with recursively matched TIFFs sorted by Position
+      number. For Olympus, read OME plane positions from matched VSI files with Bio-Formats.
+  - title: Write initial tile geometry and diagnostics
+    algorithm: >-
+      Translate physical positions to zero-based pixel coordinates using tile_config_pixel_size,
+      optionally invert Y, and write a 3-D Fiji TileConfiguration. Also render tile and center plots,
+      write per-tile coordinates and dimensions to CSV, and copy the configuration to its configured name.
+  - title: Check Fiji fusion dimensions
+    algorithm: >-
+      When run_fiji_fusion_preflight is true, derive mosaic width, height, and pixel count from tile
+      extrema plus tile_config_image_xy; compare the count strictly below 2,147,483,647 and write the
+      JSON safety recommendation without preventing an unsafe run.
+qc:
+  - tile_configuration_summary
+  - tile_configuration_figures
+  - fiji_fusion_preflight
 log:
-  - logs012_prepare_tile_config/prepare_tile_config_*.out
-  - logs012_prepare_tile_config/prepare_tile_config_*.err
+  - "{stitch_log}/submit{job_suffix}/logs012_prepare_tile_config/prepare_tile_config_*.out"
+  - "{stitch_log}/submit{job_suffix}/logs012_prepare_tile_config/prepare_tile_config_*.err"
 resources:
   time: "24:00:00"
-  cpus: "{stage_cpus}"
-  partition: "{stage_partition}"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
 env:
-  - source {conda_sh}
+  - source "{conda_sh}"
   - conda activate data_analysis_env

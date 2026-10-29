@@ -1,7 +1,0 @@
-id: array_task_multiplier_must_match_wrapper
-about: [entries/gr, entries/lr_subtile, entries/lr_fov, entries/ls, entries/gspf, entries/grd, entries/dapi_cp, entries/clumap, entries/rna_restore, entries/nuclei_reg, params/stage_array_tasks]
-severity: correctness
-source: 01_upstream_pipeline/generator_upstream_pipeline.py:876-890
-what: The generator multiplies FOV count by stage_array_tasks, but wrappers hard-code either one task per FOV or 16 tasks per FOV for lr_subtile.
-consequence: Too few lr_subtile tasks omit subtiles or FOVs; positive excess tasks in any array stage eventually overrun the discovered input list and can leave partial outputs.
-remedy: Set lr_subtile_array_tasks to 16 and every other array stage's array_tasks value to 1.

@@ -1,7 +1,0 @@
-id: prepare_shift_sign
-meaning: multiplier applied to registration shifts before adding them to reference coordinates
-type: float
-default: 1.0
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].prepare_moveimages_shift_sign

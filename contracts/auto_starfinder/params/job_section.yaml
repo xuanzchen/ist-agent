@@ -1,7 +1,4 @@
 id: job_section
-meaning: the INI section that holds the run being checked or started
+meaning: sorted JOB_* section resolved by the generator while emitting one sample's stage commands
 type: str
-set_in:
-  given: argument
-  name: job_section
-note: chosen by whoever checks one run; the pipeline itself runs every such section of the file
+set_in: {computed_by: entries/generate_upstream_pipeline}

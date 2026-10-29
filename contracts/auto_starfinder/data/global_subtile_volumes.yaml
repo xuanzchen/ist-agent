@@ -1,0 +1,8 @@
+id: global_subtile_volumes
+meaning: overlapping globally registered volume for one of the 16 spatial subtiles
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/interm/registeredImages_t{subtile}_16.mat"
+format: MATLAB MAT-file
+layout: variable t_output with axes [y,x,z,channel,round]; edge-dependent x and y extents include overlap.
+per: [sample, fov, subtile]
+written_when: gr_mode == 1

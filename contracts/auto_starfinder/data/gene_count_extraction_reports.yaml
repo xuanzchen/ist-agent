@@ -1,0 +1,12 @@
+id: gene_count_extraction_reports
+meaning: per-position coverage, suffix totals, and gene-label normalization audit
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{egc_output_subdir}/{project_name}_*_position_summary.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{egc_output_subdir}/{project_name}_*_suffix_summary.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{egc_output_subdir}/{project_name}_*_gene_normalization_report.tsv"
+format: CSV and TSV
+layout: >-
+  position status and row counts; suffix counts; normalization rows have position, raw_gene,
+  gene_symbol, suffix, but the normalization file is headerless and empty when there are no rows
+per: [sample]

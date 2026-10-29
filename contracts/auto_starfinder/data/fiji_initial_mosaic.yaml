@@ -1,7 +1,8 @@
 id: fiji_initial_mosaic
-meaning: maximum-Z projection of the initially registered and fused source-channel mosaic
+meaning: maximum-intensity projection of the initially fused reference channel
 location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{source_channel}/{fiji_output_name}_2d_Fiji*"
-format: TIFF, OME-TIFF, or OME-BigTIFF
-layout: fused 2D Y,X image
-written_when: dry_run == false
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{initial_stitch_source_channel}/{fiji_initial_output_name}_2d_Fiji.*"
+format: TIFF, OME-TIFF, or OME-BigTIFF image
+layout: one fused 2-D [y,x] maximum-intensity projection
+per: [sample]
+written_when: fiji_dry_run == false

@@ -1,0 +1,7 @@
+id: local_registered_subtile_volumes
+meaning: non-rigidly registered volume for one spatial subtile
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/interm/local_registeredImages_t{subtile}_16.mat"
+format: MATLAB MAT-file
+layout: variable local_reg_out with axes [y,x,z,channel,round]
+per: [sample, fov, subtile]

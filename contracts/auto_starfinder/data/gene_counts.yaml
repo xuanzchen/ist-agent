@@ -1,6 +1,8 @@
 id: gene_counts
-meaning: sample-level counts of normalized decoded gene labels
+meaning: sample-wide counts of decoded spots after terminal state-suffix removal
 location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{gene_count_output_subdir}/{project_name}_*_gene_counts.csv"
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{egc_output_subdir}/{project_name}_*_gene_counts.csv"
 format: CSV
-layout: columns gene_symbol and gene_counts, sorted by gene symbol
+layout: columns gene_symbol and gene_counts
+per: [sample]
+note: The target filename extension is removed before _gene_counts.csv is appended.

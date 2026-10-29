@@ -1,0 +1,18 @@
+id: array_parallel_limit_nonpositive
+about:
+  - params/array_parallel_limit
+  - entries/global_registration
+  - entries/local_registration_subtile
+  - entries/local_registration_fov
+  - entries/local_image_stitch
+  - entries/global_spot_finding
+  - entries/global_reads_decoding
+  - entries/dapi_cellpose
+  - entries/clustermap
+  - entries/rna_suffix_restore
+  - entries/nuclei_registration
+severity: blocking
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:873-892
+what: The controller inserts array_parallel_limit verbatim after % for each enabled array stage.
+consequence: Assuming Slurm requires a positive concurrency limit, a nonpositive value makes sbatch reject that enabled stage.
+remedy: Set every enabled array stage's parallel limit to at least one.

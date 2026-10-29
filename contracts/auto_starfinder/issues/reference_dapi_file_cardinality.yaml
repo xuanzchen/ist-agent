@@ -1,0 +1,12 @@
+id: reference_dapi_file_cardinality
+about:
+  - data/raw_round_tiffs
+  - entries/dapi_cellpose
+  - entries/clustermap
+severity: correctness
+source: 01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh:81-92; 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh:102-113
+what: >-
+  Both workers index one flat sorted list of matching reference-round DAPI TIFFs by array task;
+  they do not verify exactly one match per intended Position.
+consequence: Missing or duplicate matches can fail tasks, process one Position twice, or omit another Position.
+remedy: Before submission, require exactly one matching DAPI TIFF in every intended reference-round Position.

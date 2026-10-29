@@ -1,12 +1,11 @@
 id: ashlar_rotate_positions_ignored
-about: [entries/ashlar_stitch_initial, params/ashlar_rotate_positions]
+about:
+  - entries/ashlar_stitch_initial
+  - params/ashlar_rotate_positions
 severity: correctness
-source: 01_upstream_pipeline/02_FovIntegration/22_ashlar_stitch_initial.sh:164-168,01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py:118-129,259-270
-what: The wrapper forwards rotate_positions, but the Python implementation never reads it and always assigns unrotated metadata positions.
-consequence: Setting ashlar_rotate_positions true has no effect, so the mosaic still uses the original coordinates.
-remedy: Keep ashlar_rotate_positions false unless the documented coordinate transform is implemented.
-check:
-  kind: allowed_values
-  param: ashlar_rotate_positions
-  allowed: [false]
-  when: run_ashlar_stitch_initial
+source: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py:259-440
+what: >-
+  The worker parses --rotate_positions but never reads args.rotate_positions after argument parsing,
+  so enabling the setting does not rotate metadata coordinates.
+consequence: Fields are aligned and rendered with unrotated coordinates despite the requested rotation.
+remedy: Keep ashlar_rotate_positions false, or implement the documented (y,x) to (x,-y) position transform.

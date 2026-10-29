@@ -1,0 +1,20 @@
+id: sample_fov_count_mismatch
+about:
+  - data/batch_config
+  - entries/global_registration
+  - entries/local_registration_subtile
+  - entries/local_registration_fov
+  - entries/local_image_stitch
+  - entries/global_spot_finding
+  - entries/global_reads_decoding
+  - entries/dapi_cellpose
+  - entries/clustermap
+  - entries/rna_suffix_restore
+  - entries/nuclei_registration
+severity: correctness
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:871-879; 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh:102-112
+what: >-
+  Array sizes come from each project's count in [DEFAULT].samples rather than the stage-specific
+  runtime list; for example, ClusterMap enumerates matching DAPI files under its reference round.
+consequence: A low count silently omits fields; a high count creates out-of-range tasks and blocks downstream stages.
+remedy: Match each samples count to the runtime list enumerated by every enabled array stage.

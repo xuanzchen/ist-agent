@@ -1,0 +1,14 @@
+id: array_tasks_per_fov
+meaning: logical Slurm array tasks created per field of view for this stage
+type: int
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].gr_array_tasks", for: [entries/global_registration]}
+  - {file: batch_config, at: "$['{job_section}'].lr_subtile_array_tasks", for: [entries/local_registration_subtile]}
+  - {file: batch_config, at: "$['{job_section}'].lr_fov_array_tasks", for: [entries/local_registration_fov]}
+  - {file: batch_config, at: "$['{job_section}'].ls_array_tasks", for: [entries/local_image_stitch]}
+  - {file: batch_config, at: "$['{job_section}'].gspf_array_tasks", for: [entries/global_spot_finding]}
+  - {file: batch_config, at: "$['{job_section}'].gd_array_tasks", for: [entries/global_reads_decoding]}
+  - {file: batch_config, at: "$['{job_section}'].dapi_cp_array_tasks", for: [entries/dapi_cellpose]}
+  - {file: batch_config, at: "$['{job_section}'].clumap_array_tasks", for: [entries/clustermap]}
+  - {file: batch_config, at: "$['{job_section}'].rna_restore_array_tasks", for: [entries/rna_suffix_restore]}
+  - {file: batch_config, at: "$['{job_section}'].nuclei_reg_array_tasks", for: [entries/nuclei_registration]}

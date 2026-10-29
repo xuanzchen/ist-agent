@@ -1,8 +1,0 @@
-id: clumap_dapi_grid_interval
-meaning: sampling interval used for DAPI preprocessing and ClusterMap segmentation
-type: int
-default: 4
-unit: pixel
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].clumap_dapi_grid_interval

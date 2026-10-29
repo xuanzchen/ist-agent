@@ -1,0 +1,5 @@
+id: tile_config_position_offset
+meaning: number of leading MAF stage positions skipped before pairing this sample's fields
+type: int
+set_in: {given: flag, name: --position_offset}
+note: The generated controller computes this as the sum of preceding samples' configured field counts.

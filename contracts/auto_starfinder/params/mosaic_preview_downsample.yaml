@@ -1,0 +1,7 @@
+id: mosaic_preview_downsample
+meaning: block-mean factor used to build registered preview and QC images
+type: int
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_preview_downsample", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_preview_downsample", for: [entries/mosaic_registration_matlab]}
+  - {file: batch_config, at: "$['{job_section}'].transform_apply_preview_downsample", for: [entries/apply_mosaic_transform]}

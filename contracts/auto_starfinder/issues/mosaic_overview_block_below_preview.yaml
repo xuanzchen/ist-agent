@@ -1,0 +1,15 @@
+id: mosaic_overview_block_below_preview
+about:
+  - entries/mosaic_registration_python
+  - entries/mosaic_registration_matlab
+  - entries/apply_mosaic_transform
+  - params/mosaic_overview_block_px
+  - params/mosaic_preview_downsample
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:133-143; 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py:372-378
+what: Application preview and QC construct overviews with preview downsampling and the configured source block edge.
+consequence: If the block edge is smaller than the preview downsample, overview construction raises ValueError.
+remedy: Make the overview block edge at least the preview downsample factor.
+check:
+  kind: formula
+  holds: mosaic_overview_block_px >= mosaic_preview_downsample

@@ -1,7 +1,0 @@
-id: rna_restore_unmatched_reads_exit_success
-about: [entries/rna_restore, data/rna_restored_assignments]
-severity: correctness
-source: 01_upstream_pipeline/03_maskGeneration/p21_restore_rna_suffix.py:81-94,106-129
-what: Reads with no coordinate match retain unsuffixed gene_name; the script only prints the miss count, writes output and exits successfully.
-consequence: Downstream rbRNA- and ntRNA-specific counts omit unmatched reads without making the RNA-restore stage fail.
-remedy: Audit the log for zero missed reads, or explicitly accept that unmatched reads remain unsuffixed and are absent from subtype counts.

@@ -1,9 +1,0 @@
-id: dapi_cellpose_stats
-meaning: raw and area-filtered nucleus areas and centroids
-location:
-  file:
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/dapi_cellpose/{position}_dapi2d_cellpose_raw.csv"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/dapi_cellpose/{position}_dapi2d_cellpose_filtered.csv"
-format: CSV
-layout: columns label, area, centroid_y, centroid_x; coordinates are zero-based pixels
-per: [position]

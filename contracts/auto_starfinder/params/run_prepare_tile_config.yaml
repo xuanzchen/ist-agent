@@ -1,7 +1,5 @@
 id: run_prepare_tile_config
-meaning: whether the controller generates an initial tile-coordinate configuration
+meaning: whether the generated controller submits initial tile-configuration preparation
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_prepare_tile_config
+set_in: {file: batch_config, at: "$['{job_section}'].run_prepare_tile_config"}

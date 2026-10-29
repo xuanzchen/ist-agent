@@ -1,0 +1,31 @@
+id: upstream_pipeline
+goal: Run configured upstream spatial-omics stages for each sample in dependency order.
+launch: [submit_upstream_pipeline]
+steps:
+  - {entry: global_registration, when: run_global_reg}
+  - {entry: local_registration_subtile, when: run_local_reg_subtile}
+  - {entry: local_registration_fov, when: run_local_reg_fov}
+  - {entry: local_image_stitch, when: run_stitch}
+  - {entry: global_spot_finding, when: run_global_spf}
+  - {entry: global_reads_decoding, when: run_decoding}
+  - {entry: extract_gene_counts, when: run_extract_gene_counts}
+  - {entry: atlas_correlation, when: run_atlas_correlation}
+  - {entry: decode_pairwise_correlation, when: run_decode_pairwise_correlation}
+  - {entry: dapi_cellpose, when: run_dapi_cellpose}
+  - {entry: clustermap, when: run_clustermap}
+  - {entry: rna_suffix_restore, when: run_rna_restore}
+  - {entry: nuclei_registration, when: run_nuclei_registration}
+  - {entry: prepare_layout, when: run_prepare_layout}
+  - {entry: prepare_tile_config, when: run_prepare_tile_config}
+  - {entry: fiji_stitch_initial, when: run_fiji_stitch_initial}
+  - {entry: ashlar_stitch_initial, when: run_ashlar_stitch_initial}
+  - {entry: prepare_moveimages, when: run_prepare_moveimages}
+  - {entry: fiji_stitch_mosaic, when: run_fiji_stitch_mosaic}
+  - {entry: ashlar_stitch_mosaic, when: run_ashlar_stitch_mosaic}
+  - {entry: mosaic_registration_python, when: run_mosaic_registration_python}
+  - {entry: mosaic_registration_matlab, when: run_mosaic_registration_matlab}
+  - {entry: mosaic_registration_compare, when: run_mosaic_registration_compare}
+  - {entry: apply_mosaic_transform, when: run_apply_mosaic_transform}
+  - {entry: cellreads_integration, when: run_cellreads_integration}
+  - {entry: csv_to_count_matrix, when: run_csv_to_count_matrix}
+note: Enabled stages are submitted and chained in this source-defined order.

@@ -1,8 +1,5 @@
 id: image_depth
-meaning: expected Z-plane count; shorter TIFF stacks are padded with zero planes
+meaning: z-slice count allocated for every loaded channel stack
 type: int
-default: 38
-unit: plane
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].image_depth
+unit: slices
+set_in: {file: batch_config, at: "$['{job_section}'].image_depth"}

@@ -1,0 +1,5 @@
+id: tile_config_microscope
+meaning: coordinate reader used for Leica MAF plus TIFF or Olympus VSI metadata
+type: str
+choices: [Leica, Olympus]
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_tile_config_microscope"}

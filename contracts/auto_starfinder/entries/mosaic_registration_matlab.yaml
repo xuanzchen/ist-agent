@@ -1,0 +1,77 @@
+id: mosaic_registration_matlab
+file: 01_upstream_pipeline/02_FovIntegration/26_register_mosaic_matlab.sh
+kind: stage
+per: [sample]
+reads: [mosaic_registration_fixed_image, mosaic_registration_moving_image]
+reads_when:
+  mosaic_registration_fixed_image: mosaic_registration_dry_run == false
+  mosaic_registration_moving_image: mosaic_registration_dry_run == false
+writes:
+  - matlab_mosaic_transform
+  - matlab_mosaic_registration_diagnostics
+  - matlab_registered_mosaic
+  - matlab_mosaic_application
+  - matlab_mosaic_registration_preview
+  - matlab_mosaic_registration_qc
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - core_matlab_dir
+  - conda_sh
+  - stitch_log
+  - job_suffix
+  - mosaic_registration_fixed_path
+  - mosaic_registration_moving_path
+  - mosaic_registration_output_workdir
+  - mosaic_registration_output_label
+  - mosaic_overview_downsample
+  - mosaic_overview_block_px
+  - mosaic_roi_size_px
+  - mosaic_roi_count
+  - mosaic_min_valid_rois
+  - mosaic_min_overlap_ratio
+  - mosaic_max_roi_spread_px
+  - mosaic_tile_size_px
+  - mosaic_interpolation_order
+  - mosaic_preview_downsample
+  - mosaic_compression
+  - mosaic_overwrite
+  - mosaic_registration_dry_run
+  - compute_partition
+  - compute_cpus
+steps:
+  - title: Estimate a coarse DFT translation
+    algorithm: >-
+      Read strided fixed and moving overviews, zero-pad them to a common shape, cosine-window their
+      finite nonzero values, and use DFTRegister2D peak correlation to estimate moving-to-reference
+      shift; require the implied overlap to meet mosaic_min_overlap_ratio.
+  - title: Refine and validate the translation
+    algorithm: >-
+      Discard ROI pairs with either finite nonzero coverage below 2%, then rank the remainder only by
+      texture. Estimate local DFT shifts with parabolic subpixel offsets and take a MAD-filtered median. Require at least
+      mosaic_min_valid_rois and reject spread above mosaic_max_roi_spread_px.
+  - title: Apply the accepted transform
+    algorithm: >-
+      Record canonical input identity and the zero-based translation, then in Python revalidate that
+      identity and inverse-sample the moving image tilewise onto the fixed canvas. Preserve moving
+      dtype, use configured nearest or linear interpolation, and fill outside with zero.
+  - title: Publish diagnostics and QC
+    algorithm: >-
+      Write transform and per-ROI tables; atomically publish the tiled OME-BigTIFF, application JSON,
+      float preview, and five-panel PNG/PDF showing fixed, moving, registered, overlay, and difference.
+qc: [matlab_mosaic_registration_diagnostics, matlab_mosaic_registration_qc]
+log:
+  - "{stitch_log}/submit{job_suffix}/logs026_mosaic_registration/mosaic_reg_matlab_*.out"
+  - "{stitch_log}/submit{job_suffix}/logs026_mosaic_registration/mosaic_reg_matlab_*.err"
+resources:
+  time: "08:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - module purge
+  - module load matlab/2023a
+  - source "{conda_sh}"
+  - conda activate ashlar
+note: With mosaic_registration_dry_run true, the wrapper prints both commands and writes nothing.

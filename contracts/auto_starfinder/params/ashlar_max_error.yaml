@@ -1,7 +1,4 @@
 id: ashlar_max_error
-meaning: explicit maximum Ashlar alignment error, or auto to estimate it from stitch_alpha
+meaning: explicit edge-alignment error cutoff, or auto, none, or nan to derive it from alpha
 type: str
-default: auto
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].ashlar_stitch_initial_max_error
+set_in: {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_max_error"}

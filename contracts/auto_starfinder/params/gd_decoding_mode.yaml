@@ -1,0 +1,5 @@
+id: gd_decoding_mode
+meaning: selects endpoint diagnostics, barcode mode, and removed or reordered codebook positions; endpoints do not filter reads
+type: str
+choices: [seqD, seqF, seqF_real, seqDF, normal, seqD_nc]
+set_in: {file: batch_config, at: "$['{job_section}'].gd_decoding_mode"}

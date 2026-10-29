@@ -1,0 +1,16 @@
+id: normal_decode_requires_eleven_rounds
+about:
+  - entries/global_reads_decoding
+  - params/gd_decoding_mode
+  - params/gd_decoding_rounds
+  - params/round_count
+severity: correctness
+source: 01_upstream_pipeline/core_programs/starFinder/ExtractFromLocation_stats.m:13-16; 01_upstream_pipeline/core_programs/starFinder/new_FilterReads_tri.m:7-11
+what: >-
+  Normal tri-barcode filtering slices decoded colors as rounds 1-5, 6-10, and exactly round 11.
+  Fewer rounds index out of bounds; extra rounds make reads longer than the processed codebook.
+consequence: Normal decoding either crashes or produces no valid codebook matches unless exactly 11 rounds are extracted.
+remedy: For normal mode, make min(round_count, gd_decoding_rounds) exactly 11.
+check:
+  kind: formula
+  holds: "gd_decoding_mode != 'normal' or (gd_decoding_rounds >= 11 and round_count >= 11 and (gd_decoding_rounds == 11 or round_count == 11))"

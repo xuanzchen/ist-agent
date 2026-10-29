@@ -1,6 +1,7 @@
 id: tile_configuration_summary
-meaning: tabular physical and pixel coordinates and dimensions for every matched tile
+meaning: per-field physical and pixel coordinates used for the initial tile configuration
 location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/tile_summary.csv"
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/tile_summary.csv"
 format: CSV
-layout: source path or name, real_id, physical XY, pixel XY, centers, width and height.
+layout: field path or name, real_id, physical and top-left/center pixel coordinates, width, and height
+per: [sample]

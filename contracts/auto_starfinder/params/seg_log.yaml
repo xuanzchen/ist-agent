@@ -1,0 +1,4 @@
+id: seg_log
+meaning: root under which the controller creates segmentation submission logs
+type: dir
+set_in: {file: batch_config, at: "$['{job_section}'].seg_log"}

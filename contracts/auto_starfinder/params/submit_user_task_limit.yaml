@@ -1,6 +1,0 @@
-id: submit_user_task_limit
-meaning: maximum pending or running Slurm tasks allowed for the current user before waiting
-type: int
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].submit_user_task_limit

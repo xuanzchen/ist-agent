@@ -1,0 +1,14 @@
+id: mosaic_negative_max_roi_spread
+about:
+  - entries/mosaic_registration_python
+  - entries/mosaic_registration_matlab
+  - params/mosaic_max_roi_spread_px
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:329-331,735-739; 01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m:349-355
+what: ROI shift spread is nonnegative, but it is accepted only when no greater than the configured maximum.
+consequence: A negative maximum rejects every registration and makes the stage fail.
+remedy: Set the maximum ROI spread to at least zero.
+check:
+  kind: at_least
+  param: mosaic_max_roi_spread_px
+  min: 0

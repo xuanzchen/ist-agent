@@ -1,0 +1,16 @@
+id: global_decode_spot_method_failures
+about:
+  - entries/global_reads_decoding
+  - params/spot_finding_method
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:721-789,821-838
+what: >-
+  Decoding initializes spots only for SpotFlow, max3d, and log3d; log3d reads nonexistent
+  p.Results.sigma, and nonempty goodSpots output is built only for SpotFlow or max3d. Other method
+  names reach extraction without initialized spots.
+consequence: Any decoding spot method other than SpotFlow or max3d fails.
+remedy: Use SpotFlow or max3d, or fix log3d to use fsigma and add explicit handling for other methods.
+check:
+  kind: allowed_values
+  param: spot_finding_method
+  allowed: [SpotFlow, max3d]

@@ -1,0 +1,10 @@
+id: prepare_moveimages_empty_geometry
+about:
+  - entries/prepare_moveimages
+  - data/fiji_registered_tile_configuration
+  - data/moving_registration_shifts
+severity: correctness
+source: 01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py:72-99,269-279; 01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh:165-167
+what: Non-coordinate lines are skipped, so an empty or wholly unparseable input yields nonempty header-only configuration and CSV files.
+consequence: The wrapper accepts a stage with no fields, leaving downstream stitching without usable geometry.
+remedy: Require at least one parsed Position record before writing or accepting outputs.

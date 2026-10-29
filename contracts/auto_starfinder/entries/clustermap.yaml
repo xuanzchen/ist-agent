@@ -1,0 +1,67 @@
+id: clustermap
+file: 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh
+kind: stage
+per: [sample, fov]
+reads: [raw_round_tiffs, decoded_spots]
+writes: [clustermap_clean_spots, clustermap_dapi_projection, clustermap_cell_assignments, clustermap_qc]
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - seg_log
+  - job_suffix
+  - conda_sh
+  - reference_round
+  - clustermap_cell_num_threshold
+  - clustermap_dapi_grid_interval
+  - clustermap_cell_radius
+  - clustermap_pct_filter
+  - clustermap_rotation
+  - clustermap_extra_preprocess
+  - clustermap_sub_span
+  - clustermap_expected_workers
+  - clustermap_reads_filter
+  - clustermap_overlap_percent
+  - clustermap_dapi_suffix
+  - clustermap_spot_csv_name
+  - clustermap_output_label
+  - array_offset
+  - compute_partition
+  - compute_cpus
+  - array_tasks_per_fov
+  - array_parallel_limit
+  - array_chunk_limit
+steps:
+  - title: Select DAPI and transcript inputs
+    algorithm: >-
+      Add array_offset to the Slurm task; select the corresponding version-sorted reference-round
+      DAPI file ending in clustermap_dapi_suffix and the configured spot CSV in that Position.
+  - title: Create an isolated output and clean genes
+    algorithm: >-
+      Use clustermap_<timestamp>_<job ID> for auto, otherwise require a safe nonexisting
+      clustermap_<label> directory, then remove _rbRNA and _ntRNA text from the spot CSV.
+  - title: Rotate and preprocess DAPI and spots
+    algorithm: >-
+      Rotate each DAPI plane and x,y spot coordinates clockwise around the image center, discard
+      spots with z beyond the stack, transpose DAPI to y,x,z, and preprocess DAPI/noise for ClusterMap.
+  - title: Segment overlapping tiles
+    algorithm: >-
+      Split the image into clustermap_sub_span windows with ceil(span*overlap) margins; skip tiles
+      below clustermap_reads_filter, segment with gene distance and DAPI, and stitch tiles sequentially.
+  - title: Publish assignments and diagnostics
+    algorithm: >-
+      Save rotated-DAPI products, cleaned spots, retained and all spot assignments, cell centers, and
+      segmentation plots; if too few reads or no cells, write empty core assignment tables.
+qc: [clustermap_qc]
+log:
+  - "{seg_log}/submit{job_suffix}/logs011_clustermap/clustermap_seg_*_*.out"
+  - "{seg_log}/submit{job_suffix}/logs011_clustermap/clustermap_seg_*_*.err"
+resources:
+  time: "24:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - source "{conda_sh}"
+  - conda activate ClusterMap
+note: run_clustermap_v2.py processes tiles sequentially; clustermap_expected_workers has no effect.

@@ -1,0 +1,60 @@
+id: nuclei_registration
+file: 01_upstream_pipeline/02_FovIntegration/11_nuclei_registration.sh
+kind: stage
+per: [sample, fov]
+reads:
+  - raw_round_tiffs
+  - fov_integration_raw_tiffs
+writes:
+  - nuclei_registered_channel_tiffs
+  - nuclei_registration_shift_log
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - core_matlab_dir
+  - stitch_log
+  - job_suffix
+  - image_width
+  - image_depth
+  - reference_round
+  - channel_count
+  - round_count
+  - nuclei_input_format
+  - nuclei_output_format
+  - stitching_workdir
+  - nuclei_moving_round
+  - nuclei_channel_panel
+  - array_offset
+  - compute_partition
+  - compute_cpus
+  - array_tasks_per_fov
+  - array_parallel_limit
+  - array_chunk_limit
+qc: [nuclei_registration_shift_log]
+steps:
+  - title: Load fixed and moving nuclei images
+    algorithm: >-
+      Load the last TIFF returned by MATLAB dir in the reference-round field as fixed DAPI and all TIFFs in the
+      moving-round field as channels, allocating nuclei_input_format and converting only when the
+      requested nuclei_output_format differs and is uint8. Channel 4 is moving DAPI for four-channel
+      panels; otherwise channel 1 is DAPI.
+  - title: Register and publish channel stacks
+    algorithm: >-
+      Estimate a 2-D or 3-D Fourier translation between fixed and moving DAPI, apply it to every
+      moving channel, and save multipage TIFFs by panel label and field. For 3-D inputs, append the
+      fixed DAPI stack and its maximum projection; the added ref-DAPI label saves the fixed stack,
+      while the unlabeled maximum projection is not written by SaveCellImg.
+log:
+  - "{stitch_log}/submit{job_suffix}/logs011_nuclei_registration/nuclei_registration_*_*.out"
+  - "{stitch_log}/submit{job_suffix}/logs011_nuclei_registration/nuclei_registration_*_*.err"
+  - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/log/log_protein_registration_{stitching_workdir}.txt"
+resources:
+  time: "24:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - module purge
+  - module load matlab/2023a
+note: The MATLAB log records the estimated shift; the wrapper requires it to be nonempty before succeeding.

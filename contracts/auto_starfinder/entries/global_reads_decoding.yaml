@@ -1,0 +1,73 @@
+id: global_reads_decoding
+file: 01_upstream_pipeline/01_spotDecoding/04_global_reads_decoding.sh
+kind: stage
+per: [sample, fov]
+reads:
+  - local_registered_volume
+  - preprocessed_raw_volume
+  - decode_codebook
+reads_when:
+  local_registered_volume: spot_loading_mode == local_registration
+  preprocessed_raw_volume: spot_loading_mode == raw_preprocessed
+writes: [global_spots, decoded_spots, decode_diagnostics, decode_filter_stats]
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - core_matlab_dir
+  - decode_log
+  - job_suffix
+  - image_width
+  - image_depth
+  - reference_round
+  - channel_count
+  - round_count
+  - spot_intensity_threshold
+  - spot_finding_method
+  - gd_decoding_mode
+  - gd_code_map_mode
+  - spot_loading_mode
+  - gd_intensity_threshold_per_round
+  - gd_voxel_size
+  - gd_decoding_rounds
+  - array_offset
+  - compute_partition
+  - compute_cpus
+  - array_tasks_per_fov
+  - array_parallel_limit
+  - array_chunk_limit
+steps:
+  - title: Resolve inputs and decoding design
+    algorithm: >-
+      Select one version-sorted Position* by Slurm task plus array_offset. Map gd_decoding_mode
+      to endpoint bases, regular/double/tri/single_nc filtering, and removed barcode positions.
+  - title: Find or reuse candidate spots
+    algorithm: >-
+      Load local_registered_volume or preprocessed_raw_volume according to spot_loading_mode. For
+      max3d, reuse the matching global_spots CSV when it exists; otherwise detect regional maxima
+      above spot_intensity_threshold and write that CSV.
+  - title: Extract and decode reads
+    algorithm: >-
+      Around each spot, extract gd_voxel_size neighborhoods for gd_decoding_rounds; threshold only
+      the reference round's maximum neighborhood intensity. Decode colors and retain exact codebook
+      members; mode-specific endpoint checks are calculated and reported only as diagnostics.
+  - title: Publish decoded spots and diagnostics
+    algorithm: >-
+      Save decoded x, y, z, intensity, channel, and Gene rows plus raw color reads, per-round scores,
+      all per-round intensities, and the accepted-spot intensity table.
+qc: [decode_diagnostics, decode_filter_stats]
+log:
+  - "{decode_log}/submit{job_suffix}/logs004_global_reads_decoding/gRD_*_*.out"
+  - "{decode_log}/submit{job_suffix}/logs004_global_reads_decoding/gRD_*_*.err"
+  - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/log/log_globalDecode_{fov}_{spot_finding_method}_{spot_intensity_threshold}.txt"
+resources:
+  time: "24:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - module purge
+  - module load matlab/2023a
+note: >-
+  For max3d, global_spots is an optional cache rather than a required input; the decoder creates it when absent. The
+  global_registration loading branch does not assign full_image, so that declared mode fails.

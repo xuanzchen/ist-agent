@@ -1,6 +1,0 @@
-id: comparison_matlab_json
-meaning: registration-root-relative Matlab transform JSON compared with Python
-type: str
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].reg_compare_matlab_json

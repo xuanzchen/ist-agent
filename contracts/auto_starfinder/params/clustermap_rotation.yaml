@@ -1,0 +1,5 @@
+id: clustermap_rotation
+meaning: clockwise rotation applied to every DAPI plane and transcript x-y coordinate
+type: int
+unit: degrees
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_rotation"}

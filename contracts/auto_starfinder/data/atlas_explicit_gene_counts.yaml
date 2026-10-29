@@ -1,4 +1,0 @@
-id: atlas_explicit_gene_counts
-meaning: one explicitly selected gene-count table for atlas comparison
-location: {file: "{atlas_explicit_gene_counts}"}
-note: Relative values are resolved by the wrapper beneath the registration directory.

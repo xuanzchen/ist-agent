@@ -1,7 +1,9 @@
 id: rna_restored_assignments
-meaning: ClusterMap spot assignments with matched _rbRNA and _ntRNA gene suffixes restored
+meaning: ClusterMap spot assignments with rbRNA and ntRNA suffixes restored from original decoded spots
 location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/clustermap*/{rna_restore_output_csv}"
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/clustermap_*/{rna_restore_output_csv}"
 format: CSV
-layout: processed assignment columns; gene_name is restored where matched and gene holds the prior base name
-per: [position]
+layout: >-
+  gene is the cleaned pre-restoration label. gene_name becomes the nearest same-gene, same-z
+  original label within tolerance; unmatched rows retain cleaned gene_name. Other assignment fields remain.
+per: [sample, fov]

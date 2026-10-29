@@ -1,0 +1,13 @@
+id: clustermap_empty_results_break_rna_restore
+about:
+  - entries/clustermap
+  - entries/rna_suffix_restore
+  - data/clustermap_cell_assignments
+severity: blocking
+source: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py:257-262,341-346; 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh:176-179; 01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh:104-125
+what: >-
+  ClusterMap's too-few-read and no-cell paths return success after writing remain_reads.csv and
+  cell_center.csv but omit remain_reads_raw.csv. The wrapper accepts either path because it checks
+  only cell_center.csv; RNA suffix restoration later requires remain_reads_raw.csv.
+consequence: RNA suffix restoration fails for every field that takes either empty-result success path.
+remedy: Write an empty remain_reads_raw.csv with the normal schema on both early exits, or skip restoration for those fields.

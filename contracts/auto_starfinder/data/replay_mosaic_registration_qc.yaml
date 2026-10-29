@@ -1,0 +1,12 @@
+id: replay_mosaic_registration_qc
+meaning: five-panel visual QC from standalone mosaic transform replay
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.registration_qc.png"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.registration_qc.pdf"
+format: PNG and PDF figures
+layout: >-
+  Fixed, moving, and registered panels are independently scaled by positive finite 1.0/99.8
+  percentiles; the difference panel is abs(normalized fixed - normalized registered).
+per: [sample]
+written_when: mosaic_registration_dry_run == false

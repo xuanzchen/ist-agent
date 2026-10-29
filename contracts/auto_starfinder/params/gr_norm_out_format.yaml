@@ -1,10 +1,5 @@
 id: gr_norm_out_format
-meaning: integer class and range used for normalized and registered image arrays
+meaning: integer class and range produced by intensity normalization
 type: str
-default: uint8
-choices:
-- uint8
-- uint16
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].gr_norm_out_format
+choices: [uint8, uint16]
+set_in: {file: batch_config, at: "$['{job_section}'].gr_norm_out_format"}

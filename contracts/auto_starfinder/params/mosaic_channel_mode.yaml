@@ -1,0 +1,7 @@
+id: mosaic_channel_mode
+meaning: named source-channel order defined by mosaic_channel_mode_mappings, including Independent-mode omissions
+type: str
+choices: [LeicaIF, OlympusIF, LeicaSeqE, LeicaIFIndependent, OlympusIFIndependent, LeicaSeqEIndependent]
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_mosaic_channel_mode", for: [entries/fiji_stitch_mosaic]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_channel_mode", for: [entries/ashlar_stitch_mosaic]}

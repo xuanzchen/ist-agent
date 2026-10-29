@@ -1,8 +1,0 @@
-id: clumap_raw_assignments
-meaning: all preprocessed transcript spots with ClusterMap assignment labels
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/clustermap_*/remain_reads_raw.csv"
-format: CSV
-layout: columns gene_name, spot_location_1/2/3, gene, is_noise, clustermap
-per: [position]
-note: Not written when fewer than reads_filter spots remain or no cells are found.

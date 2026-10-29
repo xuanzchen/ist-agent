@@ -1,0 +1,8 @@
+id: mosaic_interpolation_order
+meaning: registered BigTIFF resampling order, 0 nearest or 1 linear; previews and QC always use linear
+type: int
+choices: [0, 1]
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_interpolation_order", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_interpolation_order", for: [entries/mosaic_registration_matlab]}
+  - {file: batch_config, at: "$['{job_section}'].transform_apply_interpolation_order", for: [entries/apply_mosaic_transform]}

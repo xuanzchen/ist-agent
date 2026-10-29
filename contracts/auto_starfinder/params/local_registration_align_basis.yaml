@@ -1,0 +1,11 @@
+id: local_registration_align_basis
+meaning: image stack used to estimate each subtile's non-rigid displacement
+type: str
+choices: [maxProjection, dapi]
+set_in:
+  - file: batch_config
+    at: "$['{job_section}'].lr_subtile_align_basis"
+    for: [entries/local_registration_subtile]
+  - file: batch_config
+    at: "$['{job_section}'].lr_fov_align_basis"
+    for: [entries/local_registration_fov]

@@ -1,0 +1,4 @@
+id: integration_log
+meaning: root under which the controller creates cell-read integration submission logs
+type: dir
+set_in: {file: batch_config, at: "$['{job_section}'].integration_log"}

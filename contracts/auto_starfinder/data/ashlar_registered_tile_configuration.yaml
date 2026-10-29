@@ -1,6 +1,0 @@
-id: ashlar_registered_tile_configuration
-meaning: Ashlar-refined tile coordinates written in Fiji TileConfiguration syntax
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/./{ashlar_registered_tile_config_name}"
-format: Fiji TileConfiguration text
-layout: dim=3 followed by tile basename and Ashlar global X,Y coordinates with Z fixed at zero.

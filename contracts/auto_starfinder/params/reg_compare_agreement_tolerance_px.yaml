@@ -1,0 +1,5 @@
+id: reg_compare_agreement_tolerance_px
+meaning: largest Euclidean difference between backend translations still marked PASS
+type: float
+unit: px
+set_in: {file: batch_config, at: "$['{job_section}'].reg_compare_agreement_tolerance_px"}

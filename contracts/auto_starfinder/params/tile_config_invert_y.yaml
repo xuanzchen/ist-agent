@@ -1,0 +1,4 @@
+id: tile_config_invert_y
+meaning: reflect stage Y coordinates around their maximum before conversion to image coordinates
+type: bool
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_tile_config_invert_y"}

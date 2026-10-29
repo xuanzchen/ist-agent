@@ -1,7 +1,4 @@
 id: fiji_computation_parameters
-meaning: Fiji Grid/Collection Stitching memory and speed strategy
+meaning: Fiji Grid/Collection memory-versus-speed computation mode
 type: str
-default: Save memory (but be slower)
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_computation_parameters
+set_in: {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_computation_parameters"}

@@ -1,0 +1,7 @@
+id: clustermap_clean_spots
+meaning: decoded spots after removing rbRNA and ntRNA suffix text from gene labels
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/clustermap_*/*_clean_genes.csv"
+format: CSV
+layout: columns x, y, z, intensity, channel, Gene; coordinates remain in the unrotated frame
+per: [sample, fov]

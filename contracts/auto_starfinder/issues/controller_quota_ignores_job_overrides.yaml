@@ -1,7 +1,0 @@
-id: controller_quota_ignores_job_overrides
-about: [entries/generate, entries/controller, params/submit_user_task_limit, params/submit_system_task_limit]
-severity: operational
-source: 01_upstream_pipeline/generator_upstream_pipeline.py:786-790,801-806
-what: The controller embeds quota values from DEFAULT, while per-array generation validates quota values inherited or overridden by each JOB section.
-consequence: Section overrides do not control runtime waiting; a higher section limit can generate work that the lower embedded limit waits on indefinitely.
-remedy: Keep both submit quota keys identical across DEFAULT and every JOB section.

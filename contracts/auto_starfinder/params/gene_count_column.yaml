@@ -1,7 +1,0 @@
-id: gene_count_column
-meaning: decoded-read table column whose labels are normalized and counted
-type: str
-default: Gene
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].egc_gene_column

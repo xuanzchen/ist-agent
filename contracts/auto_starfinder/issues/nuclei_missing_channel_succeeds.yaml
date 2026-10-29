@@ -1,7 +1,0 @@
-id: nuclei_missing_channel_succeeds
-about: [entries/nuclei_reg, data/stitch_channel_tiles]
-severity: correctness
-source: 01_upstream_pipeline/core_programs/starFinder/SaveCellImg.m:55-71
-what: SaveCellImg only prints a message when a declared panel channel has no image and then returns successfully.
-consequence: Nuclei registration can succeed without writing every channel TIFF, leaving a partial panel for stitching.
-remedy: Verify one nonempty Position TIFF for every declared panel channel before downstream stitching.

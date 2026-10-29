@@ -1,6 +1,0 @@
-id: cellreads_count_matrix
-meaning: dense per-cell gene counts with RNA suffix layers and retained molecule metadata
-location:
-  file: "{project_root}/{project_name}/{cellreads_output_dirname}/adata_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}.h5ad"
-format: AnnData H5AD
-layout: X is cells by genes; obs names are cell barcodes, var names are genes, rbRNA and ntRNA are layers, uns points is the assigned-read table.

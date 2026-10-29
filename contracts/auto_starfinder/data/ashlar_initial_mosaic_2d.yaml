@@ -1,0 +1,7 @@
+id: ashlar_initial_mosaic_2d
+meaning: pyramidal maximum-projection mosaic of the Ashlar-aligned reference channel
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{ashlar_stitch_result_dirname}/{ashlar_initial_output_prefix}_2d.ome.tif"
+format: pyramidal OME-TIFF
+layout: one fused 2-D [y,x] maximum-intensity projection
+per: [sample]

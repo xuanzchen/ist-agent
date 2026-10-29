@@ -1,6 +1,4 @@
 id: cellreads_output_dirname
-meaning: sample-relative directory receiving integrated CSVs, figures and AnnData
+meaning: sample-relative directory receiving integrated tables, figures, and the count matrix
 type: str
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].cellreads_output_dirname
+set_in: {file: batch_config, at: "$['{job_section}'].cellreads_output_dirname"}

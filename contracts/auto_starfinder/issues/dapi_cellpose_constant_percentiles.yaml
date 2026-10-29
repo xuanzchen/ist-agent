@@ -1,0 +1,12 @@
+id: dapi_cellpose_constant_percentiles
+about:
+  - entries/dapi_cellpose
+  - data/dapi_cellpose_normalized_image
+  - data/dapi_cellpose_segmentations
+severity: correctness
+source: 01_upstream_pipeline/03_maskGeneration/run_cellpose.py:12-18,90-103,117-123
+what: >-
+  If the DAPI image's 1st and 99.8th percentiles are equal, normalization divides by zero and
+  produces NaNs; the code saves that array and passes it to Cellpose without a finite-value check.
+consequence: Cellpose may fail or produce invalid segmentations for a constant-percentile DAPI image.
+remedy: Detect equal percentile bounds and emit a defined finite image or stop with a clear error before Cellpose.

@@ -1,0 +1,7 @@
+id: clustermap_dapi_projection
+meaning: maximum projection of the clockwise-rotated DAPI stack used by ClusterMap
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/clustermap_*/max_rotated_dapi.tiff"
+format: TIFF
+layout: two-dimensional y by x intensity image
+per: [sample, fov]

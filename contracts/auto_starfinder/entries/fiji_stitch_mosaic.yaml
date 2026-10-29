@@ -1,52 +1,52 @@
 id: fiji_stitch_mosaic
 file: 01_upstream_pipeline/02_FovIntegration/16_fiji_stitch_mosaic.sh
-kind: script
-run: >-
-  sbatch --parsable -J fiji_stitch_mosaic -p {stage_partition} -c {stage_cpus} {stage_script}
-  --script_dir {stage_script_dir} --fiji_dir {fiji_dir} --project_root {project_root}
-  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
-  --stitching_workdir {stitching_workdir} --input_config {moving_tile_config_name}
-  --channel_mode {layout_channel_mode} --channel_names {fiji_channel_names}
-  --channel_dir_prefix {channel_dir_prefix} --output_prefix {stitch_output_prefix}
-  --fusion_method {fiji_fusion_method} --image_output {fiji_image_output}
-  --save_format {fiji_save_format} --dry_run {dry_run}
-reads: [stitch_channel_tiles, moving_tile_configuration]
+kind: stage
+per: [sample]
+reads:
+  - prepared_layout_channel_tiffs
+  - fiji_registered_tile_configuration
 reads_when:
-  stitch_channel_tiles: dry_run == false
-  moving_tile_configuration: dry_run == false
-writes: [fiji_mosaic_layout_copies, fiji_channel_mosaics]
+  prepared_layout_channel_tiffs: fiji_dry_run == false
+  fiji_registered_tile_configuration: fiji_dry_run == false
+writes:
+  - fiji_channel_tile_configurations
+  - fiji_mosaics
 params:
-  - stage_script
-  - stage_script_dir
-  - stage_partition
-  - stage_cpus
-  - fiji_dir
+  - job_section
   - project_root
   - project_name
-  - regdir_suffix
+  - registration_dir_suffix
+  - fiji_dir
+  - stitch_log
+  - job_suffix
   - stitching_workdir
   - moving_tile_config_name
-  - layout_channel_mode
-  - fiji_channel_names
-  - channel_dir_prefix
-  - stitch_output_prefix
+  - mosaic_channel_mode
+  - mosaic_channel_names
+  - mosaic_channel_dir_prefix
+  - mosaic_output_prefix
   - fiji_fusion_method
   - fiji_image_output
   - fiji_save_format
-  - dry_run
+  - fiji_dry_run
+  - compute_partition
+  - compute_cpus
 steps:
-  - title: Select moving channels
-    algorithm: Use the channel-mode preset unless a nonempty fiji_channel_names comma-separated override is given; the override may contain any number of nonempty ordered labels. Locate each prefixed channel directory under the stitching work directory.
-  - title: Stage channel layouts
-    algorithm: Copy the configured moving TileConfiguration to TileConfiguration.mosaic.txt beside every channel's PositionNNN TIFF stacks.
-  - title: Fuse channel mosaics
-    algorithm: Run Fiji Grid/Collection Stitching in Positions-from-file mode with ignoreZ enabled, no subpixel refinement, and the configured fusion and image-output behavior; maximum-project each fused stack.
-  - title: Save channel projections
-    algorithm: Save each projection as TIFF directly or delegate OME-TIFF or OME-BigTIFF export to Bio-Formats, then require the expected output to be nonempty.
+  - title: Select moving channels and stage geometry
+    algorithm: >-
+      Use a direct channel-name override when supplied; otherwise map mosaic_channel_mode to its
+      ordered channel list. For each channel, copy the moving configuration into the channel
+      directory as TileConfiguration.mosaic.txt.
+  - title: Fuse each channel with fixed coordinates
+    algorithm: >-
+      Run headless Fiji Grid/Collection stitching in Positions-from-file mode with Z ignored,
+      subpixel refinement disabled, and the configured fusion and image-output policies. Maximum-
+      project the fused stack and save TIFF, OME-TIFF, or OME-BigTIFF in that channel directory.
 log:
-  - logs016_fiji_stitch_mosaic/fiji_stitch_mosaic_*.out
-  - logs016_fiji_stitch_mosaic/fiji_stitch_mosaic_*.err
+  - "{stitch_log}/submit{job_suffix}/logs016_fiji_stitch_mosaic/fiji_stitch_mosaic_*.out"
+  - "{stitch_log}/submit{job_suffix}/logs016_fiji_stitch_mosaic/fiji_stitch_mosaic_*.err"
 resources:
   time: "24:00:00"
-  cpus: "{stage_cpus}"
-  partition: "{stage_partition}"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+note: With fiji_dry_run true, the stage prints each command and output path without reading or writing data.

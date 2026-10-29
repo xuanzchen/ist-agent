@@ -1,0 +1,14 @@
+id: cellreads_initial_config_hardcoded
+about:
+  - entries/prepare_tile_config
+  - entries/cellreads_integration
+  - data/initial_tile_configuration
+  - params/initial_tile_config_name
+severity: blocking
+source: 01_upstream_pipeline/04_CellReadsIntegration/01_segResultsStitch.sh:85-88; 01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh:118,180-182
+what: >-
+  Tile preparation publishes initial_tile_config_name, but integration always opens
+  TileConfiguration.initial.txt and does not receive the configured filename.
+consequence: Changing the prepared output name makes integration fail unless the hard-coded file also exists.
+remedy: Keep initial_tile_config_name as TileConfiguration.initial.txt, or pass that setting to integration.
+check: {kind: allowed_values, param: initial_tile_config_name, allowed: [TileConfiguration.initial.txt]}

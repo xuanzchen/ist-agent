@@ -1,0 +1,12 @@
+id: ashlar_stack_depth_mismatch
+about:
+  - entries/ashlar_stitch_initial
+  - entries/ashlar_stitch_mosaic
+  - params/ashlar_make_3d
+severity: correctness
+source: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py:56-70,122-152; 01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py:165-177,231-263
+what: >-
+  With ashlar_make_3d enabled, the first tile sets plane count. Deeper later stacks are truncated,
+  shallower 3-D stacks can fail indexing, and 2-D tiles are repeated on every plane.
+consequence: Unequal tile depths can silently alter the 3-D mosaic or stop stitching.
+remedy: Before 3-D stitching, require every input tile to be 3-D with the same z depth.

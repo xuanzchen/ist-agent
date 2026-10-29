@@ -1,8 +1,5 @@
 id: gr_percen_max
-meaning: upper percentile mapped to the maximum output value in percentile normalization
+meaning: upper percentile mapped to the maximum output intensity in percentile normalization
 type: float
-default: 99.999
 unit: percent
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].gr_percen_max
+set_in: {file: batch_config, at: "$['{job_section}'].gr_percen_max"}

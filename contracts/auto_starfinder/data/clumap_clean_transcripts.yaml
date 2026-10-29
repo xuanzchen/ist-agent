@@ -1,7 +1,0 @@
-id: clumap_clean_transcripts
-meaning: ClusterMap transcript input with _rbRNA and _ntRNA removed from all text
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/clustermap_*/*_clean_genes.csv"
-format: CSV
-per: [position]
-note: The filename stem has its final extension removed before _clean_genes.csv is appended.

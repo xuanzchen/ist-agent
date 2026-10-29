@@ -1,0 +1,5 @@
+id: batch_config
+meaning: interpolated INI configuration containing defaults and one section per pipeline run
+location: {file: "{batch_config}"}
+format: INI
+layout: DEFAULT values are inherited by sorted JOB_* sections; each section selects one project sample.

@@ -1,0 +1,7 @@
+id: local_registered_volume
+meaning: stitched full-field volume after subtile-level non-rigid registration
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/localRegistered_image.mat"
+format: MATLAB v7.3 MAT-file
+layout: variable full_image with axes [y,x,z,channel,round]
+per: [sample, fov]

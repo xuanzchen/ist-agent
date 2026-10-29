@@ -1,0 +1,11 @@
+id: matlab_overwrite_text_mismatch
+about:
+  - entries/mosaic_registration_matlab
+  - params/mosaic_overwrite
+severity: operational
+source: 01_upstream_pipeline/02_FovIntegration/26_register_mosaic_matlab.sh:175-195; 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:21-29
+what: >-
+  The Matlab wrapper enables registration overwrite only for exactly lowercase true; its Python
+  application accepts true, 1, yes, and case variants.
+consequence: Other true forms can overwrite application outputs but fail first on existing Matlab registration outputs.
+remedy: Use exactly lowercase true when Matlab registration outputs must be replaced.

@@ -1,0 +1,7 @@
+id: mosaic_max_roi_spread_px
+meaning: largest inlier ROI distance from the median translation accepted as PASS
+type: float
+unit: px
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_max_roi_spread_px", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_max_roi_spread_px", for: [entries/mosaic_registration_matlab]}

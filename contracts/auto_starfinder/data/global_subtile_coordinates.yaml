@@ -1,8 +1,0 @@
-id: global_subtile_coordinates
-meaning: source bounds and mosaic offsets for the 16 overlapping registration subtiles
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/interm/coords_mat_16.csv"
-format: CSV
-layout: Columns t,ind_x,ind_y,scoords_x,scoords_y,ecoords_x,ecoords_y,upperleft_x,upperleft_y,inputdim_x,inputdim_y; bounds are 1-based and upper-left offsets are 0-based.
-per: [position]
-written_when: gr_mode == 1

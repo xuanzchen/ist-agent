@@ -1,0 +1,9 @@
+id: mosaic_channel_mode_mappings
+statement: >-
+  LeicaIF is [561-CA9,488-CD144,647-CD31,DAPI]; OlympusIF swaps the first two;
+  LeicaSeqE is [647-GCnt,561-GTrb,Padlayer,DAPI]. Their Independent variants omit DAPI,
+  while LeicaSeqEIndependent also omits Padlayer.
+applies_to:
+  - params/mosaic_channel_mode
+  - entries/fiji_stitch_mosaic
+  - entries/ashlar_stitch_mosaic

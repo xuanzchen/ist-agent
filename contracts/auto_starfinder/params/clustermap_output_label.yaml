@@ -1,0 +1,4 @@
+id: clustermap_output_label
+meaning: auto makes timestamp/job-ID suffix; downstream scans all clustermap* dirs and picks first complete by GNU sort -Vr
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_output_label"}

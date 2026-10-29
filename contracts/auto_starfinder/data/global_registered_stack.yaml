@@ -1,8 +1,0 @@
-id: global_registered_stack
-meaning: normalized and globally translated full image stack for one field of view
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/globalRegistered_image.mat"
-format: MATLAB v7.3 MAT
-layout: full_image is Y,X,Z,channel,round; reference and channel indices are 1-based.
-per: [position]
-written_when: gr_mode == 1

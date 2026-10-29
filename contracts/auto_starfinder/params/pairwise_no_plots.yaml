@@ -1,7 +1,4 @@
 id: pairwise_no_plots
-meaning: whether the pairwise correlation runner suppresses plot generation
+meaning: request that the external pairwise runner suppress plots when true
 type: bool
-default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].pairwise_no_plots
+set_in: {file: batch_config, at: "$['{job_section}'].pairwise_no_plots"}

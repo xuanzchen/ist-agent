@@ -1,6 +1,0 @@
-id: moving_tile_configuration
-meaning: registered tile coordinates shifted into the moving-round image frame
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/././{moving_tile_config_name}"
-format: Fiji TileConfiguration text
-layout: dim=3 followed by PositionNNN.tif and shifted X,Y,Z coordinates.

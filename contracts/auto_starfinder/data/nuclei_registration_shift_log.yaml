@@ -1,0 +1,9 @@
+id: nuclei_registration_shift_log
+meaning: DAPI registration provenance and estimated Fourier translation for one field
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/log/log_protein_registration_{stitching_workdir}.txt"
+format: text log
+layout: >-
+  moving round, output directory, channel labels, target tag, elapsed time, and shift ordered
+  row,column in 2-D or row,column,z in 3-D
+per: [sample, fov]

@@ -1,0 +1,4 @@
+id: tile_config_overlap_ratio
+meaning: expected adjacent-field overlap fraction displayed in tile layout diagnostics
+type: float
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_tile_config_overlap_ratio"}

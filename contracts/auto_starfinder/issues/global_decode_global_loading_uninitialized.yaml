@@ -1,0 +1,15 @@
+id: global_decode_global_loading_uninitialized
+about:
+  - entries/global_reads_decoding
+  - params/spot_loading_mode
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:706-715
+what: >-
+  The global_registration loading branch contains only an empty statement, then assigns undefined
+  full_image to the decoding object.
+consequence: Global-read decoding fails before spot finding when gd_loading_mode is global_registration.
+remedy: Load globalRegistered_image.mat in that branch, or use local_registration or raw_preprocessed.
+check:
+  kind: allowed_values
+  param: spot_loading_mode
+  allowed: [local_registration, raw_preprocessed]

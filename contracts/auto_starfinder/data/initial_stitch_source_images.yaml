@@ -1,0 +1,9 @@
+id: initial_stitch_source_images
+meaning: one channel's field images used to estimate initial mosaic coordinates
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{initial_stitch_source_channel}/**/*.tif"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{initial_stitch_source_channel}/*.vsi"
+format: multipage TIFF or Olympus VSI microscopy images
+layout: Each image is one field; TIFF paths embedded in TileConfiguration are relative to the channel directory.
+per: [sample, fov]

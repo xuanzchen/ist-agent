@@ -1,7 +1,0 @@
-id: tile_image_xy
-meaning: tile width and height used to calculate layout extents and fusion size
-type: int
-unit: pixel
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].prepare_tile_config_image_xy

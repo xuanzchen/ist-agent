@@ -1,0 +1,7 @@
+id: mosaic_compression
+meaning: tifffile compression codec used for the registered OME-BigTIFF
+type: str
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_compression", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_compression", for: [entries/mosaic_registration_matlab]}
+  - {file: batch_config, at: "$['{job_section}'].transform_apply_compression", for: [entries/apply_mosaic_transform]}

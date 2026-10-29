@@ -1,0 +1,6 @@
+id: microscope_acquisition_metadata
+meaning: Leica stage positions paired in acquisition order with source field images
+location: {file: "{tile_config_maf_file}"}
+format: Leica MAF XML
+layout: XYZStagePointDefinition elements provide StageXPos and StageYPos in metres.
+per: [sample]

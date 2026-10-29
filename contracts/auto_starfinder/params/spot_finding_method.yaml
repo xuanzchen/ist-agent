@@ -1,0 +1,7 @@
+id: spot_finding_method
+meaning: algorithm or external result source used to locate candidate spots
+type: str
+choices: [SpotFlow, max3d, log3d, ex_max3d, barcode, barcode_test, will]
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].gspf_spotfinding_method", for: [entries/global_spot_finding]}
+  - {file: batch_config, at: "$['{job_section}'].gd_spotfinding_method", for: [entries/global_reads_decoding]}

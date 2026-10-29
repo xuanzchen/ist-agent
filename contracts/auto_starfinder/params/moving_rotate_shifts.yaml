@@ -1,0 +1,4 @@
+id: moving_rotate_shifts
+meaning: map registration (row,col) shifts to (col,-row) before applying them
+type: bool
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_moveimages_rotate_shifts"}

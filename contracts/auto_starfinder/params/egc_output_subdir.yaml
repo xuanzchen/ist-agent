@@ -1,0 +1,4 @@
+id: egc_output_subdir
+meaning: registration-relative directory receiving sample-level counts and extraction reports
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].egc_output_subdir"}

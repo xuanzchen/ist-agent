@@ -1,0 +1,6 @@
+id: atlas_correlation_results
+meaning: results emitted under the output root by the external atlas-correlation program
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{atlas_output_subdir}/."
+per: [sample]
+note: The repository wrapper supplies this output root but does not define or inspect the files written there.

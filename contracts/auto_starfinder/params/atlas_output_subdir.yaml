@@ -1,7 +1,4 @@
 id: atlas_output_subdir
-meaning: registration-relative directory receiving atlas analysis products
+meaning: registration-relative directory receiving atlas correlation outputs
 type: str
-default: 01_atlas_correlation
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].atlas_output_subdir
+set_in: {file: batch_config, at: "$['{job_section}'].atlas_output_subdir"}

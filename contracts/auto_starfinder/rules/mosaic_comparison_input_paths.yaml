@@ -1,0 +1,12 @@
+id: mosaic_comparison_input_paths
+statement: >-
+  To compare these producer stages, reg_compare_python_json and reg_compare_matlab_json must name
+  the JSON outputs formed from each backend's output workdir, label, and transform suffix.
+applies_to:
+  - entries/mosaic_registration_compare
+  - entries/mosaic_registration_python
+  - entries/mosaic_registration_matlab
+  - params/reg_compare_python_json
+  - params/reg_compare_matlab_json
+  - data/python_mosaic_transform
+  - data/matlab_mosaic_transform

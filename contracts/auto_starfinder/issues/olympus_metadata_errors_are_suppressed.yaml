@@ -1,7 +1,0 @@
-id: olympus_metadata_errors_are_suppressed
-about: [entries/prepare_tile_config, params/tile_microscope, data/olympus_vsi_tiles, data/initial_tile_configuration]
-severity: correctness
-source: 01_upstream_pipeline/02_FovIntegration/p12_vsi2Stitching_configuration.py:574-605,620-648,682-686,01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh:179-182
-what: Olympus logs and skips each selected VSI whose filename ID or metadata cannot be read, and suppresses global exceptions.
-consequence: If any other VSI succeeds it publishes a successful partial configuration; otherwise the wrapper can copy a stale intermediate.
-remedy: Require every selected VSI to parse, verify input and output tile counts, propagate errors, and uniquely stage the intermediate.

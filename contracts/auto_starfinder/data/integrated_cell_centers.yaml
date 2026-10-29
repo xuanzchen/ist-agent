@@ -1,0 +1,9 @@
+id: integrated_cell_centers
+meaning: globally positioned cell centers with unique sample-wide barcodes
+location:
+  file: "{project_root}/{project_name}/{cellreads_output_dirname}/cell_centers_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}.csv"
+format: CSV
+layout: >-
+  index, global cell_barcode, integer column/row/z, source raw_cell_barcode, and
+  gridc_gridr_tilenum; cells outside each field's midpoint-owned region are absent.
+per: [sample]

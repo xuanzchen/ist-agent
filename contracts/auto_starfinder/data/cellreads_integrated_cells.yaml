@@ -1,6 +1,0 @@
-id: cellreads_integrated_cells
-meaning: mosaic-coordinate cell centers with globally unique cell barcodes
-location:
-  file: "{project_root}/{project_name}/{cellreads_output_dirname}/cell_centers_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}.csv"
-format: CSV
-layout: index, global and raw cell barcodes, integer column, row and z, and source grid and tile label

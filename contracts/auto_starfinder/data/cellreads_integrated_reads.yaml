@@ -1,6 +1,0 @@
-id: cellreads_integrated_reads
-meaning: deduplicated non-noise reads in mosaic coordinates with global cell assignments
-location:
-  file: "{project_root}/{project_name}/{cellreads_output_dirname}/remain_reads_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}.csv"
-format: CSV
-layout: index, gene_name, gene, integer column, row and z, noise status, global and raw cell barcodes, and source tile label

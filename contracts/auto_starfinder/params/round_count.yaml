@@ -1,0 +1,4 @@
+id: round_count
+meaning: number of sorted round directories loaded and registered
+type: int
+set_in: {file: batch_config, at: "$['{job_section}'].round_num"}

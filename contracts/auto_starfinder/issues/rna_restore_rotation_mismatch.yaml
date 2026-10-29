@@ -1,0 +1,18 @@
+id: rna_restore_rotation_mismatch
+about:
+  - entries/clustermap
+  - entries/rna_suffix_restore
+  - params/clustermap_rotation
+  - params/rna_restore_rotation
+  - params/run_clustermap
+  - params/run_rna_restore
+severity: correctness
+source: 01_upstream_pipeline/03_maskGeneration/p21_restore_rna_suffix.py:65-125
+what: >-
+  Suffix restoration rotates original coordinates with its own setting, while matching against
+  ClusterMap coordinates produced with clustermap_rotation; missed matches remain silently cleaned.
+consequence: Different angles leave _rbRNA/_ntRNA labels unrestored but still produce a successful output CSV.
+remedy: Use the same clockwise rotation for ClusterMap and suffix restoration.
+check:
+  kind: formula
+  holds: not run_clustermap or not run_rna_restore or rna_restore_rotation == clustermap_rotation

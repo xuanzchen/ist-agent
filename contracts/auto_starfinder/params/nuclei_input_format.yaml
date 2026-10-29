@@ -1,0 +1,4 @@
+id: nuclei_input_format
+meaning: numeric dtype assumed while loading fixed and moving nuclei-registration TIFF stacks
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].nuclei_reg_input_format"}

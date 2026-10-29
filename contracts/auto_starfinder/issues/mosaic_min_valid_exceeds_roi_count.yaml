@@ -1,0 +1,16 @@
+id: mosaic_min_valid_exceeds_roi_count
+about:
+  - entries/mosaic_registration_python
+  - entries/mosaic_registration_matlab
+  - params/mosaic_roi_count
+  - params/mosaic_min_valid_rois
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:246-317
+what: >-
+  Fine registration retains at most mosaic_roi_count shifts but requires at least
+  mosaic_min_valid_rois to form consensus.
+consequence: If the minimum exceeds the requested count, registration must fail even when every ROI is usable.
+remedy: Set the minimum valid ROI count no higher than the ROI count.
+check:
+  kind: formula
+  holds: mosaic_min_valid_rois <= mosaic_roi_count

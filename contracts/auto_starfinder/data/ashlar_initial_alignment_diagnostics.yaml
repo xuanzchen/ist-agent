@@ -1,0 +1,11 @@
+id: ashlar_initial_alignment_diagnostics
+meaning: Ashlar field-coordinate corrections and neighboring-edge alignment quality
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{ashlar_initial_output_prefix}_coordinates.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{ashlar_initial_output_prefix}_edge_alignment.csv"
+format: CSV
+layout: >-
+  Coordinate rows give filename, global y/x, and y/x correction; edge rows give tile pair,
+  nominal delta and overlap, measured shift, errors, acceptance, and rejection reasons.
+per: [sample]

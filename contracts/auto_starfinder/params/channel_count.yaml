@@ -1,0 +1,4 @@
+id: channel_count
+meaning: number of sorted channel TIFF stacks loaded from each round
+type: int
+set_in: {file: batch_config, at: "$['{job_section}'].channel_num"}

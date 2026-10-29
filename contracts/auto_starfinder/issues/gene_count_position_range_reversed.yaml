@@ -1,0 +1,13 @@
+id: gene_count_position_range_reversed
+about:
+  - entries/extract_gene_counts
+  - params/egc_start_position
+  - params/egc_end_position
+severity: blocking
+source: 01_upstream_pipeline/01_spotDecoding/p05_extract_gene_counts.py:42-55,102-106
+what: A start position greater than the end position selects no Position directories.
+consequence: Extraction raises "No Position* directories found" after creating its output directory.
+remedy: Leave either bound unset or make the inclusive end at least the start.
+check:
+  kind: formula
+  holds: egc_end_position >= egc_start_position

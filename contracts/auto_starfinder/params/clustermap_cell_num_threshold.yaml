@@ -1,0 +1,4 @@
+id: clustermap_cell_num_threshold
+meaning: ClusterMap threshold controlling cell-number determination during tile segmentation
+type: float
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_cell_num_threshold"}

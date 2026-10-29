@@ -1,0 +1,5 @@
+id: mosaic_channel_names
+meaning: optional ordered channel names overriding the Fiji mosaic channel-mode mapping
+type: str[]
+default: null
+set_in: {given: flag, name: --channel_names}

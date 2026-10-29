@@ -1,0 +1,13 @@
+id: local_registration_modes_mutually_exclusive
+about:
+  - entries/generate_upstream_pipeline
+  - params/run_local_reg_subtile
+  - params/run_local_reg_fov
+severity: blocking
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:900-908
+what: A JOB section cannot enable both subtile and field-level local registration.
+consequence: Controller generation raises ValueError before writing the submission script.
+remedy: Enable at most one local-registration mode in each JOB section.
+check:
+  kind: formula
+  holds: not run_local_reg_subtile or not run_local_reg_fov

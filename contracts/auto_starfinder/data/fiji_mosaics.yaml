@@ -1,0 +1,8 @@
+id: fiji_mosaics
+meaning: Fiji-fused maximum-projection mosaic for each selected moving channel
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{mosaic_channel_dir_prefix}*/{mosaic_output_prefix}_*_2d_Fiji.*"
+format: TIFF, OME-TIFF, or OME-BigTIFF image
+layout: one fused 2-D [y,x] maximum-intensity projection per selected channel
+per: [sample]
+written_when: fiji_dry_run == false

@@ -1,0 +1,13 @@
+id: raw_round_channel_counts_must_match
+about:
+  - entries/global_registration
+  - data/raw_round_tiffs
+  - params/round_count
+  - params/channel_count
+severity: correctness
+source: 01_upstream_pipeline/core_programs/starFinder/test_LoadImageStacks_zf.m:6-47
+what: >-
+  The loader indexes the first round_count round directories and first channel_count sorted TIFFs;
+  it neither validates exact counts nor reports ignored extra rounds or channels.
+consequence: Short inputs crash by indexing past arrays, while extra rounds or channels are silently omitted.
+remedy: Require exact configured round and channel counts in every field before submission.

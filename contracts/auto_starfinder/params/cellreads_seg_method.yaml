@@ -1,9 +1,5 @@
 id: cellreads_seg_method
-meaning: segmentation column conventions applied while integrating reads and cell centers
+meaning: segmentation column convention used while normalizing per-field reads and cell centers
 type: str
-choices:
-- clustermap
-- watershed
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].cellreads_seg_method
+choices: [clustermap, watershed]
+set_in: {file: batch_config, at: "$['{job_section}'].cellreads_seg_method"}

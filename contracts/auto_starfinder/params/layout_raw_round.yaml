@@ -1,0 +1,6 @@
+id: layout_raw_round
+meaning: 01_data round directory reorganized into stitching channel directories
+type: str
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].prepare_layout_rawdata_round", for: [entries/prepare_layout]}
+  - {file: batch_config, at: "$['{job_section}'].prepare_moveimages_rawdata_round", for: [entries/prepare_moveimages]}

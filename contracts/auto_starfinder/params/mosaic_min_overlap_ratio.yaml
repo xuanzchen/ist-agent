@@ -1,0 +1,6 @@
+id: mosaic_min_overlap_ratio
+meaning: minimum accepted overlap; Python also uses it as masked phase-correlation overlap_ratio for coarse estimation
+type: float
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_min_overlap_ratio", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_min_overlap_ratio", for: [entries/mosaic_registration_matlab]}

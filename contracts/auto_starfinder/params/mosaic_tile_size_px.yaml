@@ -1,0 +1,8 @@
+id: mosaic_tile_size_px
+meaning: square tile edge for output OME-BigTIFF writing and moving-image resampling
+type: int
+unit: px
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_tile_size_px", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_tile_size_px", for: [entries/mosaic_registration_matlab]}
+  - {file: batch_config, at: "$['{job_section}'].transform_apply_tile_size_px", for: [entries/apply_mosaic_transform]}

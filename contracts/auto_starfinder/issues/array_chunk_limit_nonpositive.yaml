@@ -1,0 +1,22 @@
+id: array_chunk_limit_nonpositive
+about:
+  - params/array_chunk_limit
+  - entries/global_registration
+  - entries/local_registration_subtile
+  - entries/local_registration_fov
+  - entries/local_image_stitch
+  - entries/global_spot_finding
+  - entries/global_reads_decoding
+  - entries/dapi_cellpose
+  - entries/clustermap
+  - entries/rna_suffix_restore
+  - entries/nuclei_registration
+severity: blocking
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:871-892
+what: A zero or negative array_chunk_limit is passed as Python range's step while generating the controller.
+consequence: Zero raises ValueError and a negative value emits no array submissions or usable dependency.
+remedy: Set every enabled array stage's chunk limit to at least one.
+check:
+  kind: at_least
+  param: array_chunk_limit
+  min: 1

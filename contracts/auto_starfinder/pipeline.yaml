@@ -1,52 +1,50 @@
-format: '2.0'
+format: "2.0"
 id: auto_starfinder
-name: Auto_starFinder upstream
-purpose: Register, decode, segment and integrate spatial RNA images across fields of view.
+name: Auto-starFinder upstream pipeline
+purpose: Register, decode, stitch, segment, and integrate image-based spatial-omics data.
+assay: image-based spatial omics
 source:
-  repository: Auto_starFinder
+  repository: /gpfs/share/home/2300012257/codex/projects/ist-agent/.local/references/Auto_starFinder
   revision: 514ce35ed1f4e461deee40989e8266a27893d5e7
-configuration: >-
-  Run the Python 3 generator with --config INI and --output controller; --overwrite
-  only permits replacing that controller (01_upstream_pipeline/generator_upstream_pipeline.py:970-976).
-  Each sorted [JOB_*] section is examined as one run, but sections with no enabled stage
-  are omitted from the controller; there is no flag selecting one
-  (01_upstream_pipeline/generator_upstream_pipeline.py:459-488,925-959).
-  ConfigParser interpolation makes [DEFAULT] the base and section keys override it;
-  CLI flags do not override run values (01_upstream_pipeline/generator_upstream_pipeline.py:459-476,970-976).
-  Defaults and script paths live in batch_config.upstream.ini
-  (01_upstream_pipeline/batch_config.upstream.ini:1-48). Boolean run_* keys select
-  stages in fixed order (01_upstream_pipeline/generator_upstream_pipeline.py:81-88,925-959).
-  By default all stages are off except nuclei registration and tile-config preparation
-  (01_upstream_pipeline/batch_config.upstream.ini:50-75).
-restart: >-
-  Reruns resubmit enabled stages; continue by disabling run_* keys and regenerating with
-  --overwrite (01_upstream_pipeline/generator_upstream_pipeline.py:925-976). Registration
-  rewrites files; max3d reuses allSpots CSV
-  (01_upstream_pipeline/core_programs/core_matlab_new.m:389-406,635-680,734-766). Mosaic
-  stages refuse outputs without overwrite
-  (01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:655-717;
-  01_upstream_pipeline/02_FovIntegration/p28_compare_mosaic_registration.py:137-155;
-  01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py:262-291,474-480).
-environment: >-
-  Python 3 emits a Bash controller using Slurm sbatch, squeue and sacct
-  (01_upstream_pipeline/generator_upstream_pipeline.py:1,516-517,571-572,730-764).
-  Worker-specific module, Conda and headless Fiji setup is recorded on entries
-  (01_upstream_pipeline/01_spotDecoding/01_global_registration.sh:148-151;
-  01_upstream_pipeline/02_FovIntegration/15_fiji_stitch_initial.sh:181-194;
-  01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh:152-160). Active config
-  defines no container or external-network setup
-  (01_upstream_pipeline/batch_config.upstream.ini:1-48).
-start: upstream
+start: upstream_pipeline
 repeats:
-  position:
-    meaning: Field of view, ordered by version sort of raw round001 Position directories
-    listed_by:
-      command: find -L "{project_root}/{project_name}/01_data/round001" -maxdepth 1 -type d -name "Position*"
-        | sort -V
-      names: basename
+  sample:
+    meaning: one configured JOB section; multiple sections may process the same project_name
+    listed_by: The sorted [JOB_*] section names in the batch INI, each selecting its project_name.
+  fov:
+    meaning: Position field of view within a sample
+    listed_by: Core stages version-sort round001 Position* directories; Cellpose and ClusterMap version-sort matching reference-round DAPI files and use their parent names.
   subtile:
-    meaning: One of the 16 overlapping local-registration tiles
+    meaning: one of the 16 spatial pieces of a field of view
     listed_by:
-      range:
-      - 1
-      - 16
+      range: [1, 16]
+configuration: >-
+  Build one controller from --config; --output names it and --overwrite only permits replacing
+  that script (01_upstream_pipeline/generator_upstream_pipeline.py:963-976). [DEFAULT] supplies
+  interpolated values and each sorted [JOB_*] section normally overrides them; its project_name
+  must occur in [DEFAULT].samples (01_upstream_pipeline/generator_upstream_pipeline.py:459-488).
+  Runtime throttle limits are embedded only from parser.defaults(), although section quota values
+  validate each submission during generation (01_upstream_pipeline/generator_upstream_pipeline.py:502-504,786-803).
+  No CLI stage-setting overrides exist; resolved section values become wrapper flags
+  (01_upstream_pipeline/generator_upstream_pipeline.py:835-855). Enabling both local-registration
+  modes raises ValueError (01_upstream_pipeline/generator_upstream_pipeline.py:900-908). A stage
+  runs only when its run_* key is true; missing is false (01_upstream_pipeline/generator_upstream_pipeline.py:925-959).
+  Shipped defaults enable only nuclei registration and tile-config preparation
+  (01_upstream_pipeline/batch_config.upstream.ini:50-76). Submit with sbatch -J NAME
+  (01_upstream_pipeline/generator_upstream_pipeline.py:910-919).
+restart: >-
+  Reruns resubmit enabled stages without checking outputs; continue by disabling completed run_*
+  stages (01_upstream_pipeline/generator_upstream_pipeline.py:925-959). MATLAB TIFFs are replaced
+  (01_upstream_pipeline/core_programs/core_matlab_new.m:393-404), while mosaic registration requires
+  overwrite for existing outputs
+  (01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:655-659). ClusterMap auto
+  labels create a timestamp/job-ID directory; explicit labels fail when that directory exists
+  (01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh:117-127).
+environment: >-
+  The generator needs Python 3.10+; its Bash controller needs Slurm squeue, sacct, and sbatch
+  (01_upstream_pipeline/generator_upstream_pipeline.py:44,508-571,835-847,948-956). Workers
+  require matlab/2023a, Fiji ImageJ-linux64, and conda environments data_analysis_env, cellpose,
+  ClusterMap, and ashlar (01_upstream_pipeline/01_spotDecoding/01_global_registration.sh:148-151;
+  01_upstream_pipeline/02_FovIntegration/15_fiji_stitch_initial.sh:123;
+  01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh:152-160;
+  01_upstream_pipeline/02_FovIntegration/22_ashlar_stitch_initial.sh:183-187).

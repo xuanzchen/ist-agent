@@ -1,0 +1,11 @@
+id: global_decode_empty_spots_crash
+about:
+  - entries/global_reads_decoding
+  - data/decoded_spots
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:845-863
+what: >-
+  When extraction yields no raw spots, MATLAB constructs a table with three empty arrays but four
+  variable names.
+consequence: A field with no candidate reads crashes while assembling diagnostics instead of writing valid empty outputs.
+remedy: Supply four empty columns with the declared names and test the no-spot path.

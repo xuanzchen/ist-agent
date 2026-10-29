@@ -1,0 +1,10 @@
+id: global_registered_tiffs
+meaning: globally registered per-channel and spot-channel-maximum image stacks
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/interm/{fov}_global_registered_round_*_channel_*.tif"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/interm/{fov}_global_registered_round*channel-merged.tif"
+format: multipage TIFF
+layout: Each file has axes [y,x,z]; channel-merged files are maxima across spot channels.
+per: [sample, fov]
+written_when: gr_mode == 1

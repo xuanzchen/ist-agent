@@ -1,7 +1,0 @@
-id: prepare_moveimages_skips_invalid_config_rows
-about: [entries/prepare_moveimages, data/fiji_registered_tile_configuration, data/moving_tile_configuration, data/if_registration_shifts]
-severity: correctness
-source: 01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py:74-99,201-219,269-279,01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh:165-167
-what: Coordinate rows without parentheses are silently skipped, and an all-invalid input still yields nonempty header-only output files.
-consequence: Wrapper size checks pass even though no expected tile was materialized or represented in coordinates.
-remedy: Reject malformed noncomment rows and require at least one expected tile and matching shift row.

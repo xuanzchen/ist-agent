@@ -1,0 +1,7 @@
+id: mosaic_registration_moving_path
+meaning: moving mosaic path relative to this sample's registration directory
+type: file
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_moving_path", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_moving_path", for: [entries/mosaic_registration_matlab]}
+  - {file: batch_config, at: "$['{job_section}'].transform_apply_moving_path", for: [entries/apply_mosaic_transform]}

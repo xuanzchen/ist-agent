@@ -1,0 +1,51 @@
+id: atlas_correlation
+file: 01_upstream_pipeline/01_spotDecoding/06_atlas_correlation.sh
+kind: stage
+per: [sample]
+reads: [gene_counts, atlas_reference]
+writes: [atlas_correlation_results]
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - decode_log
+  - job_suffix
+  - conda_sh
+  - correlation_script_dir
+  - atlas_gene_counts_file
+  - atlas_dir
+  - atlas_output_subdir
+  - atlas_sample_filter_column
+  - atlas_sample_filter_contains
+  - atlas_category_column
+  - atlas_sample_id_column
+  - atlas_analysis_label
+  - atlas_no_plots
+  - compute_partition
+  - compute_cpus
+steps:
+  - title: Resolve gene-count inputs
+    algorithm: >-
+      If atlas_gene_counts_file is auto, require atlas_analysis_label to be auto and process every
+      sorted file two levels below the registration directory named *_gene_counts.csv; otherwise
+      resolve the given absolute path or registration-relative path and require it to exist.
+  - title: Run atlas correlation
+    algorithm: >-
+      Invoke run_atlas_correlation.py once per count file with sample, atlas, filtering, category,
+      sample-ID, label, and output settings; pass --no_plots only when atlas_no_plots is true.
+  - title: Publish correlation results
+    algorithm: >-
+      Supply atlas_output_subdir as the external program's output root. Repository source neither
+      defines result filenames and formats nor checks which outputs the external program writes.
+log:
+  - "{decode_log}/submit{job_suffix}/logs006_atlas_correlation/atlas_correlation_*.out"
+  - "{decode_log}/submit{job_suffix}/logs006_atlas_correlation/atlas_correlation_*.err"
+resources:
+  time: "04:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - source "{conda_sh}"
+  - conda activate data_analysis_env
+note: run_atlas_correlation.py is supplied by correlation_script_dir, outside this repository.

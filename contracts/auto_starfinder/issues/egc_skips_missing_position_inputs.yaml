@@ -1,7 +1,0 @@
-id: egc_skips_missing_position_inputs
-about: [entries/egc, data/gene_count_inputs, data/gene_counts, data/gene_count_qc]
-severity: correctness
-source: 01_upstream_pipeline/01_spotDecoding/p05_extract_gene_counts.py:104-121,141-146
-what: Gene-count extraction records missing target files or Gene columns, skips those positions, and succeeds if any other genes were counted.
-consequence: The aggregate can be silently incomplete while the job exits successfully; omissions appear only in the position summary.
-remedy: Treat any unexpected missing_file or missing_gene_column position-summary row as a failed run before using counts.

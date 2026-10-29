@@ -1,7 +1,0 @@
-id: clumap_tile_errors_are_suppressed
-about: [entries/clumap, data/clumap_raw_assignments]
-severity: correctness
-source: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py:37-97,326-338
-what: Per-tile segmentation catches every exception and returns None; the caller logs a warning and continues stitching other tiles.
-consequence: A ClusterMap job can succeed with regions silently absent whenever at least one failed tile does not prevent final outputs.
-remedy: Fail the position when any tile raises, or audit logs for every returned-None warning and reject that output.

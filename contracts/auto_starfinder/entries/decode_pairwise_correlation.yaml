@@ -1,0 +1,47 @@
+id: decode_pairwise_correlation
+file: 01_upstream_pipeline/01_spotDecoding/07_decode_pairwise_correlation.sh
+kind: stage
+per: [sample]
+reads: [gene_counts]
+writes: [decode_pairwise_results]
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - decode_log
+  - job_suffix
+  - conda_sh
+  - correlation_script_dir
+  - pairwise_gene_counts_dir
+  - pairwise_gene_counts_files
+  - pairwise_output_subdir
+  - pairwise_analysis_label
+  - pairwise_no_plots
+  - compute_partition
+  - compute_cpus
+steps:
+  - title: Resolve count-table inputs
+    algorithm: >-
+      Resolve pairwise_gene_counts_dir as absolute or below the registration directory and require
+      it to exist. For literal auto, omit --gene_counts_files; otherwise trim and pass each listed name.
+  - title: Run pairwise correlation
+    algorithm: >-
+      Invoke the external run_decode_pairwise_correlation.py with sample, registration, input,
+      output, and label settings; add --no_plots only when pairwise_no_plots is true.
+  - title: Publish runner results
+    algorithm: >-
+      The external runner places its pairwise correlation results under pairwise_output_subdir; the
+      wrapper does not validate individual result files.
+qc: [decode_pairwise_results]
+log:
+  - "{decode_log}/submit{job_suffix}/logs007_decode_pairwise_correlation/decode_pairwise_correlation_*.out"
+  - "{decode_log}/submit{job_suffix}/logs007_decode_pairwise_correlation/decode_pairwise_correlation_*.err"
+resources:
+  time: "04:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - source "{conda_sh}"
+  - conda activate data_analysis_env
+note: Output filenames and formats are controlled by external run_decode_pairwise_correlation.py.

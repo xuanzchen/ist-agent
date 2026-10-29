@@ -1,7 +1,0 @@
-id: tile_layout_figures
-meaning: generated tile-footprint and tile-center diagnostic plots
-location:
-  file:
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/tile_layout*.png"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/tile_centers_distribution*.png"
-format: PNG

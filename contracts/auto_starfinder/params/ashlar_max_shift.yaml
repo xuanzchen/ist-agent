@@ -1,0 +1,5 @@
+id: ashlar_max_shift
+meaning: largest corrective field displacement accepted by initial Ashlar edge alignment
+type: float
+unit: pixel
+set_in: {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_max_shift_px"}

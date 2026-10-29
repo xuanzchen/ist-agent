@@ -1,0 +1,16 @@
+id: generate_upstream_pipeline
+file: 01_upstream_pipeline/generator_upstream_pipeline.py
+kind: script
+run: python 01_upstream_pipeline/generator_upstream_pipeline.py --config {batch_config} --output {submission_controller}
+reads: [batch_config]
+writes: [submission_controller]
+steps:
+  - title: Resolve configured sample sections
+    algorithm: >-
+      Read every sorted JOB_* section, inherit interpolated DEFAULT values, validate each project
+      against the samples registry, and select enabled stages in STEP_ORDER.
+  - title: Emit the submission controller
+    algorithm: >-
+      Write an executable Bash controller containing resolved wrapper arguments, Slurm resources,
+      array chunks, throttling waits, and afterok dependencies for each configured sample.
+note: Add --overwrite only when replacement of an existing generated controller is intended.

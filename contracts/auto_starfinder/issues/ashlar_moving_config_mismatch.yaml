@@ -1,0 +1,17 @@
+id: ashlar_moving_config_mismatch
+about:
+  - entries/prepare_moveimages
+  - entries/ashlar_stitch_mosaic
+  - params/moving_tile_config_name
+  - params/ashlar_moving_tile_config_name
+severity: blocking
+source: 01_upstream_pipeline/batch_config.upstream.ini:401,425; 01_upstream_pipeline/02_FovIntegration/24_ashlar_stitch_mosaic.sh:123,150-167
+what: >-
+  Shipped defaults make prepare_moveimages write TileConfiguration.IF.moving.Fiji.txt, while
+  Ashlar mosaic requires TileConfiguration.IF.moving.Ashlar.txt from the same work directory.
+consequence: The Ashlar route fails for a missing input or can consume a stale Ashlar-named file.
+remedy: Set prepare_moveimages_output_config and ashlar_stitch_mosaic_input_config to the same filename.
+check:
+  kind: formula
+  holds: moving_tile_config_name == ashlar_moving_tile_config_name
+  when: run_prepare_moveimages and run_ashlar_stitch_mosaic

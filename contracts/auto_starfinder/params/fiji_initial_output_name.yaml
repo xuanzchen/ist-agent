@@ -1,0 +1,4 @@
+id: fiji_initial_output_name
+meaning: basename of the fused reference-channel maximum projection
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_output_name"}

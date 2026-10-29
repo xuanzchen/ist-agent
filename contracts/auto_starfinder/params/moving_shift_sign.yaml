@@ -1,0 +1,4 @@
+id: moving_shift_sign
+meaning: multiplier controlling the direction and scale of applied registration shifts
+type: float
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_moveimages_shift_sign"}

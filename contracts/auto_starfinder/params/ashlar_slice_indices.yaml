@@ -1,0 +1,7 @@
+id: ashlar_slice_indices
+meaning: 1-based source z-slices also rendered as separate pyramidal 2-D mosaics
+type: int[]
+unit: z-slice
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_slice_indices", for: [entries/ashlar_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_slice_indices", for: [entries/ashlar_stitch_mosaic]}

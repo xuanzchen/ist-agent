@@ -1,0 +1,9 @@
+id: pairwise_no_plots_literal_true
+about:
+  - entries/decode_pairwise_correlation
+  - params/pairwise_no_plots
+severity: minor
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:848-855; 01_upstream_pipeline/01_spotDecoding/07_decode_pairwise_correlation.sh:141-144
+what: The controller forwards raw INI text, but the wrapper adds --no_plots only for exact lowercase true.
+consequence: True, yes, 1, and other ConfigParser boolean spellings silently leave plotting enabled.
+remedy: Set pairwise_no_plots to the literal lowercase value true to suppress plots.

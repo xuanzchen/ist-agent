@@ -1,0 +1,12 @@
+id: prepare_moveimages_ignores_extra_channels
+about:
+  - entries/prepare_moveimages
+  - data/fov_integration_raw_tiffs
+  - data/prepared_layout_channel_tiffs
+severity: correctness
+source: 01_upstream_pipeline/02_FovIntegration/p23_prepare_moveImages_tileconfig.py:175-191
+what: >-
+  Moving-image preparation rejects too few ch0x TIFFs but accepts extras and zips configured channel
+  names to only the first numerically sorted files.
+consequence: Duplicate or unexpected channel files can shift channel-to-name assignments or be silently omitted.
+remedy: Require the TIFF count and parsed channel indices to exactly match the selected channel panel.

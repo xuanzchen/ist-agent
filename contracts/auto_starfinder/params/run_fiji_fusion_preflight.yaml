@@ -1,7 +1,4 @@
 id: run_fiji_fusion_preflight
-meaning: whether to calculate if the proposed mosaic fits ImageJ's signed-int pixel limit
+meaning: whether to calculate fused dimensions and ImageJ pixel-limit safety after layout generation
 type: bool
-default: true
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].prepare_tile_config_run_fiji_fusion_preflight
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_tile_config_run_fiji_fusion_preflight"}

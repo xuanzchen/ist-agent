@@ -1,7 +1,5 @@
 id: image_width
-meaning: expected equal X and Y pixel size allocated for every field of view
+meaning: x and y extent allocated for each full field image
 type: int
-unit: pixel
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].image_width
+unit: pixels
+set_in: {file: batch_config, at: "$['{job_section}'].image_width"}

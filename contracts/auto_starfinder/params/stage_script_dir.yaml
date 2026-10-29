@@ -1,4 +1,0 @@
-id: stage_script_dir
-meaning: directory containing the helper program beside a submitted wrapper
-type: dir
-set_in: {computed_by: entries/generate}

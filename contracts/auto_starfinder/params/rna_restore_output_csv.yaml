@@ -1,7 +1,4 @@
 id: rna_restore_output_csv
-meaning: filename written beside the selected ClusterMap processed transcript table
+meaning: output CSV basename for ClusterMap assignments with restored RNA suffixes
 type: str
-default: remain_reads_assigned.csv
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].rna_restore_output_csv
+set_in: {file: batch_config, at: "$['{job_section}'].rna_restore_output_csv"}

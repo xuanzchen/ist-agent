@@ -1,0 +1,4 @@
+id: pyreg_upsample_factor
+meaning: subpixel precision factor used by Python phase correlation on each ROI
+type: int
+set_in: {file: batch_config, at: "$['{job_section}'].pyreg_upsample_factor"}

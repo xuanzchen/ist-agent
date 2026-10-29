@@ -1,0 +1,70 @@
+id: global_registration
+file: 01_upstream_pipeline/01_spotDecoding/01_global_registration.sh
+kind: stage
+per: [sample, fov]
+reads: [raw_round_tiffs]
+writes:
+  - global_registered_volume
+  - global_registered_tiffs
+  - global_subtile_volumes
+  - subtile_coordinates
+  - preprocessed_raw_volume
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - core_matlab_dir
+  - decode_log
+  - job_suffix
+  - image_width
+  - image_depth
+  - reference_round
+  - channel_count
+  - round_count
+  - gr_norm_mode
+  - gr_percen_max
+  - gr_hist_round
+  - gr_hist_channel
+  - gr_radius
+  - gr_mode
+  - gr_align_basis
+  - gr_erode
+  - gr_transform
+  - gr_input_format
+  - gr_norm_out_format
+  - array_offset
+  - compute_partition
+  - compute_cpus
+  - array_tasks_per_fov
+  - array_parallel_limit
+  - array_chunk_limit
+steps:
+  - title: Load and preprocess all rounds
+    algorithm: >-
+      Load the first channel_count sorted TIFF stacks from each of round_count sorted round*
+      directories, pad short stacks to image_depth, normalize, and optionally histogram-match. Both
+      matching modes leave round 11 unchanged; within-round matching changes only channels 1 through
+      channel_count-1. Then optionally apply 2-D morphological reconstruction with gr_radius.
+  - title: Register rounds by Fourier translation
+    algorithm: >-
+      For gr_mode 1, estimate each non-reference round's 3-D translation by FFT cross-correlation
+      of either the spot-channel maximum or DAPI stack, apply it to every channel, and zero wrapped
+      borders. For gr_mode 0, retain only the preprocessed unregistered volume.
+  - title: Publish registered images and subtiles
+    algorithm: >-
+      Save the five-dimensional volume and per-channel and spot-channel-max TIFF stacks. Split it
+      into a 4 by 4 grid with 10% half-overlap, saving 16 MAT files and a CSV of source, overlap,
+      upper-left, and input coordinates.
+log:
+  - "{decode_log}/submit{job_suffix}/logs001_global_registration/GR_*_*.out"
+  - "{decode_log}/submit{job_suffix}/logs001_global_registration/GR_*_*.err"
+  - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/log/log_global.txt"
+resources:
+  time: "24:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - module purge
+  - module load matlab/2023a
+note: gr_mode controls mutually exclusive output sets; this entry emits no dedicated QC data.

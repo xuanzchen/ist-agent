@@ -1,7 +1,5 @@
 id: run_csv_to_count_matrix
-meaning: whether the controller submits conversion of integrated reads to AnnData
+meaning: whether the generated controller submits count-matrix conversion for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_csv_to_count_matrix
+set_in: {file: batch_config, at: "$['{job_section}'].run_csv_to_count_matrix"}

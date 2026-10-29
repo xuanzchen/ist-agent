@@ -1,0 +1,4 @@
+id: ashlar_initial_output_prefix
+meaning: basename prefix for initial Ashlar mosaic images and alignment diagnostics
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_output_prefix"}

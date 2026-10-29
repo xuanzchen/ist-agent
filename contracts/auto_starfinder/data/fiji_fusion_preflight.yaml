@@ -1,7 +1,8 @@
 id: fiji_fusion_preflight
-meaning: predicted mosaic dimensions, pixel count, ImageJ limit use and safe/unsafe decision
+meaning: predicted mosaic dimensions, pixel count, and ImageJ fusion safety flag
 location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{fiji_fusion_preflight_report_name}"
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{fiji_fusion_preflight_name}"
 format: JSON
-layout: mosaic_width, mosaic_height, pixel_count, imagej_int32_limit, limit_utilization, fiji_fusion_safe, recommendation
+layout: mosaic_width, mosaic_height, pixel_count, int32 limit, utilization, safety flag, and recommendation
+per: [sample]
 written_when: run_fiji_fusion_preflight

@@ -1,0 +1,4 @@
+id: clustermap_expected_workers
+meaning: nominal worker count accepted by the v2 runner but unused by its sequential tile loop
+type: int
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_expected_workers"}

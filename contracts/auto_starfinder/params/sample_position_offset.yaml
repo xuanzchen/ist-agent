@@ -1,4 +1,0 @@
-id: sample_position_offset
-meaning: number of preceding samples' MAF coordinates skipped before matching this sample
-type: int
-set_in: {computed_by: entries/generate}

@@ -1,0 +1,8 @@
+id: fiji_channel_tile_configurations
+meaning: channel-local copies of moving coordinates consumed by Fiji stitching
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{mosaic_channel_dir_prefix}*/TileConfiguration.mosaic.txt"
+format: Fiji TileConfiguration text
+layout: bare field filenames and fixed (x,y,z) pixel coordinates copied from moving geometry plus registration shifts
+per: [sample]
+written_when: fiji_dry_run == false

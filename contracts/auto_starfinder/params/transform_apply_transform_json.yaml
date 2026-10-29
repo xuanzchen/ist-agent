@@ -1,0 +1,4 @@
+id: transform_apply_transform_json
+meaning: saved Python or Matlab transform JSON path relative to the registration directory
+type: file
+set_in: {file: batch_config, at: "$['{job_section}'].transform_apply_transform_json"}

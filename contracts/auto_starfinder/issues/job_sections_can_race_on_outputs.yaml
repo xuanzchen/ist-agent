@@ -1,7 +1,0 @@
-id: job_sections_can_race_on_outputs
-about: [entries/generate, entries/controller, params/project_root, params/project_name, params/regdir_suffix]
-severity: correctness
-source: 01_upstream_pipeline/generator_upstream_pipeline.py:925-938
-what: The generator resets each JOB section's dependency chain, so sections are submitted independently and can run concurrently.
-consequence: Sections sharing project_root, project_name and regdir_suffix can write or overwrite the same registration artifacts.
-remedy: Give concurrently submitted sections distinct registration roots, or serialize sections that share an output root.

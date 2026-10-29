@@ -1,7 +1,0 @@
-id: cellreads_assigned_reads_not_midpoint_clipped
-about: [entries/cellreads_integration, data/cellreads_integrated_reads]
-severity: correctness
-source: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py:436-466
-what: Midpoint bounds filter cell centers and unassigned reads, but assigned reads are retained solely when their barcode belongs to a retained cell.
-consequence: Assigned reads outside their tile-owned region can remain; full-row deduplication does not enforce spatial ownership.
-remedy: Apply the same midpoint bounds to assigned reads or verify out-of-region assigned reads are absent before using the integration.

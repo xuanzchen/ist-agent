@@ -1,17 +1,7 @@
 id: fiji_save_format
-meaning: container used for the saved 2D stitched projection
+meaning: file container used for the fused maximum projection
 type: str
-default: tiff
-choices:
-- tiff
-- ome_tiff
-- ome_bigtiff
+choices: [tiff, ome_tiff, ome_bigtiff]
 set_in:
-- file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_save_format
-  for:
-  - entries/fiji_stitch_initial
-- file: upstream_config
-  at: $['{job_section}'].fiji_stitch_mosaic_save_format
-  for:
-  - entries/fiji_stitch_mosaic
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_save_format", for: [entries/fiji_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_mosaic_save_format", for: [entries/fiji_stitch_mosaic]}

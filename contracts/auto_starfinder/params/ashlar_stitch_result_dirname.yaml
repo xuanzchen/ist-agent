@@ -1,0 +1,6 @@
+id: ashlar_stitch_result_dirname
+meaning: work-directory subfolder receiving Ashlar mosaic images
+type: str
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_stitch_result_dirname", for: [entries/ashlar_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_stitch_result_dirname", for: [entries/ashlar_stitch_mosaic]}

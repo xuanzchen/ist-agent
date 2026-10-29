@@ -1,0 +1,5 @@
+id: gd_voxel_size
+meaning: x, y, z radii around each spot; clipped ranges span coordinate-radius through coordinate+radius
+type: int[3]
+unit: voxel
+set_in: {file: batch_config, at: "$['{job_section}'].gd_voxelsize"}

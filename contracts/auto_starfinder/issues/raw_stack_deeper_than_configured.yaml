@@ -1,0 +1,7 @@
+id: raw_stack_deeper_than_configured
+about: [entries/global_registration, data/raw_round_tiffs, params/image_depth]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/starFinder/test_LoadImageStacks_zf.m:53-58
+what: The loader appends slices while actual depth differs from image_depth, including when the stack is already deeper.
+consequence: A deeper-than-configured TIFF causes an unbounded loop that keeps appending zero slices.
+remedy: Require actual depth at most image_depth, or change the loop to pad only short stacks and reject or crop deep stacks.

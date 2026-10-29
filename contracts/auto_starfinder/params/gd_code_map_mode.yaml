@@ -1,0 +1,5 @@
+id: gd_code_map_mode
+meaning: microscope-specific nucleotide-to-color transition map used to encode and decode barcodes
+type: str
+choices: [Olympus, Leica_rj]
+set_in: {file: batch_config, at: "$['{job_section}'].gd_codeMap_mode"}

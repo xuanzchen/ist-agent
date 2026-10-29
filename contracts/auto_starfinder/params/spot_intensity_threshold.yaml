@@ -1,14 +1,6 @@
 id: spot_intensity_threshold
-meaning: max3d/log3d cutoff as a fraction of the integer range; SpotFlow uses it only in log and output
-  names
+meaning: fraction of the image type maximum that a reference-round regional maximum must exceed
 type: float
-default: 0.2
 set_in:
-- file: upstream_config
-  at: $['{job_section}'].gspf_intensity_threshold
-  for:
-  - entries/gspf
-- file: upstream_config
-  at: $['{job_section}'].gd_intensity_threshold
-  for:
-  - entries/grd
+  - {file: batch_config, at: "$['{job_section}'].gspf_intensity_threshold", for: [entries/global_spot_finding]}
+  - {file: batch_config, at: "$['{job_section}'].gd_intensity_threshold", for: [entries/global_reads_decoding]}

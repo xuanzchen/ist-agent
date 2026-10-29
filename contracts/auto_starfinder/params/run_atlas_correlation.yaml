@@ -1,7 +1,5 @@
 id: run_atlas_correlation
-meaning: whether the controller submits atlas correlation for a job section
+meaning: whether the generated controller submits atlas correlation for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_atlas_correlation
+set_in: {file: batch_config, at: "$['{job_section}'].run_atlas_correlation"}

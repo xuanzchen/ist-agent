@@ -1,6 +1,0 @@
-id: regular_gene_codebook
-meaning: gene names and nucleotide barcodes for regular, double and noncontinuous decoding
-location:
-  file: "{project_root}/{project_name}/01_data/genes.csv"
-format: CSV
-layout: first column gene name; second column nucleotide barcode

@@ -1,0 +1,52 @@
+id: dapi_cellpose
+file: 01_upstream_pipeline/03_maskGeneration/01_dapi_cellpose.sh
+kind: stage
+per: [sample, fov]
+reads: [raw_round_tiffs]
+writes: [dapi_cellpose_normalized_image, dapi_cellpose_segmentations, dapi_cellpose_qc]
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - seg_log
+  - job_suffix
+  - conda_sh
+  - reference_round
+  - dapi_cellpose_diameter
+  - dapi_cellpose_area_threshold
+  - array_offset
+  - compute_partition
+  - compute_cpus
+  - array_tasks_per_fov
+  - array_parallel_limit
+  - array_chunk_limit
+steps:
+  - title: Select the DAPI stack
+    algorithm: >-
+      Add array_offset to the Slurm task, then select that one-based item from version-sorted
+      *ch03.tif files at most two levels below the configured reference-round directory.
+  - title: Project and normalize DAPI
+    algorithm: >-
+      Maximum-project a 3D stack along z, or retain a 2D image, then scale its 1st and 99.8th
+      percentile intensities to [0,1] and save the normalized image.
+  - title: Segment nuclei with Cellpose
+    algorithm: >-
+      Run the Cellpose nuclei model in 2D with flow threshold 0.4, cell-probability threshold 0,
+      configured diameter (0 means automatic), and GPU use when CUDA is available.
+  - title: Filter and summarize masks
+    algorithm: >-
+      Compute connected-label area and centroid statistics, retain labels with area at least
+      dapi_cellpose_area_threshold, and save raw and filtered masks, tables, and outline QC plots.
+qc: [dapi_cellpose_qc]
+log:
+  - "{seg_log}/submit{job_suffix}/logs008_dapi_segmentation/dapi_segmentation_*_*.out"
+  - "{seg_log}/submit{job_suffix}/logs008_dapi_segmentation/dapi_segmentation_*_*.err"
+resources:
+  time: "24:00:00"
+  cpus: "{compute_cpus}"
+  gpus: 1
+  partition: "{compute_partition}"
+env:
+  - source "{conda_sh}"
+  - conda activate cellpose

@@ -1,48 +1,57 @@
 id: prepare_moveimages
 file: 01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh
-kind: script
-run: >-
-  sbatch --parsable -J prepare_moveimages -p {stage_partition} -c {stage_cpus} {stage_script}
-  --script_dir {stage_script_dir} --conda_sh {conda_sh} --project_root {project_root}
-  --project_name {project_name} --reg_dir_suffix {regdir_suffix}
-  --stitching_workdir {stitching_workdir} --rawdata_round {source_round}
-  --channel_mode {layout_channel_mode} --input_config {fiji_registered_tile_config_name}
-  --output_config {moving_tile_config_name} --output_format {layout_output_format}
-  --rotate_shifts {prepare_rotate_shifts} --shift_sign {prepare_shift_sign}
-reads: [raw_layout_tiffs, fiji_registered_tile_configuration, nuclei_registration_qc]
-writes: [stitch_channel_tiles, moving_tile_configuration, if_registration_shifts]
+kind: stage
+per: [sample]
+reads:
+  - fov_integration_raw_tiffs
+  - fiji_registered_tile_configuration
+  - nuclei_registration_shift_log
+writes:
+  - prepared_layout_channel_tiffs
+  - fiji_registered_tile_configuration
+  - moving_registration_shifts
 params:
-  - stage_script
-  - stage_script_dir
-  - stage_partition
-  - stage_cpus
-  - conda_sh
+  - job_section
   - project_root
   - project_name
-  - regdir_suffix
+  - registration_dir_suffix
+  - conda_sh
+  - stitch_log
+  - job_suffix
   - stitching_workdir
-  - source_round
-  - layout_channel_mode
-  - fiji_registered_tile_config_name
+  - layout_raw_round
+  - moving_channel_mode
+  - fiji_initial_output_config
   - moving_tile_config_name
   - layout_output_format
-  - prepare_rotate_shifts
-  - prepare_shift_sign
+  - moving_rotate_shifts
+  - moving_shift_sign
+  - compute_partition
+  - compute_cpus
 steps:
-  - title: Load reference geometry and registration shifts
-    algorithm: Parse Position numbers and XYZ coordinates from the configured registered TileConfiguration, then read the final logged Shifted by row,column,z value from each position's registration log.
-  - title: Materialize moving-channel tiles
-    algorithm: Map numerically sorted chNN TIFFs to the channel-mode labels, copy each as raw-CHANNEL/PositionNNN.tif when preserving values, or scale its numeric range to uint8 or uint16.
-  - title: Shift coordinates into the moving frame
-    algorithm: Multiply shifts by prepare_shift_sign, optionally transform row,column to column,-row, add them to reference XYZ coordinates, and write the moving TileConfiguration and an audit CSV.
-qc: [if_registration_shifts]
+  - title: Read registered geometry and per-field shifts
+    algorithm: >-
+      Parse coordinate-bearing lines with Position identifiers from the configured registered
+      TileConfiguration, silently skipping non-coordinate lines, then read the last "Shifted by"
+      vector from each parsed field's nuclei-registration log. Missing logs fail only for parsed fields.
+  - title: Materialize moving-channel fields
+    algorithm: >-
+      Numerically sort ch0x TIFFs within each raw Position directory, map them to the ordered channel
+      names selected by moving_channel_mode, and copy each to raw-{channel}/{fov}.tif or scale its
+      full dtype range to uint8 or uint16.
+  - title: Apply registration shifts to tile coordinates
+    algorithm: >-
+      Multiply shifts by moving_shift_sign, optionally map (row,col) to (col,-row), add x/y/z shifts
+      to the registered coordinates, and write the configured moving TileConfiguration plus a CSV
+      containing reference coordinates, raw and applied shifts, and resulting coordinates.
+qc: [moving_registration_shifts]
 log:
-  - logs023_prepare_moveimages/prepare_moveimages_*.out
-  - logs023_prepare_moveimages/prepare_moveimages_*.err
+  - "{stitch_log}/submit{job_suffix}/logs023_prepare_moveimages/prepare_moveimages_*.out"
+  - "{stitch_log}/submit{job_suffix}/logs023_prepare_moveimages/prepare_moveimages_*.err"
 resources:
   time: "04:00:00"
-  cpus: "{stage_cpus}"
-  partition: "{stage_partition}"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
 env:
-  - source {conda_sh}
+  - source "{conda_sh}"
   - conda activate ashlar

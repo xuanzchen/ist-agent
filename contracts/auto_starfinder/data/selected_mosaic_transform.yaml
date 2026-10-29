@@ -1,0 +1,8 @@
+id: selected_mosaic_transform
+meaning: validated Python or Matlab translation selected for standalone replay
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/././{transform_apply_transform_json}"
+format: JSON
+layout: schema 1.1 PASS moving-to-reference translation with canonical reference and moving identities
+per: [sample]
+note: The wrapper resolves transform_apply_transform_json below the sample registration directory.

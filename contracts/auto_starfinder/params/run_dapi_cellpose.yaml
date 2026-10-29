@@ -1,7 +1,5 @@
 id: run_dapi_cellpose
-meaning: whether the controller submits reference-DAPI Cellpose segmentation
+meaning: whether the generated controller submits DAPI Cellpose segmentation for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_dapi_cellpose
+set_in: {file: batch_config, at: "$['{job_section}'].run_dapi_cellpose"}

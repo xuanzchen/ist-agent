@@ -1,6 +1,4 @@
 id: project_root
-meaning: directory containing each project sample directory
+meaning: root containing each sample's 01_data and registration directories
 type: dir
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].project_root
+set_in: {file: batch_config, at: "$['{job_section}'].project_root"}

@@ -1,6 +1,0 @@
-id: cellreads_registered_tile_configuration
-meaning: registered Fiji tile coordinates used to place per-position cells and reads
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/./././{fiji_registered_tile_config_name}"
-format: Fiji TileConfiguration text
-layout: PositionNNN.tif records with zero-based floating-point X, Y and Z coordinates.

@@ -1,13 +1,6 @@
 id: fiji_fusion_method
-meaning: Fiji Grid/Collection Stitching method used to combine overlapping tiles
+meaning: Fiji Grid/Collection method used to combine overlapping field intensities
 type: str
-default: Linear Blending
 set_in:
-- file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_fusion_method
-  for:
-  - entries/fiji_stitch_initial
-- file: upstream_config
-  at: $['{job_section}'].fiji_stitch_mosaic_fusion_method
-  for:
-  - entries/fiji_stitch_mosaic
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_fusion_method", for: [entries/fiji_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_mosaic_fusion_method", for: [entries/fiji_stitch_mosaic]}

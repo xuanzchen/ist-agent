@@ -1,9 +1,0 @@
-id: matlab_registration_products
-meaning: Matlab-registered moving mosaic, application metadata and downsampled preview
-location:
-  file:
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.matlab.registered_moving.ome.tif"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.matlab.application.json"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.matlab.registered_moving.preview.tif"
-format: tiled OME-BigTIFF, JSON and TIFF
-layout: moving dtype on the fixed Y,X canvas; application settings and bounds; float32 preview

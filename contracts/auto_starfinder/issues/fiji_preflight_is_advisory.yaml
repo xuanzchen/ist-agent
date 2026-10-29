@@ -1,7 +1,0 @@
-id: fiji_preflight_is_advisory
-about: [entries/prepare_tile_config, params/run_fiji_fusion_preflight, data/fiji_fusion_preflight, entries/fiji_stitch_initial, entries/fiji_stitch_mosaic]
-severity: operational
-source: 01_upstream_pipeline/02_FovIntegration/p12_check_fiji_fusion_size.py:49-65,78-87
-what: An unsafe ImageJ pixel count is reported as UNSAFE with Use Ashlar stitching, but the preflight still returns success.
-consequence: The controller can submit a dependent Fiji fusion that the preflight explicitly judged unsafe, wasting resources or failing late.
-remedy: Read fiji_fusion_safe from the report and do not enable Fiji stitching when it is false.

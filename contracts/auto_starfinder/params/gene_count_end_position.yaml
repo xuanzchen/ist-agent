@@ -1,7 +1,0 @@
-id: gene_count_end_position
-meaning: last numeric Position included in counting; none disables the upper bound
-type: str
-default: none
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].egc_end_pos

@@ -1,7 +1,0 @@
-id: clumap_dapi_projection
-meaning: maximum projection of the DAPI stack after configured rotation
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/clustermap_*/max_rotated_dapi.tiff"
-format: TIFF
-layout: Y, X maximum projection
-per: [position]

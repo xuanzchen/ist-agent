@@ -1,0 +1,75 @@
+id: mosaic_registration_python
+file: 01_upstream_pipeline/02_FovIntegration/25_register_mosaic_python.sh
+kind: stage
+per: [sample]
+reads: [mosaic_registration_fixed_image, mosaic_registration_moving_image]
+reads_when:
+  mosaic_registration_fixed_image: mosaic_registration_dry_run == false
+  mosaic_registration_moving_image: mosaic_registration_dry_run == false
+writes:
+  - python_mosaic_transform
+  - python_mosaic_registration_diagnostics
+  - python_registered_mosaic
+  - python_mosaic_application
+  - python_mosaic_registration_preview
+  - python_mosaic_registration_qc
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - conda_sh
+  - stitch_log
+  - job_suffix
+  - mosaic_registration_fixed_path
+  - mosaic_registration_moving_path
+  - mosaic_registration_output_workdir
+  - mosaic_registration_output_label
+  - mosaic_overview_downsample
+  - mosaic_overview_block_px
+  - mosaic_roi_size_px
+  - mosaic_roi_count
+  - mosaic_min_valid_rois
+  - pyreg_upsample_factor
+  - mosaic_min_overlap_ratio
+  - mosaic_max_roi_spread_px
+  - mosaic_tile_size_px
+  - mosaic_interpolation_order
+  - mosaic_preview_downsample
+  - mosaic_compression
+  - mosaic_overwrite
+  - mosaic_registration_dry_run
+  - compute_partition
+  - compute_cpus
+steps:
+  - title: Estimate a coarse translation
+    algorithm: >-
+      Stream finite-pixel block means into downsampled fixed and moving overviews, then use masked
+      phase cross-correlation to estimate the moving-to-reference y/x shift and require the implied
+      overlap to meet mosaic_min_overlap_ratio.
+  - title: Refine and validate the translation
+    algorithm: >-
+      Discard ROI pairs when either nonzero-valid ratio is below 0.02, then rank the remainder only by
+      summed texture. Phase-correlate the best mosaic_roi_count pairs and take a MAD-filtered median. Require at
+      least mosaic_min_valid_rois and reject spread above mosaic_max_roi_spread_px.
+  - title: Apply the accepted transform
+    algorithm: >-
+      Record canonical input identity and the zero-based moving-to-reference translation, then verify
+      that identity before inverse-sampling the moving image tilewise onto the fixed image canvas.
+      Preserve moving dtype, use configured nearest or linear interpolation, and fill outside with zero.
+  - title: Publish diagnostics and QC
+    algorithm: >-
+      Write transform and per-ROI tables; atomically publish the tiled OME-BigTIFF, application JSON,
+      float preview, and five-panel PNG/PDF showing fixed, moving, registered, overlay, and difference.
+qc: [python_mosaic_registration_diagnostics, python_mosaic_registration_qc]
+log:
+  - "{stitch_log}/submit{job_suffix}/logs025_mosaic_registration/mosaic_reg_python_*.out"
+  - "{stitch_log}/submit{job_suffix}/logs025_mosaic_registration/mosaic_reg_python_*.err"
+resources:
+  time: "08:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - source "{conda_sh}"
+  - conda activate ashlar
+note: With mosaic_registration_dry_run true, the wrapper prints both commands and writes nothing.

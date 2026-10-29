@@ -1,0 +1,13 @@
+id: mosaic_preview_downsample_below_one
+about:
+  - entries/apply_mosaic_transform
+  - params/mosaic_preview_downsample
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py:483-489
+what: Transform application rejects preview_downsample values below 1.
+consequence: The stage raises ValueError before reading or writing mosaics.
+remedy: Set the transform-application preview downsample factor to at least 1.
+check:
+  kind: at_least
+  param: mosaic_preview_downsample
+  min: 1

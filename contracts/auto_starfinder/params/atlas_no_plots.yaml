@@ -1,7 +1,4 @@
 id: atlas_no_plots
-meaning: whether exact true adds --no_plots when invoking the external atlas runner
+meaning: exact lowercase text true adds --no_plots to the external atlas runner
 type: bool
-default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].atlas_no_plots
+set_in: {file: batch_config, at: "$['{job_section}'].atlas_no_plots"}

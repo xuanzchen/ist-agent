@@ -1,0 +1,7 @@
+id: prepared_layout_channel_tiffs
+meaning: field stacks grouped into named channel directories for stitching
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/raw-*/{fov}.tif"
+format: multipage TIFF
+layout: One [z,y,x] stack per mapped channel and field, preserved or scaled to the selected integer dtype.
+per: [sample, fov]

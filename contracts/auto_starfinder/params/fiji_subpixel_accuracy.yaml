@@ -1,7 +1,4 @@
 id: fiji_subpixel_accuracy
-meaning: whether Fiji refines pairwise tile shifts to subpixel precision
+meaning: whether Fiji refines pairwise translations below whole-pixel resolution
 type: bool
-default: true
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_subpixel_accuracy
+set_in: {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_subpixel_accuracy"}

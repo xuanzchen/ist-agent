@@ -1,8 +1,5 @@
 id: gr_radius
-meaning: disk radius for slice-wise morphological background reconstruction; zero disables enhancement
+meaning: disk radius for per-slice morphological reconstruction; zero skips reconstruction
 type: int
-default: 8
-unit: pixel
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].gr_radius
+unit: pixels
+set_in: {file: batch_config, at: "$['{job_section}'].gr_radius"}

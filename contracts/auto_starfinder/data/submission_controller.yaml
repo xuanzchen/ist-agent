@@ -1,5 +1,5 @@
 id: submission_controller
-meaning: executable Bash controller generated from one upstream INI configuration
+meaning: executable Slurm submission controller generated from every sorted JOB_* section
 location: {file: "{submission_controller}"}
 format: Bash script
-note: Its path is selected by --output when generate is run.
+layout: resolved stage sbatch commands grouped by sample and ordered by STEP_ORDER

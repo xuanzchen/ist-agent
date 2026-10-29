@@ -1,36 +1,13 @@
 id: stitching_workdir
-meaning: registration-root subdirectory holding channel tiles and stitching products
+meaning: registration subdirectory holding channel-oriented images and mosaic artifacts
 type: str
 set_in:
-- file: upstream_config
-  at: $['{job_section}'].prepare_layout_stitching_workdir
-  for:
-  - entries/prepare_layout
-- file: upstream_config
-  at: $['{job_section}'].prepare_tile_config_stitching_workdir
-  for:
-  - entries/prepare_tile_config
-- file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_stitching_workdir
-  for:
-  - entries/fiji_stitch_initial
-- file: upstream_config
-  at: $['{job_section}'].ashlar_stitch_initial_stitching_workdir
-  for:
-  - entries/ashlar_stitch_initial
-- file: upstream_config
-  at: $['{job_section}'].prepare_moveimages_stitching_workdir
-  for:
-  - entries/prepare_moveimages
-- file: upstream_config
-  at: $['{job_section}'].fiji_stitch_mosaic_stitching_workdir
-  for:
-  - entries/fiji_stitch_mosaic
-- file: upstream_config
-  at: $['{job_section}'].ashlar_stitch_mosaic_stitching_workdir
-  for:
-  - entries/ashlar_stitch_mosaic
-- file: upstream_config
-  at: $['{job_section}'].cellreads_registration_if_dirname
-  for:
-  - entries/cellreads_integration
+  - {file: batch_config, at: "$['{job_section}'].nuclei_reg_aligned_round_outdir", for: [entries/nuclei_registration]}
+  - {file: batch_config, at: "$['{job_section}'].prepare_layout_stitching_workdir", for: [entries/prepare_layout]}
+  - {file: batch_config, at: "$['{job_section}'].prepare_tile_config_stitching_workdir", for: [entries/prepare_tile_config]}
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_stitching_workdir", for: [entries/fiji_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_stitching_workdir", for: [entries/ashlar_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].prepare_moveimages_stitching_workdir", for: [entries/prepare_moveimages]}
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_mosaic_stitching_workdir", for: [entries/fiji_stitch_mosaic]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_stitching_workdir", for: [entries/ashlar_stitch_mosaic]}
+  - {file: batch_config, at: "$['{job_section}'].cellreads_registration_if_dirname", for: [entries/cellreads_integration]}

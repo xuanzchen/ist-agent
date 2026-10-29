@@ -1,0 +1,5 @@
+id: moving_channel_mode
+meaning: ordered raw ch0x-to-channel mapping used while preparing moving images
+type: str
+choices: [LeicaIF, OlympusIF, LeicaSeqE]
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_moveimages_channel_mode"}

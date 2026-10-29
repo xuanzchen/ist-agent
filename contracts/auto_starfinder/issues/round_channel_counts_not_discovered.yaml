@@ -1,7 +1,0 @@
-id: round_channel_counts_not_discovered
-about: [entries/gr, params/round_num, params/channel_num, data/raw_spot_tiffs]
-severity: correctness
-source: 01_upstream_pipeline/core_programs/starFinder/test_LoadImageStacks_zf.m:7-14,19-34
-what: The loader trusts configured round_num and channel_num, then indexes discovered round directories and sorted TIFF files without count checks.
-consequence: Counts above available inputs fail by indexing past them; lower counts silently omit raw rounds or channels from every downstream result.
-remedy: Verify round_num equals the round-directory count and channel_num equals the intended TIFF count in every position and round.

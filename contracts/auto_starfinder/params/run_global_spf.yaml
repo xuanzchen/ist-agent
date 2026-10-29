@@ -1,7 +1,5 @@
 id: run_global_spf
-meaning: whether the controller submits global spot finding for a job section
+meaning: whether the generated controller submits standalone global spot finding for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_global_spf
+set_in: {file: batch_config, at: "$['{job_section}'].run_global_spf"}

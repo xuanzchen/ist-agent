@@ -1,0 +1,9 @@
+id: atlas_no_plots_literal_true
+about:
+  - entries/atlas_correlation
+  - params/atlas_no_plots
+severity: operational
+source: 01_upstream_pipeline/01_spotDecoding/06_atlas_correlation.sh:182-183
+what: Only the exact lowercase text true adds --no_plots; True, yes, and 1 silently omit the flag.
+consequence: Common INI boolean spellings can leave plotting enabled despite operator intent.
+remedy: Write atlas_no_plots as lowercase true to add the external runner flag.

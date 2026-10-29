@@ -1,7 +1,0 @@
-id: clumap_pct_filter
-meaning: percentile-filter value used during ClusterMap DAPI preprocessing
-type: float
-default: 0.01
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].clumap_pct_filter

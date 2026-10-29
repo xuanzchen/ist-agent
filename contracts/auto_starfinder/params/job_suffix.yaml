@@ -1,6 +1,4 @@
 id: job_suffix
-meaning: suffix of the submit directory selected beneath each stage log root
+meaning: suffix appended to submit when naming this run's controller log directory
 type: str
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].job_suffix
+set_in: {file: batch_config, at: "$['{job_section}'].job_suffix"}

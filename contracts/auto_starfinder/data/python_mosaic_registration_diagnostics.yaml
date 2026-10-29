@@ -1,0 +1,10 @@
+id: python_mosaic_registration_diagnostics
+meaning: Python translation summary and per-ROI registration diagnostics
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.python.transform.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.python.roi_diagnostics.csv"
+format: CSV
+layout: one summary row and one table of ROI origins, shifts, validity, texture, and inlier status
+per: [sample]
+written_when: mosaic_registration_dry_run == false

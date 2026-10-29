@@ -1,7 +1,12 @@
 id: prepare_layout_ambiguous_channel_match
-about: [entries/prepare_layout, data/raw_layout_tiffs, data/stitch_channel_tiles]
+about:
+  - entries/prepare_layout
+  - data/fov_integration_raw_tiffs
+  - data/prepared_layout_channel_tiffs
 severity: correctness
-source: 01_upstream_pipeline/02_FovIntegration/p21_prepare_noRef_layout.py:58-76
-what: When a channel token matches multiple TIFFs in one Position, layout preparation warns and deterministically uses only the first filename.
-consequence: The stage succeeds but can materialize the wrong image for that channel, propagating it into stitching.
-remedy: Require exactly one TIFF match for every configured channel token in every Position directory.
+source: 01_upstream_pipeline/02_FovIntegration/p21_prepare_noRef_layout.py:53-76
+what: >-
+  If more than one TIFF name contains a configured channel token, layout preparation only warns and
+  copies the first name-sorted candidate.
+consequence: A successful run can stitch the wrong acquisition or channel stack.
+remedy: Require exactly one TIFF match per field and channel token, or configure an unambiguous full pattern.

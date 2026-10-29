@@ -1,0 +1,12 @@
+id: cellreads_empty_retained_results_crash
+about:
+  - entries/cellreads_integration
+  - data/integrated_reads
+  - data/integrated_cell_centers
+severity: blocking
+source: 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py:340-342,436-465
+what: >-
+  Integration appends only nonempty retained read and center frames, then calls pd.concat on both
+  lists without handling the case where filtering leaves either list empty.
+consequence: No retained reads or no retained centers raises instead of writing empty integrated tables.
+remedy: Create schema-correct empty tables when either list is empty before concatenation.

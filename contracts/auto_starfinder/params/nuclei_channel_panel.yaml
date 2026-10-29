@@ -1,0 +1,5 @@
+id: nuclei_channel_panel
+meaning: ordered labels assigned to the moving-round channel TIFFs
+type: str
+choices: [LeicaIF, OlympusIF, LeicaSeqE]
+set_in: {file: batch_config, at: "$['{job_section}'].nuclei_reg_channel_panel"}

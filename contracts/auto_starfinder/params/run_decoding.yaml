@@ -1,7 +1,5 @@
 id: run_decoding
-meaning: whether the controller submits global read decoding for a job section
+meaning: whether the generated controller submits global read decoding for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_decoding
+set_in: {file: batch_config, at: "$['{job_section}'].run_decoding"}

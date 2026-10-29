@@ -1,8 +1,0 @@
-id: global_registered_subtiles
-meaning: overlapping globally registered image arrays used for local registration
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/interm/registeredImages_t{subtile}_16.mat"
-format: MATLAB MAT
-layout: t_output is Y,X,Z,channel,round; subtiles are 1-based in column-major grid traversal with Y varying fastest
-per: [position, subtile]
-written_when: gr_mode == 1

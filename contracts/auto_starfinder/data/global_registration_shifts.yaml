@@ -1,8 +1,0 @@
-id: global_registration_shifts
-meaning: estimated integer XYZ translation for each nonreference round
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/log/log_global.txt"
-format: text
-layout: One Round r vs. ref_round timing line and one Shifted by row,column,z vector per nonreference round.
-per: [position]
-written_when: gr_mode == 1

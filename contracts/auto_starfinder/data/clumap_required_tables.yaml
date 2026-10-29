@@ -1,7 +1,0 @@
-id: clumap_required_tables
-meaning: ClusterMap assigned transcript table required even for empty segmentation
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/clustermap_*/remain_reads.csv"
-format: CSV
-layout: assigned spots include gene and spot_location_1/2/3
-per: [position]

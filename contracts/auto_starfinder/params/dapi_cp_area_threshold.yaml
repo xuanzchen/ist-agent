@@ -1,8 +1,0 @@
-id: dapi_cp_area_threshold
-meaning: minimum 2D nucleus-label area retained in the filtered Cellpose mask
-type: int
-default: 1600
-unit: pixel
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].dapi_cp_area_threshold

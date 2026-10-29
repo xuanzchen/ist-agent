@@ -1,0 +1,50 @@
+id: local_registration_fov
+file: 01_upstream_pipeline/01_spotDecoding/02b_local_registration.sh
+kind: stage
+per: [sample, fov]
+reads: [global_subtile_volumes, subtile_coordinates]
+writes: [local_registered_subtile_volumes]
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - core_matlab_dir
+  - decode_log
+  - job_suffix
+  - image_width
+  - image_depth
+  - reference_round
+  - channel_count
+  - round_count
+  - local_registration_align_basis
+  - array_offset
+  - compute_partition
+  - compute_cpus
+  - array_tasks_per_fov
+  - array_parallel_limit
+  - array_chunk_limit
+steps:
+  - title: Resolve one field of view
+    algorithm: >-
+      Add array_offset to the Slurm task and select that one-based member of the version-sorted
+      Position* directories under round001.
+  - title: Register all 16 subtiles sequentially
+    algorithm: >-
+      For each subtile, load its coordinate row and globally registered volume. For every
+      non-reference round, estimate a 3-D demons displacement from the spot-channel maximum or DAPI
+      using 50 iterations, max(1, floor(log2(image_depth))) pyramid levels, and smoothing 1; warp all channels.
+  - title: Save all registered subtiles
+    algorithm: Save each local_reg_out as local_registeredImages_t{subtile}_16.mat for stitching.
+log:
+  - "{decode_log}/submit{job_suffix}/logs002_local_registration/LR_fov_*_*.out"
+  - "{decode_log}/submit{job_suffix}/logs002_local_registration/LR_fov_*_*.err"
+  - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/log/log_t*_16.txt"
+resources:
+  time: "48:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - module purge
+  - module load matlab/2023a
+note: The generator rejects runs enabling both local-registration modes; this mode emits no dedicated QC data.

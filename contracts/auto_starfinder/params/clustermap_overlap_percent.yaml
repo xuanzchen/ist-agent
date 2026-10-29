@@ -1,0 +1,4 @@
+id: clustermap_overlap_percent
+meaning: tile margin as a fraction of clustermap_sub_span
+type: float
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_overlap_percent"}

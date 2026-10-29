@@ -1,0 +1,7 @@
+id: channel_layout_manifest
+meaning: inventory connecting each raw field channel to its prepared stitching file
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/channel_manifest_{layout_raw_round}_{layout_output_format}.csv"
+format: CSV
+layout: columns position, raw_channel_token, te_channel, source, target
+per: [sample]

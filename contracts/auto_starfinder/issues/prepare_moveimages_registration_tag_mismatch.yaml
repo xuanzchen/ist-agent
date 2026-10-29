@@ -1,0 +1,13 @@
+id: prepare_moveimages_registration_tag_mismatch
+about:
+  - entries/nuclei_registration
+  - entries/prepare_moveimages
+  - params/stitching_workdir
+  - data/nuclei_registration_shift_log
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh:100-116,133-142; 01_upstream_pipeline/core_programs/core_matlab_new.m:1016-1021
+what: >-
+  prepare_moveimages derives its expected sanitized registration-log tag from its own stitching
+  work directory, while nuclei registration derives the written tag from nuclei_reg_aligned_round_outdir.
+consequence: If the sanitized values differ, every parsed field's expected shift log is reported missing.
+remedy: Give both stage-specific stitching_workdir settings values that sanitize to the same tag.

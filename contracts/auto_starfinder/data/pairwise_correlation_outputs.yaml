@@ -1,6 +1,0 @@
-id: pairwise_correlation_outputs
-meaning: pairwise decoded gene-count comparison products
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{pairwise_output_subdir}/"
-format: output directory managed by the external correlation runner
-note: Product filenames are not declared in this source tree.

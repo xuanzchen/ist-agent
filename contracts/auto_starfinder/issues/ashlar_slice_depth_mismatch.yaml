@@ -1,0 +1,12 @@
+id: ashlar_slice_depth_mismatch
+about:
+  - entries/ashlar_stitch_initial
+  - entries/ashlar_stitch_mosaic
+  - params/ashlar_slice_indices
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py:16-28,79-83,141-158; 01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py:64-76,187-191,252-269
+what: >-
+  Each requested one-based slice is checked only against the first tile; a request beyond that depth
+  fails reader construction, while a shallower later 3-D tile fails when the slice is read.
+consequence: Any requested index absent from any tile stops that slice mosaic.
+remedy: Require every requested index to be within every input tile's z depth; 2-D tiles support only index 1.

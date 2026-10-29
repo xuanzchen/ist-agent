@@ -1,0 +1,7 @@
+id: spot_loading_mode
+meaning: registered or preprocessed full-field MAT volume loaded for spot detection and decoding
+type: str
+choices: [local_registration, global_registration, raw_preprocessed]
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].gspf_loading_mode", for: [entries/global_spot_finding]}
+  - {file: batch_config, at: "$['{job_section}'].gd_loading_mode", for: [entries/global_reads_decoding]}

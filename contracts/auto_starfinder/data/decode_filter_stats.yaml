@@ -1,0 +1,7 @@
+id: decode_filter_stats
+meaning: appended valid-read quality-score filter statistics
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/interm/stats.txt"
+format: plain text
+layout: one valid-read quality-score fraction, numerator, denominator, and threshold line per invocation
+per: [sample, fov]

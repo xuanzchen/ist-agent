@@ -1,0 +1,9 @@
+id: moving_registration_shifts
+meaning: reference coordinates, registration shifts, and resulting moving-field coordinates
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/if_registration_shifts.csv"
+format: CSV
+layout: >-
+  columns position, ref_x, ref_y, shift_y, shift_x, shift_z, applied_shift_y,
+  applied_shift_x, if_x, if_y, if_z, shift_sign, rotate90
+per: [sample]

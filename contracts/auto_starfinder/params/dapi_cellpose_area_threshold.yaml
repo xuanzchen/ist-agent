@@ -1,0 +1,5 @@
+id: dapi_cellpose_area_threshold
+meaning: minimum connected-label area retained in the filtered Cellpose result
+type: int
+unit: pixels
+set_in: {file: batch_config, at: "$['{job_section}'].dapi_cp_area_threshold"}

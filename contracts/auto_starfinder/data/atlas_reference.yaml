@@ -1,3 +1,3 @@
 id: atlas_reference
-meaning: directory path passed as atlas_dir to the externally configured correlation runner
-location: {file: "{atlas_dir}/"}
+meaning: directory passed as --atlas_dir to the external atlas-correlation program
+location: {file: "{atlas_dir}/."}

@@ -1,0 +1,5 @@
+id: egc_start_position
+meaning: first numeric Position included in gene counting; null includes from the first field
+type: int
+default: null
+set_in: {file: batch_config, at: "$['{job_section}'].egc_start_pos"}

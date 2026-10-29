@@ -1,7 +1,0 @@
-id: detected_spots
-meaning: candidate spot coordinates and intensities detected across one field of view
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/allSpots_{spotfinding_method}_{spot_intensity_threshold}.csv"
-format: CSV
-layout: columns x, y, z, intensity, optional compatibility value, channel; coordinates are one-based
-per: [position]

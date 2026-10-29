@@ -1,0 +1,4 @@
+id: nuclei_moving_round
+meaning: 01_data subdirectory containing the channels translated to reference DAPI
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].nuclei_reg_moving_round"}

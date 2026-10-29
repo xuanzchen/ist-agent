@@ -1,0 +1,4 @@
+id: ashlar_moving_tile_config_name
+meaning: work-directory filename for shift-adjusted coordinates consumed by Ashlar mosaic stitching
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_input_config"}

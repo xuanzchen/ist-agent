@@ -1,7 +1,5 @@
 id: run_mosaic_registration_compare
-meaning: whether the controller submits the Python-versus-Matlab transform comparison
+meaning: whether the controller submits mosaic-registration comparison for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_mosaic_registration_compare
+set_in: {file: batch_config, at: "$['{job_section}'].run_mosaic_registration_compare"}

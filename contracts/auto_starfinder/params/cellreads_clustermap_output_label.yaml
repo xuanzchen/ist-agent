@@ -1,0 +1,4 @@
+id: cellreads_clustermap_output_label
+meaning: ClusterMap suffix to read; auto selects the highest-version complete clustermap directory
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].cellreads_clustermap_output_label"}

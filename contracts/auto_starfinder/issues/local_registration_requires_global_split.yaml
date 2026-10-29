@@ -1,0 +1,18 @@
+id: local_registration_requires_global_split
+about:
+  - entries/global_registration
+  - entries/local_registration_subtile
+  - entries/local_registration_fov
+  - params/gr_mode
+  - params/run_global_reg
+  - params/run_local_reg_subtile
+  - params/run_local_reg_fov
+  - data/global_subtile_volumes
+severity: blocking
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:925-959; 01_upstream_pipeline/core_programs/core_matlab_new.m:378-528
+what: gr_mode zero writes only rawPreprocessed_image.mat, while both local modes unconditionally load coordinate and subtile files made only by gr_mode one.
+consequence: Enabling either local-registration stage after a gr_mode-zero global stage fails on missing inputs.
+remedy: Use gr_mode one whenever a local-registration stage is enabled, or skip both local stages.
+check:
+  kind: formula
+  holds: not run_global_reg or (not run_local_reg_subtile and not run_local_reg_fov) or gr_mode == 1

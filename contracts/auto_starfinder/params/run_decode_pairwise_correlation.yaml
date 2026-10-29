@@ -1,7 +1,5 @@
 id: run_decode_pairwise_correlation
-meaning: whether the controller submits pairwise decoded-count correlation
+meaning: whether the controller submits pairwise decode correlation for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_decode_pairwise_correlation
+set_in: {file: batch_config, at: "$['{job_section}'].run_decode_pairwise_correlation"}

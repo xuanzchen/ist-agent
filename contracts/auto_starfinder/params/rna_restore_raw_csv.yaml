@@ -1,0 +1,4 @@
+id: rna_restore_raw_csv
+meaning: original decoded-spot CSV basename containing suffixed Gene labels
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].rna_restore_raw_csv"}

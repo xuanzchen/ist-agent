@@ -1,7 +1,5 @@
 id: run_global_reg
-meaning: whether the controller submits global registration for a job section
+meaning: whether the generated controller submits global registration for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_global_reg
+set_in: {file: batch_config, at: "$['{job_section}'].run_global_reg"}

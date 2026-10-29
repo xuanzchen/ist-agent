@@ -1,0 +1,8 @@
+id: replay_registered_mosaic
+meaning: moving mosaic resampled by standalone transform replay onto the fixed canvas
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.registered_moving.ome.tif"
+format: tiled OME-BigTIFF
+layout: one 2-D [y,x] plane with fixed dimensions, moving dtype, and zero outside the moving extent
+per: [sample]
+written_when: mosaic_registration_dry_run == false

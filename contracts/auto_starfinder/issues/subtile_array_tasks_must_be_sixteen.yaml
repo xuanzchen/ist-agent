@@ -1,0 +1,11 @@
+id: subtile_array_tasks_must_be_sixteen
+about:
+  - params/array_tasks_per_fov
+  - entries/local_registration_subtile
+severity: blocking
+source: 01_upstream_pipeline/01_spotDecoding/02a_local_registration.sh:93-99
+what: >-
+  Subtile local registration derives one Position from each block of 16 task IDs and a subtile ID
+  from the remainder, so its configurable tasks-per-field value must be exactly 16.
+consequence: Smaller values omit subtiles needed by stitching; larger values submit nonexistent Positions.
+remedy: Set lr_subtile_array_tasks to 16.

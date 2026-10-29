@@ -1,0 +1,5 @@
+id: clustermap_dapi_grid_interval
+meaning: spacing used when sampling DAPI during ClusterMap preprocessing and segmentation
+type: int
+unit: pixels
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_dapi_grid_interval"}

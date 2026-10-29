@@ -1,7 +1,0 @@
-id: dapi_cellpose_input
-meaning: reference-round ch03 DAPI stack selected for Cellpose
-location:
-  file: "{project_root}/{project_name}/01_data/round???/{position}/*ch03.tif"
-format: TIFF
-layout: Y,X image or Z,Y,X stack; a 3D input is maximum-projected, while a 2D input is used directly; round is zero-padded ref_round
-per: [position]

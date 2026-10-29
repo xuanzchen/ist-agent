@@ -1,0 +1,4 @@
+id: reg_compare_matlab_json
+meaning: Matlab transform JSON path relative to this sample's registration directory
+type: file
+set_in: {file: batch_config, at: "$['{job_section}'].reg_compare_matlab_json"}

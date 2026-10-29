@@ -1,7 +1,0 @@
-id: ashlar_z_planes_encoded_as_channels
-about: [entries/ashlar_stitch_initial, entries/ashlar_stitch_mosaic, data/ashlar_initial_3d_mosaic, data/ashlar_channel_3d_mosaics]
-severity: correctness
-source: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py:121-126,148-151,429-446,01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py:229-237,259-262,354-374
-what: In stack mode, each source Z plane is exposed to Ashlar as a channel and PyramidWriter writes that channel axis to OME-TIFF.
-consequence: Software expecting a true OME Z axis can interpret source planes as distinct channels.
-remedy: Treat C as source Z for these outputs, or convert and validate the axis metadata before downstream use.

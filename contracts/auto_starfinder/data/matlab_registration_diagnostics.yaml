@@ -1,8 +1,0 @@
-id: matlab_registration_diagnostics
-meaning: Matlab transform summary and one row of diagnostics per selected ROI
-location:
-  file:
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.matlab.transform.csv"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.matlab.roi_diagnostics.csv"
-format: CSV
-layout: transform status and shift summary; ROI origins, local/global shifts, quality and inlier flag

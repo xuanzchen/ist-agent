@@ -1,7 +1,4 @@
 id: fiji_absolute_displacement_threshold
-meaning: absolute displacement threshold passed to Fiji tile registration
+meaning: Fiji threshold for rejecting an absolute pairwise displacement
 type: float
-default: 3.5
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_absolute_displacement_threshold
+set_in: {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_absolute_displacement_threshold"}

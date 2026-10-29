@@ -1,7 +1,4 @@
 id: pairwise_gene_counts_files
-meaning: literal auto omits --gene_counts_files; otherwise nonempty comma-separated names are forwarded
+meaning: literal auto omits --gene_counts_files; otherwise trimmed comma-separated filenames are passed
 type: str
-default: auto
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].pairwise_gene_counts_files
+set_in: {file: batch_config, at: "$['{job_section}'].pairwise_gene_counts_files"}

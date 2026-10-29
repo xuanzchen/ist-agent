@@ -1,0 +1,8 @@
+id: dapi_cellpose_qc
+meaning: normalized DAPI overlaid with raw or filtered Cellpose mask outlines and cell count
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/dapi_cellpose/{fov}_dapi2d_cellpose_raw_qc.png"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/dapi_cellpose/{fov}_dapi2d_cellpose_filtered_qc.png"
+format: PNG
+per: [sample, fov]

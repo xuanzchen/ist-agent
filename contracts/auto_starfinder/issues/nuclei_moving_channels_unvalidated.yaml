@@ -1,0 +1,12 @@
+id: nuclei_moving_channels_unvalidated
+about:
+  - entries/nuclei_registration
+  - data/fov_integration_raw_tiffs
+  - params/nuclei_channel_panel
+severity: correctness
+source: 01_upstream_pipeline/core_programs/starFinder/new_STARMapDataset_zf.m:657-699
+what: >-
+  Nuclei registration loads every moving-round TIFF in directory order, assumes the configured
+  four-label panel has DAPI at item four, and does not validate count or filenames.
+consequence: Too few files crash; extra or differently ordered files can register to the wrong channel and mislabel outputs.
+remedy: Require exactly the panel's expected files and map each channel by an explicit filename token.

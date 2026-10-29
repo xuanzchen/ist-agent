@@ -1,6 +1,0 @@
-id: submit_system_task_limit
-meaning: maximum pending or running Slurm tasks allowed system-wide before waiting
-type: int
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].submit_system_task_limit

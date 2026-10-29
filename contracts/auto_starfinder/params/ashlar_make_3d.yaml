@@ -1,0 +1,6 @@
+id: ashlar_make_3d
+meaning: also render full z-stack mosaics in addition to maximum projections
+type: bool
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_make_3d", for: [entries/ashlar_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_make_3d", for: [entries/ashlar_stitch_mosaic]}

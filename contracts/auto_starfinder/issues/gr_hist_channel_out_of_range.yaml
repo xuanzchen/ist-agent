@@ -1,0 +1,13 @@
+id: gr_hist_channel_out_of_range
+about:
+  - entries/global_registration
+  - params/gr_hist_channel
+  - params/channel_count
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:301-302; 01_upstream_pipeline/core_programs/starFinder/new_EqualizeHist3D.m:20-28
+what: A positive histogram reference channel is indexed directly from the loaded image channels.
+consequence: A value above channel_count indexes beyond the channel dimension and fails.
+remedy: Use zero to disable matching or a one-based channel no greater than channel_count.
+check:
+  kind: formula
+  holds: gr_hist_channel <= channel_count

@@ -1,6 +1,4 @@
 id: conda_sh
-meaning: shell initialization script used to make conda activation available
+meaning: shell initialization script used before activating a stage-specific conda environment
 type: file
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].conda_sh
+set_in: {file: batch_config, at: "$['{job_section}'].conda_sh"}

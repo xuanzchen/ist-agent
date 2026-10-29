@@ -1,6 +1,0 @@
-id: tile_overlap_ratio
-meaning: expected adjacent-tile overlap fraction reported in layout diagnostics
-type: float
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].prepare_tile_config_overlap_ratio

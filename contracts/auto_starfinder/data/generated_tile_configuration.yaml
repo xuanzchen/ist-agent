@@ -1,0 +1,7 @@
+id: generated_tile_configuration
+meaning: canonical initial Fiji tile coordinates before the configured-name copy
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/TileConfiguration.txt"
+format: Fiji TileConfiguration text
+layout: dim=3 followed by relative image path and zero-based (x,y,0) pixel coordinates for each field.
+per: [sample]

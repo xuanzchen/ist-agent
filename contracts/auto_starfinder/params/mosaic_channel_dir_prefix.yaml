@@ -1,0 +1,6 @@
+id: mosaic_channel_dir_prefix
+meaning: prefix added to each selected channel name to locate its field directory
+type: str
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_mosaic_channel_dir_prefix", for: [entries/fiji_stitch_mosaic]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_channel_dir_prefix", for: [entries/ashlar_stitch_mosaic]}

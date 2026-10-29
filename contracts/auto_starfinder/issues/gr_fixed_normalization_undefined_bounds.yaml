@@ -1,0 +1,11 @@
+id: gr_fixed_normalization_undefined_bounds
+about: [entries/global_registration, params/gr_norm_mode]
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:259-264
+what: The fixed normalization branch reads fixedMin and fixedMax, but neither field is added to the input parser.
+consequence: Selecting fixed raises a missing-field MATLAB error before registration.
+remedy: Add and pass fixedMin and fixedMax parameters, or use percentile or minMax normalization.
+check:
+  kind: allowed_values
+  param: gr_norm_mode
+  allowed: [percentile, minMax]

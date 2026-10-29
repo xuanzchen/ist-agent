@@ -1,10 +1,10 @@
 id: fiji_registered_tile_configuration
-meaning: Fiji-refined tile coordinates beside source tiles and copied to the work directory
+meaning: refined reference and shift-adjusted moving field coordinates used for mosaic stitching
 location:
-  file:
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{source_channel}/TileConfiguration.registered.txt"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/././././{fiji_registered_tile_config_name}"
+  file: "{fiji_registered_tile_configuration}"
 format: Fiji TileConfiguration text
-layout: dim=3 followed by tile image path and refined X,Y,Z coordinates.
-written_when: dry_run == false
-note: The wrapper also copies this file to fiji_registered_tile_config_name in the work directory.
+layout: field image paths and optimized or registration-shifted zero-based (x,y,z) pixel coordinates
+per: [sample]
+note: >-
+  The native location is selected per stage by fiji_initial_output_config,
+  ashlar_initial_output_config, moving_tile_config_name, or ashlar_moving_tile_config_name.

@@ -1,0 +1,4 @@
+id: registration_dir_suffix
+meaning: suffix appended to 02_registration for this run's output directory
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].regDir_suffix"}

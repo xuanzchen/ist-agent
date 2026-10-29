@@ -1,7 +1,0 @@
-id: controller_has_no_child_manifest
-about: [entries/controller]
-severity: operational
-source: 01_upstream_pipeline/generator_upstream_pipeline.py:745-764,925-960
-what: The controller prints each submitted child ID to its text log and exits after submission, but writes no structured child-job manifest.
-consequence: Resume and completion tracking require reconstructing submitted jobs from logs and scheduler history.
-remedy: Preserve an external child-job ledger keyed by section and stage, or add a structured manifest to the controller.

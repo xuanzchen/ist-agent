@@ -1,13 +1,6 @@
 id: fiji_image_output
-meaning: Fiji Grid/Collection Stitching image-output behavior
+meaning: Fiji Grid/Collection policy controlling creation of the fused image
 type: str
-default: Fuse and display
 set_in:
-- file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_image_output
-  for:
-  - entries/fiji_stitch_initial
-- file: upstream_config
-  at: $['{job_section}'].fiji_stitch_mosaic_image_output
-  for:
-  - entries/fiji_stitch_mosaic
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_image_output", for: [entries/fiji_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_mosaic_image_output", for: [entries/fiji_stitch_mosaic]}

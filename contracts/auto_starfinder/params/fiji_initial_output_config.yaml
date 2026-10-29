@@ -1,0 +1,7 @@
+id: fiji_initial_output_config
+meaning: registered-geometry filename written by Fiji and read by moving-image preparation or cell integration
+type: str
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_output_config", for: [entries/fiji_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].prepare_moveimages_input_config", for: [entries/prepare_moveimages]}
+  - {file: batch_config, at: "$['{job_section}'].cellreads_registered_tile_config", for: [entries/cellreads_integration]}

@@ -1,0 +1,12 @@
+id: clustermap_cell_assignments
+meaning: ClusterMap spot-to-cell labels, all processed spots, and inferred cell centers
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/clustermap_*/remain_reads.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/clustermap_*/remain_reads_raw.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/clustermap_*/cell_center.csv"
+format: CSV
+layout: >-
+  spots contain gene_name, rotated spot_location_1/2/3, integer gene, is_noise, clustermap;
+  centers contain cell_barcode, x, y, z. remain_reads_raw is absent on early empty-result exits.
+per: [sample, fov]

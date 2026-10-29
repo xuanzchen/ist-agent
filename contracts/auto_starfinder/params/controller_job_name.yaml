@@ -1,4 +1,5 @@
 id: controller_job_name
-meaning: explicit Slurm job name replacing the generated controller placeholder
+meaning: Slurm name for the generated submission-controller job and its stdout and stderr logs
 type: str
+default: must_give_specific_job_name
 set_in: {given: flag, name: -J}

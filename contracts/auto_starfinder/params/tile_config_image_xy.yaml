@@ -1,0 +1,5 @@
+id: tile_config_image_xy
+meaning: square field width used for layout plots and fused-mosaic size prediction
+type: int
+unit: pixels
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_tile_config_image_xy"}

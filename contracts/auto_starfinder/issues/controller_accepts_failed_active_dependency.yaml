@@ -1,0 +1,10 @@
+id: controller_accepts_failed_active_dependency
+about:
+  - workflows/upstream_pipeline
+severity: operational
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:521-571
+what: >-
+  Every job still listed by squeue is treated as an active valid parent before its state is checked;
+  FAILED or CANCELLED parents therefore bypass the sacct success test.
+consequence: Later jobs can be reported submitted with impossible afterok dependencies and never perform work.
+remedy: Treat only pending/running/completing parents as active and reject terminal unsuccessful states before sbatch.

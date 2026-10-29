@@ -1,7 +1,0 @@
-id: clumap_dapi_suffix
-meaning: filename suffix used to discover reference-round DAPI TIFFs
-type: str
-default: ch03.tif
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].clumap_dapi_suffix

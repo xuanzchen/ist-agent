@@ -1,7 +1,0 @@
-id: tile_invert_y
-meaning: whether stage Y coordinates are reflected around their maximum before pixel conversion
-type: bool
-default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].prepare_tile_config_invert_y

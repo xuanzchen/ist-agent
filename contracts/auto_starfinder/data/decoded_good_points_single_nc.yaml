@@ -1,8 +1,0 @@
-id: decoded_good_points_single_nc
-meaning: single-noncanonical-codebook-matched decoded spots for one field of view
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/goodPoints_{spotfinding_method}_{spot_intensity_threshold}_single_nc.csv"
-format: CSV
-layout: with accepted spots, columns x,y,z,intensity,channel,Gene and optional SpotFlow probability; with none, x,y,z,Gene. Coordinates are one-based; x indexes image columns and y indexes rows
-per: [position]
-written_when: decoding_mode == seqD_nc

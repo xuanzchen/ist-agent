@@ -1,7 +1,4 @@
 id: fiji_max_avg_displacement_threshold
-meaning: maximum average displacement threshold passed to Fiji tile registration
+meaning: Fiji threshold for a tile's displacement relative to the average displacement
 type: float
-default: 2.5
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_max_avg_displacement_threshold
+set_in: {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_max_avg_displacement_threshold"}

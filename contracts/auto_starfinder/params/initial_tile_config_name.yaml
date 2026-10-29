@@ -1,16 +1,7 @@
 id: initial_tile_config_name
-meaning: work-directory filename for physical initial tile coordinates
+meaning: initial TileConfiguration filename published by preparation and consumed by Fiji
 type: str
 set_in:
-- file: upstream_config
-  at: $['{job_section}'].prepare_tile_config_output_config
-  for:
-  - entries/prepare_tile_config
-- file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_input_config
-  for:
-  - entries/fiji_stitch_initial
-- file: upstream_config
-  at: $['{job_section}'].ashlar_stitch_initial_input_config
-  for:
-  - entries/ashlar_stitch_initial
+  - {file: batch_config, at: "$['{job_section}'].prepare_tile_config_output_config", for: [entries/prepare_tile_config]}
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_input_config", for: [entries/fiji_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_input_config", for: [entries/ashlar_stitch_initial]}

@@ -1,0 +1,8 @@
+id: raw_round_tiffs
+meaning: raw multipage image stacks for every configured sequencing round and channel
+location:
+  file: "{project_root}/{project_name}/01_data/round*/Position*/*.tif"
+format: multipage TIFF
+layout: One [z,y,x] multipage stack per channel; rounds and channel-suffixed files are sorted before loading.
+per: [sample, fov]
+note: The loader reads only the first channel_count files from each of the first round_count directories.

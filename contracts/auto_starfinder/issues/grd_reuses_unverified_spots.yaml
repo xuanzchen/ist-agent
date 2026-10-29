@@ -1,7 +1,0 @@
-id: grd_reuses_unverified_spots
-about: [entries/grd, data/detected_spots]
-severity: correctness
-source: 01_upstream_pipeline/core_programs/core_matlab_new.m:733-746
-what: Max3d decoding reuses any same-named allSpots file without checking its image or implementation provenance.
-consequence: Stale candidate coordinates can be silently decoded against a different registered image or code version.
-remedy: Use a fresh registration directory or verify the cached spot file's provenance before decoding.

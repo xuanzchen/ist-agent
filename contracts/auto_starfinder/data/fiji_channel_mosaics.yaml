@@ -1,7 +1,0 @@
-id: fiji_channel_mosaics
-meaning: maximum-Z Fiji mosaics for channels selected by the channel-mode preset or direct channel_names override
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{channel_dir_prefix}*/{stitch_output_prefix}_*_2d_Fiji*"
-format: TIFF, OME-TIFF, or OME-BigTIFF
-layout: one fused 2D Y,X image per selected channel
-written_when: dry_run == false

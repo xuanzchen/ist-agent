@@ -1,0 +1,7 @@
+id: mosaic_roi_size_px
+meaning: edge length of each square full-resolution ROI used to refine the translation
+type: int
+unit: px
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_roi_size_px", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_roi_size_px", for: [entries/mosaic_registration_matlab]}

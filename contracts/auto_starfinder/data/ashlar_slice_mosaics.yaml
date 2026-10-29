@@ -1,0 +1,8 @@
+id: ashlar_slice_mosaics
+meaning: optional pyramidal moving-channel mosaics for selected source z-slices
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{ashlar_stitch_result_dirname}/{mosaic_output_prefix}_*_z*_2d.ome.tif"
+format: pyramidal OME-TIFF
+layout: one fused 2-D [y,x] image per selected channel and requested 1-based source z-slice
+per: [sample]
+written_when: ashlar_slice_indices

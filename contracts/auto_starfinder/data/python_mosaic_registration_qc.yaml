@@ -1,0 +1,10 @@
+id: python_mosaic_registration_qc
+meaning: five-panel visual QC for the Python translation and registration
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.python.registration_qc.png"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.python.registration_qc.pdf"
+format: PNG and PDF figures
+layout: fixed, moving before, registered moving, magenta/green overlay, and absolute difference panels
+per: [sample]
+written_when: mosaic_registration_dry_run == false

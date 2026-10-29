@@ -1,0 +1,10 @@
+id: integrated_reads
+meaning: deduplicated non-noise molecules in sample-wide registered coordinates
+location:
+  file: "{project_root}/{project_name}/{cellreads_output_dirname}/remain_reads_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}.csv"
+format: CSV
+layout: >-
+  index; string gene is the cleaned pre-restoration label; gene_name is the restored raw label on
+  matched rows and otherwise the cleaned label; integer column/row/z, cell barcodes, noise fields,
+  and gridc_gridr_tilenum; barcode 0 denotes retained unassigned reads.
+per: [sample]

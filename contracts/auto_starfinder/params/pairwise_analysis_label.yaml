@@ -1,7 +1,4 @@
 id: pairwise_analysis_label
-meaning: analysis label passed to the pairwise correlation runner; auto delegates naming to it
+meaning: label passed to the pairwise runner for naming or identifying this analysis
 type: str
-default: auto
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].pairwise_analysis_label
+set_in: {file: batch_config, at: "$['{job_section}'].pairwise_analysis_label"}

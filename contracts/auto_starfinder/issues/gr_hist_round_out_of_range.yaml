@@ -1,0 +1,13 @@
+id: gr_hist_round_out_of_range
+about:
+  - entries/global_registration
+  - params/gr_hist_round
+  - params/round_count
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:295-296; 01_upstream_pipeline/core_programs/starFinder/new_EqualizeHist3D.m:42-56
+what: A positive histogram reference round is indexed directly from the loaded imaging rounds.
+consequence: A value above round_count indexes beyond the round dimension and fails.
+remedy: Use zero to disable matching or a one-based round no greater than round_count.
+check:
+  kind: formula
+  holds: gr_hist_round <= round_count

@@ -1,0 +1,10 @@
+id: matlab_mosaic_registration_diagnostics
+meaning: Matlab translation summary and per-ROI registration diagnostics
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.matlab.transform.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.matlab.roi_diagnostics.csv"
+format: CSV
+layout: one summary row and one table of ROI origins, shifts, validity, texture, peak quality, and inlier status
+per: [sample]
+written_when: mosaic_registration_dry_run == false

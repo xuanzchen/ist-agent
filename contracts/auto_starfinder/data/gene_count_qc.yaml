@@ -1,9 +1,0 @@
-id: gene_count_qc
-meaning: position coverage, suffix totals and label-normalization audit from gene counting
-location:
-  file:
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{gene_count_output_subdir}/{project_name}_*_position_summary.csv"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{gene_count_output_subdir}/{project_name}_*_suffix_summary.csv"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{gene_count_output_subdir}/{project_name}_*_gene_normalization_report.tsv"
-format: CSV and TSV
-layout: position statuses and row totals; suffix counts; position, raw label, normalized symbol and suffix audit rows

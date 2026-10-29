@@ -1,0 +1,4 @@
+id: clustermap_spot_csv_name
+meaning: decoded-spot CSV basename read from each registration Position directory
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_spot_csv_name"}

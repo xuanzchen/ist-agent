@@ -1,7 +1,8 @@
 id: ashlar_initial_slice_mosaics
-meaning: selected source-channel Z planes rendered at Ashlar-refined coordinates
+meaning: optional pyramidal reference mosaics for selected source z-slices
 location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{stitch_result_dirname}/{stitch_output_prefix}_z*_2d.ome.tif"
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{ashlar_stitch_result_dirname}/{ashlar_initial_output_prefix}_z*_2d.ome.tif"
 format: pyramidal OME-TIFF
-layout: one 2D Y,X mosaic per requested one-based Z plane
-written_when: stitch_slice_indices
+layout: one fused 2-D [y,x] image per requested 1-based source z-slice
+per: [sample]
+written_when: ashlar_slice_indices

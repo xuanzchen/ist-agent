@@ -1,0 +1,8 @@
+id: preprocessed_raw_volume
+meaning: normalized preprocessed volume saved when global translation is disabled; reconstruction is optional
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/rawPreprocessed_image.mat"
+format: MATLAB v7.3 MAT-file
+layout: variable full_image with axes [y,x,z,channel,round]
+per: [sample, fov]
+written_when: gr_mode == 0

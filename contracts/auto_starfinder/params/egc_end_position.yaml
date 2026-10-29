@@ -1,0 +1,5 @@
+id: egc_end_position
+meaning: last numeric Position included in gene counting; null includes through the final field
+type: int
+default: null
+set_in: {file: batch_config, at: "$['{job_section}'].egc_end_pos"}

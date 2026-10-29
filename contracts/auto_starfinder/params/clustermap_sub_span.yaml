@@ -1,0 +1,5 @@
+id: clustermap_sub_span
+meaning: side length of each square DAPI and transcript segmentation tile
+type: int
+unit: pixels
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_sub_span"}

@@ -1,7 +1,5 @@
 id: run_nuclei_registration
-meaning: whether the controller submits nuclei-to-reference registration
+meaning: whether the generated controller submits nuclei registration for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_nuclei_registration
+set_in: {file: batch_config, at: "$['{job_section}'].run_nuclei_registration"}

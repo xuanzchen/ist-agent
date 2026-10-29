@@ -1,7 +1,0 @@
-id: egc_no_counts_writes_no_qc
-about: [entries/egc, data/gene_counts, data/gene_count_qc]
-severity: operational
-source: 01_upstream_pipeline/01_spotDecoding/p05_extract_gene_counts.py:104-106,145-157
-what: No selected Position directories or no counted gene labels raises before any position, suffix, or normalization audit table is written.
-consequence: The diagnostics needed to explain the failed extraction are unavailable.
-remedy: Inspect inputs directly after this failure, or write audit tables before raising on an empty aggregate.

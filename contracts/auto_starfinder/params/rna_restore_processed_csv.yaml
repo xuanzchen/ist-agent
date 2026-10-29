@@ -1,7 +1,4 @@
 id: rna_restore_processed_csv
-meaning: filename of the ClusterMap all-spots table whose gene suffixes are restored
+meaning: ClusterMap CSV basename whose cleaned gene_name values receive restored suffixes
 type: str
-default: remain_reads_raw.csv
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].rna_restore_processed_csv
+set_in: {file: batch_config, at: "$['{job_section}'].rna_restore_processed_csv"}

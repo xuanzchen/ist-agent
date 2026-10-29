@@ -1,0 +1,5 @@
+id: clustermap_extra_preprocess
+meaning: T injects an internally computed DAPI > 1 mask into fast preprocessing; F uses ClusterMap DAPI preprocessing
+type: str
+choices: [T, F]
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_extra_preprocess"}

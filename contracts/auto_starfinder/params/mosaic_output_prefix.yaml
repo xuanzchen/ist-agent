@@ -1,0 +1,6 @@
+id: mosaic_output_prefix
+meaning: basename prefix for per-channel moving mosaic images
+type: str
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_mosaic_output_prefix", for: [entries/fiji_stitch_mosaic]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_output_prefix", for: [entries/ashlar_stitch_mosaic]}

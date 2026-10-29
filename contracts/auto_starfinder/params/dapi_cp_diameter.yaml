@@ -1,8 +1,0 @@
-id: dapi_cp_diameter
-meaning: estimated nucleus diameter passed to Cellpose; zero requests automatic diameter
-type: float
-default: 100
-unit: pixel
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].dapi_cp_diameter

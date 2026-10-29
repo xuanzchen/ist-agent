@@ -1,0 +1,23 @@
+id: array_tasks_per_fov_must_be_one
+about:
+  - params/array_tasks_per_fov
+  - entries/global_registration
+  - entries/local_registration_fov
+  - entries/local_image_stitch
+  - entries/global_spot_finding
+  - entries/global_reads_decoding
+  - entries/dapi_cellpose
+  - entries/clustermap
+  - entries/rna_suffix_restore
+  - entries/nuclei_registration
+severity: blocking
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:876-890
+what: >-
+  These workers map one logical array task directly to one field, but the controller multiplies the
+  field count by array_tasks_per_fov. A value above one submits task IDs beyond the available fields.
+consequence: Excess array elements fail, making the stage array unsuccessful and blocking its dependents.
+remedy: Set array_tasks_per_fov to one for every listed stage.
+check:
+  kind: allowed_values
+  param: array_tasks_per_fov
+  allowed: [1]

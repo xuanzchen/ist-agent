@@ -1,0 +1,24 @@
+id: array_offset_must_be_zero
+about:
+  - params/array_offset
+  - entries/global_registration
+  - entries/local_registration_subtile
+  - entries/local_registration_fov
+  - entries/local_image_stitch
+  - entries/global_spot_finding
+  - entries/global_reads_decoding
+  - entries/dapi_cellpose
+  - entries/clustermap
+  - entries/rna_suffix_restore
+  - entries/nuclei_registration
+severity: blocking
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:876-890
+what: >-
+  The controller always submits the full configured task count, then adds array_offset to every
+  logical task. Any nonzero offset therefore pushes tasks below 1 or beyond the final field/subtile.
+consequence: At least one array element fails its Position-range check, so afterok-dependent stages do not run.
+remedy: Keep every stage offset at zero; change the controller's submitted range when partial reruns are needed.
+check:
+  kind: allowed_values
+  param: array_offset
+  allowed: [0]

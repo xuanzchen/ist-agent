@@ -1,0 +1,9 @@
+id: nuclei_registered_channel_tiffs
+meaning: moving-round channels translated into reference-DAPI coordinates
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/*/{fov}.tif"
+format: multipage TIFF
+layout: >-
+  One [z,y,x] multipage stack per panel label and field. In 3-D, ref-DAPI is the fixed DAPI stack;
+  in 2-D, no ref-DAPI TIFF is written.
+per: [sample, fov]

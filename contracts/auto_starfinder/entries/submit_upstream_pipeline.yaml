@@ -1,0 +1,21 @@
+id: submit_upstream_pipeline
+file: generated:submission_controller
+kind: script
+run: sbatch -J {controller_job_name} {submission_controller}
+params: [controller_job_name]
+steps:
+  - title: Throttle Slurm submission
+    algorithm: >-
+      Poll squeue until pending/running user and system task counts leave capacity for the next job
+      or array chunk. Query sacct only for predecessors absent from squeue; honor configured waits.
+  - title: Submit enabled sample stages
+    algorithm: >-
+      For every sorted JOB_* section, submit enabled stages in STEP_ORDER with resolved arguments,
+      chunk arrays when configured, and chain each stage afterok to its predecessor.
+log:
+  - "{controller_job_name}_*.log"
+  - "{controller_job_name}_*.err"
+resources:
+  time: "25-00:00:0"
+  cpus: 2
+  partition: C64M256G

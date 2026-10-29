@@ -1,0 +1,4 @@
+id: reg_compare_fail_on_disagreement
+meaning: return status 2 after writing REVIEW_REQUIRED reports when backend shifts exceed tolerance
+type: bool
+set_in: {file: batch_config, at: "$['{job_section}'].reg_compare_fail_on_disagreement"}

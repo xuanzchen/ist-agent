@@ -1,0 +1,13 @@
+id: clustermap_tile_errors_are_swallowed
+about:
+  - entries/clustermap
+  - data/clustermap_cell_assignments
+  - data/clustermap_qc
+severity: correctness
+source: 01_upstream_pipeline/03_maskGeneration/run_clustermap_v2.py:42-98,326-346
+what: >-
+  process_tile catches every exception, prints it, and returns None; the caller warns and continues.
+  When clustermap_extra_preprocess is F, every eligible tile references undefined pct_filter and
+  follows this swallowed-exception path, allowing empty core tables with exit status zero.
+consequence: With extra preprocessing off, eligible tiles fail deterministically while Slurm and the wrapper can report success.
+remedy: Set clustermap_extra_preprocess to T, or pass pct_filter through model_params and re-raise unexpected tile errors.

@@ -1,0 +1,14 @@
+id: array_chunk_limit
+meaning: maximum logical tasks placed in one submitted Slurm array
+type: int
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].gr_chunk_tasks", for: [entries/global_registration]}
+  - {file: batch_config, at: "$['{job_section}'].lr_subtile_chunk_tasks", for: [entries/local_registration_subtile]}
+  - {file: batch_config, at: "$['{job_section}'].lr_fov_chunk_tasks", for: [entries/local_registration_fov]}
+  - {file: batch_config, at: "$['{job_section}'].ls_chunk_tasks", for: [entries/local_image_stitch]}
+  - {file: batch_config, at: "$['{job_section}'].gspf_chunk_tasks", for: [entries/global_spot_finding]}
+  - {file: batch_config, at: "$['{job_section}'].gd_chunk_tasks", for: [entries/global_reads_decoding]}
+  - {file: batch_config, at: "$['{job_section}'].dapi_cp_chunk_tasks", for: [entries/dapi_cellpose]}
+  - {file: batch_config, at: "$['{job_section}'].clumap_chunk_tasks", for: [entries/clustermap]}
+  - {file: batch_config, at: "$['{job_section}'].rna_restore_chunk_tasks", for: [entries/rna_suffix_restore]}
+  - {file: batch_config, at: "$['{job_section}'].nuclei_reg_chunk_tasks", for: [entries/nuclei_registration]}

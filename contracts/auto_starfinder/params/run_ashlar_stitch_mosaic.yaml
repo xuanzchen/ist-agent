@@ -1,7 +1,5 @@
 id: run_ashlar_stitch_mosaic
-meaning: whether the controller submits direct Ashlar moving-channel mosaics
+meaning: whether the generated controller submits Ashlar mosaic stitching for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_ashlar_stitch_mosaic
+set_in: {file: batch_config, at: "$['{job_section}'].run_ashlar_stitch_mosaic"}

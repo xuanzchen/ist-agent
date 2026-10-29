@@ -1,0 +1,12 @@
+id: decode_diagnostics_silently_empty
+about:
+  - entries/global_reads_decoding
+  - data/decode_diagnostics
+  - params/run_decoding
+severity: correctness
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:944-1002
+what: >-
+  Row mismatches or concatenation failures for decoded spot, score, and intensity diagnostics are
+  downgraded to warnings and replaced with empty tables, which are then written while execution continues.
+consequence: The decoding stage can succeed with empty QC tables that conceal inconsistent diagnostic arrays.
+remedy: Treat these warnings or empty diagnostic CSVs as failed QC and investigate the row mismatch.

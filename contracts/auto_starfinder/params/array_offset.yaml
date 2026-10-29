@@ -1,0 +1,14 @@
+id: array_offset
+meaning: base logical-task offset; the controller adds each submitted chunk's zero-based start
+type: int
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].gr_offset", for: [entries/global_registration]}
+  - {file: batch_config, at: "$['{job_section}'].lr_subtile_offset", for: [entries/local_registration_subtile]}
+  - {file: batch_config, at: "$['{job_section}'].lr_fov_offset", for: [entries/local_registration_fov]}
+  - {file: batch_config, at: "$['{job_section}'].ls_offset", for: [entries/local_image_stitch]}
+  - {file: batch_config, at: "$['{job_section}'].gspf_offset", for: [entries/global_spot_finding]}
+  - {file: batch_config, at: "$['{job_section}'].gd_offset", for: [entries/global_reads_decoding]}
+  - {file: batch_config, at: "$['{job_section}'].dapi_cp_offset", for: [entries/dapi_cellpose]}
+  - {file: batch_config, at: "$['{job_section}'].clumap_offset", for: [entries/clustermap]}
+  - {file: batch_config, at: "$['{job_section}'].rna_restore_offset", for: [entries/rna_suffix_restore]}
+  - {file: batch_config, at: "$['{job_section}'].nuclei_reg_offset", for: [entries/nuclei_registration]}

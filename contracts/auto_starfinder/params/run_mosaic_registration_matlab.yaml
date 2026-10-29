@@ -1,7 +1,5 @@
 id: run_mosaic_registration_matlab
-meaning: whether the controller submits Matlab mosaic registration and application
+meaning: whether the controller submits Matlab mosaic registration for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_mosaic_registration_matlab
+set_in: {file: batch_config, at: "$['{job_section}'].run_mosaic_registration_matlab"}

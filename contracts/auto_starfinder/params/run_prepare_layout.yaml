@@ -1,7 +1,5 @@
 id: run_prepare_layout
-meaning: whether the controller prepares channel-separated stitching tiles
+meaning: whether the generated controller submits channel-layout preparation for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_prepare_layout
+set_in: {file: batch_config, at: "$['{job_section}'].run_prepare_layout"}

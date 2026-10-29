@@ -1,0 +1,5 @@
+id: ashlar_mosaic_output_format
+meaning: preserve dtype; else divide integers by dtype max and clip to [0,1], or clip floats likewise, before 8/16-bit scaling
+type: str
+choices: [preserve, uint8, uint16]
+set_in: {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_output_format"}

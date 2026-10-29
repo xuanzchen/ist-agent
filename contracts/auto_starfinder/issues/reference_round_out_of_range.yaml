@@ -1,0 +1,17 @@
+id: reference_round_out_of_range
+about:
+  - params/reference_round
+  - params/round_count
+  - entries/global_registration
+  - entries/local_registration_subtile
+  - entries/local_registration_fov
+  - entries/global_spot_finding
+  - entries/global_reads_decoding
+severity: blocking
+source: 01_upstream_pipeline/core_programs/starFinder/new_STARMapDataset_zf.m:436-453
+what: The reference round is used directly as a one-based fifth-dimension index without a bounds check.
+consequence: Zero, negative, or a value above round_count causes invalid MATLAB indexing or selects no valid fixed round.
+remedy: Choose a reference round from 1 through round_count.
+check:
+  kind: formula
+  holds: reference_round >= 1 and reference_round <= round_count

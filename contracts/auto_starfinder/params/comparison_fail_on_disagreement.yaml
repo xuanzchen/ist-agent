@@ -1,7 +1,0 @@
-id: comparison_fail_on_disagreement
-meaning: whether REVIEW_REQUIRED comparison status makes the comparison job exit nonzero
-type: bool
-default: true
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].reg_compare_fail_on_disagreement

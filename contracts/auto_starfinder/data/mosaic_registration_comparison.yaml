@@ -1,0 +1,10 @@
+id: mosaic_registration_comparison
+meaning: Python-versus-Matlab translation deltas and agreement status
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.comparison.json"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.comparison.csv"
+format: JSON and CSV reports
+layout: backend x/y shifts, component deltas, Euclidean delta, tolerance, and PASS or REVIEW_REQUIRED
+per: [sample]
+written_when: mosaic_registration_dry_run == false

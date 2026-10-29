@@ -1,0 +1,7 @@
+id: clustermap_qc
+meaning: DAPI preprocessing, noise classification, and ClusterMap segmentation views
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/clustermap_*/*.png"
+format: PNG
+per: [sample, fov]
+note: Some plots are skipped after empty results or when guarded plotting code raises an exception.

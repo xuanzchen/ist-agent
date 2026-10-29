@@ -1,7 +1,4 @@
 id: ashlar_rotate_positions
-meaning: accepted but unused diagnostic flag; metadata positions always remain in input Y,X order
+meaning: request clockwise rotation of initial metadata coordinates along with field pixels
 type: bool
-default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].ashlar_stitch_initial_rotate_positions
+set_in: {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_rotate_positions"}

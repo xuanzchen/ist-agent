@@ -1,0 +1,7 @@
+id: ashlar_mosaics_2d
+meaning: pyramidal maximum-projection mosaic for each Ashlar-stitched moving channel
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{stitching_workdir}/{ashlar_stitch_result_dirname}/{mosaic_output_prefix}_*_2d.ome.tif"
+format: pyramidal OME-TIFF
+layout: one fused 2-D [y,x] maximum-intensity projection per selected channel
+per: [sample]

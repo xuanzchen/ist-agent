@@ -1,0 +1,4 @@
+id: gd_intensity_threshold_per_round
+meaning: minimum summed-neighborhood channel intensity required in the reference round during read extraction
+type: float
+set_in: {file: batch_config, at: "$['{job_section}'].gd_intensityThresh_PR"}

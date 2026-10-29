@@ -1,0 +1,12 @@
+id: global_decode_quality_filter_inverted
+about:
+  - entries/global_reads_decoding
+  - data/decoded_spots
+  - data/decode_filter_stats
+severity: correctness
+source: 01_upstream_pipeline/core_programs/starFinder/ExtractFromLocation_stats.m:89-127
+what: >-
+  belowScoreThresh marks mean read scores below 0.5, but the extraction code retains that mask
+  instead of its inverse.
+consequence: Higher-quality reads are discarded while below-threshold reads continue to intensity and codebook filtering.
+remedy: Retain finite scores at or above the quality threshold, or rename and document the score direction if lower is better.

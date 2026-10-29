@@ -1,0 +1,17 @@
+id: ashlar_prepare_moveimages_config_mismatch
+about:
+  - entries/ashlar_stitch_initial
+  - entries/prepare_moveimages
+  - params/ashlar_initial_output_config
+  - params/fiji_initial_output_config
+severity: blocking
+source: 01_upstream_pipeline/batch_config.upstream.ini:379,400; 01_upstream_pipeline/02_FovIntegration/23_prepare_moveImages_tileconfig.sh:114-158
+what: >-
+  The shipped Ashlar initial stage writes TileConfiguration.IF.refDAPI.Ashlar.txt, but
+  prepare_moveimages reads TileConfiguration.IF.refDAPI.Fiji.txt.
+consequence: An Ashlar route fails for a missing input or consumes a stale Fiji configuration.
+remedy: Set the Ashlar output-config and prepare_moveimages input-config keys to the same filename.
+check:
+  kind: formula
+  holds: ashlar_initial_output_config == fiji_initial_output_config
+  when: run_ashlar_stitch_initial and run_prepare_moveimages and run_fiji_stitch_initial == false

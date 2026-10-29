@@ -1,0 +1,9 @@
+id: clustermap_explicit_label_blocks_retry
+about:
+  - entries/clustermap
+  - params/clustermap_output_label
+severity: operational
+source: 01_upstream_pipeline/03_maskGeneration/11_cytoSeg_ClusterMap.sh:124-127,157-176
+what: An explicit clustermap label reserves its output directory before cleaning and segmentation finish.
+consequence: Any later failure leaves an incomplete directory, and retrying the same label is refused.
+remedy: Remove the incomplete clustermap_<label> directory or choose a new label before retrying.

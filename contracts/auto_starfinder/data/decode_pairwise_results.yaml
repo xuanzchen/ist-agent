@@ -1,0 +1,7 @@
+id: decode_pairwise_results
+meaning: pairwise correlation results emitted by the external decode-correlation runner
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{pairwise_output_subdir}/**/*"
+format: external-runner-defined
+per: [sample]
+note: The repository wrapper supplies the output directory but neither defines nor checks result filenames.

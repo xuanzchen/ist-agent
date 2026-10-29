@@ -1,0 +1,8 @@
+id: global_spots
+meaning: candidate spot coordinates and intensities found in the reference round
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/allSpots_*.csv"
+format: CSV
+layout: columns x, y, z, intensity, addition, channel; coordinates are one-based pixels
+per: [sample, fov]
+note: SpotFlow reads the external allSpots_spotiflow.csv; max3d uses the parameterized name and may include addition.

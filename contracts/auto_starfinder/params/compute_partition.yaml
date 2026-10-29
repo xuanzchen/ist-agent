@@ -1,0 +1,30 @@
+id: compute_partition
+meaning: Slurm partition selected by the generated controller for this stage
+type: str
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].gr_partition", for: [entries/global_registration]}
+  - {file: batch_config, at: "$['{job_section}'].lr_subtile_partition", for: [entries/local_registration_subtile]}
+  - {file: batch_config, at: "$['{job_section}'].lr_fov_partition", for: [entries/local_registration_fov]}
+  - {file: batch_config, at: "$['{job_section}'].ls_partition", for: [entries/local_image_stitch]}
+  - {file: batch_config, at: "$['{job_section}'].gspf_partition", for: [entries/global_spot_finding]}
+  - {file: batch_config, at: "$['{job_section}'].gd_partition", for: [entries/global_reads_decoding]}
+  - {file: batch_config, at: "$['{job_section}'].egc_partition", for: [entries/extract_gene_counts]}
+  - {file: batch_config, at: "$['{job_section}'].atlas_partition", for: [entries/atlas_correlation]}
+  - {file: batch_config, at: "$['{job_section}'].pairwise_partition", for: [entries/decode_pairwise_correlation]}
+  - {file: batch_config, at: "$['{job_section}'].dapi_cp_partition", for: [entries/dapi_cellpose]}
+  - {file: batch_config, at: "$['{job_section}'].clumap_partition", for: [entries/clustermap]}
+  - {file: batch_config, at: "$['{job_section}'].rna_restore_partition", for: [entries/rna_suffix_restore]}
+  - {file: batch_config, at: "$['{job_section}'].nuclei_reg_partition", for: [entries/nuclei_registration]}
+  - {file: batch_config, at: "$['{job_section}'].prepare_layout_partition", for: [entries/prepare_layout]}
+  - {file: batch_config, at: "$['{job_section}'].prepare_tile_config_partition", for: [entries/prepare_tile_config]}
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_partition", for: [entries/fiji_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_partition", for: [entries/ashlar_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].prepare_moveimages_partition", for: [entries/prepare_moveimages]}
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_mosaic_partition", for: [entries/fiji_stitch_mosaic]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_mosaic_partition", for: [entries/ashlar_stitch_mosaic]}
+  - {file: batch_config, at: "$['{job_section}'].pyreg_partition", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_partition", for: [entries/mosaic_registration_matlab]}
+  - {file: batch_config, at: "$['{job_section}'].reg_compare_partition", for: [entries/mosaic_registration_compare]}
+  - {file: batch_config, at: "$['{job_section}'].transform_apply_partition", for: [entries/apply_mosaic_transform]}
+  - {file: batch_config, at: "$['{job_section}'].cellreads_partition", for: [entries/cellreads_integration]}
+  - {file: batch_config, at: "$['{job_section}'].count_matrix_partition", for: [entries/csv_to_count_matrix]}

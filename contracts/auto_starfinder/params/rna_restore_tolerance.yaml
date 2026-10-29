@@ -1,8 +1,5 @@
 id: rna_restore_tolerance
-meaning: maximum XY nearest-neighbor distance accepted within each base-gene and Z group
+meaning: maximum same-gene, same-z nearest-neighbor distance accepted for suffix restoration
 type: float
-default: 2
-unit: pixel
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].rna_restore_tolerance
+unit: pixels
+set_in: {file: batch_config, at: "$['{job_section}'].rna_restore_tolerance"}

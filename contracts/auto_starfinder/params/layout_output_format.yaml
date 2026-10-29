@@ -1,21 +1,7 @@
 id: layout_output_format
-meaning: whether tile values are preserved or rescaled to uint8 or uint16
+meaning: preserve source dtype or scale each prepared channel stack to an integer dtype
 type: str
-default: preserve
-choices:
-- preserve
-- uint8
-- uint16
+choices: [preserve, uint8, uint16]
 set_in:
-- file: upstream_config
-  at: $['{job_section}'].prepare_layout_output_format
-  for:
-  - entries/prepare_layout
-- file: upstream_config
-  at: $['{job_section}'].prepare_moveimages_output_format
-  for:
-  - entries/prepare_moveimages
-- file: upstream_config
-  at: $['{job_section}'].ashlar_stitch_mosaic_output_format
-  for:
-  - entries/ashlar_stitch_mosaic
+  - {file: batch_config, at: "$['{job_section}'].prepare_layout_output_format", for: [entries/prepare_layout]}
+  - {file: batch_config, at: "$['{job_section}'].prepare_moveimages_output_format", for: [entries/prepare_moveimages]}

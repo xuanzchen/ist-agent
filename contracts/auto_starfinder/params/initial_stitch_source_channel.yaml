@@ -1,0 +1,7 @@
+id: initial_stitch_source_channel
+meaning: channel directory whose fields establish the initial mosaic coordinates
+type: str
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].prepare_tile_config_source_channel_dir", for: [entries/prepare_tile_config]}
+  - {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_source_channel", for: [entries/fiji_stitch_initial]}
+  - {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_source_channel_dir", for: [entries/ashlar_stitch_initial]}

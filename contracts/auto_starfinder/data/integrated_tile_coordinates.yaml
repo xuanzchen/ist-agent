@@ -1,0 +1,11 @@
+id: integrated_tile_coordinates
+meaning: original and origin-shifted registered coordinates with logical grid positions
+location:
+  file:
+    - "{project_root}/{project_name}/{cellreads_output_dirname}/coords.csv"
+    - "{project_root}/{project_name}/{cellreads_output_dirname}/tuned_coords.csv"
+format: CSV
+layout: >-
+  index, tile, observed x/y origin, expected x/y origin, and zero-based grid row and column;
+  tuned coordinates subtract the minimum nonblank observed x and y.
+per: [sample]

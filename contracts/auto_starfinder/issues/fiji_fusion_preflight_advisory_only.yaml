@@ -1,0 +1,16 @@
+id: fiji_fusion_preflight_advisory_only
+about:
+  - data/fiji_fusion_preflight
+  - entries/prepare_tile_config
+  - entries/fiji_stitch_initial
+  - entries/fiji_stitch_mosaic
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p12_check_fiji_fusion_size.py:54-87; 01_upstream_pipeline/02_FovIntegration/12_prepare_tile_config.sh:184-190; 01_upstream_pipeline/generator_upstream_pipeline.py:925-959
+what: >-
+  An unsafe preflight writes fiji_fusion_safe=false but exits successfully; the wrapper checks only
+  that the report is nonempty, and the controller does not read the flag before submitting Fiji stages.
+consequence: >-
+  Fiji fusion can be launched for a mosaic that the preflight identifies as exceeding ImageJ's pixel limit.
+remedy: >-
+  Run layout generation and preflight first, inspect fiji_fusion_safe, and if false disable both Fiji
+  stitching stages and use the corresponding Ashlar stages.

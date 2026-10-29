@@ -1,5 +1,0 @@
-id: comparison_matlab_transform
-meaning: Matlab backend transform selected for comparison with a Python transform
-location: {file: "{comparison_matlab_transform}"}
-format: JSON, starfinder_translation_registration schema 1.1
-layout: Matlab moving-to-reference shift, exact input identities and PASS quality record

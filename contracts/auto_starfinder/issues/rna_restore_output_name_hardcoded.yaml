@@ -1,0 +1,14 @@
+id: rna_restore_output_name_hardcoded
+about:
+  - entries/rna_suffix_restore
+  - entries/cellreads_integration
+  - data/rna_restored_assignments
+  - params/rna_restore_output_csv
+severity: blocking
+source: 01_upstream_pipeline/generator_upstream_pipeline.py:185-194; 01_upstream_pipeline/04_CellReadsIntegration/segResultsStitch_v1_20260112.py:199-218
+what: >-
+  RNA restoration writes rna_restore_output_csv, but integration accepts only the hard-coded
+  remain_reads_assigned.csv when selecting a complete ClusterMap directory.
+consequence: A different configured restoration filename makes integration reject otherwise complete outputs.
+remedy: Keep rna_restore_output_csv as remain_reads_assigned.csv, or make integration consume the configured name.
+check: {kind: allowed_values, param: rna_restore_output_csv, allowed: [remain_reads_assigned.csv]}

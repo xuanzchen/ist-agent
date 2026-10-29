@@ -1,7 +1,0 @@
-id: clumap_cell_centers
-meaning: ClusterMap detected cell centers used to retain cells during cross-tile integration
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{position}/seg/clustermap_*/cell_center.csv"
-format: CSV
-layout: columns include cell_barcode, x, y and z in tile-local coordinates
-per: [position]

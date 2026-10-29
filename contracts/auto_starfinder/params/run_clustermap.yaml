@@ -1,7 +1,5 @@
 id: run_clustermap
-meaning: whether the controller submits ClusterMap transcript segmentation
+meaning: whether the generated controller submits ClusterMap segmentation for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_clustermap
+set_in: {file: batch_config, at: "$['{job_section}'].run_clustermap"}

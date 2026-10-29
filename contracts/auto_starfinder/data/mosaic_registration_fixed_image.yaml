@@ -1,0 +1,8 @@
+id: mosaic_registration_fixed_image
+meaning: configured two-dimensional fixed/reference mosaic used for translation registration
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_fixed_path}"
+format: TIFF or OME-TIFF image
+layout: one 2-D [y,x] plane; rows increase down and columns increase right
+per: [sample]
+note: The wrapper resolves mosaic_registration_fixed_path below the sample registration directory.

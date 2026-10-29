@@ -1,0 +1,4 @@
+id: stitch_log
+meaning: root under which the controller creates per-run FOV-integration job logs
+type: dir
+set_in: {file: batch_config, at: "$['{job_section}'].stitch_log"}

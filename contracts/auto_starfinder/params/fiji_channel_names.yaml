@@ -1,5 +1,0 @@
-id: fiji_channel_names
-meaning: nonempty ordered comma-separated channel labels that replace the channel-mode preset
-type: str
-default: ""
-set_in: {given: flag, name: --channel_names}

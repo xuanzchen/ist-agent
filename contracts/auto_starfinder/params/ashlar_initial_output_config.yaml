@@ -1,0 +1,4 @@
+id: ashlar_initial_output_config
+meaning: work-directory filename where initial Ashlar stitching writes refined reference tile coordinates
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].ashlar_stitch_initial_output_config"}

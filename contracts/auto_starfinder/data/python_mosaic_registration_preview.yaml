@@ -1,0 +1,8 @@
+id: python_mosaic_registration_preview
+meaning: downsampled float preview of the Python-registered moving mosaic
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{mosaic_registration_output_workdir}/{mosaic_registration_output_label}.python.registered_moving.preview.tif"
+format: TIFF image
+layout: one float32 [y,x] plane on the downsampled fixed canvas
+per: [sample]
+written_when: mosaic_registration_dry_run == false

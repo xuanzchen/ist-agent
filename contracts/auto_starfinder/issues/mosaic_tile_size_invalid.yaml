@@ -1,0 +1,12 @@
+id: mosaic_tile_size_invalid
+about:
+  - entries/apply_mosaic_transform
+  - params/mosaic_tile_size_px
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p29_apply_mosaic_transform.py:483-487
+what: Transform application requires tile_size_px to be at least 16 and divisible by 16.
+consequence: Any smaller or nonmultiple value raises ValueError before output is written.
+remedy: Use a tile edge of 16 pixels or a larger multiple of 16.
+check:
+  kind: formula
+  holds: mosaic_tile_size_px >= 16 and mosaic_tile_size_px % 16 == 0

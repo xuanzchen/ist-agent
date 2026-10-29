@@ -1,0 +1,6 @@
+id: mosaic_overview_downsample
+meaning: pixel stride or block factor used to make the coarse-registration overview
+type: int
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_overview_downsample", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_overview_downsample", for: [entries/mosaic_registration_matlab]}

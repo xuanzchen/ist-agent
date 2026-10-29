@@ -1,0 +1,55 @@
+id: rna_suffix_restore
+file: 01_upstream_pipeline/03_maskGeneration/21_restore_rna_suffix.sh
+kind: stage
+per: [sample, fov]
+reads: [decoded_spots, clustermap_clean_spots, clustermap_cell_assignments]
+writes: [rna_restored_assignments]
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - seg_log
+  - job_suffix
+  - conda_sh
+  - image_width
+  - rna_restore_raw_csv
+  - rna_restore_processed_csv
+  - rna_restore_output_csv
+  - rna_restore_rotation
+  - rna_restore_tolerance
+  - clustermap_output_label
+  - array_offset
+  - compute_partition
+  - compute_cpus
+  - array_tasks_per_fov
+  - array_parallel_limit
+  - array_chunk_limit
+steps:
+  - title: Select registration and ClusterMap inputs
+    algorithm: >-
+      Add array_offset to the Slurm task and select a version-sorted Position. For auto, choose the
+      newest reverse-version-sorted clustermap* directory containing both clean and processed CSVs;
+      otherwise use clustermap_<label> and require both files.
+  - title: Rotate original transcript coordinates
+    algorithm: >-
+      Remove every _rbRNA or _ntRNA occurrence from original Gene values for grouping, then rotate original
+      x,y clockwise around an image_width/2 center by rna_restore_rotation with integer rounding.
+  - title: Restore RNA suffixes
+    algorithm: >-
+      For each cleaned gene and z plane, build a cKDTree over rotated originals and replace gene_name
+      with the nearest original label within rna_restore_tolerance; unmatched labels stay cleaned.
+  - title: Write restored assignments
+    algorithm: >-
+      Preserve the cleaned name in gene, place the matched original name in gene_name, write the
+      configured CSV, and report matched and missed row counts only in the task log.
+log:
+  - "{seg_log}/submit{job_suffix}/logs021_RNA_restore_suffix/RNA_restore_suffix_*_*.out"
+  - "{seg_log}/submit{job_suffix}/logs021_RNA_restore_suffix/RNA_restore_suffix_*_*.err"
+resources:
+  time: "12:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - source "{conda_sh}"
+  - conda activate data_analysis_env

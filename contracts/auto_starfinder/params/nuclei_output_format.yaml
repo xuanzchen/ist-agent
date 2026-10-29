@@ -1,0 +1,4 @@
+id: nuclei_output_format
+meaning: loader allocates nuclei_input_format; differing uint8 converts, while other requested output dtypes are ignored
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].nuclei_reg_norm_out_format"}

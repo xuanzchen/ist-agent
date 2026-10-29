@@ -1,0 +1,8 @@
+id: subtile_coordinates
+meaning: coordinates relating the 16 overlapping subtiles to their full field of view
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/interm/coords_mat_16.csv"
+format: CSV
+layout: columns t, ind_x, ind_y, scoords_x, scoords_y, ecoords_x, ecoords_y, upperleft_x, upperleft_y, inputdim_x, inputdim_y; t and source coordinates are one-based, indices and upper-left coordinates are zero-based.
+per: [sample, fov]
+written_when: gr_mode == 1

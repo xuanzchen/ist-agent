@@ -1,8 +1,4 @@
 id: atlas_analysis_label
-meaning: analysis label forwarded to the external atlas runner; auto is required with automatic count-file
-  discovery
+meaning: label passed to the external atlas runner; must be auto when atlas_gene_counts_file is auto
 type: str
-default: auto
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].atlas_analysis_label
+set_in: {file: batch_config, at: "$['{job_section}'].atlas_analysis_label"}

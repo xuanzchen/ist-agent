@@ -1,7 +1,5 @@
 id: run_stitch
-meaning: whether the controller submits local-subtile image stitching for a job section
+meaning: whether the generated controller submits local-image stitching for this JOB section
 type: bool
 default: false
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].run_stitch
+set_in: {file: batch_config, at: "$['{job_section}'].run_stitch"}

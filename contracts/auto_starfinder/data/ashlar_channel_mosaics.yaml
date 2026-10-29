@@ -1,6 +1,0 @@
-id: ashlar_channel_mosaics
-meaning: maximum-Z Ashlar mosaics rendered directly from moving-image coordinates
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{stitch_result_dirname}/{stitch_output_prefix}_*_2d.ome.tif"
-format: pyramidal OME-TIFF
-layout: one fused 2D Y,X image per channel selected by the channel-mode preset

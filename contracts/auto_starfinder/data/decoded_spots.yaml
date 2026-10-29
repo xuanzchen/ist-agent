@@ -1,0 +1,7 @@
+id: decoded_spots
+meaning: codebook-matched spots with decoded gene labels
+location:
+  file: "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/goodPoints_{spot_finding_method}_{spot_intensity_threshold}_*.csv"
+format: CSV
+layout: x, y, z, intensity, channel, Gene, plus probability for SpotFlow; coordinates are one-based pixels
+per: [sample, fov]

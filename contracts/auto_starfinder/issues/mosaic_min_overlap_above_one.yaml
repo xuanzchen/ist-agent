@@ -1,0 +1,14 @@
+id: mosaic_min_overlap_above_one
+about:
+  - entries/mosaic_registration_python
+  - entries/mosaic_registration_matlab
+  - params/mosaic_min_overlap_ratio
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p25_register_mosaic_python.py:392-402; 01_upstream_pipeline/02_FovIntegration/p26_register_mosaic_matlab.m:82-89,267-276
+what: Computed overlap is overlap area divided by the smaller image area and cannot exceed one.
+consequence: A configured minimum above one rejects every registration.
+remedy: Set the minimum overlap ratio no higher than one.
+check:
+  kind: at_most
+  param: mosaic_min_overlap_ratio
+  max: 1

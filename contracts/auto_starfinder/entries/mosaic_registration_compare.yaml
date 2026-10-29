@@ -1,0 +1,53 @@
+id: mosaic_registration_compare
+file: 01_upstream_pipeline/02_FovIntegration/28_compare_mosaic_registration.sh
+kind: stage
+per: [sample]
+reads: [python_mosaic_transform, matlab_mosaic_transform]
+reads_when:
+  python_mosaic_transform: mosaic_registration_dry_run == false
+  matlab_mosaic_transform: mosaic_registration_dry_run == false
+writes: [mosaic_registration_comparison]
+params:
+  - job_section
+  - project_root
+  - project_name
+  - registration_dir_suffix
+  - conda_sh
+  - stitch_log
+  - job_suffix
+  - reg_compare_python_json
+  - reg_compare_matlab_json
+  - mosaic_registration_output_workdir
+  - mosaic_registration_output_label
+  - reg_compare_agreement_tolerance_px
+  - reg_compare_fail_on_disagreement
+  - mosaic_overwrite
+  - mosaic_registration_dry_run
+  - compute_partition
+  - compute_cpus
+steps:
+  - title: Validate backend contracts
+    algorithm: >-
+      Require schema 1.1 PASS translations from the python and matlab backends with the exact
+      zero-based moving-to-reference coordinate contract and identical fixed and moving path strings,
+      shape, dtype, size, and modification-time identities; each path need only be absolute.
+  - title: Measure backend agreement
+    algorithm: >-
+      Subtract Python x/y shifts from Matlab shifts, compute their Euclidean distance, and mark PASS
+      when it is at most reg_compare_agreement_tolerance_px or REVIEW_REQUIRED otherwise.
+  - title: Write comparison reports
+    algorithm: >-
+      Write nested JSON and a one-row flattened CSV. If disagreement is configured to fail, retain
+      those reports but return status 2 so the generated controller does not start the next stage.
+qc: [mosaic_registration_comparison]
+log:
+  - "{stitch_log}/submit{job_suffix}/logs028_mosaic_registration/mosaic_reg_compare_*.out"
+  - "{stitch_log}/submit{job_suffix}/logs028_mosaic_registration/mosaic_reg_compare_*.err"
+resources:
+  time: "01:00:00"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
+env:
+  - source "{conda_sh}"
+  - conda activate ashlar
+note: With mosaic_registration_dry_run true, the wrapper prints the command and writes nothing.

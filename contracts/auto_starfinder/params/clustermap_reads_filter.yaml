@@ -1,0 +1,4 @@
+id: clustermap_reads_filter
+meaning: minimum spot count required globally and per tile; also sets minimum spots per cell
+type: int
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_reads_filter"}

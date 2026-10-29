@@ -1,0 +1,4 @@
+id: fiji_fusion_preflight_name
+meaning: filename for the Fiji fused-mosaic size and safety report
+type: str
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_tile_config_fiji_fusion_preflight_report"}

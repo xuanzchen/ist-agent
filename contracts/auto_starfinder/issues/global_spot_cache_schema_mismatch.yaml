@@ -1,0 +1,12 @@
+id: global_spot_cache_schema_mismatch
+about:
+  - entries/global_spot_finding
+  - entries/global_reads_decoding
+  - data/global_spots
+severity: blocking
+source: 01_upstream_pipeline/core_programs/core_matlab_new.m:738-745,849-853,1098-1108
+what: >-
+  The standalone global spot finder writes five columns without addition. The decoder reuses that
+  CSV unchanged as allSpots, but later reads column 6 as channel.
+consequence: Decoding fails when it reuses a matching five-column cache produced by the standalone finder.
+remedy: Normalize cached columns to the six-column decoder schema or make both producers and the decoder use one schema.

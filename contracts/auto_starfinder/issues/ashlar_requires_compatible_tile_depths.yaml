@@ -1,7 +1,0 @@
-id: ashlar_requires_compatible_tile_depths
-about: [entries/ashlar_stitch_initial, entries/ashlar_stitch_mosaic, data/stitch_channel_tiles, params/stitch_slice_indices, params/stitch_make_3d]
-severity: blocking
-source: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py:54-84,138-159,01_upstream_pipeline/02_FovIntegration/p24_ashlar_stitch_mosaic.py:163-192,249-270
-what: Only the first tile sets and validates Z depth; later tiles are indexed using that depth without validating their own plane counts.
-consequence: Requested slices or make_3d can fail on a shallower later tile, while planes deeper than the first tile are omitted.
-remedy: Before stitching, require every requested slice to exist in every tile and require equal tile depths when make_3d is enabled.

@@ -1,8 +1,0 @@
-id: replay_registration_qc
-meaning: standalone transform-replay five-panel image QC
-location:
-  file:
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.registration_qc.png"
-    - "{project_root}/{project_name}/02_registration{regdir_suffix}/{registration_output_workdir}/{registration_output_label}.registration_qc.pdf"
-format: PNG and PDF
-layout: fixed, moving-before, registered, overlay and absolute-difference panels

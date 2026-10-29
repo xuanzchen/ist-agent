@@ -1,0 +1,12 @@
+id: tile_config_pixel_size_zero
+about:
+  - entries/ashlar_stitch_initial
+  - params/tile_config_pixel_size
+severity: blocking
+source: 01_upstream_pipeline/02_FovIntegration/p22_ashlar_stitch_initial.py:269-274,336-352
+what: Initial Ashlar stitching divides the micron shift limit by tile_config_pixel_size for reporting.
+consequence: A zero pixel size raises division by zero during stitching.
+remedy: Set a nonzero physical pixel size.
+check:
+  kind: formula
+  holds: tile_config_pixel_size != 0

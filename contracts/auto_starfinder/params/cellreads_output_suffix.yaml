@@ -1,6 +1,4 @@
 id: cellreads_output_suffix
-meaning: label appended to integrated CSV, figure and AnnData filenames
+meaning: label appended to integrated table, figure, and AnnData filenames
 type: str
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].cellreads_output_suffix
+set_in: {file: batch_config, at: "$['{job_section}'].cellreads_output_suffix"}

@@ -1,0 +1,5 @@
+id: dapi_cellpose_diameter
+meaning: estimated nucleus diameter supplied to Cellpose; zero requests automatic diameter
+type: float
+unit: pixels
+set_in: {file: batch_config, at: "$['{job_section}'].dapi_cp_diameter"}

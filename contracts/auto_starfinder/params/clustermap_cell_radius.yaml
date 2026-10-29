@@ -1,0 +1,5 @@
+id: clustermap_cell_radius
+meaning: ClusterMap x-y and z cell radii, in that order
+type: int[2]
+unit: pixels
+set_in: {file: batch_config, at: "$['{job_section}'].clumap_cell_radius"}

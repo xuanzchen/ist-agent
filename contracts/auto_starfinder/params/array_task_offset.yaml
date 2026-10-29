@@ -1,4 +1,0 @@
-id: array_task_offset
-meaning: amount added to a chunk-local Slurm task ID to recover the global task ID
-type: int
-set_in: {computed_by: entries/generate}

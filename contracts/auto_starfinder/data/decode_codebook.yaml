@@ -1,0 +1,8 @@
+id: decode_codebook
+meaning: gene names and nucleotide barcodes used to identify decoded color sequences
+location:
+  file: "{project_root}/{project_name}/01_data/genes*.csv"
+format: CSV
+layout: first column is gene name and second column is nucleotide barcode
+per: [sample]
+note: Normal tri decoding reads genes_tri.csv; regular, double, duo, and single_nc modes read genes.csv.

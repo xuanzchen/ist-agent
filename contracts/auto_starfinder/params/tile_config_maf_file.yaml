@@ -1,0 +1,4 @@
+id: tile_config_maf_file
+meaning: Leica MAF XML file supplying physical field-stage coordinates
+type: file
+set_in: {file: batch_config, at: "$['{job_section}'].prepare_tile_config_maf_file"}

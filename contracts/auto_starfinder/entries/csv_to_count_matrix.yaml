@@ -1,39 +1,42 @@
 id: csv_to_count_matrix
 file: 01_upstream_pipeline/04_CellReadsIntegration/02_csv2CountMatrix.sh
-kind: script
-run: >-
-  sbatch --parsable -J csv_to_count_matrix -p {stage_partition} -c {stage_cpus}
-  {stage_script} --script_dir {stage_script_dir} --conda_sh {conda_sh}
-  --project_root {project_root} --project_name {project_name}
-  --output_dirname {cellreads_output_dirname} --seg_method {cellreads_seg_method}
-  --output_suffix {cellreads_output_suffix}
-reads: [cellreads_integrated_reads]
-writes: [cellreads_count_matrix]
+kind: stage
+per: [sample]
+reads: [integrated_reads]
+writes: [cell_gene_count_matrix]
 params:
-  - stage_script
-  - stage_script_dir
-  - stage_partition
-  - stage_cpus
-  - conda_sh
+  - job_section
   - project_root
   - project_name
+  - integration_log
+  - job_suffix
+  - conda_sh
   - cellreads_output_dirname
   - cellreads_seg_method
   - cellreads_output_suffix
+  - compute_partition
+  - compute_cpus
 steps:
-  - title: Count genes by assigned cell
-    algorithm: Rename gene_name to feature_name and spatial columns to x and y, discard reads whose cell_barcode is zero, and count rows for every cell_barcode and gene pair into a dense matrix.
-  - title: Separate RNA suffix layers
-    algorithm: Count feature_name values ending in _rbRNA and _ntRNA by cell and gene, then align both matrices to the complete count matrix with missing values filled by zero.
-  - title: Write dense AnnData
-    algorithm: Store total counts in X, cell barcodes and genes as observation and variable names, suffix counts as rbRNA and ntRNA layers, and the filtered molecule table in uns points, then write H5AD.
+  - title: Select cell-assigned molecules
+    algorithm: >-
+      Rename gene_name to feature_name and column/row to x/y, then discard rows whose global
+      cell_barcode is zero.
+  - title: Build dense count layers
+    algorithm: >-
+      Count molecules by cell_barcode and numeric gene into a dense matrix. Build aligned rbRNA and
+      ntRNA layers from feature_name suffixes and retain the filtered molecule table in uns points.
+  - title: Write the AnnData matrix
+    algorithm: >-
+      Use string cell barcodes as observations and string numeric gene identifiers as variables, then
+      serialize the matrix, layers, and molecule table to one H5AD file.
 log:
-  - logs002_csv2CountMatrix/csv2CountMatrix_*.out
-  - logs002_csv2CountMatrix/csv2CountMatrix_*.err
+  - "{integration_log}/submit{job_suffix}/logs002_csv2CountMatrix/csv2CountMatrix_*.out"
+  - "{integration_log}/submit{job_suffix}/logs002_csv2CountMatrix/csv2CountMatrix_*.err"
 resources:
   time: "12:00:00"
-  cpus: "{stage_cpus}"
-  partition: "{stage_partition}"
+  cpus: "{compute_cpus}"
+  partition: "{compute_partition}"
 env:
-  - source {conda_sh}
+  - source "{conda_sh}"
   - conda activate data_analysis_env
+note: The stage emits no separate QC artifact; it only verifies that the H5AD file exists.

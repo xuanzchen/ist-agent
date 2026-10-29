@@ -1,0 +1,4 @@
+id: gd_decoding_rounds
+meaning: number of imaging rounds used to extract each candidate read
+type: int
+set_in: {file: batch_config, at: "$['{job_section}'].gd_decoding_rounds"}

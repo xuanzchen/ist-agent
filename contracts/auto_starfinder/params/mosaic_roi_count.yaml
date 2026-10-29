@@ -1,0 +1,6 @@
+id: mosaic_roi_count
+meaning: maximum number of highest-texture ROI pairs used for fine registration
+type: int
+set_in:
+  - {file: batch_config, at: "$['{job_section}'].pyreg_roi_count", for: [entries/mosaic_registration_python]}
+  - {file: batch_config, at: "$['{job_section}'].matreg_roi_count", for: [entries/mosaic_registration_matlab]}

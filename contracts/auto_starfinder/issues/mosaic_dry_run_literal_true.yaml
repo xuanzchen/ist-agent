@@ -1,0 +1,9 @@
+id: mosaic_dry_run_literal_true
+about:
+  - entries/apply_mosaic_transform
+  - params/mosaic_registration_dry_run
+severity: operational
+source: 01_upstream_pipeline/02_FovIntegration/29_apply_mosaic_transform.sh:74-80,168-171
+what: The wrapper enters dry-run mode only when --dry_run is the exact lowercase text true.
+consequence: Other boolean spellings and invalid strings silently execute transform application instead of a dry run.
+remedy: Pass the literal lowercase value true when no image access or output is intended.

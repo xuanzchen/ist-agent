@@ -1,7 +1,4 @@
 id: fiji_compute_overlap
-meaning: whether Fiji estimates overlap corrections instead of retaining supplied positions
+meaning: whether Fiji estimates overlap and refines the supplied physical-stage coordinates
 type: bool
-default: true
-set_in:
-  file: upstream_config
-  at: $['{job_section}'].fiji_stitch_initial_compute_overlap
+set_in: {file: batch_config, at: "$['{job_section}'].fiji_stitch_initial_compute_overlap"}

@@ -1,0 +1,13 @@
+id: dapi_cellpose_segmentations
+meaning: raw and area-filtered Cellpose label masks with nucleus areas and centroids
+location:
+  file:
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/dapi_cellpose/{fov}_dapi2d_cellpose_raw.tif"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/dapi_cellpose/{fov}_dapi2d_cellpose_raw.npy"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/dapi_cellpose/{fov}_dapi2d_cellpose_raw.csv"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/dapi_cellpose/{fov}_dapi2d_cellpose_filtered.tif"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/dapi_cellpose/{fov}_dapi2d_cellpose_filtered.npy"
+    - "{project_root}/{project_name}/02_registration{registration_dir_suffix}/{fov}/seg/dapi_cellpose/{fov}_dapi2d_cellpose_filtered.csv"
+format: TIFF label images, NumPy NPY arrays, and CSV tables
+layout: masks are y by x integer labels; tables contain label, area, centroid_y, centroid_x
+per: [sample, fov]

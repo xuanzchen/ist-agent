@@ -1,6 +1,0 @@
-id: ashlar_initial_mosaic
-meaning: maximum-Z mosaic rendered at Ashlar-refined source-channel coordinates
-location:
-  file: "{project_root}/{project_name}/02_registration{regdir_suffix}/{stitching_workdir}/{stitch_result_dirname}/{stitch_output_prefix}_2d.ome.tif"
-format: pyramidal OME-TIFF
-layout: fused 2D Y,X image

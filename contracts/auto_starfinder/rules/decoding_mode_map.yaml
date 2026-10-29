@@ -1,8 +1,0 @@
-id: decoding_mode_map
-statement: 'Each decoding mode fixes the internal barcode mode used in output names and filtration: decoding_mode
-  → barcode_mode: seqD gives regular; seqF gives regular; seqF_real gives regular; seqDF gives double;
-  normal gives tri; seqD_nc gives single_nc.'
-applies_to:
-- params/decoding_mode
-- params/barcode_mode
-- entries/grd

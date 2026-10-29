@@ -1,0 +1,9 @@
+id: cell_gene_count_matrix
+meaning: dense per-cell gene counts with RNA-class layers and source molecule metadata
+location:
+  file: "{project_root}/{project_name}/{cellreads_output_dirname}/adata_{project_name}_{cellreads_seg_method}_{cellreads_output_suffix}.h5ad"
+format: AnnData H5AD
+layout: >-
+  X is cell_barcode by numeric gene; rbRNA and ntRNA layers have the same axes,
+  observation and variable names are strings, and uns.points holds assigned molecules.
+per: [sample]
