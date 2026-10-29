@@ -1,0 +1,7 @@
+id: mosaic_null_optimize_task
+about: [entries/generate_mosaic, params/mosaic_optimize_task]
+severity: blocking
+source: merlin/analysis/generatemosaic.py:152-154
+what: Presence of optimize_task triggers load_analysis_task even when its JSON value is null.
+consequence: Explicit null attempts to load a task named None and mosaic generation fails.
+remedy: Omit optimize_task to disable chromatic correction; do not set it to null.

@@ -1,0 +1,7 @@
+id: deconwolf_float_tiff_cast_to_uint16
+about: [entries/preprocess, entries/optimize, entries/decode]
+severity: correctness
+source: merlin/util/imagereader.py:344-385
+what: TifReader casts every loaded TIFF frame to uint16 by default, including DeconvolutionPreprocessDW outputs requested from deconwolf with --float.
+consequence: Fractional values are truncated and out-of-range float values can wrap before high-pass filtering and decoding.
+remedy: Preserve the deconwolf TIFF dtype when loading its processed images.

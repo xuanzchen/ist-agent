@@ -1,0 +1,5 @@
+id: plot_segment_task
+meaning: Optional segmentation task providing spatial feature boundaries for plotting.
+type: str
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PlotPerformance'].parameters.segment_task"}

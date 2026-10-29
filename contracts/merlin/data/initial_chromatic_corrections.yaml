@@ -1,0 +1,4 @@
+id: initial_chromatic_corrections
+meaning: Optional precomputed inter-color transformations used before identity or prior-iteration corrections.
+location: {file: "{optimize_chromatic_correction_file}"}
+format: Python pickle of nested color-pair similarity transformations

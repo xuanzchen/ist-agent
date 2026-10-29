@@ -1,0 +1,5 @@
+id: cellpose_3d_name
+meaning: Saved task and output directory name for Cellpose 3D segmentation.
+type: str
+default: CellPoseSegment3D
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment3D'].analysis_name"}

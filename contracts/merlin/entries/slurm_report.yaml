@@ -1,0 +1,44 @@
+id: slurm_report
+file: merlin/analysis/slurmreport.py
+kind: stage
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+  - analysis_task_definitions
+  - analysis_task_status
+writes:
+  - slurm_task_reports
+  - slurm_report_figures
+  - slurm_report_uploads
+  - slurm_report_status
+params:
+  - dataset_name
+  - analysis_home
+  - slurm_report_selected
+  - slurm_report_name
+  - slurm_run_after_task
+  - slurm_codebook_index
+steps:
+  - title: Query accounting for completed tasks
+    algorithm: >-
+      Enumerate saved analysis tasks. For each complete task, read SLURM_JOB_ID from every fragment environment,
+      run sacct with pipe-delimited output and megabyte units, drop extern steps, collapse steps by job id, and
+      derive elapsed, time-limit, and queue durations.
+  - title: Save task and summary reports
+    algorithm: >-
+      For every task whose accounting succeeds, save its cleaned table as CSV and PNG/PDF boxplots of memory,
+      queue/runtime limits, disk reads, and disk writes. Plot cross-task logarithmic memory and time summaries.
+  - title: Post telemetry
+    algorithm: >-
+      Best-effort POST each successful task report as pipe-delimited CSV, then POST JSON dimensions,
+      codebook sizes, FOV/z counts, timestamp, and task parameters. sequential_count is always 2 because
+      the code takes len of the two-item (channel indexes, gene names) tuple; ignore request failures.
+qc: [slurm_task_reports, slurm_report_figures]
+log: "{analysis_home}/{dataset_name}/{slurm_report_name}/log/{slurm_report_name}.log"
+resources:
+  time: 5 min
+  memory: 2048 MB
+note: Requires sacct on PATH, SLURM_JOB_ID in saved job environments, and optional HTTP access to merlin.georgeemanuel.com.

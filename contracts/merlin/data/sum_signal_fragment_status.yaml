@@ -1,0 +1,7 @@
+id: sum_signal_fragment_status
+meaning: Per-FOV start, heartbeat, environment, success, or failure markers for sequential signal summation.
+location:
+  file: "{analysis_home}/{dataset_name}/{sum_signal_name}/tasks/{sum_signal_name}_{fov}.[ders]*"
+format: MERLin epoch text event files and environment JSON
+layout: Extensions are start, run, environment, done, and failure-only error.
+per: [fov]

@@ -1,0 +1,5 @@
+id: plot_partition_task
+meaning: Optional partition task loaded into the plot engine; no bundled plot currently requires it.
+type: str
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PlotPerformance'].parameters.partition_task"}

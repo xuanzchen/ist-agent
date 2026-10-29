@@ -1,0 +1,66 @@
+id: merlin_analysis
+goal: Build and execute the dependency-ordered MERFISH analysis selected by an analysis parameters JSON file.
+launch: [merlin]
+steps:
+  - entry: initialize_merfish_dataset
+  - {entry: generate_analysis_workflow, when: analysis_parameters_file}
+  - {entry: execute_analysis_workflow, when: analysis_parameters_file and generate_only == false}
+  - {entry: global_alignment, when: simple_global_alignment_selected}
+  - {entry: global_alignment, when: correlation_global_alignment_selected}
+  - {entry: warp, when: fiducial_correlation_warp_selected}
+  - {entry: finalize_parallel_analysis, when: fiducial_correlation_warp_selected}
+  - {entry: warp, when: fiducial_warp_3d_selected}
+  - {entry: finalize_parallel_analysis, when: fiducial_warp_3d_selected}
+  - {entry: preprocess, when: care_preprocess_selected}
+  - {entry: finalize_parallel_analysis, when: care_preprocess_selected}
+  - {entry: preprocess, when: deconvolution_preprocess_selected}
+  - {entry: finalize_parallel_analysis, when: deconvolution_preprocess_selected}
+  - {entry: preprocess, when: deconvolution_dw_selected}
+  - {entry: finalize_parallel_analysis, when: deconvolution_dw_selected}
+  - {entry: preprocess, when: deconvolution_guo_selected}
+  - {entry: finalize_parallel_analysis, when: deconvolution_guo_selected}
+  - {entry: cellpose_segment, when: watershed_segment_selected}
+  - {entry: finalize_parallel_analysis, when: watershed_segment_selected}
+  - {entry: cellpose_segment, when: cellpose_segment_selected}
+  - {entry: finalize_parallel_analysis, when: cellpose_segment_selected}
+  - {entry: cellpose_segment, when: cellpose_single_channel_selected}
+  - {entry: finalize_parallel_analysis, when: cellpose_single_channel_selected}
+  - {entry: cellpose_segment, when: cellpose_3d_selected}
+  - {entry: finalize_parallel_analysis, when: cellpose_3d_selected}
+  - {entry: cellpose_segment, when: cellpose_sam_selected}
+  - {entry: finalize_parallel_analysis, when: cellpose_sam_selected}
+  - {entry: cellpose_segment, when: clean_cell_boundaries_selected}
+  - {entry: finalize_parallel_analysis, when: clean_cell_boundaries_selected}
+  - {entry: cellpose_segment, when: combine_cleaned_boundaries_selected}
+  - {entry: cellpose_segment, when: refine_cell_databases_selected}
+  - {entry: finalize_parallel_analysis, when: refine_cell_databases_selected}
+  - {entry: cellpose_segment, when: export_cell_metadata_selected}
+  - {entry: optimize, when: optimize_iteration_selected}
+  - {entry: finalize_parallel_analysis, when: optimize_iteration_selected}
+  - {entry: optimize, when: optimize_fov_selected}
+  - {entry: finalize_parallel_analysis, when: optimize_fov_selected}
+  - {entry: decode, when: decode_selected}
+  - {entry: finalize_parallel_analysis, when: decode_selected}
+  - {entry: filter_barcodes, when: filter_barcodes_selected}
+  - {entry: finalize_parallel_analysis, when: filter_barcodes_selected}
+  - {entry: generate_adaptive_threshold, when: adaptive_threshold_selected}
+  - {entry: adaptive_filter_barcodes, when: adaptive_filter_selected}
+  - {entry: finalize_parallel_analysis, when: adaptive_filter_selected}
+  - {entry: generate_adaptive_threshold_local, when: local_threshold_selected}
+  - {entry: finalize_parallel_analysis, when: local_threshold_selected}
+  - {entry: adaptive_filter_barcodes_local, when: local_adaptive_filter_selected}
+  - {entry: finalize_parallel_analysis, when: local_adaptive_filter_selected}
+  - {entry: partition_barcodes, when: partition_barcodes_selected}
+  - {entry: finalize_parallel_analysis, when: partition_barcodes_selected}
+  - {entry: export_partitioned_barcodes, when: partition_export_selected}
+  - {entry: sum_signal, when: sum_signal_selected}
+  - {entry: finalize_parallel_analysis, when: sum_signal_selected}
+  - {entry: export_sum_signals, when: sum_signal_export_selected}
+  - {entry: generate_mosaic, when: generate_mosaic_selected}
+  - {entry: export_barcodes, when: export_barcodes_selected}
+  - {entry: plot_performance, when: plot_performance_selected}
+  - {entry: slurm_report, when: slurm_report_selected}
+note: >-
+  Only task classes listed in analysis_parameters run, and a class may appear under multiple
+  analysis_name values. Snakemake orders instantiated tasks by get_dependencies rather than
+  this alternatives list (merlin/util/snakewriter.py:143-188).

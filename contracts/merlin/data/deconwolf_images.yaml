@@ -1,0 +1,7 @@
+id: deconwolf_images
+meaning: Deconwolf float TIFF stack for each codebook data channel and FOV.
+location: {file: "{analysis_home}/{dataset_name}/*/images/dw_channel_*_fov_{fov}.tif"}
+format: multipage TIFF
+layout: One z-ordered stack per data channel; deconwolf is invoked with --float.
+per: [fov]
+written_when: deconvolution_dw_selected

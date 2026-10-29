@@ -1,0 +1,7 @@
+id: warp3d_fiducial_off_source_mismatch
+about: [entries/warp, data/data_organization, data/raw_image_files]
+severity: blocking
+source: merlin/analysis/warp.py:365-380; merlin/core/dataset.py:1248-1260
+what: Warp3D loads fiducial planes from fiducial3D_filename but derives their stage-z origin from the regular fiducial_filename OFF metadata.
+consequence: Missing regular-fiducial OFF metadata fails the task; differing acquisitions silently apply the wrong stage origin to the 3D stack.
+remedy: Supply matching regular and 3D fiducial acquisitions with OFF metadata, or derive stage z from the 3D stack's own metadata.

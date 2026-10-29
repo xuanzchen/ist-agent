@@ -1,0 +1,25 @@
+id: sum_signal
+file: merlin/analysis/sequential.py
+kind: stage
+per: [fov]
+reads: [dataset_metadata, stored_data_organization, stored_codebooks, analysis_task_definitions, warp_aligned_images, spatial_features, configured_alignment_geometry, analysis_task_status]
+writes: [sequential_signals, sum_signal_fragment_status]
+params:
+  - dataset_name
+  - analysis_home
+  - sum_signal_selected
+  - sum_signal_name
+  - sum_signal_warp_task
+  - sum_signal_segment_task
+  - sum_signal_global_align_task
+  - sum_signal_apply_highpass
+  - sum_signal_highpass_sigma
+  - sum_signal_z_index
+steps:
+  - title: Measure sequential-channel signal per cell
+    algorithm: >-
+      Load each non-codebook channel at z_index, optionally subtract Gaussian background,
+      rasterize transformed cell polygons, and save mean intensity per channel and feature.
+qc: [sequential_signals]
+log: "{analysis_home}/{dataset_name}/{sum_signal_name}/log/{sum_signal_name}_{fov}.log"
+resources: {time: 1 min, memory: 2048 MB}

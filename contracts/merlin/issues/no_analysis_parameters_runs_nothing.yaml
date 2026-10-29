@@ -1,0 +1,7 @@
+id: no_analysis_parameters_runs_nothing
+about: [entries/merlin, workflows/merlin_analysis, data/analysis_parameters]
+severity: correctness
+source: merlin/merlin.py:137-167
+what: Without -a or -t, the launcher initializes the dataset and exits even though the -t help says omitting it executes all tasks.
+consequence: A command can exit successfully after doing no analysis, misleading the operator into believing the stored task set ran.
+remedy: Supply -a for a workflow or -t for one stored task; do not rely on the advertised all-tasks behavior.

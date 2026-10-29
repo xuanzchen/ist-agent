@@ -1,0 +1,20 @@
+id: configure_environment
+file: merlin/merlin.py
+kind: stage
+writes:
+  - merlin_environment
+params:
+  - configured_data_home
+  - configured_analysis_home
+  - configured_parameters_home
+steps:
+  - title: Prompt for MERlin home directories
+    algorithm: >-
+      Prompt for DATA_HOME, ANALYSIS_HOME, and PARAMETERS_HOME in order. Repeat
+      each prompt until the expanded local path exists; accept any value that
+      begins with s3:// without testing it.
+  - title: Store the environment
+    algorithm: >-
+      Overwrite ~/.merlinenv with one unquoted KEY=value line for each of the
+      three supplied home directories.
+note: The dataset positional argument is still required but ignored in configure mode; use `python -m merlin --configure .`.

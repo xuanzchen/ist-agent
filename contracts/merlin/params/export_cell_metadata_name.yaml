@@ -1,0 +1,5 @@
+id: export_cell_metadata_name
+meaning: Saved task and output directory name for cell metadata export.
+type: str
+default: ExportCellMetadata
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportCellMetadata'].analysis_name"}

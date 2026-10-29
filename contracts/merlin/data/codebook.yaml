@@ -1,0 +1,5 @@
+id: codebook
+meaning: Input barcode-to-target table whose bit columns are named for data-organization readouts.
+location: {file: "{codebook}"}
+format: CSV
+layout: Modern CSVs have name, id, then one column per bit. In legacy CSVs the first line contains version, the first three rows form the header, and data rows contain name, id, and a barcode string.

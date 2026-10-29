@@ -1,0 +1,7 @@
+id: mosaic_overlap_order_dependent
+about: [entries/generate_mosaic, data/mosaic_image_stack, data/mosaic_slice_images]
+severity: correctness
+source: merlin/analysis/generatemosaic.py:184-194
+what: Each incoming nonzero FOV is averaged pairwise with the current mosaic rather than accumulating a sum and coverage count.
+consequence: Pixels covered by three or more FOVs receive unequal weights and depend on FOV iteration order; zero-valued pixels are also treated as no coverage.
+remedy: Accumulate intensities and a transformed validity/count mask, then divide once after all FOVs are placed.

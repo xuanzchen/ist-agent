@@ -1,0 +1,5 @@
+id: optimize_previous_iteration
+meaning: Prior optimization task supplying scale, background, and chromatic values; null initializes them.
+type: str
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.previous_iteration"}

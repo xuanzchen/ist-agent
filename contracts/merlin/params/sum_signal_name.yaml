@@ -1,0 +1,5 @@
+id: sum_signal_name
+meaning: Saved task and output directory name for per-FOV sequential-channel signal measurement.
+type: str
+default: SumSignal
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SumSignal'].analysis_name"}

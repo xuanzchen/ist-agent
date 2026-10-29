@@ -1,0 +1,5 @@
+id: merlin_configuration
+goal: Interactively write the three MERlin home directories to ~/.merlinenv.
+launch: [merlin_configure]
+steps:
+  - entry: configure_environment

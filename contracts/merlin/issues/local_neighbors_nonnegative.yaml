@@ -1,0 +1,8 @@
+id: local_neighbors_nonnegative
+about: [entries/filter_barcodes, params/local_threshold_neighbors, data/local_adaptive_threshold_histograms]
+severity: blocking
+source: merlin/analysis/filterbarcodes.py:452-459
+what: neighbors is used directly as a slice endpoint without validating negative values.
+consequence: A negative value can select an empty or unintended FOV set, after which local intensity-range calculation fails or uses the wrong neighborhood.
+remedy: Set neighbors to zero or greater.
+check: {kind: at_least, param: local_threshold_neighbors, min: 0}

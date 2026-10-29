@@ -1,0 +1,7 @@
+id: running_timeout_shorter_than_heartbeat
+about: [entries/merlin, entries/finalize_parallel_analysis]
+severity: operational
+source: merlin/core/dataset.py:863-871
+what: A task is classified idle one second after its run marker was touched, while task heartbeats are scheduled every 30 seconds.
+consequence: For most of every heartbeat interval, a genuinely running task appears idle and a concurrent direct invocation can reset and duplicate it.
+remedy: Make the idle threshold comfortably longer than the heartbeat interval and use atomic ownership for task execution.

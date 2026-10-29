@@ -1,0 +1,8 @@
+id: warp_percentile_range
+about: [entries/warp, params/warp_percentile_pixel_to_keep]
+severity: blocking
+source: merlin/analysis/warp.py:250-253
+what: percentile_pixel_to_keep is converted to NumPy percentile 100-value without validation.
+consequence: Values below 0 or above 100 request an invalid percentile and fail registration.
+remedy: Keep the percentage in the inclusive range 0 through 100.
+check: {kind: formula, holds: 0 <= warp_percentile_pixel_to_keep and warp_percentile_pixel_to_keep <= 100}

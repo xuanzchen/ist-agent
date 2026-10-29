@@ -1,0 +1,7 @@
+id: unsafe_microscope_defaults
+about: [entries/initialize_merfish_dataset, data/microscope_parameters, params/flip_horizontal, params/flip_vertical, params/transpose_images, params/microns_per_pixel, params/image_dimensions]
+severity: correctness
+source: merlin/core/dataset.py:966-984
+what: Missing microscope settings silently select fixed orientation, 0.108 microns/pixel, and 2048 by 2048 dimensions without comparison to raw metadata.
+consequence: A run can invert images, misplace global coordinates, size arrays incorrectly, or produce geometrically wrong mosaics while appearing valid.
+remedy: Supply and verify all microscope settings for the acquisition; reject absent geometry unless raw metadata proves the defaults.

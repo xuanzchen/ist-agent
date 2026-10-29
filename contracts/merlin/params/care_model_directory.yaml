@@ -1,0 +1,5 @@
+id: care_model_directory
+meaning: Trained csbdeep model directory required when CAREPreprocess is selected.
+type: dir
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CAREPreprocess'].parameters.CARE_model_directory"}

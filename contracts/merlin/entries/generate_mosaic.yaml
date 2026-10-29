@@ -1,0 +1,56 @@
+id: generate_mosaic
+file: merlin/analysis/generatemosaic.py
+kind: stage
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - stored_microscope_parameters
+  - stored_positions
+  - image_file_map
+  - raw_image_files
+  - analysis_task_definitions
+  - warp_transformations
+  - analysis_task_status
+  - optimization_chromatic_corrections
+reads_when:
+  optimization_chromatic_corrections: mosaic_optimize_task and optimize_chromatic_correction == true
+writes:
+  - mosaic_transform
+  - mosaic_image_stack
+  - mosaic_slice_images
+  - analysis_task_status
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - generate_mosaic_selected
+  - mosaic_name
+  - mosaic_global_align_task
+  - mosaic_warp_task
+  - mosaic_optimize_task
+  - mosaic_microns_per_pixel
+  - mosaic_data_channels
+  - mosaic_z_index
+  - mosaic_fov_crop_width
+  - mosaic_separate_files
+  - mosaic_draw_fov_labels
+steps:
+  - title: Select mosaic planes and scale
+    algorithm: >-
+      Get global FOV extents from the alignment task and map microns to output pixels at microns_per_pixel.
+      Select configured channels or every data channel, and configured z indices, all z planes, or one maximum
+      projection. Save the 3x3 micron-to-mosaic transform.
+  - title: Prepare each FOV image
+    algorithm: >-
+      For every selected channel and z plane, ask the warp task to transform each FOV raw image; optionally apply
+      the optimize task's chromatic correction, zero fov_crop_width pixels at each edge, and draw the FOV number.
+  - title: Assemble and save mosaics
+    algorithm: >-
+      Affine-warp each FOV into the global uint16 canvas. Add nonzero pixels and divide pairwise overlaps by two,
+      then write either one ImageJ BigTIFF hyperstack or one TIFF per channel and z plane.
+qc: [mosaic_image_stack, mosaic_slice_images]
+log: "{analysis_home}/{dataset_name}/{mosaic_name}/log/{mosaic_name}.log"
+resources:
+  time: 30 min
+  memory: 10000 MB
+note: See mosaic_overlap_order_dependent and mosaic_uint16_overlap_saturation for overlap correctness limits.

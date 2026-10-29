@@ -1,0 +1,8 @@
+id: slurm_report_figures
+meaning: Per-task and cross-task plots of requested and observed Slurm resources.
+location:
+  file:
+    - "{analysis_home}/{dataset_name}/{slurm_report_name}/figures/*.png"
+    - "{analysis_home}/{dataset_name}/{slurm_report_name}/figures/*.pdf"
+format: PNG raster and PDF vector figures
+layout: Per-task four-panel boxplots plus memory_summary and time_summary across successful reports.

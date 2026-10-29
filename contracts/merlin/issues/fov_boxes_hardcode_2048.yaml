@@ -1,0 +1,8 @@
+id: fov_boxes_hardcode_2048
+about: [entries/global_alignment, entries/partition_barcodes, params/image_dimensions]
+severity: correctness
+source: merlin/analysis/globalalign.py:150-163
+what: SimpleGlobalAlignment.fov_global_extent always uses a 2048 by 2048 corner instead of the configured image dimensions.
+consequence: Cell cleanup and barcode partitioning compute wrong FOV intersections for any other image size, omitting or duplicating boundary data.
+remedy: Build each FOV box from dataSet.get_image_dimensions; until fixed, use this path only with 2048 by 2048 images.
+check: {kind: formula, holds: "image_dimensions == [2048, 2048]"}

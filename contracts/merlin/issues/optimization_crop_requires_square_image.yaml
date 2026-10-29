@@ -1,0 +1,10 @@
+id: optimization_crop_requires_square_image
+about: [entries/optimize, params/optimize_crop_width, params/image_dimensions, data/optimization_barcodes]
+severity: correctness
+source: merlin/util/decoding.py:303-324
+what: Optimization barcode x is a column and y a row, but border filtering compares them with the opposite image-axis lengths.
+consequence: On rectangular images, valid optimization barcodes are dropped from one edge or retained inside the requested border.
+remedy: Use crop width zero or square images until the axis bounds are corrected.
+check:
+  kind: formula
+  holds: optimize_crop_width == 0 or (image_dimensions[0] == image_dimensions[1] and 2 * optimize_crop_width < image_dimensions[0])

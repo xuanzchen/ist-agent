@@ -1,0 +1,5 @@
+id: warp_write_fiducial_images
+meaning: Write transformed fiducial frames for all data channels in each FOV.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp'].parameters.write_fiducial_images"}

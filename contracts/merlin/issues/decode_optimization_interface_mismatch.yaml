@@ -1,0 +1,10 @@
+id: decode_optimization_interface_mismatch
+about: [entries/decode, params/decode_single_fov_optimization, params/decode_optimize_task, params/optimize_fov_name]
+severity: blocking
+source: merlin/analysis/decode.py:135-140; merlin/analysis/optimize.py:424-460,645-689
+what: Decode chooses fragment-indexed optimization getters only from single_fov_optimization, not from the configured task class.
+consequence: False with OptimizeIterationFOV or true with OptimizeIteration passes the wrong argument count and raises TypeError.
+remedy: Set single_fov_optimization true only with OptimizeIterationFOV and false only with OptimizeIteration.
+check:
+  kind: formula
+  holds: decode_single_fov_optimization == (decode_optimize_task == optimize_fov_name)

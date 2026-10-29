@@ -1,0 +1,4 @@
+id: adaptive_threshold_decode_task
+meaning: Decode task whose barcodes populate the global blank and coding histograms.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateAdaptiveThreshold'].parameters.decode_task"}

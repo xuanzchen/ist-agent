@@ -1,0 +1,7 @@
+id: zar_discovered_but_unreadable
+about: [data/raw_image_files, entries/initialize_merfish_dataset]
+severity: blocking
+source: merlin/core/dataset.py:927-929; merlin/util/imagereader.py:41-60
+what: Image discovery includes .zar paths, but infer_reader supports .zarr and has no .zar reader branch.
+consequence: A selected .zar image fails when the pipeline attempts to inspect or load it.
+remedy: Supply a supported .zarr store or rename only if the underlying path is actually a valid Zarr store.

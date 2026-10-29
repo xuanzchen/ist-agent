@@ -1,0 +1,4 @@
+id: filter_decode_task
+meaning: Decode task whose per-FOV barcode rows are subjected to fixed thresholds.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FilterBarcodes'].parameters.decode_task"}

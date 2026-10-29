@@ -1,0 +1,5 @@
+id: optimize_iteration_name
+meaning: Saved task and output directory name for an optimization iteration.
+default: OptimizeIteration
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].analysis_name"}
+note: Multiple OptimizeIteration items yield one native name per instantiated task.

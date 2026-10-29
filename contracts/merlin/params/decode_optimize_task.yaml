@@ -1,0 +1,4 @@
+id: decode_optimize_task
+meaning: Optimization task supplying scale factors, backgrounds, and chromatic corrections.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.optimize_task"}

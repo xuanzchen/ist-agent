@@ -1,0 +1,7 @@
+id: sum_signal_requires_sequential_channel
+about: [entries/sum_signal, data/data_organization, data/sequential_signals]
+severity: blocking
+source: merlin/analysis/sequential.py:84-107
+what: With no channel outside the codebook, the channel loop is empty but the code still uses the never-assigned img variable for pixel counts.
+consequence: SumSignal crashes for datasets that contain only multiplexed codebook readouts.
+remedy: Omit SumSignal when there are no sequential channels, or make the empty-channel case explicit.

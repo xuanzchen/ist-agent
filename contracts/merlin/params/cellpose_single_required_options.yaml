@@ -1,0 +1,5 @@
+id: cellpose_single_required_options
+meaning: >-
+  Needs path_to_user_model,use_gpu,downsample_factor,cellpose_3D_stitching,dump_segmented_masks and dump_segmented_images.
+type: record
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSingleChannel'].parameters"}

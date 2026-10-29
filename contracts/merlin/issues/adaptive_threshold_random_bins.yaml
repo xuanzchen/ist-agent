@@ -1,0 +1,7 @@
+id: adaptive_threshold_random_bins
+about: [entries/generate_adaptive_threshold, data/adaptive_threshold_histograms]
+severity: correctness
+source: merlin/analysis/filterbarcodes.py:279-299
+what: Intensity-bin limits use an unseeded, with-replacement random sample of 20 completed decode fragments.
+consequence: Reruns can select different extrema and produce different histograms and adaptive thresholds from unchanged inputs.
+remedy: Seed the sampling, save and reuse sampled fragment ids, or derive extrema deterministically.

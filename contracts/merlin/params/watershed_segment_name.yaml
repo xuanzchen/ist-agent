@@ -1,0 +1,5 @@
+id: watershed_segment_name
+meaning: Saved task and output directory name for watershed segmentation.
+type: str
+default: WatershedSegment
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'WatershedSegment'].analysis_name"}

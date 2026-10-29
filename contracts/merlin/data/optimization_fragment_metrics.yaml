@@ -1,0 +1,14 @@
+id: optimization_fragment_metrics
+meaning: Selected frame, incoming values, fitted refactors, and barcode counts for one optimization sample.
+location:
+  file:
+    - "{analysis_home}/{dataset_name}/*/select_frame_{optimization_sample}.npy"
+    - "{analysis_home}/{dataset_name}/*/previous_scale_factors_{optimization_sample}.npy"
+    - "{analysis_home}/{dataset_name}/*/previous_backgrounds_{optimization_sample}.npy"
+    - "{analysis_home}/{dataset_name}/*/previous_chromatic_corrections_{optimization_sample}.pkl"
+    - "{analysis_home}/{dataset_name}/*/scale_refactors_{optimization_sample}.npy"
+    - "{analysis_home}/{dataset_name}/*/background_refactors_{optimization_sample}.npy"
+    - "{analysis_home}/{dataset_name}/*/barcode_counts_{optimization_sample}.npy"
+format: NumPy NPY arrays and Python pickle
+layout: select_frame is [FOV,z index]; factor arrays are per bit; barcode_counts is per codebook barcode.
+per: [optimization_sample]

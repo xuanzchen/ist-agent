@@ -1,0 +1,3 @@
+id: optimize_preprocess_task
+meaning: Saved preprocessing task that supplies one registered bit stack for each sampled image plane.
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.preprocess_task"}

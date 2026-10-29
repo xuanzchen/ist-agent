@@ -1,0 +1,5 @@
+id: local_threshold_neighbors
+meaning: Number of nearest stage-position FOVs added to the current FOV when building its local histogram.
+type: int
+default: 15
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateAdaptiveThresholdLocal'].parameters.neighbors"}

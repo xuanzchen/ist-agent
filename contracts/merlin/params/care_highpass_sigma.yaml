@@ -1,0 +1,6 @@
+id: care_highpass_sigma
+meaning: Gaussian sigma subtracted from each CARE prediction to remove low-frequency background.
+type: float
+default: 3
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CAREPreprocess'].parameters.highpass_sigma"}

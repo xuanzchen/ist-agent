@@ -1,0 +1,5 @@
+id: decode_processed_image_set
+meaning: Registered codebook-bit image stack supplied by the configured preprocessing task for one FOV and z plane.
+location: {object: "preprocessTask.get_processed_image_set(fov, zIndex, chromaticCorrector)"}
+layout: NumPy array axes [codebook bit, image y, image x].
+per: [fov]

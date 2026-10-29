@@ -1,0 +1,5 @@
+id: warp_boundary_smooth
+meaning: In get_aligned_image, replace dilated zero regions anywhere with an edge-padded blurred warp.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp'].parameters.boundary_smooth"}

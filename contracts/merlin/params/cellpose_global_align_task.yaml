@@ -1,0 +1,8 @@
+id: cellpose_global_align_task
+meaning: Saved global-alignment task that maps segmented boundaries into global coordinates.
+type: str
+set_in:
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].parameters.global_align_task", for: [entries/cellpose_segment]}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSingleChannel'].parameters.global_align_task", for: [entries/cellpose_segment]}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment3D'].parameters.global_align_task", for: [entries/cellpose_segment]}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSAM'].parameters.global_align_task", for: [entries/cellpose_segment]}

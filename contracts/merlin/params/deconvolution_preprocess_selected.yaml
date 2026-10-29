@@ -1,0 +1,5 @@
+id: deconvolution_preprocess_selected
+meaning: Whether the analysis task list instantiates DeconvolutionPreprocess.
+type: str[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'DeconvolutionPreprocess'].task"}

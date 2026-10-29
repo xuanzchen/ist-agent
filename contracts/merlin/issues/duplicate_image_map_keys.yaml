@@ -1,0 +1,7 @@
+id: duplicate_image_map_keys
+about: [data/data_organization, data/image_file_map, data/raw_image_files, entries/initialize_merfish_dataset]
+severity: correctness
+source: merlin/data/dataorganization.py:331-338
+what: Image lookup takes values[0] for an imageType, FOV, and imagingRound key without requiring that the key map to exactly one file.
+consequence: Overlapping regular expressions or duplicate acquisitions silently select the first mapped file, making results dependent on listing order.
+remedy: Ensure each imageType/FOV/imagingRound tuple matches exactly one raw image.

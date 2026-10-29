@@ -1,0 +1,7 @@
+id: microscope_dimensions_not_validated
+about: [data/microscope_parameters, data/raw_image_files, params/image_dimensions, entries/decode, entries/generate_mosaic]
+severity: blocking
+source: merlin/data/dataorganization.py:431-484
+what: Raw images are checked for mutual size consistency, but their measured width and height are not compared with microscope image_dimensions.
+consequence: A wrong configured size can mis-size decoded arrays or global extents, causing shape failures or wrong spatial coordinates.
+remedy: Set image_dimensions to the measured raw-image width and height after accounting for the configured transpose.

@@ -1,0 +1,4 @@
+id: refine_cells_cleaning_task
+meaning: CombineCleanedBoundaries task supplying retained cell IDs and assigned FOVs.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'RefineCellDatabases'].parameters.combine_cleaning_task"}

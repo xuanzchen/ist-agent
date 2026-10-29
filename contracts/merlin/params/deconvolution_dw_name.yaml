@@ -1,0 +1,5 @@
+id: deconvolution_dw_name
+meaning: Saved task and output directory name for deconwolf preprocessing.
+type: str
+default: DeconvolutionPreprocessDW
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'DeconvolutionPreprocessDW'].analysis_name"}

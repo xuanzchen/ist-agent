@@ -1,0 +1,7 @@
+id: readout_z_positions_must_match
+about: [data/data_organization, entries/warp, entries/preprocess, entries/optimize, entries/decode]
+severity: blocking
+source: merlin/data/dataorganization.py:259-298
+what: Dataset z positions are the union across non-segmentation channels, but each requested channel lookup requires that exact z position.
+consequence: If readout channels differ, preprocessing, optimization, or decoding fails when it requests a sampled index or union position absent from a codebook channel.
+remedy: Give every codebook channel the full zPos union of all non-segmentation channels and matching frames; when writing aligned stacks, every traversed data channel needs that union.

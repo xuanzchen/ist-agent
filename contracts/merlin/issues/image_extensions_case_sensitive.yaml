@@ -1,0 +1,7 @@
+id: image_extensions_case_sensitive
+about: [data/raw_image_files, entries/initialize_merfish_dataset]
+severity: correctness
+source: merlin/core/dataset.py:927-929; merlin/util/imagereader.py:41-60
+what: Raw-image discovery and reader dispatch compare extensions case-sensitively and recognize only lowercase suffixes.
+consequence: Uppercase DAX, TIFF, or Zarr suffixes are not discovered, producing missing or incomplete FOV/channel input.
+remedy: Rename image suffixes to lowercase .dax, .tif, .tiff, or .zarr before initialization.

@@ -1,0 +1,5 @@
+id: mosaic_separate_files
+meaning: Write one TIFF per selected channel and z index instead of one hyperstack.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateMosaic'].parameters.separate_files"}

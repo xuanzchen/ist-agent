@@ -1,0 +1,9 @@
+id: optimization_summaries
+meaning: Final per-bit scale factors and backgrounds aggregated across one standard optimization iteration.
+location:
+  file:
+    - "{analysis_home}/{dataset_name}/*/scale_factors.npy"
+    - "{analysis_home}/{dataset_name}/*/backgrounds.npy"
+format: NumPy NPY arrays
+layout: Each array has one value per codebook bit.
+note: Getters materialize these lazily after all fragments complete; Decode uses them unless single_fov_optimization is true.

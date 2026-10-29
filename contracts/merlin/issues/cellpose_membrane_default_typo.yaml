@@ -1,0 +1,11 @@
+id: cellpose_membrane_default_typo
+about: [entries/cellpose_segment, params/cellpose_segment_membrane_channel, workflows/merlin_analysis]
+severity: blocking
+source: merlin/analysis/segment.py:141-146
+what: CellPoseSegment uses equality comparison instead of assignment when membrane_channel is absent, so the documented conA default is never stored.
+consequence: Naming CellPoseSegment without an explicit membrane_channel raises KeyError during construction; no task is constructed.
+remedy: Set membrane_channel explicitly or fix the line to assign conA.
+check:
+  kind: formula
+  holds: cellpose_segment_membrane_channel != None
+  when: cellpose_segment_selected

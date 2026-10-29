@@ -1,0 +1,5 @@
+id: refine_cell_databases_name
+meaning: Saved task and output directory name for refined feature databases.
+type: str
+default: RefineCellDatabases
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'RefineCellDatabases'].analysis_name"}

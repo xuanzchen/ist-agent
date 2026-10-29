@@ -1,0 +1,5 @@
+id: care_write_preprocessed_fovs
+meaning: FOV indices that produce restored stacks and histograms; [-1] means all only when image writing is enabled.
+type: int[]
+default: [-1]
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CAREPreprocess'].parameters.write_preprocessed_FOV"}

@@ -1,0 +1,4 @@
+id: configured_parameters_home
+meaning: Parameter-directory value written to PARAMETERS_HOME by interactive configuration.
+type: dir
+set_in: {given: input, name: PARAMETERS_HOME prompt}

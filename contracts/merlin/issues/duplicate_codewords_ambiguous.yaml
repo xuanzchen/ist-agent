@@ -1,0 +1,7 @@
+id: duplicate_codewords_ambiguous
+about: [data/codebook, entries/decode, entries/optimize]
+severity: correctness
+source: merlin/util/decoding.py:139-145
+what: Decoding fits nearest-neighbor search to every normalized codebook row without checking that codewords are unique.
+consequence: Duplicate codewords are indistinguishable, so at least one associated name cannot be decoded reliably; tie behavior depends on the search implementation.
+remedy: Ensure every bit vector in each codebook is unique before running.

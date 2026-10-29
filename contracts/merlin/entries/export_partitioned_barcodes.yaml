@@ -1,0 +1,16 @@
+id: export_partitioned_barcodes
+file: merlin/analysis/partition.py
+kind: stage
+reads: [dataset_metadata, analysis_task_definitions, partitioned_barcode_counts]
+writes: [exported_partitioned_barcodes, partition_export_status]
+params:
+  - dataset_name
+  - analysis_home
+  - partition_export_selected
+  - partition_export_name
+  - partition_export_task
+steps:
+  - title: Export all per-FOV count tables
+    algorithm: Concatenate every counts_per_cell table by rows and write one barcodes_per_feature CSV.
+log: "{analysis_home}/{dataset_name}/{partition_export_name}/log/{partition_export_name}.log"
+resources: {time: 5 min, memory: 2048 MB}

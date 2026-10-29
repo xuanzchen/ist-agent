@@ -1,0 +1,8 @@
+id: cellpose_diagnostic_images
+meaning: Optional preprocessed channel, segmentation mask, source-channel, or RGB mask stacks from Cellpose tasks.
+location:
+  file: "{analysis_home}/{dataset_name}/*/images/*.tif"
+format: TIFF image stack
+layout: Pages are z planes; names distinguish preprocessed inputs, labels, channels, and RGB labels.
+per: [fov]
+note: Exact optional files depend on the selected Cellpose class and its dump parameters.

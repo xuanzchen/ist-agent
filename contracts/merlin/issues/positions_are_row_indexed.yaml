@@ -1,0 +1,7 @@
+id: positions_are_row_indexed
+about: [entries/initialize_merfish_dataset, data/positions, entries/global_alignment]
+severity: correctness
+source: merlin/core/dataset.py:1275-1286
+what: Positions are loaded as an unlabeled two-column table, so row index is treated as FOV id; no count or id agreement with discovered FOVs is checked.
+consequence: Missing, reordered, or subset position rows silently attach stage coordinates to the wrong FOV or fail during alignment.
+remedy: Provide one row per zero-based FOV in exact id order, or load and validate an explicit FOV-id column.

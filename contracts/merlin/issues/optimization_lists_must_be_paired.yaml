@@ -1,0 +1,10 @@
+id: optimization_lists_must_be_paired
+about: [entries/optimize, params/optimize_fovs, params/optimize_z_indices]
+severity: correctness
+source: merlin/analysis/optimize.py:49-74
+what: Explicit sampling is used only when both list keys exist; supplying one list silently ignores it and randomly samples both axes.
+consequence: A requested FOV-only or z-only sampling restriction is not honored.
+remedy: Supply both lists or neither, and reject one-sided configuration.
+check:
+  kind: formula
+  holds: (optimize_fovs == None) == (optimize_z_indices == None)

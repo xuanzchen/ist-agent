@@ -1,0 +1,5 @@
+id: plot_performance_name
+meaning: Saved task and output directory name for performance plots and metadata.
+type: str
+default: PlotPerformance
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PlotPerformance'].analysis_name"}

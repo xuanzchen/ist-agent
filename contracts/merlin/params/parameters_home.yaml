@@ -1,0 +1,7 @@
+id: parameters_home
+meaning: Base directory containing analysis, codebook, organization, position, microscope, FPKM, and Snakemake folders.
+type: dir
+set_in:
+  - {given: flag, name: --parameters-home}
+  - {given: variable, name: PARAMETERS_HOME}
+  - {file: merlin_environment, at: "$.PARAMETERS_HOME"}

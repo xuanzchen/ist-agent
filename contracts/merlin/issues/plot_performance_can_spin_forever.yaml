@@ -1,0 +1,7 @@
+id: plot_performance_can_spin_forever
+about: [entries/plot_performance, workflows/merlin_analysis]
+severity: operational
+source: merlin/analysis/plotperformance.py:42-50
+what: PlotPerformance declares no task dependencies and busy-polls without sleeping until every relevant plot reports complete.
+consequence: If a referenced task never completes or errors, plotting can consume a CPU indefinitely instead of failing or becoming unschedulable.
+remedy: Declare configured task dependencies, detect error markers, and sleep or use bounded polling.

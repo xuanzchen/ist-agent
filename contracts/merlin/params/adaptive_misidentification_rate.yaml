@@ -1,0 +1,5 @@
+id: adaptive_misidentification_rate
+meaning: Target blank-per-blank to coding-per-coding count ratio used to fit the global adaptive cutoff.
+type: float
+default: 0.05
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodes'].parameters.misidentification_rate"}

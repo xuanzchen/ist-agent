@@ -1,0 +1,5 @@
+id: microscope_parameters
+meaning: Input camera orientation, pixel scale, and image dimensions.
+location: {file: "{parameters_home}/microscope/{microscope_parameters}"}
+format: JSON
+layout: Keys flip_horizontal, flip_vertical, transpose, microns_per_pixel, and image_dimensions [x,y].

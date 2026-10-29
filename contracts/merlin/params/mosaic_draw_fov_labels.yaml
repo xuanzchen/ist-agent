@@ -1,0 +1,5 @@
+id: mosaic_draw_fov_labels
+meaning: Draw each numeric FOV index over its image before adding it to the mosaic.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateMosaic'].parameters.draw_fov_labels"}

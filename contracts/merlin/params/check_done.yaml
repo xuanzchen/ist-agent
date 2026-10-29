@@ -1,0 +1,5 @@
+id: check_done
+meaning: Check completion of the selected task instead of running it, creating an aggregate marker when applicable.
+type: bool
+default: false
+set_in: {given: flag, name: --check-done}

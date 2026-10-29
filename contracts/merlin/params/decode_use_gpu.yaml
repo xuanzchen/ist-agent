@@ -1,0 +1,5 @@
+id: decode_use_gpu
+meaning: Use CuPy pairwise distances instead of scikit-learn nearest neighbors for unmasked pixel decoding.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.use_gpu"}

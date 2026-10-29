@@ -1,0 +1,6 @@
+id: slurm_report_status
+meaning: Task-wide start, heartbeat, environment, success, or failure markers for SLURM reporting.
+location:
+  file: "{analysis_home}/{dataset_name}/{slurm_report_name}/tasks/{slurm_report_name}.*[a-z]"
+format: MERLin epoch text event files and environment JSON
+layout: Extensions are start, run, environment, done, and failure-only error.

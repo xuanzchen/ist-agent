@@ -1,0 +1,6 @@
+id: microns_per_pixel
+meaning: Scale converting local x/y image pixels to global stage-coordinate microns.
+type: float
+default: 0.108
+unit: microns/pixel
+set_in: {file: microscope_parameters, at: "$.microns_per_pixel"}

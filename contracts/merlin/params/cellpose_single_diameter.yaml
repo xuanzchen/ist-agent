@@ -1,0 +1,6 @@
+id: cellpose_single_diameter
+meaning: Expected object diameter used by the active single-channel implementation.
+type: float
+default: 120
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSingleChannel'].parameters.diameter"}

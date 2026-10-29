@@ -1,0 +1,8 @@
+id: mosaic_resolution_must_be_positive
+about: [entries/generate_mosaic, params/mosaic_microns_per_pixel]
+severity: blocking
+source: merlin/analysis/generatemosaic.py:28-34
+what: microns_per_pixel accepts the special text full_resolution or is used directly as a divisor, without validating other text or nonpositive numbers.
+consequence: Zero divides by zero; arbitrary text raises a type error; negative values produce invalid dimensions or mirrored coordinates.
+remedy: Use full_resolution or a positive numeric output scale.
+check: {kind: formula, holds: mosaic_microns_per_pixel == 'full_resolution' or mosaic_microns_per_pixel > 0}

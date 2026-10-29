@@ -1,0 +1,6 @@
+id: analysis_task_status
+meaning: Start, heartbeat, success, failure, and environment records for configured task invocations and fragments.
+location:
+  file: "{analysis_home}/{dataset_name}/*/tasks/*.[ders]*"
+format: MERLin epoch text event files and environment JSON
+note: Parallel aggregate checks write only an unindexed .done marker. Environment JSON can contain credentials.

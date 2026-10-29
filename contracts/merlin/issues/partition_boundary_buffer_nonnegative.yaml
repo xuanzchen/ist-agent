@@ -1,0 +1,8 @@
+id: partition_boundary_buffer_nonnegative
+about: [entries/partition_barcodes, params/partition_boundary_buffer_size]
+severity: correctness
+source: merlin/analysis/partition.py:101-103,153-158
+what: A negative boundary buffer swaps the intended expanded and shrunken regions.
+consequence: Points in the expanded copy used as the interior are immediately counted, changing boundary assignments.
+remedy: Use a boundary_correction_buffer_size greater than or equal to zero.
+check: {kind: at_least, param: partition_boundary_buffer_size, min: 0}

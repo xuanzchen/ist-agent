@@ -1,0 +1,23 @@
+id: partition_barcodes
+file: merlin/analysis/partition.py
+kind: stage
+per: [fov]
+reads: [dataset_metadata, stored_codebooks, analysis_task_definitions, filtered_barcodes, spatial_features, configured_alignment_geometry, analysis_task_status]
+writes: [partitioned_barcode_counts, partition_fragment_status]
+params:
+  - dataset_name
+  - analysis_home
+  - partition_barcodes_selected
+  - partition_name
+  - partition_filter_task
+  - partition_assignment_task
+  - partition_alignment_task
+  - partition_boundary_buffer_size
+steps:
+  - title: Count barcodes per segmented feature
+    algorithm: >-
+      Gather filtered barcodes from aligned FOV boxes intersecting the target FOV and count each
+      barcode id inside its 3D features, with optional shrunken/expanded-boundary reassignment.
+qc: [partitioned_barcode_counts]
+log: "{analysis_home}/{dataset_name}/{partition_name}/log/{partition_name}_{fov}.log"
+resources: {time: 1 min, memory: 2048 MB}

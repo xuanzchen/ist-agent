@@ -1,0 +1,22 @@
+id: generate_adaptive_threshold
+file: merlin/analysis/filterbarcodes.py
+kind: stage
+reads: [dataset_metadata, stored_codebooks, analysis_task_definitions, decoded_barcodes]
+writes: [adaptive_threshold_histograms, analysis_task_status]
+params:
+  - dataset_name
+  - analysis_home
+  - adaptive_threshold_selected
+  - adaptive_threshold_name
+  - adaptive_threshold_decode_task
+  - adaptive_threshold_run_after_task
+  - adaptive_threshold_tolerance
+steps:
+  - title: Build a global adaptive threshold histogram
+    algorithm: >-
+      Use area edges arange(1,35), distance edges arange(0, decode distance_threshold+0.02,
+      0.01), and intensity edges from zero to twice the log10 maximum mean intensity of 20
+      randomly sampled completed fragments. Bin blank and coding barcodes and checkpoint counts.
+qc: [adaptive_threshold_histograms]
+log: "{analysis_home}/{dataset_name}/{adaptive_threshold_name}/log/{adaptive_threshold_name}.log"
+resources: {time: 1800 min, memory: 5000 MB}

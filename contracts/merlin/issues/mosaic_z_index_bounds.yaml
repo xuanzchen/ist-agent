@@ -1,0 +1,7 @@
+id: mosaic_z_index_bounds
+about: [entries/generate_mosaic, params/mosaic_z_index, data/mosaic_image_stack, data/mosaic_slice_images]
+severity: correctness
+source: merlin/analysis/generatemosaic.py:101-117
+what: Integer and list z_index values are accepted without checking them against the dataset z-plane count.
+consequence: Negative indexes silently select planes from the end, while indexes at or above the count fail during image loading.
+remedy: Use only zero-based z indexes from zero through the dataset z-plane count minus one.

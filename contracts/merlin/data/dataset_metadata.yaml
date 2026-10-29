@@ -1,0 +1,5 @@
+id: dataset_metadata
+meaning: MERlin version, dataset class and name, and dataset creation time.
+location: {file: "{analysis_home}/{dataset_name}/dataset.json"}
+format: JSON
+note: Created only when dataset.json is absent; otherwise initialization reads and version-checks the existing file.

@@ -1,0 +1,10 @@
+id: export_blanks_requires_barcode_id
+about: [entries/export_barcodes, params/export_barcodes_columns, params/export_barcodes_exclude_blanks]
+severity: blocking
+source: merlin/analysis/exportbarcodes.py:36-43
+what: Blank exclusion indexes barcode_id after loading only the configured export columns.
+consequence: Excluding blanks without barcode_id in columns raises KeyError and writes no CSV.
+remedy: Include barcode_id whenever exclude_blanks is true, or disable blank exclusion.
+check:
+  kind: formula
+  holds: not export_barcodes_exclude_blanks or 'barcode_id' in export_barcodes_columns

@@ -1,0 +1,5 @@
+id: cellpose_segment_dump_masks
+meaning: Write the standard Cellpose combined 3D label stack.
+type: bool
+default: true
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].parameters.dump_segmented_masks"}

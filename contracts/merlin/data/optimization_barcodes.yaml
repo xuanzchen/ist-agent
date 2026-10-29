@@ -1,0 +1,7 @@
+id: optimization_barcodes
+meaning: Connected decoded barcode regions measured in one optimization sample.
+location: {file: "{analysis_home}/{dataset_name}/*/barcodes/barcode_data_{optimization_sample}.h5"}
+format: pandas HDF5 table
+layout: One row per region with barcode id, source FOV/z, area, intensity, distance, centroid, and per-bit intensities.
+per: [optimization_sample]
+note: The database file is absent when the fragment extracts no barcode rows.

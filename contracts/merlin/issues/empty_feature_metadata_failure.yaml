@@ -1,0 +1,7 @@
+id: empty_feature_metadata_failure
+about: [data/cell_metadata, data/spatial_features, entries/cellpose_segment]
+severity: blocking
+source: merlin/util/spatialfeature.py:503-520,562-581; merlin/analysis/segment.py:1509-1513
+what: For an HDF5 featuredata group with no UUID children, read_feature_metadata builds a dataframe without columns and then selects fov and volume.
+consequence: Any empty segmentation FOV raises KeyError and prevents ExportCellMetadata from writing the combined CSV.
+remedy: Return an empty dataframe with the expected columns for an empty group before selecting metadata columns.

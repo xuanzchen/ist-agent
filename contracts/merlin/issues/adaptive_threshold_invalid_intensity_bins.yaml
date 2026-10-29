@@ -1,0 +1,7 @@
+id: adaptive_threshold_invalid_intensity_bins
+about: [entries/generate_adaptive_threshold]
+severity: blocking
+source: merlin/analysis/filterbarcodes.py:279-299
+what: Empty sampled barcode tables yield NaN extrema, while maximum mean intensity 1 makes the arange step zero.
+consequence: Either input condition can make intensity-bin initialization fail before histogram accumulation.
+remedy: Require usable positive mean intensities in sampled fragments and handle empty tables or zero log maxima explicitly.

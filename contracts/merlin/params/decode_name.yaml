@@ -1,0 +1,5 @@
+id: decode_name
+meaning: Saved task and output directory name for pixel-based decoding.
+type: str
+default: Decode
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].analysis_name"}

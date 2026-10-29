@@ -1,0 +1,22 @@
+id: cellpose_sam_parameters
+meaning: Native CellPoseSegmentSAM options; omitted keys use the per-key defaults shown here.
+type: record
+default:
+  diameter: null
+  channel_1_name: DAPI
+  channel_2_name: null
+  path_to_user_model: false
+  dump_segmented_masks: true
+  dump_segmented_images: true
+  dump_segmented_FOVs: all dataset FOV ids
+  use_gpu: true
+  do_3D: true
+  anisotropy: 1
+  stitch_threshold: 0.25
+  downsample_factor: 4
+  flow3D_smooth: 0
+  min_size: 0
+  flow_threshold: 0.4
+  cellprob_threshold: 0.0
+  expand_mask: 0
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSAM'].parameters"}

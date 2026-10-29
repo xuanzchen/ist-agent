@@ -1,0 +1,4 @@
+id: optimize_preprocess_saves_histograms
+meaning: Effective save_pixel_histogram value after constructing the preprocessing task used by optimization.
+type: bool
+set_in: {computed_by: entries/generate_analysis_workflow}

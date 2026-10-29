@@ -1,0 +1,5 @@
+id: optimize_fovs
+meaning: Explicit FOV list paired with optimize_z_indices; null samples FOVs with replacement.
+type: int[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.fovs"}

@@ -1,0 +1,5 @@
+id: combine_cleaned_boundaries_selected
+meaning: Whether the analysis task list instantiates CombineCleanedBoundaries.
+type: str[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CombineCleanedBoundaries'].task"}

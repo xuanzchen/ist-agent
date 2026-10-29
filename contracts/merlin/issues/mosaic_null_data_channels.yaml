@@ -1,0 +1,7 @@
+id: mosaic_null_data_channels
+about: [entries/generate_mosaic, params/mosaic_data_channels]
+severity: blocking
+source: merlin/analysis/generatemosaic.py:92-103
+what: A present data_channels key is iterated after scalar checks, so explicit JSON null is not treated as all channels.
+consequence: Iterating None raises TypeError before any mosaic image is written.
+remedy: Omit data_channels to select every channel; do not set it to null.

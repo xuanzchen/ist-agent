@@ -1,0 +1,6 @@
+id: mosaic_slice_images
+meaning: Separate global mosaic image for each selected data channel and output z index.
+location: {file: "{analysis_home}/{dataset_name}/{mosaic_name}/images/mosaic_*_*.tif"}
+format: BigTIFF ImageJ image
+layout: One 2D uint16 image per file. The basename contains the channel name and output z index; maximum_projection takes the maximum over all source z planes but still uses suffix _0.
+written_when: mosaic_separate_files

@@ -1,0 +1,7 @@
+id: adaptive_threshold_decode_dependency
+about: [entries/generate_adaptive_threshold, params/adaptive_threshold_run_after_task, params/adaptive_threshold_decode_task, workflows/merlin_analysis]
+severity: operational
+source: merlin/analysis/filterbarcodes.py:91-92,271-321
+what: The stage declares only run_after_task as a dependency but busy-polls decode_task until every decode fragment completes.
+consequence: If run_after_task does not transitively guarantee decode completion, the stage can spin forever; with one workflow core it can occupy the core and prevent decode from running.
+remedy: Set run_after_task to decode_task or a task that transitively depends on it, or make decode_task an explicit dependency.

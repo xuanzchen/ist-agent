@@ -1,0 +1,5 @@
+id: care_preprocess_name
+meaning: Saved task and output directory name for CARE preprocessing.
+type: str
+default: CAREPreprocess
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CAREPreprocess'].analysis_name"}

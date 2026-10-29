@@ -1,0 +1,6 @@
+id: warp_highpass_sigma
+meaning: Gaussian sigma subtracted from fiducial images before phase cross-correlation.
+type: float
+default: 3
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp'].parameters.highpass_sigma"}

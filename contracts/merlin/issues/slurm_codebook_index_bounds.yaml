@@ -1,0 +1,8 @@
+id: slurm_codebook_index_bounds
+about: [entries/slurm_report, params/slurm_codebook_index, data/stored_codebooks]
+severity: blocking
+source: merlin/analysis/slurmreport.py:227-230; merlin/core/dataset.py:1172-1173
+what: SlurmReport directly indexes the stored codebook list without checking the configured index.
+consequence: An index at or above the count fails metadata creation; a negative index silently selects from the end.
+remedy: Use an index from zero through the stored codebook count minus one.
+check: {kind: at_least, param: slurm_codebook_index, min: 0}

@@ -1,0 +1,7 @@
+id: gpu_decode_ragged_chunks
+about: [entries/optimize, entries/decode, params/optimize_use_gpu, params/decode_use_gpu]
+severity: blocking
+source: merlin/util/decoding.py:165-186
+what: GPU full-plane decoding converts a list of 16384-pixel chunks with np.array instead of concatenating it.
+consequence: Above one chunk, a shorter final chunk makes a ragged array and decoding fails unless pixel count is divisible by 16384.
+remedy: Concatenate chunk outputs, or disable GPU decoding for image planes whose pixel count is not a multiple of 16384.

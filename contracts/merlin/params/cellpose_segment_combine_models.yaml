@@ -1,0 +1,5 @@
+id: cellpose_segment_combine_models
+meaning: Add nonoverlapping nuclei-model labels to the cytoplasm-model labels.
+type: bool
+default: true
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].parameters.combine_two_models"}

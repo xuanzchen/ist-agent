@@ -1,0 +1,5 @@
+id: cellpose_sam_downsample
+meaning: Divides CellPoseSegmentSAM row and column sizes after truncation; z-plane count is unchanged.
+type: float
+default: 4
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSAM'].parameters.downsample_factor"}

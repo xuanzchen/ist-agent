@@ -1,0 +1,7 @@
+id: deconwolf_histogram_extension_mismatch
+about: [entries/preprocess, entries/optimize, data/preprocess_pixel_histograms]
+severity: blocking
+source: merlin/analysis/preprocess.py:541-551
+what: DeconvolutionPreprocessDW saves pixel histograms as sparse .npz files, while the inherited getter requests the normal NumPy result path and default .npy extension.
+consequence: First-iteration OptimizeIteration fails when its DW preprocessing task has the default save_pixel_histogram true.
+remedy: Override the getter to load sparse .npz, or save in the same format and extension expected by Preprocess.get_pixel_histogram.

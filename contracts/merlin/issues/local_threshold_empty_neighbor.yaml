@@ -1,0 +1,7 @@
+id: local_threshold_empty_neighbor
+about: [entries/generate_adaptive_threshold_local]
+severity: blocking
+source: merlin/analysis/filterbarcodes.py:639-647
+what: Every selected neighboring FOV contributes an intensity maximum without checking for an empty barcode table.
+consequence: Any empty neighbor yields a NaN maximum and can make intensity-bin construction fail.
+remedy: Require usable mean-intensity data in every selected FOV or ignore empty barcode tables when finding extrema.

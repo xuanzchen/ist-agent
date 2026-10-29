@@ -1,0 +1,68 @@
+id: merlin
+file: merlin/__main__.py
+kind: command
+run: >-
+  python -m merlin {dataset_name} [-a {analysis_parameters_file}] -o {data_organization}
+  -c {codebook} -m {microscope_parameters} -p {positions} [--profile]
+  [--generate-only] [--core-count {core_count}] [--analysis-task {analysis_task}]
+  [--fragment-index {fragment_index}] [--check-done] [--data-home {data_home}]
+  [--analysis-home {analysis_home}] [--parameters-home {parameters_home}]
+  [--snakemake-parameters {snakemake_parameters_file}] [--no_report {no_report}]
+reads:
+  - merlin_environment
+  - analysis_parameters
+  - snakemake_parameters
+  - generated_snakefile
+  - analysis_task_definitions
+  - selected_analysis_task_definition
+reads_when:
+  analysis_parameters: analysis_parameters_file
+  snakemake_parameters: analysis_parameters_file and snakemake_parameters_file and generate_only == false and analysis_task == None
+  generated_snakefile: analysis_parameters_file and generate_only == false and analysis_task == None
+  analysis_task_definitions: analysis_parameters_file
+  selected_analysis_task_definition: analysis_task
+params:
+  - dataset_name
+  - analysis_parameters_file
+  - data_home
+  - analysis_home
+  - parameters_home
+  - profile
+  - generate_only
+  - core_count
+  - analysis_task
+  - fragment_index
+  - check_done
+  - snakemake_parameters_file
+  - no_report
+steps:
+  - title: Load homes and parse the command line
+    algorithm: >-
+      Import ~/.merlinenv, parse known arguments, optionally enable cProfile,
+      and, when -q is supplied, derive all parameter-type directories from
+      that replacement PARAMETERS_HOME.
+  - title: Initialize the selected dataset
+    algorithm: >-
+      Construct MERFISHDataSet from the dataset name, optional data and
+      analysis homes, and supplied organization, codebook, microscope, and
+      position inputs; initialization is detailed in initialize_merfish_dataset.
+  - title: Generate the analysis workflow
+    algorithm: >-
+      When -a is supplied, load its JSON, instantiate and save every configured
+      task, and write a timestamped Snakefile; generation is detailed in
+      generate_analysis_workflow.
+  - title: Select and run an execution mode
+    algorithm: >-
+      Stop after generation for --generate-only. With -t, load one saved task
+      and either check completion or run the optional fragment locally.
+      Otherwise, when a Snakefile was generated, call Snakemake with the core
+      limit, work directory, JSON keyword overrides, unlocked execution,
+      10-second latency wait, and a neighboring statistics file.
+qc:
+  - snakemake_statistics
+resources:
+  cpus: "{core_count}"
+note: >-
+  Optional clauses are bracketed. Snakefile and Snakemake JSON reads require -a, workflow mode, and no direct
+  task; generation compares all saved definitions, while direct mode loads the selected one. With neither -a
+  nor -t no task runs. --no_report takes a value; uploads are unreachable.

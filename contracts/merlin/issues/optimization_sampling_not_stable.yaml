@@ -1,0 +1,10 @@
+id: optimization_sampling_not_stable
+about: [entries/optimize, params/optimize_random_seed, params/optimize_fovs, params/optimize_z_indices]
+severity: correctness
+source: merlin/analysis/optimize.py:40-74
+what: Without a seed or explicit lists, every OptimizeIteration construction resamples fov_index, including each fragment process and workflow regeneration.
+consequence: Fragments do not share the saved sample plan, and regenerating an existing task can reject changed parameters; restart and results are nondeterministic.
+remedy: Set a task-specific random_seed or provide both explicit lists; the code should preserve a stored fov_index when loading.
+check:
+  kind: formula
+  holds: optimize_random_seed != None or (optimize_fovs != None and optimize_z_indices != None)

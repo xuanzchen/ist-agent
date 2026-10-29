@@ -1,0 +1,7 @@
+id: warp3d_below_minimum_z_blends_boundary
+about: [entries/warp, data/warp3d_transformation_table]
+severity: correctness
+source: merlin/analysis/warp.py:498-518
+what: Shifted signal z is clamped above the maximum but not below the minimum before selecting and weighting two nearest planes.
+consequence: A below-range z is silently extrapolated by blending the two boundary planes instead of being clamped or validly interpolated.
+remedy: Clamp zPos_new at both bounds or reject transformations outside the acquired signal z range.

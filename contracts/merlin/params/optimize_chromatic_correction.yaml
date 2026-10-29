@@ -1,0 +1,4 @@
+id: optimize_chromatic_correction
+meaning: Fit inter-color similarity corrections from decoded barcode displacements when summaries are requested.
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.optimize_chromatic_correction"}

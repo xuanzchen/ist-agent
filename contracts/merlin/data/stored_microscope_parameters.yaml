@@ -1,0 +1,5 @@
+id: stored_microscope_parameters
+meaning: Analysis-local microscope orientation, pixel scale, and image dimensions used by task subprocesses.
+location: {file: "{analysis_home}/{dataset_name}/microscope_parameters.json"}
+format: JSON
+note: Copied only when -m is supplied; otherwise an existing copy is reused, or built-in defaults apply while this file is absent.

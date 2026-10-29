@@ -1,0 +1,94 @@
+id: cellpose_segment
+file: merlin/analysis/segment.py
+kind: stage
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - image_file_map
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+  - raw_image_files
+  - warp_transformations
+  - configured_alignment_geometry
+  - spatial_features
+  - cleaned_boundary_graphs
+  - cleaned_cell_table
+  - analysis_task_definitions
+  - analysis_task_status
+writes:
+  - spatial_features
+  - cellpose_diagnostic_images
+  - cleaned_boundary_graphs
+  - cleaned_cell_table
+  - cell_metadata
+  - watershed_fragment_status
+  - analysis_task_status
+  - parallel_fragment_status
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - cellpose_segment_selected
+  - cellpose_segment_name
+  - cellpose_warp_task
+  - cellpose_global_align_task
+  - cellpose_segment_nuclear_channel
+  - cellpose_segment_membrane_channel
+  - cellpose_segment_use_gpu
+  - cellpose_segment_diameter
+  - cellpose_segment_min_size
+  - cellpose_segment_combine_models
+  - cellpose_segment_dump_preprocessed
+  - cellpose_segment_dump_masks
+  - cellpose_3d_selected
+  - cellpose_3d_name
+  - cellpose_3d_parameters
+  - cellpose_3d_downsample
+  - cellpose_sam_selected
+  - cellpose_sam_name
+  - cellpose_sam_parameters
+  - cellpose_sam_downsample
+  - cellpose_single_channel_selected
+  - cellpose_single_channel_name
+  - cellpose_single_diameter
+  - cellpose_single_channel_1
+  - cellpose_single_channel_2
+  - cellpose_single_required_options
+  - cellpose_single_downsample
+  - clean_cell_boundaries_selected
+  - clean_cell_boundaries_name
+  - clean_boundaries_segment_task
+  - clean_boundaries_global_align_task
+  - combine_cleaned_boundaries_selected
+  - combine_cleaned_boundaries_name
+  - combine_boundaries_cleaning_task
+  - refine_cell_databases_selected
+  - refine_cell_databases_name
+  - refine_cells_segment_task
+  - refine_cells_cleaning_task
+  - export_cell_metadata_selected
+  - export_cell_metadata_name
+  - export_cell_segment_task
+  - watershed_segment_selected
+  - watershed_segment_name
+  - watershed_seed_channel
+  - watershed_channel
+  - watershed_warp_task
+  - watershed_global_align_task
+steps:
+  - title: Run CellPoseSegment when named
+    algorithm: Preprocess nuclear and membrane stacks; run cyto2, add nuclei labels having zero same-plane overlap, link adjacent-z best matches only above 0.2 overlap for both objects, and save features.
+  - title: Run the single-channel, 3D, or SAM Cellpose class when named
+    algorithm: Warp one or two stain stacks, optionally resize them, run a built-in or user Cellpose model in native 3D or stitched 2D, restore dimensions, match decode z planes, and save labels and global features.
+  - title: Run WatershedSegment when named
+    algorithm: Smooth seed and basin stacks, derive and split 3D nuclear seeds, watershed the masked inverted basin with full connectivity, transform contours globally, and save HDF5 features.
+  - title: Clean and combine overlapping boundaries when named
+    algorithm: Build per-FOV Rtree overlap graphs, compose all graphs, remove overlapping cells, and save retained ownership attributes as a table.
+  - title: Refine feature databases when named
+    algorithm: Group retained cells by assigned FOV, select matching UUIDs from each original feature database, and write the selected features to the refined database.
+  - title: Export cell metadata when named
+    algorithm: Read metadata from the configured feature database and write feature_metadata.csv.
+log: "{analysis_home}/{dataset_name}/*/log/*.log"
+resources: {time: 30 min, memory: 2048 MB}
+note: This entry covers every nameable analysis class in segment.py; fragment-parallel and task-wide classes are separate generated tasks.

@@ -1,0 +1,51 @@
+format: "2.0"
+id: merlin
+name: MERlin
+purpose: Decode, align, filter, segment, quantify, and export multiplexed MERFISH image data.
+assay: MERFISH spatial transcriptomics
+source:
+  repository: https://github.com/emanuega/MERlin
+  revision: 0f96cc54bc2524217aa75d3a8a8652bde1267718
+requires:
+  - Python environment containing the packages in requirements.txt
+  - Read access to raw images and parameter files and write access to the analysis home
+start: merlin_analysis
+repeats:
+  fov:
+    meaning: Field of view discovered from raw image filenames and processed independently by parallel tasks.
+    listed_by: Raw image names matched to the regular expressions in the data organization file.
+  optimization_sample:
+    meaning: Sampled field-of-view and z-plane pair used by one scale-factor optimization fragment.
+    listed_by: Indices from zero through fov_per_iteration minus one for each OptimizeIteration task.
+configuration: >-
+  The dataset selects DATA_HOME/dataset and ANALYSIS_HOME/dataset; -e/-s override them
+  (merlin/merlin.py:29-60,124-132; merlin/core/dataset.py:41-67). With ~/.merlinenv,
+  import fills unset DATA_HOME, ANALYSIS_HOME and PARAMETERS_HOME; process values win, then
+  -q replaces PARAMETERS_HOME and its derived directories (merlin/__init__.py:10-31;
+  merlin/merlin.py:106-121). -o/-c/-m/-p import organization, codebooks, microscope settings
+  and positions. Omitted files reuse copies and missing microscope keys use defaults;
+  when -p and stored positions.csv are absent, positions are derived from each FOV's image XML
+  and saved (merlin/core/dataset.py:950-978,1030-1074,1259-1286;
+  merlin/data/dataorganization.py:34-77). -a selects one JSON task
+  list. Each item dynamically names a module and class, optional analysis_name and parameters;
+  task constructors add their defaults (merlin/util/snakewriter.py:143-159). Only listed tasks
+  become rules, so every analysis stage is off when omitted; with neither -a nor -t no analysis
+  runs. --generate-only writes setup and workflow but does not execute it
+  (merlin/merlin.py:137-167). -k adds non-conflicting Snakemake API keyword arguments
+  (merlin/merlin.py:160-191).
+restart: >-
+  Snakemake targets task .done files and schedules missing dependency outputs; each parallel
+  task also gets an aggregate done rule (merlin/util/snakewriter.py:27-37,98-132,161-188).
+  Rerun the workflow to continue missing work. Direct -t skips only an aggregate-complete task;
+  otherwise no -i resets and reruns every fragment, while -i resets and reruns that fragment
+  even if complete (merlin/core/executor.py:46-54; merlin/core/analysistask.py:285-318,376-393).
+  Regeneration reuses equal saved task parameters but rejects changes under an existing analysis
+  name (merlin/core/dataset.py:613-648).
+environment: >-
+  Install MERlin and requirements.txt, including Snakemake, in one Python environment
+  (setup.py:15-29; requirements.txt:1-36). Rules use the launcher's sys.executable
+  (merlin/merlin.py:170-176; merlin/util/snakewriter.py:66-86). Local data need no network;
+  s3:// or gc:// data need provider access and credentials (merlin/util/dataportal.py:25-35).
+  Selected tasks may also need a CARE model, `dw`, Cellpose models/GPU support, or Slurm
+  `sacct` (merlin/analysis/preprocess.py:43-78,476-500; merlin/analysis/segment.py:17-22;
+  merlin/analysis/slurmreport.py:38-52).

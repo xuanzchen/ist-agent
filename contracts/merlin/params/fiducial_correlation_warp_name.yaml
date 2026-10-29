@@ -1,0 +1,5 @@
+id: fiducial_correlation_warp_name
+meaning: Saved task and output directory name for fiducial correlation warping.
+type: str
+default: FiducialCorrelationWarp
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp'].analysis_name"}

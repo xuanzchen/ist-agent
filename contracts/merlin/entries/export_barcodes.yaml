@@ -1,0 +1,32 @@
+id: export_barcodes
+file: merlin/analysis/exportbarcodes.py
+kind: stage
+reads:
+  - dataset_metadata
+  - stored_codebooks
+  - analysis_task_definitions
+  - filtered_barcodes
+writes:
+  - exported_barcodes
+  - analysis_task_status
+params:
+  - dataset_name
+  - analysis_home
+  - export_barcodes_selected
+  - export_barcodes_name
+  - export_barcodes_filter_task
+  - export_barcodes_columns
+  - export_barcodes_exclude_blanks
+steps:
+  - title: Gather selected barcode columns
+    algorithm: >-
+      Read all FOV barcode tables from filter_task into one data frame, requesting only columns; the defaults are
+      barcode_id, global_x, global_y, and cell_index.
+  - title: Remove blanks and export CSV
+    algorithm: >-
+      When exclude_blanks is true, retain rows whose barcode_id is one of the filter task codebook's coding
+      indexes, then write barcodes.csv without a pandas row index.
+log: "{analysis_home}/{dataset_name}/{export_barcodes_name}/log/{export_barcodes_name}.log"
+resources:
+  time: 30 min
+  memory: 5000 MB

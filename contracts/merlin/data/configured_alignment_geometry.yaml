@@ -1,0 +1,5 @@
+id: configured_alignment_geometry
+meaning: FOV boxes, extents, and coordinate transforms returned by the configured global-alignment task.
+location: {object: configured GlobalAlignment task geometry methods}
+layout: FOV boxes and extents are global microns; affine transforms map FOV pixels to global microns.
+written_when: simple_global_alignment_selected

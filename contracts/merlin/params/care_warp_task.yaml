@@ -1,0 +1,5 @@
+id: care_warp_task
+meaning: Saved warp task required when CAREPreprocess is selected.
+type: str
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CAREPreprocess'].parameters.warp_task"}

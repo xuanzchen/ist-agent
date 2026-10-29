@@ -1,0 +1,4 @@
+id: export_barcodes_filter_task
+meaning: Filter task whose retained per-FOV barcode tables are combined for export.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportBarcodes'].parameters.filter_task"}

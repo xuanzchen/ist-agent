@@ -1,0 +1,4 @@
+id: sum_signal_warp_task
+meaning: Warp task supplying aligned images for sequential channels.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SumSignal'].parameters.warp_task"}

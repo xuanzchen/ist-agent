@@ -1,0 +1,5 @@
+id: deconvolution_guo_name
+meaning: Saved task and output directory name for Guo Richardson-Lucy preprocessing.
+type: str
+default: DeconvolutionPreprocessGuo
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'DeconvolutionPreprocessGuo'].analysis_name"}

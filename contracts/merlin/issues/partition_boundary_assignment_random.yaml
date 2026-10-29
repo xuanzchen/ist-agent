@@ -1,0 +1,7 @@
+id: partition_boundary_assignment_random
+about: [entries/partition_barcodes, params/partition_boundary_buffer_size, data/partitioned_barcode_counts]
+severity: correctness
+source: merlin/analysis/partition.py:145-190
+what: Boundary correction resolves some multi-cell candidates with np.random.choice and exposes no seed.
+consequence: Identical inputs can produce different per-cell count matrices when a barcode has multiple eligible expanded cells.
+remedy: Use boundary buffer zero for deterministic traditional assignment, or add and record a random seed.

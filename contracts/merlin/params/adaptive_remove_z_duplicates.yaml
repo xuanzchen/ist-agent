@@ -1,0 +1,7 @@
+id: adaptive_remove_z_duplicates
+meaning: Whether an adaptive filter requests collapsing nearby same-id spots across neighboring z planes.
+type: bool
+default: false
+set_in:
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodes'].parameters.remove_z_duplicated_barcodes"}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodesLocal'].parameters.remove_z_duplicated_barcodes"}

@@ -1,0 +1,4 @@
+id: previous_optimization_chromatic_transformations
+meaning: Previous transform mapping from an initial pickle, a fitted cache, or identity transforms when neither applies.
+location: {object: previous OptimizeIteration chromatic transformation mapping}
+layout: Nested mapping indexed by reference color then transformed color.

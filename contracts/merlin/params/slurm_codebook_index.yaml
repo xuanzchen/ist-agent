@@ -1,0 +1,5 @@
+id: slurm_codebook_index
+meaning: Zero-based stored codebook used for barcode length and barcode count telemetry.
+type: int
+default: 0
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SlurmReport'].parameters.codebook_index"}

@@ -1,0 +1,5 @@
+id: local_threshold_tolerance
+meaning: Newton-solver tolerance used when a local adaptive filter fits its blank-fraction cutoff.
+type: float
+default: 0.001
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateAdaptiveThresholdLocal'].parameters.tolerance"}

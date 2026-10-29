@@ -1,0 +1,5 @@
+id: plot_decode_task
+meaning: Optional decode task providing barcode regions for decoding-distribution plots.
+type: str
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PlotPerformance'].parameters.decode_task"}

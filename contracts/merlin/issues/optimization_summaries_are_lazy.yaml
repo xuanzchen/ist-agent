@@ -1,0 +1,7 @@
+id: optimization_summaries_are_lazy
+about: [entries/optimize, data/optimization_summaries, data/optimization_fov_summaries, data/optimization_chromatic_corrections]
+severity: operational
+source: merlin/analysis/optimize.py:307-491,645-748; merlin/core/analysistask.py:378-393
+what: Fragment completion writes refactors and counts, but final scales, backgrounds, fitted chromatic corrections, and histories exist only through lazy getters.
+consequence: A terminal optimization task can report success without final summary files; history getters return arrays without saving them.
+remedy: Call the required getters after completion or add an explicit finalization stage that materializes every promised summary.

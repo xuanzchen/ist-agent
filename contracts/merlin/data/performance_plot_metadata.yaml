@@ -1,0 +1,10 @@
+id: performance_plot_metadata
+meaning: Incrementally accumulated numeric summaries used to render decoding and filtering performance figures.
+location:
+  file:
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/decodeplots/DecodedBarcodesMetadata/*.npy"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/filterplots/FOVSpatialDistributionMetadata/*.npy"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/filterplots/FilteredBarcodesMetadata/*.npy"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/filterplots/GlobalSpatialDistributionMetadata/*.npy"
+format: NumPy NPY arrays
+layout: Completion flags, histogram bins, barcode counts, and one- or two-dimensional spatial histograms.

@@ -1,0 +1,7 @@
+id: cellpose_channels_must_cover_z
+about: [entries/cellpose_segment, data/data_organization, params/cellpose_segment_nuclear_channel, params/cellpose_segment_membrane_channel, params/cellpose_single_required_options, params/cellpose_3d_parameters, params/cellpose_sam_parameters]
+severity: blocking
+source: merlin/analysis/segment.py:352-356,629-631,899-913,1012-1059,1156-1171,1294-1338; merlin/analysis/warp.py:60-78; merlin/data/dataorganization.py:259-308
+what: CellPoseSegment and active SingleChannel request selected stains at every decode z. The 3D and SAM variants request each stain on the DAPI/polyT z union, then map masks to decode z without validating coverage.
+consequence: Missing selected-channel planes fail raw-image lookup; a segmentation union lacking decode positions produces masks that do not match the decode z coordinates.
+remedy: Ensure each selected stain covers its variant's requested z grid and that the segmentation z union contains every decode z position.

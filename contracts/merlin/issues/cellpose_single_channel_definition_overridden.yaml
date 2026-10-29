@@ -1,0 +1,10 @@
+id: cellpose_single_channel_definition_overridden
+about: [entries/cellpose_segment, params/cellpose_single_required_options, workflows/merlin_analysis]
+severity: blocking
+source: merlin/analysis/segment.py:448-472,703-801
+what: >-
+  The second methods override the first. The active run always needs path_to_user_model, use_gpu, downsample_factor,
+  cellpose_3D_stitching, dump_segmented_masks, and dump_segmented_images; it needs model_type without a user model,
+  stitch_threshold when stitching, anisotropy otherwise, and dump_segmented_FOVs when either dump is enabled.
+consequence: The active constructor defaults only diameter and channel names, so any omitted required or active-branch key raises KeyError.
+remedy: Supply every always-required and active-branch key, or merge suitable defaults into the active constructor.

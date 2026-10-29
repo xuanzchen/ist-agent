@@ -1,0 +1,7 @@
+id: warp_edge_width_can_erase_fiducial
+about: [entries/warp, params/warp_edge_width_to_remove]
+severity: correctness
+source: merlin/analysis/warp.py:255-260
+what: The configured width is zeroed independently from all four edges with no check against the actual fiducial array shape.
+consequence: A negative width slices unexpectedly; a width at least half an actual axis erases the whole filtered fiducial and makes registration meaningless.
+remedy: Require a nonnegative width smaller than half of each verified raw fiducial-array axis.

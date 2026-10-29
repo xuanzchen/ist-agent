@@ -1,0 +1,6 @@
+id: sequential_signals
+meaning: Per-cell mean intensities for non-codebook sequential channels in one FOV and selected z plane.
+location: {file: "{analysis_home}/{dataset_name}/{sum_signal_name}/signals/sequential_signal_{fov}.csv"}
+format: CSV
+layout: Rows are feature UUIDs and columns are sequential channels. Missing z-plane boundaries yield 0/0 and therefore NaN.
+per: [fov]

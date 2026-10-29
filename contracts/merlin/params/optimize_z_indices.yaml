@@ -1,0 +1,5 @@
+id: optimize_z_indices
+meaning: Explicit zero-based z-plane list paired with optimize_fovs; null samples z planes with replacement.
+type: int[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.zIndices"}

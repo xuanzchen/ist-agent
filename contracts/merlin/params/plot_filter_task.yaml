@@ -1,0 +1,5 @@
+id: plot_filter_task
+meaning: Optional filter task providing retained barcodes and adaptive-filter diagnostics.
+type: str
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PlotPerformance'].parameters.filter_task"}

@@ -1,0 +1,7 @@
+id: frame_and_z_lists_must_align
+about: [data/data_organization, entries/initialize_merfish_dataset]
+severity: blocking
+source: merlin/data/dataorganization.py:270-288
+what: Frame lookup uses the index of a requested zPos to index frame, but initialization never checks that each channel has equal-length, uniquely paired zPos and frame arrays.
+consequence: A mismatched data-organization row can select the wrong frame or raise an index error only after analysis starts.
+remedy: Validate equal lengths, unique z positions, and a frame for every z position in every channel.

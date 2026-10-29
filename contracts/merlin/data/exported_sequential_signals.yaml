@@ -1,0 +1,6 @@
+id: exported_sequential_signals
+meaning: Per-cell sequential-channel mean intensities concatenated across all FOVs.
+location: {file: "{analysis_home}/{dataset_name}/{sum_signal_export_name}/sequential_sum_signals.csv"}
+format: CSV
+layout: Rows are spatial-feature UUIDs from all FOVs; columns are sequential channel names.
+written_when: sum_signal_export_task

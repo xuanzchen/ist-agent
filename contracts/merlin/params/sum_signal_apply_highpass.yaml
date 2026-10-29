@@ -1,0 +1,5 @@
+id: sum_signal_apply_highpass
+meaning: Whether to subtract a Gaussian background from each aligned sequential-channel image before summation.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SumSignal'].parameters.apply_highpass"}

@@ -1,0 +1,75 @@
+id: optimize
+file: merlin/analysis/optimize.py
+kind: stage
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - image_file_map
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+  - analysis_task_definitions
+  - raw_image_files
+  - warp_transformations
+  - optimization_processed_image_set
+  - preprocess_pixel_histograms
+  - optimization_summaries
+  - optimization_fov_summaries
+  - previous_optimization_chromatic_transformations
+  - optimization_segmentation_mask
+  - initial_chromatic_corrections
+reads_when:
+  preprocess_pixel_histograms: optimize_previous_iteration == None and optimize_preprocess_saves_histograms
+  optimization_summaries: optimize_iteration_selected and optimize_previous_iteration
+  optimization_fov_summaries: optimize_fov_selected
+  previous_optimization_chromatic_transformations: optimize_previous_iteration != None and optimize_chromatic_correction_file == None
+  optimization_segmentation_mask: optimize_use_segmentation_mask
+  initial_chromatic_corrections: optimize_chromatic_correction_file
+writes:
+  - optimization_fragment_metrics
+  - optimization_barcodes
+  - optimization_decoded_images
+  - optimization_summaries
+  - optimization_fov_summaries
+  - optimization_chromatic_corrections
+  - analysis_task_status
+  - parallel_fragment_status
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - optimize_iteration_selected
+  - optimize_iteration_name
+  - optimize_fov_per_iteration
+  - optimize_area_threshold
+  - optimize_background
+  - optimize_chromatic_correction
+  - optimize_crop_width
+  - optimize_random_seed
+  - optimize_write_decoded_images
+  - optimize_fovs
+  - optimize_z_indices
+  - optimize_use_segmentation_mask
+  - optimize_use_gpu
+  - optimize_min_barcodes_for_refactoring
+  - optimize_preprocess_task
+  - optimize_warp_task
+  - optimize_previous_iteration
+  - optimize_chromatic_correction_file
+  - optimize_preprocess_saves_histograms
+  - optimize_fov_selected
+  - optimize_fov_name
+  - optimize_fov_parameters
+steps:
+  - title: Select standard-iteration frames and starting values
+    algorithm: OptimizeIteration pairs explicit FOV/z lists or samples fragment frames with replacement; it initializes scales from preprocessing histograms or ones, backgrounds from zero, and corrections from a file, prior iteration, or identities.
+  - title: Decode and refactor selected planes
+    algorithm: Load processed bit planes, apply chromatic shifts, low-pass, subtract backgrounds, scale and normalize traces, assign nearest codewords, measure retained regions, and save fragment refactors, counts, barcodes, and optional decoded images.
+  - title: Expose standard-iteration summaries
+    algorithm: After fragments finish, getters lazily cache median refactor-updated scales and backgrounds and optionally fit and compose chromatic transformations; task completion itself does not call them.
+  - title: Optimize every FOV
+    algorithm: OptimizeIterationFOV uses one configured or middle z plane for every FOV, decodes with fragment-indexed prior values, and saves refactors and barcode counts. Getters lazily cache per-FOV scales and backgrounds and return recursively appended histories only in memory.
+qc: [optimization_fragment_metrics, optimization_summaries, optimization_fov_summaries]
+log: "{analysis_home}/{dataset_name}/*/log/*.log"
+resources: {time: 60 min, memory: 4000 MB}
+note: OptimizeIteration repeats over selected frame fragments; OptimizeIterationFOV generates one fragment for every dataset FOV.

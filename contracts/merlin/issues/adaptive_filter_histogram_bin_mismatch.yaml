@@ -1,0 +1,7 @@
+id: adaptive_filter_histogram_bin_mismatch
+about: [entries/adaptive_filter_barcodes, entries/adaptive_filter_barcodes_local, data/adaptive_threshold_histograms, data/local_adaptive_threshold_histograms, data/filtered_barcodes]
+severity: correctness
+source: merlin/analysis/filterbarcodes.py:204-236,565-598
+what: Histogram construction excludes out-of-range values, but filtering clips them into edge bins. right=True also maps exact interior intensity and distance edges to the preceding bin.
+consequence: A barcode can be accepted or rejected using a blank fraction computed from a histogram population that did not include it.
+remedy: Apply identical bounds and edge conventions when constructing histograms and digitizing barcodes for filtering.

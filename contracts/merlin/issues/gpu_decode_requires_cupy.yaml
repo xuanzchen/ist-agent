@@ -1,0 +1,7 @@
+id: gpu_decode_requires_cupy
+about: [entries/decode, entries/optimize, params/decode_use_gpu, params/optimize_use_gpu]
+severity: blocking
+source: merlin/util/decoding.py:16-46
+what: If CuPy import fails, calculate_distances_gpu is replaced with a zero-argument stub, but GPU decode later calls it with pixel traces and codewords.
+consequence: Enabling GPU decoding without a working CuPy stack fails with TypeError rather than falling back to CPU.
+remedy: Install compatible CuPy/CUDA and test import, or keep use_gpu false; the code should reject or fall back explicitly.

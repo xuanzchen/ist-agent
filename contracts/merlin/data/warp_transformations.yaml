@@ -1,0 +1,7 @@
+id: warp_transformations
+meaning: Per-channel similarity transformation matrices aligning one FOV's imaging rounds to channel zero.
+location: {file: "{analysis_home}/{dataset_name}/*/transformations/offsets_{fov}.npy"}
+format: NumPy NPY
+layout: Array axes [data channel, matrix row, matrix column], with one 3x3 homogeneous matrix per channel.
+per: [fov]
+note: CARE reads {analysis_home}/{dataset_name}/{care_warp_task}/transformations/offsets_{fov}.npy; other consumers likewise select a saved warp task.

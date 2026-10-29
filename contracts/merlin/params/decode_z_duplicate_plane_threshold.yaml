@@ -1,0 +1,6 @@
+id: decode_z_duplicate_plane_threshold
+meaning: Number of z-index planes above and below searched for duplicate same-id spots.
+type: int
+default: 1
+unit: planes
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.z_duplicate_zPlane_threshold"}

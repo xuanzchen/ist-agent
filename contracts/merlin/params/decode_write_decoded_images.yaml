@@ -1,0 +1,5 @@
+id: decode_write_decoded_images
+meaning: Whether to populate per-pixel decoded id, magnitude, and distance diagnostics for selected FOVs.
+type: bool
+default: true
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.write_decoded_images"}

@@ -1,0 +1,4 @@
+id: slurm_run_after_task
+meaning: Analysis task that must complete before Slurm accounting collection starts.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SlurmReport'].parameters.run_after_task"}

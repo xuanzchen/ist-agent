@@ -1,0 +1,5 @@
+id: fragment_index
+meaning: Zero-based fragment index passed to a directly selected parallel analysis task.
+type: int
+default: null
+set_in: {given: flag, name: --fragment-index}

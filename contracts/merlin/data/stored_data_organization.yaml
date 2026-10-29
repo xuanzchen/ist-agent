@@ -1,0 +1,5 @@
+id: stored_data_organization
+meaning: Analysis-local normalized copy of the data organization used by every task subprocess.
+location: {file: "{analysis_home}/{dataset_name}/dataorganization.csv"}
+format: CSV
+layout: One row per channel; list fields are serialized by pandas and read back with MERlin converters.

@@ -1,0 +1,6 @@
+id: mosaic_image_stack
+meaning: Global mosaic of selected data channels and z planes in one image stack.
+location: {file: "{analysis_home}/{dataset_name}/{mosaic_name}/images/mosaic.tif"}
+format: BigTIFF ImageJ hyperstack
+layout: 2D uint16 pages in selected data-channel-major, z-minor order; pixel size is mosaic_microns_per_pixel.
+written_when: mosaic_separate_files == false

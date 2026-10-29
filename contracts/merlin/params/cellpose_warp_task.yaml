@@ -1,0 +1,8 @@
+id: cellpose_warp_task
+meaning: Saved warp task that supplies registered segmentation-channel images.
+type: str
+set_in:
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].parameters.warp_task", for: [entries/cellpose_segment]}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSingleChannel'].parameters.warp_task", for: [entries/cellpose_segment]}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment3D'].parameters.warp_task", for: [entries/cellpose_segment]}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSAM'].parameters.warp_task", for: [entries/cellpose_segment]}

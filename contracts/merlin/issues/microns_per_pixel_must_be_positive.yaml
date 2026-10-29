@@ -1,0 +1,8 @@
+id: microns_per_pixel_must_be_positive
+about: [params/microns_per_pixel, entries/global_alignment, entries/partition_barcodes, entries/generate_mosaic]
+severity: correctness
+source: merlin/analysis/globalalign.py:171-180
+what: microns_per_pixel is used directly as the affine scale without validation.
+consequence: Zero makes transforms singular and FOV extents degenerate; a negative value reverses spatial axes and corrupts alignment and assignment.
+remedy: Supply a strictly positive calibrated pixel size.
+check: {kind: formula, holds: microns_per_pixel > 0}

@@ -1,0 +1,5 @@
+id: watershed_channel
+meaning: Data-organization channel name whose signal defines cell watershed basins.
+type: str
+default: polyT
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'WatershedSegment'].parameters.watershed_channel_name"}

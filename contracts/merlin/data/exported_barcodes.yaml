@@ -1,0 +1,5 @@
+id: exported_barcodes
+meaning: Filtered barcode detections collected across all FOVs for downstream use.
+location: {file: "{analysis_home}/{dataset_name}/{export_barcodes_name}/barcodes.csv"}
+format: CSV
+layout: One row per retained detection; columns are export_barcodes_columns in their configured order.

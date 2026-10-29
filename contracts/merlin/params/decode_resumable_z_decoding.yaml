@@ -1,0 +1,5 @@
+id: decode_resumable_z_decoding
+meaning: Keep the FOV barcode database on reset and skip z indexes already represented in that database.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.resumable_z_decoding"}

@@ -1,0 +1,7 @@
+id: decoded_distance_histogram_mixes_scales
+about: [entries/plot_performance, data/performance_plot_metadata, data/performance_plots]
+severity: correctness
+source: merlin/plots/decodeplots.py:224-254
+what: Distance-bin edges use raw min_distance extrema, but samples passed to the histogram are log10(min_distance).
+consequence: The distance histogram can discard or mis-bin most decoded barcodes.
+remedy: Derive edges and histogram samples on the same scale, then label that scale explicitly.

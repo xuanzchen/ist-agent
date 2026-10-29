@@ -1,0 +1,5 @@
+id: adaptive_threshold_tolerance
+meaning: Absolute Newton-solver tolerance when converting a target misidentification rate to a blank-fraction cutoff.
+type: float
+default: 0.001
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateAdaptiveThreshold'].parameters.tolerance"}

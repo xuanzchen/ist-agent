@@ -1,0 +1,5 @@
+id: export_barcodes_columns
+meaning: Ordered barcode-table columns included in the exported CSV.
+type: str[]
+default: [barcode_id, global_x, global_y, cell_index]
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportBarcodes'].parameters.columns"}

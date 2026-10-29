@@ -1,0 +1,11 @@
+id: optimization_list_lengths
+about: [entries/optimize, params/optimize_fovs, params/optimize_z_indices, params/optimize_fov_per_iteration]
+severity: blocking
+source: merlin/analysis/optimize.py:51-74
+what: Explicit lists are combined with truncating zip, while fragment_count remains fov_per_iteration.
+consequence: Short lists make later fragments index beyond fov_index; long lists are silently ignored beyond fov_per_iteration.
+remedy: Require both explicit lists to have exactly fov_per_iteration elements.
+check:
+  kind: formula
+  holds: len(optimize_fovs) == optimize_fov_per_iteration and len(optimize_z_indices) == optimize_fov_per_iteration
+  when: optimize_fovs

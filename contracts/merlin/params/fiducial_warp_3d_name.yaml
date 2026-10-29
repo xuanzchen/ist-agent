@@ -1,0 +1,5 @@
+id: fiducial_warp_3d_name
+meaning: Saved task and output directory name for 3D fiducial warp.
+type: str
+default: FiducialCorrelationWarp3D
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp3D'].analysis_name"}

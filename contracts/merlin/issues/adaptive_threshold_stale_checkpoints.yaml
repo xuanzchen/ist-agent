@@ -1,0 +1,7 @@
+id: adaptive_threshold_stale_checkpoints
+about: [entries/generate_adaptive_threshold, data/adaptive_threshold_histograms]
+severity: correctness
+source: merlin/analysis/filterbarcodes.py:243-271
+what: The task reloads histogram and complete_fragments checkpoints, while overwrite resets only task status markers.
+consequence: If every fragment is already marked complete, an overwrite rerun skips barcode reads and marks stale histograms complete.
+remedy: Remove this task's NPY checkpoints before an overwrite rerun or make reset delete them.

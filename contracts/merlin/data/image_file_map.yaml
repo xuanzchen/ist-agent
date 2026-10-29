@@ -1,0 +1,6 @@
+id: image_file_map
+meaning: Resolved mapping from image type, FOV, and imaging round to a raw image filename.
+location: {file: "{analysis_home}/{dataset_name}/filemap.csv"}
+format: CSV
+layout: Columns imageType, fov, imagingRound, imagePath; paths are stored as basenames.
+note: Created and validated only when filemap.csv is absent; otherwise the stored mapping is loaded.

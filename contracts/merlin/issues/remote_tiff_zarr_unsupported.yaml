@@ -1,0 +1,7 @@
+id: remote_tiff_zarr_unsupported
+about: [entries/initialize_merfish_dataset, data/raw_image_files, params/data_home]
+severity: blocking
+source: merlin/util/imagereader.py:36-58
+what: TIFF and Zarr readers explicitly reject S3 and Google Cloud file portals, although remote data homes are accepted and those extensions are discovered.
+consequence: A remote dataset containing TIFF or Zarr images fails during file-map validation or image loading; only remote DAX is implemented.
+remedy: Use local TIFF/Zarr data, remote DAX with sidecars, or implement portal-backed readers before launch.

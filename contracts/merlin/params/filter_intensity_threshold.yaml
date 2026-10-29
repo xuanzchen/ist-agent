@@ -1,0 +1,5 @@
+id: filter_intensity_threshold
+meaning: Smallest mean scaled pixel-trace magnitude retained by fixed filtering.
+type: float
+default: 200
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FilterBarcodes'].parameters.intensity_threshold"}

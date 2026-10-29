@@ -1,0 +1,5 @@
+id: adaptive_threshold_name
+meaning: Saved task and output directory name for the global adaptive-threshold generator.
+type: str
+default: GenerateAdaptiveThreshold
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateAdaptiveThreshold'].analysis_name"}

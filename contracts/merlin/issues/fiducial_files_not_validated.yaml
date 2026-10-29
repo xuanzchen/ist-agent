@@ -1,0 +1,7 @@
+id: fiducial_files_not_validated
+about: [data/data_organization, data/raw_image_files, entries/initialize_merfish_dataset, entries/warp]
+severity: blocking
+source: merlin/data/dataorganization.py:431-471
+what: File-map validation checks only each channel's data image, then validates fiducialFrame against that data stack even when fiducialImageType names another file.
+consequence: A missing, short, or wrong-sized separate fiducial stack passes initialization and fails later during registration.
+remedy: Verify every separate fiducial file exists, has fiducialFrame, and matches the data-image dimensions before running.

@@ -1,0 +1,5 @@
+id: snakemake_parameters_file
+meaning: JSON filename under PARAMETERS_HOME/snakemake whose object adds Snakemake API keyword arguments.
+type: str
+default: null
+set_in: {given: flag, name: --snakemake-parameters}

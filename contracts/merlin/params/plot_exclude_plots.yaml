@@ -1,0 +1,5 @@
+id: plot_exclude_plots
+meaning: Intended plot exclusions; the implementation discards this list and does not exclude any relevant plot.
+type: str[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PlotPerformance'].parameters.exclude_plots"}

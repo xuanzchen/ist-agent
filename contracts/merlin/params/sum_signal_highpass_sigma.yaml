@@ -1,0 +1,6 @@
+id: sum_signal_highpass_sigma
+meaning: Gaussian sigma used to estimate background when sequential-channel high-pass filtering is enabled.
+type: float
+default: 5
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SumSignal'].parameters.highpass_sigma"}

@@ -1,0 +1,5 @@
+id: cellpose_segment_name
+meaning: Saved task and output directory name for two-model Cellpose segmentation.
+type: str
+default: CellPoseSegment
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].analysis_name"}

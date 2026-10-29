@@ -1,0 +1,23 @@
+id: generate_adaptive_threshold_local
+file: merlin/analysis/filterbarcodes.py
+kind: stage
+per: [fov]
+reads: [dataset_metadata, stored_codebooks, stored_positions, analysis_task_definitions, decoded_barcodes]
+writes: [local_adaptive_threshold_histograms, analysis_task_status, parallel_fragment_status]
+params:
+  - dataset_name
+  - analysis_home
+  - local_threshold_selected
+  - local_threshold_name
+  - local_threshold_decode_task
+  - local_threshold_run_after_task
+  - local_threshold_tolerance
+  - local_threshold_neighbors
+steps:
+  - title: Build per-FOV adaptive histograms
+    algorithm: >-
+      Select the configured nearest stage-position neighbors plus the current FOV, derive
+      intensity bins from those barcode tables, and save blank/coding histograms and neighbors.
+qc: [local_adaptive_threshold_histograms]
+log: "{analysis_home}/{dataset_name}/{local_threshold_name}/log/{local_threshold_name}_{fov}.log"
+resources: {time: 1800 min, memory: 8000 MB}

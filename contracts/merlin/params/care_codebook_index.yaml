@@ -1,0 +1,5 @@
+id: care_codebook_index
+meaning: Zero-based stored codebook index whose bits select the image channels to preprocess.
+type: int
+default: 0
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CAREPreprocess'].parameters.codebook_index"}

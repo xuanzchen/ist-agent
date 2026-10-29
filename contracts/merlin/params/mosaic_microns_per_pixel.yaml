@@ -1,0 +1,5 @@
+id: mosaic_microns_per_pixel
+meaning: Output pixel size in microns, or full_resolution to use the microscope pixel size.
+default: 3
+unit: microns per pixel
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateMosaic'].parameters.microns_per_pixel"}

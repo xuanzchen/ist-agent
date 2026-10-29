@@ -1,0 +1,12 @@
+id: merlin_configure
+file: merlin/__main__.py
+kind: command
+run: python -m merlin --configure .
+writes: [merlin_environment]
+steps:
+  - title: Dispatch interactive configuration
+    algorithm: >-
+      Parse the command line, print the configuration banner, call
+      configure_environment, and return before constructing a dataset or
+      starting analysis.
+note: The required dataset argument is supplied as "." but is ignored in configuration mode.

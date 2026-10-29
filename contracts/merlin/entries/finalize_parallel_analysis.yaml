@@ -1,0 +1,33 @@
+id: finalize_parallel_analysis
+file: merlin/core/analysistask.py
+kind: stage
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+  - analysis_task_definitions
+  - parallel_fragment_status
+writes:
+  - analysis_task_status
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - parallel_task_name
+steps:
+  - title: Reopen the configured parallel task
+    algorithm: >-
+      The generated Done rule invokes MERlin with the task analysis name and
+      --check-done; MERlin reconstructs the dataset and loads that saved task.
+  - title: Verify every fragment succeeded
+    algorithm: >-
+      Return immediately if the aggregate marker exists. Otherwise iterate
+      from zero through fragment_count-1 and test each fragment's .done marker;
+      any missing marker reports the task incomplete.
+  - title: Publish aggregate completion
+    algorithm: >-
+      When no fragment is missing, write the task-level .done epoch file. The
+      Snakemake Done rule uses that file to satisfy downstream task dependencies.
+note: This check creates no logger or environment snapshot of its own; its task name and command are generated into the Snakefile.

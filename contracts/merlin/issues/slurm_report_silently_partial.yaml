@@ -1,0 +1,7 @@
+id: slurm_report_silently_partial
+about: [entries/slurm_report, data/slurm_task_reports, data/slurm_report_figures]
+severity: correctness
+source: merlin/analysis/slurmreport.py:191-220
+what: Task loading occurs before the try and can fail the stage; after loading, any exception from completion checking through accounting, saving, plotting, and upload is caught and discarded per task.
+consequence: SlurmReport can complete successfully with missing task reports and no indication of which tasks failed or why.
+remedy: Catch only expected unavailable-accounting cases, log each omission, and fail or mark the report partial.

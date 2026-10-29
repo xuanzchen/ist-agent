@@ -1,0 +1,4 @@
+id: adaptive_threshold_run_after_task
+meaning: Dependency task whose completion permits the global adaptive histogram generator to run.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateAdaptiveThreshold'].parameters.run_after_task"}

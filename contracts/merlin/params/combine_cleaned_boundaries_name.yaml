@@ -1,0 +1,5 @@
+id: combine_cleaned_boundaries_name
+meaning: Saved task and output directory name for combined boundary cleaning.
+type: str
+default: CombineCleanedBoundaries
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CombineCleanedBoundaries'].analysis_name"}

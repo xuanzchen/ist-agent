@@ -1,0 +1,5 @@
+id: simple_global_alignment_name
+meaning: Saved task and output directory name for the theoretical global alignment.
+type: str
+default: SimpleGlobalAlignment
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SimpleGlobalAlignment'].analysis_name"}

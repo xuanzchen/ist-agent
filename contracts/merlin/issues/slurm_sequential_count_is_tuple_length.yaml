@@ -1,0 +1,7 @@
+id: slurm_sequential_count_is_tuple_length
+about: [entries/slurm_report, data/slurm_report_uploads]
+severity: correctness
+source: merlin/analysis/slurmreport.py:224-237; merlin/data/dataorganization.py:313-329
+what: Telemetry sets sequential_count to len(get_sequential_rounds()), but that method returns a two-item tuple.
+consequence: Every dataset reports sequential_count as 2 rather than its number of sequential channels.
+remedy: Use the length of either list inside the returned tuple.

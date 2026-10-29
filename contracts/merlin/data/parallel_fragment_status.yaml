@@ -1,0 +1,5 @@
+id: parallel_fragment_status
+meaning: Fragment-completion state queried by the generated aggregate Done rule for its selected parallel task.
+location: {object: "ParallelAnalysisTask.is_complete(fragmentIndex)"}
+format: Boolean task-state interface backed by per-fragment .done files
+note: Calling is_complete() without an index checks every fragment and creates the aggregate .done marker when none are missing.

@@ -1,0 +1,5 @@
+id: cellpose_single_channel_name
+meaning: Saved task and output directory name for single-channel Cellpose segmentation.
+type: str
+default: CellPoseSegmentSingleChannel
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSingleChannel'].analysis_name"}

@@ -1,0 +1,7 @@
+id: distribution_plot_bin_centers_wrong
+about: [entries/plot_performance, data/performance_plots]
+severity: correctness
+source: merlin/plots/decodeplots.py:24-29,79-85
+what: Distance and intensity bars shift by half the sum of the first two edges, not half their difference.
+consequence: Unless the first edge is zero, bar x coordinates are shifted and intensity bar widths are wrong.
+remedy: Offset centers by half the adjacent-edge difference and use the full difference as bar width.

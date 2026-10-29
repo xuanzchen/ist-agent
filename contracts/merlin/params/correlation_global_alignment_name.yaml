@@ -1,0 +1,5 @@
+id: correlation_global_alignment_name
+meaning: Saved task and output directory name for correlation alignment.
+type: str
+default: CorrelationGlobalAlignment
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CorrelationGlobalAlignment'].analysis_name"}

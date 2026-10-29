@@ -1,0 +1,8 @@
+id: filter_resumable_z_decoding
+meaning: Preserve a filter task's existing barcode database during reset; filtering itself never resumes by z plane.
+type: bool
+default: false
+set_in:
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FilterBarcodes'].parameters.resumable_z_decoding"}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodes'].parameters.resumable_z_decoding"}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodesLocal'].parameters.resumable_z_decoding"}

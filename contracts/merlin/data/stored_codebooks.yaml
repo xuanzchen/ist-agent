@@ -1,0 +1,5 @@
+id: stored_codebooks
+meaning: Modern codebook tables as loaded, or legacy codebooks converted to name, id, and uint8 bit columns.
+location: {file: "{analysis_home}/{dataset_name}/codebook_*_*.csv"}
+format: CSV
+layout: Modern CSV columns and values are stored without validation; legacy barcode strings become uint8 bit columns.

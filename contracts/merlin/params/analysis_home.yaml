@@ -1,0 +1,7 @@
+id: analysis_home
+meaning: Base directory under which MERlin creates the named dataset analysis directory.
+type: dir
+set_in:
+  - {given: flag, name: --analysis-home}
+  - {given: variable, name: ANALYSIS_HOME}
+  - {file: merlin_environment, at: "$.ANALYSIS_HOME"}

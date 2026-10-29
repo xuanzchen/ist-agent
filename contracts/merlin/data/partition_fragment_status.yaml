@@ -1,0 +1,7 @@
+id: partition_fragment_status
+meaning: Per-FOV start, heartbeat, environment, success, or failure markers for barcode partitioning.
+location:
+  file: "{analysis_home}/{dataset_name}/{partition_name}/tasks/{partition_name}_{fov}.*"
+format: MERLin epoch text event files and environment JSON
+layout: Extensions are start, run, environment, done, and failure-only error.
+per: [fov]

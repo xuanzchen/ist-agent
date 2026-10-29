@@ -1,0 +1,8 @@
+id: negative_fragment_index
+about: [entries/merlin, params/fragment_index]
+severity: correctness
+source: merlin/core/analysistask.py:285-320
+what: A supplied fragment index is passed to task code without a nonnegative bounds check; Python indexing lets negative values select from the end in several tasks.
+consequence: Direct execution can process one fragment's data while writing status and outputs under a negative fragment name.
+remedy: Reject negative and out-of-range fragment indexes before task.run.
+check: {kind: at_least, param: fragment_index, min: 0}

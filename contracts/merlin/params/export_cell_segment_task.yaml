@@ -1,0 +1,4 @@
+id: export_cell_segment_task
+meaning: Feature-saving segmentation or refinement task whose metadata is exported.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportCellMetadata'].parameters.segment_task"}

@@ -1,0 +1,13 @@
+id: cellpose_downsample_factor_invalid
+about: [entries/cellpose_segment, params/cellpose_single_downsample, params/cellpose_3d_downsample, params/cellpose_sam_downsample]
+severity: blocking
+source: merlin/analysis/segment.py:753-764,961-971,1225-1237
+what: SingleChannel, 3D, and SAM use downsample_factor as a divisor without validating it or the resulting integer row and column counts.
+consequence: Zero divides by zero, while factors yielding a nonpositive or zero-sized spatial dimension make image resizing fail.
+remedy: Use a positive factor that leaves both integer output dimensions at least one pixel.
+check:
+  kind: formula
+  holds: >-
+    (cellpose_single_downsample == None or cellpose_single_downsample > 0) and
+    (cellpose_3d_downsample == None or cellpose_3d_downsample > 0) and
+    (cellpose_sam_downsample == None or cellpose_sam_downsample > 0)

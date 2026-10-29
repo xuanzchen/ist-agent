@@ -1,0 +1,6 @@
+id: filter_area_threshold
+meaning: Smallest decoded barcode-region area retained by fixed filtering.
+type: int
+default: 3
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FilterBarcodes'].parameters.area_threshold"}

@@ -1,0 +1,5 @@
+id: warp3d_write_aligned_images
+meaning: Make each FiducialCorrelationWarp3D fragment write transformed raw channel/z images.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp3D'].parameters.write_aligned_images"}

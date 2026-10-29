@@ -1,0 +1,4 @@
+id: decode_use_segmentation_mask
+meaning: False decodes the whole plane; otherwise names the segmentation task whose positive mask limits decoding.
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.use_segmentation_mask"}

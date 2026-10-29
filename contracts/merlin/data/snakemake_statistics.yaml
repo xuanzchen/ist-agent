@@ -1,0 +1,6 @@
+id: snakemake_statistics
+meaning: Snakemake total runtime and per-rule minimum, mean, and maximum runtime statistics.
+location: {file: "{analysis_home}/{dataset_name}/snakemake/*.Snakefile.stats"}
+format: JSON
+layout: total_runtime plus a rules object keyed by rule name with runtime summaries.
+note: Written only after -a generates a Snakefile, generation-only is false, and no direct --analysis-task mode is selected.

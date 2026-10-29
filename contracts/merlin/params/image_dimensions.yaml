@@ -1,0 +1,6 @@
+id: image_dimensions
+meaning: Width and height used to calculate each FOV's global bounds.
+type: int[2]
+default: [2048, 2048]
+unit: pixels
+set_in: {file: microscope_parameters, at: "$.image_dimensions"}

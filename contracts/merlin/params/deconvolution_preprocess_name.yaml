@@ -1,0 +1,5 @@
+id: deconvolution_preprocess_name
+meaning: Saved task and output directory name for Richardson-Lucy preprocessing.
+type: str
+default: DeconvolutionPreprocess
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'DeconvolutionPreprocess'].analysis_name"}

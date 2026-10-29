@@ -1,0 +1,6 @@
+id: raw_image_files
+meaning: Raw image stacks and companion acquisition metadata for all imaging rounds and fields of view.
+location: {file: "{data_home}/{dataset_name}/*"}
+format: DAX, TIFF, or Zarr image stacks with companion INF, XML, and optional OFF metadata
+layout: Frames are selected by data_organization; camera transpose and flips are applied while loading.
+per: [fov]

@@ -1,0 +1,11 @@
+id: deconwolf_required_parameters
+about: [entries/preprocess, params/deconvolution_dw_parameters, params/deconwolf_psf_directory, workflows/merlin_analysis]
+severity: blocking
+source: merlin/analysis/preprocess.py:291-368
+what: DeconvolutionPreprocessDW requires a parameters object containing at least warp_task and a valid PSF directory.
+consequence: Selecting it without parameters fails while loading the warp task or locating wavelength-specific PSFs.
+remedy: Supply its parameters object with warp_task and psf_directory entries.
+check:
+  kind: formula
+  holds: deconvolution_dw_parameters != None and deconwolf_psf_directory != None
+  when: deconvolution_dw_selected

@@ -1,0 +1,6 @@
+id: partitioned_barcode_counts
+meaning: Cell-by-barcode count matrix assigned from filtered spots for one target FOV.
+location: {file: "{analysis_home}/{dataset_name}/{partition_name}/counts_per_cell_{fov}.csv"}
+format: CSV
+layout: Rows are spatial-feature UUIDs; columns are codebook barcode names; values are counts.
+per: [fov]

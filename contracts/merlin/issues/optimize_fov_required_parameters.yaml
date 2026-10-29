@@ -1,0 +1,11 @@
+id: optimize_fov_required_parameters
+about: [entries/optimize, params/optimize_fov_parameters, workflows/merlin_analysis]
+severity: blocking
+source: merlin/analysis/optimize.py:22-113,532-559
+what: OptimizeIterationFOV requires an analysis parameters object containing preprocess_task and warp_task.
+consequence: Selecting it without parameters fails while resolving dependencies or loading processed images.
+remedy: Supply its parameters object with preprocess_task and warp_task entries.
+check:
+  kind: formula
+  holds: optimize_fov_parameters != None
+  when: optimize_fov_selected

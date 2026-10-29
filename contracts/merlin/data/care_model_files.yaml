@@ -1,0 +1,4 @@
+id: care_model_files
+meaning: Trained csbdeep CARE configuration and weights loaded to restore each aligned plane.
+location: {file: "{care_model_directory}/*"}
+format: csbdeep CARE model directory

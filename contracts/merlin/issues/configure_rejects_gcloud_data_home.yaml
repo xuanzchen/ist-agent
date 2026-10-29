@@ -1,0 +1,7 @@
+id: configure_rejects_gcloud_data_home
+about: [workflows/merlin_configuration, entries/configure_environment, params/configured_data_home]
+severity: operational
+source: merlin/merlin.py:74-78; merlin/util/dataportal.py:24-37
+what: The configuration prompt exempts only s3:// from local existence checks, so it rejects gc:// DATA_HOME values.
+consequence: A Google Cloud data prefix supported by the data portal cannot be entered through --configure.
+remedy: Write the gc:// DATA_HOME into ~/.merlinenv manually or extend the prompt validator to accept that supported scheme.

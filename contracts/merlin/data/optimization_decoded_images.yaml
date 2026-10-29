@@ -1,0 +1,7 @@
+id: optimization_decoded_images
+meaning: Decoded barcode index, scaled pixel magnitude, and nearest-codeword distance planes for one sample.
+location: {file: "{analysis_home}/{dataset_name}/*/images/decoded{optimization_sample}.tif"}
+format: BigTIFF
+layout: Three float32 pages in decoded-index, pixel-magnitude, distance order.
+per: [optimization_sample]
+written_when: optimize_write_decoded_images

@@ -1,0 +1,4 @@
+id: sum_signal_segment_task
+meaning: Segmentation task supplying cell boundaries to rasterize for signal measurement.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SumSignal'].parameters.segment_task"}

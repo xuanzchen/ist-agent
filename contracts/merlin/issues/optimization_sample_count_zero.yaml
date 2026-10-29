@@ -1,0 +1,8 @@
+id: optimization_sample_count_zero
+about: [entries/optimize, params/optimize_fov_per_iteration, data/optimization_summaries]
+severity: correctness
+source: merlin/analysis/optimize.py:430-458
+what: fov_per_iteration can be zero, producing no fragments and empty arrays whose median is saved as the scale factors.
+consequence: Optimization may be marked complete without samples and feed invalid scale factors into decoding.
+remedy: Request at least one optimization sample.
+check: {kind: pattern, param: optimize_fov_per_iteration, pattern: '^[1-9][0-9]*(,[1-9][0-9]*)*$'}

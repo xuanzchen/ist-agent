@@ -1,0 +1,5 @@
+id: optimize_use_gpu
+meaning: Use the CuPy distance implementation for full-plane nearest-codeword assignment.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.use_gpu"}

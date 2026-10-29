@@ -1,0 +1,5 @@
+id: mosaic_data_channels
+meaning: Data-channel indexes or names to mosaic; omit the key to select all channels.
+type: json
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateMosaic'].parameters.data_channels"}

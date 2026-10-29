@@ -1,0 +1,6 @@
+id: partition_boundary_buffer_size
+meaning: Positive and negative polygon buffer used to resolve barcodes near cell boundaries; zero uses direct containment.
+type: float
+default: 0.5
+unit: micrometers
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PartitionBarcodes'].parameters.boundary_correction_buffer_size"}

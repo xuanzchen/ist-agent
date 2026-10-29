@@ -1,0 +1,6 @@
+id: optimize_crop_width
+meaning: Border width excluded when optimization barcodes are extracted from a decoded plane.
+type: int
+default: 0
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.crop_width"}

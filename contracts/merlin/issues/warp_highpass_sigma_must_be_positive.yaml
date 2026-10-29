@@ -1,0 +1,8 @@
+id: warp_highpass_sigma_must_be_positive
+about: [entries/warp, params/warp_highpass_sigma, data/warp_transformations]
+severity: correctness
+source: merlin/analysis/warp.py:236-269
+what: highpass_sigma determines the Gaussian kernel without validation; zero subtracts each fiducial image from itself.
+consequence: A zero sigma sends all-zero images to phase correlation and can save undefined or meaningless registration transforms; negatives can fail filtering.
+remedy: Use a strictly positive sigma.
+check: {kind: formula, holds: warp_highpass_sigma > 0}

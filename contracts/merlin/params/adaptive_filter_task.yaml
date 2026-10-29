@@ -1,0 +1,4 @@
+id: adaptive_filter_task
+meaning: Global adaptive-threshold task supplying histograms and the fitted blank-fraction cutoff.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodes'].parameters.adaptive_task"}

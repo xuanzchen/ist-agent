@@ -1,0 +1,5 @@
+id: plot_global_align_task
+meaning: Optional global alignment task supplying mosaic extents for global barcode-density plots.
+type: str
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PlotPerformance'].parameters.global_align_task"}

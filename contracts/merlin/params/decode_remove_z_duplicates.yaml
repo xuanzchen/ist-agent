@@ -1,0 +1,5 @@
+id: decode_remove_z_duplicates
+meaning: Whether to collapse nearby same-id barcode spots across neighboring z planes after decoding.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.remove_z_duplicated_barcodes"}

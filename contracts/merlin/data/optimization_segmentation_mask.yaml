@@ -1,0 +1,5 @@
+id: optimization_segmentation_mask
+meaning: Optional 2D segmentation labels used as a binary mask for one sampled image plane.
+location: {object: "segmentTask._load_mask_image(fovIndex, zIndex)"}
+layout: Image y by x; values greater than zero are decoded.
+per: [optimization_sample]

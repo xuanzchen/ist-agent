@@ -1,0 +1,7 @@
+id: mosaic_optimize_dependency_omitted
+about: [entries/generate_mosaic, params/mosaic_optimize_task]
+severity: correctness
+source: merlin/analysis/generatemosaic.py:41-154
+what: GenerateMosaic loads optimize_task for a chromatic corrector but omits it from get_dependencies.
+consequence: Snakemake may start the mosaic before optimization completes; get_chromatic_corrector then raises and mosaic generation fails.
+remedy: Add the configured optimize task to dependencies whenever optimize_task is present.

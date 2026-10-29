@@ -1,0 +1,5 @@
+id: fiducial_warp_3d_selected
+meaning: Whether the analysis task list instantiates FiducialCorrelationWarp3D.
+type: str[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp3D'].task"}

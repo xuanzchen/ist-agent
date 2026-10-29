@@ -1,0 +1,6 @@
+id: cleaned_cell_table
+meaning: Combined table of nonoverlapping cells with original and assigned FOV identifiers.
+location: {file: "{analysis_home}/{dataset_name}/*/all_cleaned_cells.csv"}
+format: CSV
+layout: Index plus graph-node attributes including cell_id, originalFOV, and assignedFOV.
+written_when: combine_cleaned_boundaries_selected

@@ -1,0 +1,7 @@
+id: fov_ids_must_be_contiguous
+about: [entries/warp, entries/preprocess, entries/cellpose_segment, entries/decode, entries/filter_barcodes, entries/partition_barcodes, entries/sum_signal, entries/generate_adaptive_threshold_local]
+severity: correctness
+source: merlin/analysis/decode.py:97-124; merlin/analysis/filterbarcodes.py:432-450,635-660
+what: Parallel tasks use fragment indexes as FOV ids; local thresholds also use them as position rows, neighbor indexes, and barcode-database FOVs.
+consequence: FOV ids that are not exactly 0 through N-1 cause missing-image failures or process and label the wrong fields.
+remedy: Map fragment indexes through dataSet.get_fovs(), or require and validate contiguous zero-based FOV ids.

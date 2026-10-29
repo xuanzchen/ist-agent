@@ -1,0 +1,8 @@
+id: adaptive_z_duplicate_plane_threshold
+meaning: Maximum z-index offset searched on each side when adaptive filtering removes duplicates.
+type: int
+default: 1
+unit: planes
+set_in:
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodes'].parameters.z_duplicate_zPlane_threshold"}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodesLocal'].parameters.z_duplicate_zPlane_threshold"}

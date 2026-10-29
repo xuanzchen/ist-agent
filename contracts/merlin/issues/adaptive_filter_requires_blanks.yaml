@@ -1,0 +1,7 @@
+id: adaptive_filter_requires_blanks
+about: [entries/filter_barcodes, data/codebook, params/adaptive_misidentification_rate, params/local_adaptive_misidentification_rate]
+severity: blocking
+source: merlin/analysis/filterbarcodes.py:132-141
+what: Adaptive thresholding divides by the number and fraction of blank barcodes without checking that the codebook contains any names matching Blank.
+consequence: A codebook with no recognized blanks produces division by zero, nonfinite histograms, and an unusable or failing adaptive threshold.
+remedy: Include at least one correctly named blank barcode, or use fixed FilterBarcodes instead of adaptive filtering.

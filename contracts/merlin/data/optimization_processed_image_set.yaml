@@ -1,0 +1,5 @@
+id: optimization_processed_image_set
+meaning: Preprocess-task bit stack for the FOV and z plane selected by one optimization fragment.
+location: {object: "preprocessTask.get_processed_image_set(fovIndex, zIndex, chromaticCorrector)"}
+layout: NumPy array axes [codebook bit, image y, image x].
+per: [optimization_sample]

@@ -1,0 +1,7 @@
+id: snakemake_lock_disabled
+about: [entries/merlin, workflows/merlin_analysis]
+severity: operational
+source: merlin/merlin.py:185-191
+what: Every workflow invocation forces Snakemake locking off.
+consequence: Concurrent invocations in the same dataset Snakemake directory are not excluded and may race on tasks, status markers, and outputs.
+remedy: Keep locking enabled, or externally guarantee one workflow invocation per analysis directory.

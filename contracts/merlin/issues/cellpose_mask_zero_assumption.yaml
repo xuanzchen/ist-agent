@@ -1,0 +1,7 @@
+id: cellpose_mask_zero_assumption
+about: [entries/cellpose_segment]
+severity: correctness
+source: merlin/analysis/segment.py:804-815,1051-1061,1330-1340
+what: The active single-channel, 3D, and SAM implementations drop the first sorted label, assuming it is background zero.
+consequence: If a returned or reloaded mask has no zero label, its smallest real cell label is silently omitted from saved features.
+remedy: Select unique labels unequal to zero instead of slicing off the first unique value.

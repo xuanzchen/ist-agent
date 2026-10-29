@@ -1,0 +1,15 @@
+id: cellposesam_two_channel_2d_shape_mismatch
+about: [entries/cellpose_segment, params/cellpose_sam_parameters]
+severity: blocking
+source: merlin/analysis/segment.py:1210-1240,1273-1285; requirements.txt:2
+what: >-
+  In two-channel 2D mode masks_raw retains a channel axis. If external CellposeModel.eval returns one 2D label
+  mask per plane, assignment into the channel-bearing destination cannot broadcast.
+consequence: Under that external Cellpose API behavior, two-channel 2D mode raises a shape mismatch and cannot finish.
+remedy: Allocate masks_raw as z by rows by columns, independent of the input channel axis.
+check:
+  kind: formula
+  holds: >-
+    not ('channel_2_name' in cellpose_sam_parameters and cellpose_sam_parameters['channel_2_name'] != None and
+    'do_3D' in cellpose_sam_parameters and not cellpose_sam_parameters['do_3D'])
+  when: cellpose_sam_selected

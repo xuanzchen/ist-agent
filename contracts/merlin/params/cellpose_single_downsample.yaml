@@ -1,0 +1,4 @@
+id: cellpose_single_downsample
+meaning: Divides rows, columns, and diameter in active single-channel code; it stacks two channels and leaves z unchanged.
+type: float
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSingleChannel'].parameters.downsample_factor"}

@@ -1,0 +1,58 @@
+id: plot_performance
+file: merlin/analysis/plotperformance.py
+kind: stage
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - stored_codebooks
+  - stored_microscope_parameters
+  - analysis_task_definitions
+  - decoded_barcodes
+  - filtered_barcodes
+  - optimization_summaries
+  - spatial_features
+  - configured_alignment_geometry
+  - analysis_task_status
+reads_when:
+  decoded_barcodes: plot_decode_task
+  filtered_barcodes: plot_filter_task
+  optimization_summaries: plot_optimize_task
+  spatial_features: plot_segment_task
+  configured_alignment_geometry: plot_global_align_task
+writes:
+  - performance_plot_metadata
+  - performance_plots
+  - plot_performance_status
+params:
+  - dataset_name
+  - analysis_home
+  - plot_performance_selected
+  - plot_performance_name
+  - plot_decode_task
+  - plot_filter_task
+  - plot_optimize_task
+  - plot_segment_task
+  - plot_sum_task
+  - plot_partition_task
+  - plot_global_align_task
+  - plot_exclude_plots
+steps:
+  - title: Discover applicable plots
+    algorithm: >-
+      Load each configured input task, discover AbstractPlot subclasses in merlin.plots, and keep plots whose
+      required task roles and accepted classes are present. The exclude_plots parameter is not consulted.
+  - title: Accumulate fragment metadata
+    algorithm: >-
+      Repeatedly scan completed decode or filter fragments and checkpoint NPY histograms for barcode abundance,
+      area, intensity, distance, radial position, and local or global spatial position until all are complete.
+  - title: Render ready performance figures
+    algorithm: >-
+      As task and metadata prerequisites complete, save each relevant figure as PNG and PDF. Available figures
+      cover decoded and filtered barcode distributions, adaptive filtering, optimization histories and scale
+      factors, and segmentation boundaries; loop until every relevant figure exists.
+qc: [performance_plot_metadata, performance_plots]
+log: "{analysis_home}/{dataset_name}/{plot_performance_name}/log/{plot_performance_name}.log"
+resources:
+  time: 180 min
+  memory: 30000 MB
+note: get_dependencies returns none; the stage busy-polls its configured tasks without sleeping until all relevant plots complete.

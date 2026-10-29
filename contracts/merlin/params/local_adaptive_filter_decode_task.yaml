@@ -1,0 +1,4 @@
+id: local_adaptive_filter_decode_task
+meaning: Decode task whose barcode rows are classified with each FOV's local adaptive histogram.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodesLocal'].parameters.decode_task"}

@@ -1,0 +1,5 @@
+id: generate_only
+meaning: Stop after dataset setup and workflow generation instead of executing analysis.
+type: bool
+default: false
+set_in: {given: flag, name: --generate-only}

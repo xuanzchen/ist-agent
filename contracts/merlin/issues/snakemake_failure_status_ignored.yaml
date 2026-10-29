@@ -1,0 +1,7 @@
+id: snakemake_failure_status_ignored
+about: [entries/merlin, workflows/merlin_analysis]
+severity: blocking
+source: merlin/merlin.py:181-191
+what: The launcher discards the return value from snakemake.snakemake and does not convert a false result into a failing process exit.
+consequence: Assuming the Snakemake API reports workflow failure by returning false, python -m merlin can exit successfully after failed or incomplete jobs.
+remedy: Check the API result and raise or exit nonzero when it is false.

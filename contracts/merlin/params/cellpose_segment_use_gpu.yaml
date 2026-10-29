@@ -1,0 +1,5 @@
+id: cellpose_segment_use_gpu
+meaning: Run both standard Cellpose models with GPU support.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].parameters.use_gpu"}

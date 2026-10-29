@@ -1,0 +1,6 @@
+id: warp_edge_width_to_remove
+meaning: Width zeroed along each fiducial image edge before registration.
+type: int
+default: 200
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp'].parameters.edge_width_to_remove"}

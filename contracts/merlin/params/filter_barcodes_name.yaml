@@ -1,0 +1,5 @@
+id: filter_barcodes_name
+meaning: Saved task and output directory name for fixed-threshold barcode filtering.
+type: str
+default: FilterBarcodes
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FilterBarcodes'].analysis_name"}

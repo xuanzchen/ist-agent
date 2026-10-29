@@ -1,0 +1,7 @@
+id: cellpose3d_mask_name_mismatch
+about: [entries/cellpose_segment, entries/decode, entries/optimize, params/decode_use_segmentation_mask, params/optimize_use_segmentation_mask]
+severity: blocking
+source: merlin/analysis/segment.py:928-1040
+what: CellPoseSegment3D reads masks with base name segmented_mask but writes them as segmented_mask_; CellPoseSegmentSAM has the same mismatch.
+consequence: Decode or optimization configured to use either task's segmentation mask fails with a missing TIFF even after segmentation completed.
+remedy: Use one identical mask base name in the writer and _load_mask_image, and require mask output to be enabled.

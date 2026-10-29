@@ -1,0 +1,7 @@
+id: stale_image_file_map
+about: [entries/initialize_merfish_dataset, data/data_organization, data/image_file_map]
+severity: correctness
+source: merlin/data/dataorganization.py:344-354
+what: An existing filemap.csv is loaded without rebuilding or validating it, even when a newly supplied data-organization CSV was just stored.
+consequence: Changed image regexes, rounds, or channel mappings can silently reuse stale paths and FOVs from the previous organization.
+remedy: Remove filemap.csv when changing organization, or key and validate the cache against the organization and raw-file listing.

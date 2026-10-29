@@ -1,0 +1,5 @@
+id: slurm_task_reports
+meaning: Cleaned Slurm accounting metrics for each completed analysis task whose accounting query succeeds.
+location: {file: "{analysis_home}/{dataset_name}/{slurm_report_name}/*_reports.csv"}
+format: CSV
+layout: One row per Slurm job id; accounting columns plus parsed Elapsed, Timelimit, and Queued durations.

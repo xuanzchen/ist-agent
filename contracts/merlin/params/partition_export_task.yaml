@@ -1,0 +1,4 @@
+id: partition_export_task
+meaning: PartitionBarcodes task whose per-FOV count matrices are concatenated for export.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportPartitionedBarcodes'].parameters.partition_task"}

@@ -1,0 +1,5 @@
+id: cellpose_single_channel_1
+meaning: First data-channel name used by the active single-channel class implementation.
+type: str
+default: polyT
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegmentSingleChannel'].parameters.channel_1_name"}

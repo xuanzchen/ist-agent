@@ -1,0 +1,5 @@
+id: profile
+meaning: Enable cProfile collection for the MERlin command process without writing a profile report.
+type: bool
+default: false
+set_in: {given: flag, name: --profile}

@@ -1,0 +1,6 @@
+id: warp_percentile_pixel_to_keep
+meaning: Percentage of highest high-pass fiducial pixel values retained for registration.
+type: float
+default: 100
+unit: percent
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp'].parameters.percentile_pixel_to_keep"}

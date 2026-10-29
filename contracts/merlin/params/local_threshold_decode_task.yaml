@@ -1,0 +1,4 @@
+id: local_threshold_decode_task
+meaning: Decode task whose nearby-FOV barcodes populate each local adaptive histogram.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateAdaptiveThresholdLocal'].parameters.decode_task"}

@@ -1,0 +1,6 @@
+id: cellpose_segment_min_size
+meaning: Smallest object area retained by each standard Cellpose model.
+type: int
+default: 200
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].parameters.min_size"}

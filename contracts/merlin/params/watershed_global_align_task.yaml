@@ -1,0 +1,4 @@
+id: watershed_global_align_task
+meaning: Saved alignment task that transforms segmented boundaries from FOV pixels to global coordinates.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'WatershedSegment'].parameters.global_align_task"}

@@ -1,0 +1,6 @@
+id: decode_lowpass_sigma
+meaning: Gaussian sigma applied independently to each bit image before pixel-trace scaling and decoding.
+type: float
+default: 1
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.lowpass_sigma"}

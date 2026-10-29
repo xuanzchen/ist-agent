@@ -1,0 +1,6 @@
+id: deconwolf_psf_files
+meaning: Required wavelength-specific point-spread-function TIFFs supplied to deconwolf.
+location: {file: "{deconwolf_psf_directory}/PSF_*.tif"}
+format: TIFF image
+layout: One {psf_directory}/PSF_{wavelength}.tif for every distinct color used by the selected codebook channels.
+note: psf_directory is supplied inside the DeconvolutionPreprocessDW parameters record.

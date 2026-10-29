@@ -1,0 +1,6 @@
+id: plot_performance_status
+meaning: Task-wide start, heartbeat, environment, success, or failure markers for performance plotting.
+location:
+  file: "{analysis_home}/{dataset_name}/{plot_performance_name}/tasks/{plot_performance_name}.??*"
+format: MERLin epoch text event files and environment JSON
+layout: Extensions are start, run, environment, done, and failure-only error.

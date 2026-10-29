@@ -1,0 +1,7 @@
+id: preprocess_pixel_histograms
+meaning: Collection of per-FOV, per-bit integer-intensity histograms used together to initialize optimization.
+location:
+  file: "{analysis_home}/{dataset_name}/*/histograms/pixel_histogram_*.np[yz]"
+format: NumPy NPY array or sparse NPZ matrix
+layout: Each file has axes [codebook bit, unit-width intensity bin]; CARE uses bins 0 through 65534.
+note: The aggregate getter sums every FOV file; CARE writes one with its TIFF, while other preprocessors may use NPY or sparse NPZ.

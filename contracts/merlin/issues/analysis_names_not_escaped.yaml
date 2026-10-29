@@ -1,0 +1,7 @@
+id: analysis_names_not_escaped
+about: [entries/generate_analysis_workflow, data/analysis_parameters, data/generated_snakefile]
+severity: blocking
+source: merlin/util/snakewriter.py:66-104
+what: analysis_name is inserted verbatim into a Snakemake rule name and an unquoted -t shell argument.
+consequence: Names containing whitespace or Snakemake/shell syntax can make the workflow unparsable, split the task name, or alter the shell command.
+remedy: Restrict analysis_name to a simple Snakemake identifier such as letters, digits, and underscores.

@@ -1,0 +1,3 @@
+id: optimize_warp_task
+meaning: Saved warp task used to obtain aligned planes during chromatic-correction fitting.
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.warp_task"}

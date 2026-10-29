@@ -1,0 +1,5 @@
+id: sum_signal_export_name
+meaning: Saved task and output directory name for the combined sequential-signal export.
+type: str
+default: ExportSumSignals
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportSumSignals'].analysis_name"}

@@ -1,0 +1,7 @@
+id: warp_aligned_fiducial_images
+meaning: Optional warped fiducial frame for every data channel in one FOV.
+location: {file: "{analysis_home}/{dataset_name}/{fiducial_correlation_warp_name}/images/aligned_fiducial_images{fov}.tif"}
+format: BigTIFF multipage stack
+layout: One 2D page per data channel.
+per: [fov]
+written_when: warp_write_fiducial_images

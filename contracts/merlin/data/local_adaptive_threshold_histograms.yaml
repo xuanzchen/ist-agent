@@ -1,0 +1,13 @@
+id: local_adaptive_threshold_histograms
+meaning: Per-FOV blank/coding histograms, bin edges, and neighboring FOV indexes used by local adaptive filtering.
+location:
+  file:
+    - "{analysis_home}/{dataset_name}/{local_threshold_name}/area_bins_{fov}.npy"
+    - "{analysis_home}/{dataset_name}/{local_threshold_name}/distance_bins_{fov}.npy"
+    - "{analysis_home}/{dataset_name}/{local_threshold_name}/intensity_bins_{fov}.npy"
+    - "{analysis_home}/{dataset_name}/{local_threshold_name}/blank_counts_{fov}.npy"
+    - "{analysis_home}/{dataset_name}/{local_threshold_name}/coding_counts_{fov}.npy"
+    - "{analysis_home}/{dataset_name}/{local_threshold_name}/fov_neighbors_{fov}.csv"
+format: NumPy NPY arrays and numeric CSV
+layout: Count arrays have log10(mean_intensity), minimum-distance, and area-bin axes; the CSV is a one-column neighbor-index list.
+per: [fov]

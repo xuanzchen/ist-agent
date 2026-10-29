@@ -1,0 +1,7 @@
+id: watershed_channels_must_cover_decode_z
+about: [entries/cellpose_segment, params/watershed_seed_channel, params/watershed_channel, data/data_organization]
+severity: blocking
+source: merlin/analysis/segment.py:126-134; merlin/analysis/warp.py:60-78; merlin/data/dataorganization.py:290-308
+what: Watershed loops over the non-segmentation z grid and requests seed and basin channels at every one of those positions.
+consequence: DAPI or polyT channels on a distinct segmentation z grid can fail raw-image lookup.
+remedy: Ensure both selected channels contain every dataset z position, or iterate and map the segmentation z grid.

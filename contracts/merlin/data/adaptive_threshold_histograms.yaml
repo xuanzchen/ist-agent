@@ -1,0 +1,13 @@
+id: adaptive_threshold_histograms
+meaning: Global blank and coding barcode histograms, bin edges, and processed-fragment checkpoint for adaptive filtering.
+location:
+  file:
+    - "{analysis_home}/{dataset_name}/{adaptive_threshold_name}/area_bins.npy"
+    - "{analysis_home}/{dataset_name}/{adaptive_threshold_name}/distance_bins.npy"
+    - "{analysis_home}/{dataset_name}/{adaptive_threshold_name}/intensity_bins.npy"
+    - "{analysis_home}/{dataset_name}/{adaptive_threshold_name}/blank_counts.npy"
+    - "{analysis_home}/{dataset_name}/{adaptive_threshold_name}/coding_counts.npy"
+    - "{analysis_home}/{dataset_name}/{adaptive_threshold_name}/complete_fragments.npy"
+format: NumPy NPY arrays
+layout: Count arrays have axes [log10 mean-intensity bin, min-distance bin, area bin]; edge arrays define those bins.
+note: During an incomplete run, area and distance bins can exist before intensity bins, counts, and the fragment checkpoint.

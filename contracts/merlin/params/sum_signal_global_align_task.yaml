@@ -1,0 +1,4 @@
+id: sum_signal_global_align_task
+meaning: Global-alignment task converting each cell boundary from global coordinates into its source FOV.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SumSignal'].parameters.global_align_task"}

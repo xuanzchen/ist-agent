@@ -1,0 +1,7 @@
+id: same_name_codebook_not_updated
+about: [entries/initialize_merfish_dataset, data/codebook, data/stored_codebooks, entries/decode]
+severity: correctness
+source: merlin/core/dataset.py:1078-1105
+what: A supplied codebook is not copied when its index and basename match an already stored codebook, even if its contents changed.
+consequence: Workflow generation sees the supplied object, but worker processes reload the older stored CSV and can decode against stale barcodes.
+remedy: Remove or rename the stored codebook before supplying changed contents under the same basename.

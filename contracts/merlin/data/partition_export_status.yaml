@@ -1,0 +1,6 @@
+id: partition_export_status
+meaning: Task-wide start, heartbeat, environment, success, or failure markers for partition export.
+location:
+  file: "{analysis_home}/{dataset_name}/{partition_export_name}/tasks/{partition_export_name}.*"
+format: MERLin epoch text event files and environment JSON
+layout: Extensions are start, run, environment, done, and failure-only error.

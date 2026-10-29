@@ -1,0 +1,5 @@
+id: care_save_pixel_histogram
+meaning: Compute a per-bit intensity histogram and, as implemented, also write the restored TIFF stack.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CAREPreprocess'].parameters.save_pixel_histogram"}

@@ -1,0 +1,40 @@
+id: global_alignment
+file: merlin/analysis/globalalign.py
+kind: stage
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - image_file_map
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+  - analysis_task_definitions
+writes:
+  - configured_alignment_geometry
+  - simple_global_alignment_status
+  - analysis_task_status
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - simple_global_alignment_selected
+  - simple_global_alignment_name
+  - correlation_global_alignment_selected
+  - correlation_global_alignment_name
+  - microns_per_pixel
+  - image_dimensions
+steps:
+  - title: Apply stage-position global alignment
+    algorithm: >-
+      SimpleGlobalAlignment marks the task complete without fitting. Scalar conversion scales
+      pixels, translates by stage position, and interpolates z; bulk centroid conversion applies
+      the affine x/y transform but copies the zero-based z index unchanged.
+  - title: Attempt correlation-based global alignment
+    algorithm: >-
+      When listed, workflow generation tries to instantiate CorrelationGlobalAlignment.
+      The class remains abstract because it omits global_coordinates_to_fov and
+      get_dependencies; its implemented geometry methods raise NotImplementedError, so no
+      analysis output is produced.
+log: "{analysis_home}/{dataset_name}/*/log/*.log"
+resources: {time: 60 min, memory: 1000 MB}
+note: SimpleGlobalAlignment evaluates geometry lazily; the correlation alternative is unimplemented.

@@ -1,0 +1,5 @@
+id: optimize_background
+meaning: Estimate per-bit additive background refactors instead of returning zero background changes.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.optimize_background"}

@@ -1,0 +1,5 @@
+id: decode_segmentation_mask
+meaning: Segmentation label image used to limit which pixels are decoded in one FOV and z plane.
+location: {object: "segmentTask._load_mask_image(fovIndex, zIndex)"}
+layout: Two-dimensional image; values greater than zero are inside the decode mask.
+per: [fov]

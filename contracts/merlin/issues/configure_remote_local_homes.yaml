@@ -1,0 +1,10 @@
+id: configure_remote_local_homes
+about: [workflows/merlin_configuration, entries/configure_environment, params/configured_analysis_home, params/configured_parameters_home]
+severity: blocking
+source: merlin/merlin.py:74-89,134-143; merlin/core/dataset.py:54-74
+what: The shared prompt validator accepts s3:// values for ANALYSIS_HOME and PARAMETERS_HOME.
+consequence: Those homes are later used by local os.makedirs and open calls, so accepted object-store values fail as filesystem paths.
+remedy: Use existing local directories for analysis and parameter homes; reserve supported remote prefixes for DATA_HOME.
+check:
+  kind: formula
+  holds: not ('s3://' <= configured_analysis_home < 's3:/0' or 's3://' <= configured_parameters_home < 's3:/0')

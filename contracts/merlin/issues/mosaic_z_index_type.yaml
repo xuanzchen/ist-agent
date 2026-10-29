@@ -1,0 +1,7 @@
+id: mosaic_z_index_type
+about: [entries/generate_mosaic, params/mosaic_z_index]
+severity: blocking
+source: merlin/analysis/generatemosaic.py:105-117
+what: z_index accepts maximum_projection, a list, or isinstance(value, int); JSON booleans therefore silently select plane 0 or 1, list elements are unchecked, and other values leave zIndexes unbound.
+consequence: Booleans select unintended planes; a non-integer list element fails later during z-position lookup, while a string typo or float fails with unbound zIndexes.
+remedy: Use exactly maximum_projection, a non-boolean integer, or an all-integer list, and validate type and bounds during construction.

@@ -1,0 +1,10 @@
+id: gpu_masked_decoding_unimplemented
+about: [entries/decode, entries/optimize, params/decode_use_gpu, params/decode_use_segmentation_mask, params/optimize_use_gpu, params/optimize_use_segmentation_mask]
+severity: blocking
+source: merlin/util/decoding.py:198-211
+what: PixelBasedDecoder raises an exception whenever both a decode mask and GPU decoding are requested.
+consequence: Decode or optimization fails on its first masked plane when both options are enabled.
+remedy: Disable GPU decoding when using a segmentation mask, or disable the mask.
+check:
+  kind: formula
+  holds: (not decode_use_gpu or not decode_use_segmentation_mask) and (not optimize_use_gpu or not optimize_use_segmentation_mask)

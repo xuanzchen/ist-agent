@@ -1,0 +1,7 @@
+id: filtered_barcodes
+meaning: Decoded barcode rows retained by a fixed, global-adaptive, or local-adaptive filter for one FOV.
+location: {object: "AbstractFilterBarcodes.get_barcode_database()"}
+format: PyTablesBarcodeDB backed by one pandas HDF5 table per FOV
+layout: Same columns as decoded_barcodes; only retained rows are appended.
+per: [fov]
+note: Each configured filter owns a barcode_data_{fov}.h5 backing file; it is absent when no rows pass.

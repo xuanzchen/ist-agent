@@ -1,0 +1,5 @@
+id: care_write_preprocessed_images
+meaning: Expand the default FOV selection to every FOV and write restored image stacks and histograms.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CAREPreprocess'].parameters.write_preprocessed_images"}

@@ -1,0 +1,6 @@
+id: mosaic_fov_crop_width
+meaning: Number of pixels zeroed at every FOV edge before placement in the mosaic.
+type: int
+default: 0
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateMosaic'].parameters.fov_crop_width"}

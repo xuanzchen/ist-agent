@@ -1,0 +1,5 @@
+id: warp_median_filter
+meaning: Apply a 3x3 median filter to fiducial images before Gaussian high-pass filtering.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'FiducialCorrelationWarp'].parameters.median_filter"}

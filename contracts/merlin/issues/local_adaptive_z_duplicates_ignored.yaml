@@ -1,0 +1,7 @@
+id: local_adaptive_z_duplicates_ignored
+about: [entries/adaptive_filter_barcodes_local, params/adaptive_remove_z_duplicates, params/adaptive_z_duplicate_plane_threshold, params/adaptive_z_duplicate_xy_threshold]
+severity: correctness
+source: merlin/analysis/filterbarcodes.py:336-348,677-717
+what: AdaptiveFilterBarcodesLocal inherits the z-duplicate options, but its overridden run method never invokes duplicate removal.
+consequence: Setting remove_z_duplicated_barcodes has no effect; all threshold-passing rows, including z duplicates, are written.
+remedy: Leave the option false or remove duplicates separately; do not rely on this task to apply it.

@@ -1,0 +1,7 @@
+id: correlation_global_alignment_unimplemented
+about: [entries/global_alignment, workflows/merlin_analysis]
+severity: blocking
+source: merlin/core/analysistask.py:180-190; merlin/analysis/globalalign.py:38-51,197-229,260-264
+what: CorrelationGlobalAlignment omits global_coordinates_to_fov and get_dependencies, raises in its implemented geometry methods, and only returns two images.
+consequence: Workflow generation cannot instantiate the class; even after that is fixed, its run method saves no alignment geometry.
+remedy: Use SimpleGlobalAlignment; do not name CorrelationGlobalAlignment in analysis parameters.

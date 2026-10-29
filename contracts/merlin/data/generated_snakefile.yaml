@@ -1,0 +1,4 @@
+id: generated_snakefile
+meaning: Timestamped Snakemake workflow containing dependency, fragment, completion, and command rules.
+location: {file: "{analysis_home}/{dataset_name}/snakemake/*.Snakefile"}
+format: Snakemake workflow

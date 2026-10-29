@@ -1,0 +1,7 @@
+id: warp_aligned_images
+meaning: Optional intensity-preserving warped image stack for every data channel and z plane in one FOV.
+location: {file: "{analysis_home}/{dataset_name}/*/images/aligned_images*.tif"}
+format: BigTIFF multipage stack
+layout: Written in [data channel, z, x, y] order as 2D pages.
+per: [fov]
+note: Written by each 2D or 3D warp task only when that task instance's write_aligned_images setting is true.

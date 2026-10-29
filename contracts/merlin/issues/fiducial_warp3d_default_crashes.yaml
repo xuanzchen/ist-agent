@@ -1,0 +1,12 @@
+id: fiducial_warp3d_default_crashes
+about: [entries/warp, params/warp3d_piezo_correction_file, workflows/merlin_analysis]
+severity: blocking
+source: merlin/analysis/warp.py:294-332
+what: FiducialCorrelationWarp3D defaults piezo_correction_filepath to None and passes it to os.path.exists; its missing-file branch also defines but never assigns fallback correction methods.
+consequence: Naming this task without a valid piezo pickle fails during construction; a nonexistent path fails later when correction methods are accessed.
+remedy: Require and validate an existing correction pickle, or install zero-correction callables on self for the no-file case.
+check:
+  kind: pattern
+  param: warp3d_piezo_correction_file
+  pattern: .+
+  when: fiducial_warp_3d_selected

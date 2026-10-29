@@ -1,0 +1,8 @@
+id: sum_signal_negative_z
+about: [entries/sum_signal, params/sum_signal_z_index]
+severity: correctness
+source: merlin/analysis/sequential.py:27-34
+what: SumSignal rejects indexes at or above the z count but accepts negative indexes.
+consequence: A negative setting silently selects planes from the end for images and boundary lists rather than rejecting an invalid zero-based index.
+remedy: Require z_index to be nonnegative as well as below the dataset z-plane count.
+check: {kind: at_least, param: sum_signal_z_index, min: 0}

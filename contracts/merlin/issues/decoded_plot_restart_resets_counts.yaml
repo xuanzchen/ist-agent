@@ -1,0 +1,7 @@
+id: decoded_plot_restart_resets_counts
+about: [entries/plot_performance, data/performance_plot_metadata]
+severity: correctness
+source: merlin/plots/decodeplots.py:208-242,276-294
+what: The metadata constructor loads saved bins and counts, then unconditionally resets binsDetermined to false.
+consequence: The next fragment replaces bins and zeroes two counts; completed old fragments are not reread, leaving partial summaries.
+remedy: Preserve binsDetermined after loading bins, or recompute every completed fragment when replacing bins.

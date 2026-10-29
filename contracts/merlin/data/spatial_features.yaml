@@ -1,0 +1,6 @@
+id: spatial_features
+meaning: Globally transformed 3D feature boundaries from the configured segmentation or assignment task.
+location: {file: "{analysis_home}/{dataset_name}/*/features/feature_data_{fov}.hdf5"}
+format: HDF5 spatial-feature database
+layout: Root featuredata has a version attribute. Each UUID group has id, fov, bounding_box, volume, num_z and z_coordinates; zIndex_i/p_j has a type attribute and coordinates dataset.
+per: [fov]

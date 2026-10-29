@@ -1,0 +1,5 @@
+id: refine_cell_databases_selected
+meaning: Whether the analysis task list instantiates RefineCellDatabases.
+type: str[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'RefineCellDatabases'].task"}

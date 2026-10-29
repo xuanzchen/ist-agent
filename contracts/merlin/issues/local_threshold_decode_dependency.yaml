@@ -1,0 +1,7 @@
+id: local_threshold_decode_dependency
+about: [entries/generate_adaptive_threshold_local, params/local_threshold_run_after_task, params/local_threshold_decode_task]
+severity: operational
+source: merlin/analysis/filterbarcodes.py:441-442,601-607,639-660
+what: The task declares only run_after_task as a dependency but immediately reads decode_task barcode fragments.
+consequence: If run_after_task does not guarantee decode completion, Snakemake can start histogram fragments before their barcode inputs exist.
+remedy: Set run_after_task to decode_task or to a task that depends on and guarantees completion of that decode task.

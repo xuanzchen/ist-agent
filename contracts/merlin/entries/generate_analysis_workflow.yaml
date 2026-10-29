@@ -1,0 +1,39 @@
+id: generate_analysis_workflow
+file: merlin/util/snakewriter.py
+kind: stage
+reads:
+  - analysis_parameters
+  - dataset_metadata
+  - stored_data_organization
+  - image_file_map
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+  - analysis_task_definitions
+writes:
+  - analysis_task_definitions
+  - generated_snakefile
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+steps:
+  - title: Instantiate configured analysis tasks
+    algorithm: >-
+      For each analysis_tasks item, dynamically import module and task class,
+      pass its parameters and optional analysis_name, apply constructor
+      defaults, require unique resulting names, and save tasks/*/task.json.
+  - title: Build the dependency graph
+    algorithm: >-
+      Add one directed node per configured task and edges from every name
+      returned by get_dependencies; tasks with out-degree zero become rule-all
+      targets.
+  - title: Render and save Snakemake rules
+    algorithm: >-
+      Emit one rule per task using the launcher's Python executable and MERlin
+      task command. Parallel tasks use fragment done-file wildcards plus an
+      aggregate check-done rule; save the timestamped Snakefile under snakemake.
+note: >-
+  Regeneration accepts an existing task only when its saved parameters match
+  after removing merlin_version; duplicate task names or changed parameters
+  under one name raise an exception.

@@ -1,0 +1,5 @@
+id: partition_name
+meaning: Saved task and output directory name for per-FOV barcode-to-cell assignment.
+type: str
+default: PartitionBarcodes
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PartitionBarcodes'].analysis_name"}

@@ -1,0 +1,4 @@
+id: partition_filter_task
+meaning: Filter task supplying barcode rows and the codebook used to label count-matrix columns.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PartitionBarcodes'].parameters.filter_task"}

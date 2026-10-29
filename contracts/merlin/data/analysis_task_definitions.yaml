@@ -1,0 +1,4 @@
+id: analysis_task_definitions
+meaning: Saved effective parameters, module, class, and MERlin version for every configured analysis task.
+location: {file: "{analysis_home}/{dataset_name}/*/tasks/task.json"}
+format: JSON

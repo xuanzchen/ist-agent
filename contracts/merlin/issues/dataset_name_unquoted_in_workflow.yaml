@@ -1,0 +1,8 @@
+id: dataset_name_unquoted_in_workflow
+about: [entries/generate_analysis_workflow, entries/merlin, params/dataset_name]
+severity: blocking
+source: merlin/util/snakewriter.py:81-96
+what: Generated shell commands append the dataset name without shell quoting.
+consequence: Whitespace splits the name into arguments, and shell metacharacters can alter the command; workers may open the wrong dataset or fail.
+remedy: Use a dataset name without whitespace or shell metacharacters, or quote it in generated commands.
+check: {kind: pattern, param: dataset_name, pattern: '^\S+$'}

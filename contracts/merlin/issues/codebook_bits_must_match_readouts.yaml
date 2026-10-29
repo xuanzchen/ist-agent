@@ -1,0 +1,7 @@
+id: codebook_bits_must_match_readouts
+about: [data/codebook, data/data_organization, entries/preprocess, entries/optimize, entries/decode]
+severity: blocking
+source: merlin/data/dataorganization.py:154-163
+what: Each codebook bit name is resolved by exact equality to readoutName and .item(), but initialization does not verify that every bit has exactly one match.
+consequence: A missing, differently cased, whitespace-mismatched, or duplicate readout crashes preprocessing or decoding after workflow launch.
+remedy: Before generating tasks, require a one-to-one exact mapping from every codebook bit column to data-organization readoutName.

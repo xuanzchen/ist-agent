@@ -1,0 +1,7 @@
+id: warp3d_transformation_table
+meaning: Per-FOV and channel z-dependent shifts and rescaled z positions fitted from 2D and 3D fiducials.
+location: {file: "{analysis_home}/{dataset_name}/*/transformations/transformation_table_{fov}.csv"}
+format: CSV
+layout: unnamed pandas index column, then dataChannel, zPos, zPos_new, xshift, yshift, zshift
+per: [fov]
+written_when: fiducial_warp_3d_selected

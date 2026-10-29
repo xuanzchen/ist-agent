@@ -1,0 +1,11 @@
+id: care_preprocess_required_parameters
+about: [entries/preprocess, params/care_model_directory, params/care_warp_task, workflows/merlin_analysis]
+severity: blocking
+source: merlin/analysis/preprocess.py:43-92
+what: CAREPreprocess requires both CARE_model_directory and warp_task, although other preprocessing classes do not.
+consequence: Selecting CAREPreprocess without either setting fails during task construction.
+remedy: Set both fields in the CAREPreprocess parameters object.
+check:
+  kind: formula
+  holds: care_model_directory != None and care_warp_task != None
+  when: care_preprocess_selected

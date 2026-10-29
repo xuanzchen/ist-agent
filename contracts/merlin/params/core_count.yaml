@@ -1,0 +1,6 @@
+id: core_count
+meaning: Maximum cores passed to Snakemake; omission leaves core selection to the called execution path.
+type: int
+default: null
+unit: cores
+set_in: {given: flag, name: --core-count}

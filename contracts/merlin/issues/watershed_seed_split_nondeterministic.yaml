@@ -1,0 +1,7 @@
+id: watershed_seed_split_nondeterministic
+about: [entries/cellpose_segment, data/spatial_features]
+severity: correctness
+source: merlin/util/watershed.py:89-99
+what: Merged seeds are split by k-medoids initialized with an unseeded np.random.choice, so the initial medoids depend on process RNG state.
+consequence: Repeated runs on the same images can split merged seeds differently and produce different cell boundaries.
+remedy: Use a task-specific fixed random generator or a deterministic medoid initialization.

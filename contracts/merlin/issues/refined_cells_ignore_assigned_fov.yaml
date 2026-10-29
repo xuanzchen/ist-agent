@@ -1,0 +1,7 @@
+id: refined_cells_ignore_assigned_fov
+about: [entries/cellpose_segment, workflows/merlin_analysis, data/spatial_features]
+severity: correctness
+source: merlin/analysis/segment.py:1474-1486
+what: RefineCellDatabases groups retained cells by assignedFOV but writes every group back under the fragment's original FOV without changing each feature FOV.
+consequence: Cells selected for reassignment remain in their original partition, so cleaned boundary ownership and later partitioning are wrong.
+remedy: Write each group to its assigned FOV and update the feature FOV, or remove the unused reassignment step.

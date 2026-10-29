@@ -1,0 +1,10 @@
+id: decode_crop_requires_square_image
+about: [entries/decode, params/decode_crop_width, params/image_dimensions]
+severity: correctness
+source: merlin/util/decoding.py:303-324
+what: Barcode x is the column coordinate and y is the row coordinate, but the crop test uses the opposite image-axis lengths for their upper bounds.
+consequence: On non-square images, valid spots are dropped on one axis and edge spots retained on the other; an excessive crop can silently remove all spots.
+remedy: Compare x with shape[1] and y with shape[0], and keep crop width below half of both dimensions.
+check:
+  kind: formula
+  holds: decode_crop_width == 0 or (image_dimensions[0] == image_dimensions[1] and 2 * decode_crop_width < image_dimensions[0])

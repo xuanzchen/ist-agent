@@ -1,0 +1,7 @@
+id: mosaic_uint16_overlap_saturation
+about: [entries/generate_mosaic, data/mosaic_image_stack, data/mosaic_slice_images]
+severity: correctness
+source: merlin/analysis/generatemosaic.py:160,188-194
+what: FOV images are added into a uint16 mosaic with OpenCV before overlapping pixels are divided by two.
+consequence: Bright two-FOV sums saturate at 65535 before division, so their reported overlap average is too dim.
+remedy: Accumulate in a wider type and divide before casting to uint16, or compute a non-saturating average.

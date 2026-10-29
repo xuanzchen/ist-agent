@@ -1,0 +1,6 @@
+id: cellpose_segment_diameter
+meaning: Expected object diameter supplied to the standard Cellpose models.
+type: float
+default: 60
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].parameters.diameter"}

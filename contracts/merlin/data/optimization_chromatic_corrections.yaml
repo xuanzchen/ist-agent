@@ -1,0 +1,6 @@
+id: optimization_chromatic_corrections
+meaning: Inter-color similarity transforms for one iteration, copied from an initial pickle or fitted from decoded spots.
+location: {file: "{analysis_home}/{dataset_name}/*/chromatic_corrections.pkl"}
+format: Python pickle
+layout: Nested mapping indexed by reference color then transformed color.
+note: An initial pickle is cached during fragment execution; fitted corrections are saved lazily when a completed task's getter is called.

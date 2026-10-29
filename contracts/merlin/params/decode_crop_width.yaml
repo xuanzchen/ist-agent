@@ -1,0 +1,6 @@
+id: decode_crop_width
+meaning: Edge width within which measured barcode-region centroids are discarded.
+type: int
+default: 100
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.crop_width"}

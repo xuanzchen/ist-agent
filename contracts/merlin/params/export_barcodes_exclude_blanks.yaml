@@ -1,0 +1,5 @@
+id: export_barcodes_exclude_blanks
+meaning: Keep only coding barcode ids and omit codebook blanks from the exported CSV.
+type: bool
+default: true
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportBarcodes'].parameters.exclude_blanks"}

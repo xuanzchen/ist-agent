@@ -1,0 +1,7 @@
+id: adaptive_filter_requires_coding
+about: [entries/generate_adaptive_threshold, data/codebook, params/adaptive_misidentification_rate]
+severity: blocking
+source: merlin/analysis/filterbarcodes.py:155-169
+what: Global adaptive thresholding divides coding counts by the number of coding codewords without checking that the codebook has a non-Blank row.
+consequence: An all-blank codebook yields a nonfinite misidentification-rate objective, so threshold fitting cannot produce a meaningful cutoff.
+remedy: Include at least one coding codeword not recognized as Blank, or use fixed FilterBarcodes instead.

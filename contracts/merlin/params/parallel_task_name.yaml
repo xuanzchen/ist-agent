@@ -1,0 +1,4 @@
+id: parallel_task_name
+meaning: Analysis name whose completed fragments are being consolidated into one task completion marker.
+type: str
+set_in: {computed_by: entries/generate_analysis_workflow}

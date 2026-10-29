@@ -1,0 +1,4 @@
+id: partition_alignment_task
+meaning: Alignment task supplying FOV boxes used to gather barcodes from every overlapping FOV.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PartitionBarcodes'].parameters.alignment_task"}

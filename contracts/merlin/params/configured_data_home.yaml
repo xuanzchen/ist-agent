@@ -1,0 +1,4 @@
+id: configured_data_home
+meaning: Raw-data directory or object-store prefix written to DATA_HOME by interactive configuration.
+type: dir
+set_in: {given: input, name: DATA_HOME prompt}

@@ -1,0 +1,7 @@
+id: local_adaptive_filter_requires_coding
+about: [entries/generate_adaptive_threshold_local, entries/adaptive_filter_barcodes_local, data/codebook, params/local_adaptive_misidentification_rate]
+severity: blocking
+source: merlin/analysis/filterbarcodes.py:514-528
+what: Local adaptive thresholding divides coding counts by the unchecked number of coding codewords.
+consequence: An all-blank codebook yields a nonfinite misidentification-rate objective and no meaningful local cutoff.
+remedy: Include at least one non-Blank coding row, or use fixed FilterBarcodes.

@@ -1,0 +1,7 @@
+id: data_home
+meaning: Base directory or object-store prefix containing the named raw dataset directory.
+type: dir
+set_in:
+  - {given: flag, name: --data-home}
+  - {given: variable, name: DATA_HOME}
+  - {file: merlin_environment, at: "$.DATA_HOME"}

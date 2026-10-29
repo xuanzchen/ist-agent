@@ -1,0 +1,4 @@
+id: dataset_name
+meaning: Relative dataset directory selected under the data and analysis homes.
+type: str
+set_in: {given: argument, name: dataset}

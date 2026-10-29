@@ -1,0 +1,7 @@
+id: decoded_barcodes
+meaning: Connected decoded barcode regions and their intensities, distances, and local/global centroids for one FOV.
+location: {object: "Decode.get_barcode_database()"}
+format: PyTablesBarcodeDB backed by one pandas HDF5 table per FOV
+layout: One row per region. x is the image-column centroid, y the image-row centroid, and z the zero-based z-plane index; alignment receives coordinates as [z,x,y]. Other fields hold barcode/FOV ids, intensity, area, distance, global xyz, cell index, and per-bit intensity.
+per: [fov]
+note: The backing barcode_data_{fov}.h5 file is absent when extraction returns no rows; resumable decoding reads it.

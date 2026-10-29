@@ -1,0 +1,8 @@
+id: decode_3d_unimplemented
+about: [entries/decode, params/decode_3d]
+severity: blocking
+source: merlin/util/decoding.py:261-263
+what: Joint 3D decoding always passes a four-dimensional trace array to extraction, which immediately raises that 3D extraction is not implemented.
+consequence: Every Decode task with decode_3d true fails after allocating and decoding the full stack.
+remedy: Keep decode_3d false until 3D extraction is implemented.
+check: {kind: formula, holds: "not decode_3d"}

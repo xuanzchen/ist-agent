@@ -1,0 +1,5 @@
+id: mosaic_name
+meaning: Saved task and output directory name for mosaic generation.
+type: str
+default: GenerateMosaic
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateMosaic'].analysis_name"}

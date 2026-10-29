@@ -1,0 +1,4 @@
+id: sum_signal_export_task
+meaning: SumSignal task whose per-FOV tables are concatenated for export.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportSumSignals'].parameters.sequential_task"}

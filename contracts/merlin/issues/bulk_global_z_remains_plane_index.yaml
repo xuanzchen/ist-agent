@@ -1,0 +1,7 @@
+id: bulk_global_z_remains_plane_index
+about: [entries/global_alignment, entries/decode, data/decoded_barcodes]
+severity: correctness
+source: merlin/analysis/globalalign.py:127-148; merlin/util/decoding.py:305-324
+what: SimpleGlobalAlignment bulk centroid conversion copies the local zero-based z index instead of mapping it to the physical z position.
+consequence: Decoded barcode global_z values are plane indexes, not microns as the global-alignment interface promises.
+remedy: Interpolate the bulk z coordinate against dataset z positions as scalar conversion does.

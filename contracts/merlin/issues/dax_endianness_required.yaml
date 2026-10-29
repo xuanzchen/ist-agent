@@ -1,0 +1,7 @@
+id: dax_endianness_required
+about: [entries/initialize_merfish_dataset, data/raw_image_files]
+severity: blocking
+source: merlin/util/imagereader.py:202-263
+what: DaxReader never initializes bigendian unless the companion INF contains a matching big endian or little endian line.
+consequence: A DAX with otherwise readable metadata but no recognized endian line fails on the first frame with a missing attribute.
+remedy: Ensure every DAX INF declares big or little endian in the expected syntax.

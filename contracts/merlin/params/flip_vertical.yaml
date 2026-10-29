@@ -1,0 +1,5 @@
+id: flip_vertical
+meaning: Flip transformed image loads top-to-bottom after transposition and horizontal flip; transform=false bypasses it.
+type: bool
+default: false
+set_in: {file: microscope_parameters, at: "$.flip_vertical"}

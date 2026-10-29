@@ -1,0 +1,4 @@
+id: decode_preprocess_task
+meaning: Preprocessing task that supplies the registered bit image stack and codebook.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.preprocess_task"}

@@ -1,0 +1,61 @@
+id: preprocess
+file: merlin/analysis/preprocess.py
+kind: stage
+per: [fov]
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - image_file_map
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+  - analysis_task_definitions
+  - raw_image_files
+  - warp_transformations
+  - care_model_files
+  - deconwolf_psf_files
+reads_when:
+  care_model_files: care_preprocess_selected
+  deconwolf_psf_files: deconvolution_dw_selected
+writes:
+  - care_preprocessed_images
+  - deconwolf_images
+  - preprocess_pixel_histograms
+  - analysis_task_status
+  - parallel_fragment_status
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - care_preprocess_selected
+  - care_preprocess_name
+  - care_model_directory
+  - care_codebook_index
+  - care_write_preprocessed_images
+  - care_highpass_sigma
+  - care_save_pixel_histogram
+  - care_write_preprocessed_fovs
+  - care_warp_task
+  - deconvolution_preprocess_selected
+  - deconvolution_preprocess_name
+  - deconvolution_preprocess_parameters
+  - deconvolution_dw_selected
+  - deconvolution_dw_name
+  - deconvolution_dw_parameters
+  - deconwolf_psf_directory
+  - deconvolution_guo_selected
+  - deconvolution_guo_name
+  - deconvolution_guo_parameters
+steps:
+  - title: Restore planes with CARE
+    algorithm: CAREPreprocess restores each aligned bit/z plane with a selected model, subtracts a Gaussian blur, clamps negatives, optionally writes bit-major BigTIFF planes, and accumulates unit-width intensity histograms.
+  - title: Deconvolve planes with Richardson-Lucy
+    algorithm: DeconvolutionPreprocess high-pass filters each aligned bit/z plane, applies the configured-iteration Lucy-Richardson method with a Gaussian PSF, casts to uint16, and saves selected stacks and histograms.
+  - title: Deconvolve channel stacks with deconwolf
+    algorithm: DeconvolutionPreprocessDW writes each codebook channel's z stack and runs dw with its wavelength PSF. For histograms it high-pass filters every deconvolved z plane, takes the maximum projection, and saves sparse per-bit counts.
+  - title: Apply Guo Richardson-Lucy deconvolution
+    algorithm: DeconvolutionPreprocessGuo traverses aligned bit/z planes, high-pass filters each plane, calls lucyrichardson_guo with a Gaussian PSF and a default of two iterations, casts to uint16, and saves selected stacks and histograms.
+qc: [preprocess_pixel_histograms]
+log: "{analysis_home}/{dataset_name}/*/log/*.log"
+resources: {time: 60 min, memory: 16384 MB}
+note: The selected class runs one generated fragment per FOV; resources are maxima across the four preprocessing variants.

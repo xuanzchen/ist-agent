@@ -1,0 +1,4 @@
+id: partition_assignment_task
+meaning: Segmentation or assignment task supplying 3D spatial features for each target FOV.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'PartitionBarcodes'].parameters.assignment_task"}

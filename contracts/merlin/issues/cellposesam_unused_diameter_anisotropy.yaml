@@ -1,0 +1,7 @@
+id: cellposesam_unused_diameter_anisotropy
+about: [entries/cellpose_segment, params/cellpose_sam_parameters]
+severity: correctness
+source: merlin/analysis/segment.py:1078-1113,1256-1285
+what: CellPoseSegmentSAM stores diameter and anisotropy settings but passes neither to model.eval in 3D or stitched 2D mode.
+consequence: Changing either advertised option has no effect on SAM segmentation.
+remedy: Pass supported settings to model.eval or remove them from this task's interface.

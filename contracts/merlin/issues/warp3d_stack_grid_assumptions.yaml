@@ -1,0 +1,7 @@
+id: warp3d_stack_grid_assumptions
+about: [entries/warp, data/data_organization, data/raw_image_files]
+severity: blocking
+source: merlin/analysis/warp.py:410-446,478-518
+what: Warp3D assumes at least two fiducial and signal z planes, matching fiducial z grids across channels, and a nonzero mean after the surface plane.
+consequence: Short stacks, unequal fiducial grids, or a zero post-surface mean can fail correlation/interpolation or create invalid shifts.
+remedy: Validate those stack counts, grids, and nonzero fiducial z mean before starting FiducialCorrelationWarp3D.

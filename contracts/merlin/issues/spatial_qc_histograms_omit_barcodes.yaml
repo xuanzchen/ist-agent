@@ -1,0 +1,7 @@
+id: spatial_qc_histograms_omit_barcodes
+about: [entries/plot_performance, data/performance_plot_metadata, data/performance_plots]
+severity: correctness
+source: merlin/plots/filterplots.py:353-361,386-405,490-518
+what: Spatial edges exclude upper bounds, radial bins stop at half the larger dimension, and a class with one barcode returns zero.
+consequence: Edge and corner barcodes and singleton coding or blank classes are omitted from spatial QC summaries.
+remedy: Include full image/global and corner radii in edges, and histogram every nonempty selected class.

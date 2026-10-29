@@ -1,0 +1,6 @@
+id: cleaned_boundary_graphs
+meaning: Per-FOV overlap graph of cleaned spatial features and their proposed FOV ownership.
+location: {file: "{analysis_home}/{dataset_name}/*/cleaned_cells_{fov}.pickle"}
+format: Python pickle containing a NetworkX graph
+per: [fov]
+written_when: clean_cell_boundaries_selected

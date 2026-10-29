@@ -1,0 +1,8 @@
+id: warp3d_piezo_correction
+meaning: Pickled x/y shift functions used to correct 3D fiducial planes for piezo drift.
+location: {file: "{warp3d_piezo_correction}"}
+note: The native path is supplied by warp3d_piezo_correction_file.
+format: Python pickle
+layout: >-
+  Mapping with xshift and yshift callables accepting nominal z and true piezo stage-z scalars or arrays;
+  returned shifts are negated before x/y translation.

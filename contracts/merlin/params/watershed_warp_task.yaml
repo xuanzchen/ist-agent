@@ -1,0 +1,4 @@
+id: watershed_warp_task
+meaning: Saved warp task that supplies registered seed and watershed image planes.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'WatershedSegment'].parameters.warp_task"}

@@ -1,0 +1,5 @@
+id: analysis_parameters_file
+meaning: Optional analysis JSON filename under PARAMETERS_HOME/analysis; supplying it generates a workflow.
+type: str
+default: null
+set_in: {given: flag, name: --analysis-parameters}

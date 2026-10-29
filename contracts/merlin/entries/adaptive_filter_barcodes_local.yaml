@@ -1,0 +1,26 @@
+id: adaptive_filter_barcodes_local
+file: merlin/analysis/filterbarcodes.py
+kind: stage
+per: [fov]
+reads: [dataset_metadata, stored_data_organization, image_file_map, stored_codebooks, stored_microscope_parameters, stored_positions, analysis_task_definitions, decoded_barcodes, local_adaptive_threshold_histograms]
+writes: [filtered_barcodes, analysis_task_status, parallel_fragment_status]
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - local_adaptive_filter_selected
+  - local_adaptive_filter_name
+  - local_adaptive_filter_decode_task
+  - local_adaptive_filter_task
+  - local_adaptive_misidentification_rate
+  - adaptive_remove_z_duplicates
+  - adaptive_z_duplicate_plane_threshold
+  - adaptive_z_duplicate_xy_threshold
+  - filter_resumable_z_decoding
+steps:
+  - title: Apply each FOV's adaptive threshold
+    algorithm: >-
+      Use Newton iterations from 0.2 and 0.3 to seek the requested rate from the local histogram
+      without a post-fit check, digitize the FOV's decoded barcodes, and retain bins below the cutoff.
+log: "{analysis_home}/{dataset_name}/{local_adaptive_filter_name}/log/{local_adaptive_filter_name}_{fov}.log"
+resources: {time: 30 min, memory: 1000 MB}

@@ -1,0 +1,13 @@
+id: performance_plots
+meaning: Quality-control figures selected from configured task roles and their concrete task classes.
+location:
+  file:
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/decodeplots/*.png"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/decodeplots/*.pdf"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/filterplots/*.png"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/filterplots/*.pdf"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/optimizationplots/*.png"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/optimizationplots/*.pdf"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/segmentationplots/*.png"
+    - "{analysis_home}/{dataset_name}/{plot_performance_name}/segmentationplots/*.pdf"
+format: PNG raster and PDF vector figures

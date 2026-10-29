@@ -1,0 +1,5 @@
+id: correlation_global_alignment_selected
+meaning: Whether the analysis task list instantiates CorrelationGlobalAlignment.
+type: str[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CorrelationGlobalAlignment'].task"}

@@ -1,0 +1,16 @@
+id: export_sum_signals
+file: merlin/analysis/sequential.py
+kind: stage
+reads: [dataset_metadata, analysis_task_definitions, sequential_signals]
+writes: [exported_sequential_signals, sum_signal_export_status]
+params:
+  - dataset_name
+  - analysis_home
+  - sum_signal_export_selected
+  - sum_signal_export_name
+  - sum_signal_export_task
+steps:
+  - title: Export all sequential-signal tables
+    algorithm: Concatenate the per-FOV signal tables by rows and write one sequential_sum_signals CSV.
+log: "{analysis_home}/{dataset_name}/{sum_signal_export_name}/log/{sum_signal_export_name}.log"
+resources: {time: 5 min, memory: 2048 MB}

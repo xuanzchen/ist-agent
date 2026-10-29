@@ -1,0 +1,6 @@
+id: deconvolution_guo_parameters
+meaning: >-
+  Requires warp_task; defaults highpass/decon sigma/filter/iterations/codebook/write/FOVs/hist: 3/2/auto/2/0/F/all/T.
+type: record
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'DeconvolutionPreprocessGuo'].parameters"}

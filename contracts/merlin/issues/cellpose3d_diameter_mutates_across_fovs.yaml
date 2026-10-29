@@ -1,0 +1,7 @@
+id: cellpose3d_diameter_mutates_across_fovs
+about: [entries/cellpose_segment, params/cellpose_3d_parameters, params/cellpose_3d_downsample]
+severity: correctness
+source: merlin/analysis/segment.py:960-972; merlin/core/analysistask.py:285-296
+what: Direct all-fragment execution reuses one CellPoseSegment3D object while each downsampled fragment divides its stored diameter again.
+consequence: Later FOVs use progressively smaller diameters and can yield inconsistent segmentation.
+remedy: Compute a local scaled diameter without mutating parameters, or execute each fragment on a fresh task object.

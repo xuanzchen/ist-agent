@@ -1,0 +1,5 @@
+id: decode_distance_threshold
+meaning: Largest Euclidean distance from a normalized pixel trace to a codeword that permits assignment.
+type: float
+default: 0.5167
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.distance_threshold"}

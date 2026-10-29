@@ -1,0 +1,7 @@
+id: rectangular_zarr_frames_reshaped
+about: [entries/initialize_merfish_dataset, data/raw_image_files, params/image_dimensions]
+severity: correctness
+source: merlin/util/imagereader.py:388-412
+what: ZarrReader labels data.shape[1] as width and shape[2] as height, then reshapes each frame to the reversed dimensions.
+consequence: A rectangular raw Zarr frame is scrambled rather than geometrically transposed, corrupting all downstream image analysis.
+remedy: Use square raw Zarr arrays or correct the axis assignment and return frames without reshape.

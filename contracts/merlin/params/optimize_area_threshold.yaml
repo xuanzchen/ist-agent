@@ -1,0 +1,6 @@
+id: optimize_area_threshold
+meaning: Minimum connected decoded region area used both for refactoring and saved optimization barcodes.
+type: int
+default: 4
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.area_threshold"}

@@ -1,0 +1,7 @@
+id: chromatic_optimization_uses_fragment_as_fov
+about: [entries/optimize, params/optimize_chromatic_correction, data/optimization_barcodes]
+severity: correctness
+source: merlin/analysis/optimize.py:180-188,347-367; merlin/util/barcodedb.py:193-204
+what: Optimization barcode rows preserve the sampled FOV, but files are partitioned by fragment index; unscoped get_barcodes reads only partitions whose names are dataset FOV ids.
+consequence: Fragment partitions not named by a dataset FOV are silently omitted, leaving incomplete or empty barcode data for chromatic fitting; retrieved rows still use their correct row-level FOV.
+remedy: Read all optimization-fragment partitions, or store them under actual sampled FOVs while safely combining repeated samples.

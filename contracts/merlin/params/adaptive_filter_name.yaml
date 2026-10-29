@@ -1,0 +1,5 @@
+id: adaptive_filter_name
+meaning: Saved task and output directory name for global adaptive barcode filtering.
+type: str
+default: AdaptiveFilterBarcodes
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodes'].analysis_name"}

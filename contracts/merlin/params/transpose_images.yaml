@@ -1,0 +1,5 @@
+id: transpose_images
+meaning: Transpose frames loaded with load_image transform=true; transform=false leaves axes unchanged.
+type: bool
+default: true
+set_in: {file: microscope_parameters, at: "$.transpose"}

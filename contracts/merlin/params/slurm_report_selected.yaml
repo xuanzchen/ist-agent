@@ -1,0 +1,5 @@
+id: slurm_report_selected
+meaning: Whether the analysis task list instantiates SlurmReport.
+type: str[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SlurmReport'].task"}

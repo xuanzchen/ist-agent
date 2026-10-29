@@ -1,0 +1,5 @@
+id: no_report
+meaning: Value whose presence requests disabled statistics sharing; the upload block is unreachable in this revision.
+type: str
+default: null
+set_in: {given: flag, name: --no_report}

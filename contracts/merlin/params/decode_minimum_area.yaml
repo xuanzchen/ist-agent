@@ -1,0 +1,6 @@
+id: decode_minimum_area
+meaning: Connected decoded regions smaller than this many pixels are removed before measurement.
+type: int
+default: 0
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.minimum_area"}

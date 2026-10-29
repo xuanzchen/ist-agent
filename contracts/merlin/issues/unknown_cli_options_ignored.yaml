@@ -1,0 +1,7 @@
+id: unknown_cli_options_ignored
+about: [entries/merlin]
+severity: correctness
+source: merlin/merlin.py:95
+what: Unknown command-line options are collected by parse_known_args but never rejected or used.
+consequence: A misspelled input or control flag can be silently ignored, so the run proceeds with a default or stored value.
+remedy: Use parse_args, or fail when the returned unknown-argument list is nonempty.

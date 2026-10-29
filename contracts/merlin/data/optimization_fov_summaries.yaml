@@ -1,0 +1,10 @@
+id: optimization_fov_summaries
+meaning: Final per-bit scale factors and backgrounds stored separately for each decode fragment/FOV.
+location:
+  file:
+    - "{analysis_home}/{dataset_name}/*/scale_factors_{fov}.npy"
+    - "{analysis_home}/{dataset_name}/*/backgrounds_{fov}.npy"
+format: NumPy NPY arrays
+layout: Each array has one value per codebook bit and its suffix is the decode fragment/FOV index.
+per: [fov]
+note: Materialized lazily when a consumer calls the fragment-indexed getters, including a later OptimizeIterationFOV or single-FOV Decode.

@@ -1,0 +1,4 @@
+id: clean_boundaries_global_align_task
+meaning: Global-alignment task supplying FOV boxes used to find intersecting fields.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CleanCellBoundaries'].parameters.global_align_task"}

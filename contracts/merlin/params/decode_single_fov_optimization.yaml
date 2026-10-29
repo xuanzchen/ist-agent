@@ -1,0 +1,5 @@
+id: decode_single_fov_optimization
+meaning: Use scale factors and backgrounds indexed by this FOV rather than optimization-wide summaries.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.single_fov_optimization"}

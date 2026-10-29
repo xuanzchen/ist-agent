@@ -1,0 +1,4 @@
+id: local_adaptive_filter_task
+meaning: Local adaptive-threshold task supplying per-FOV histograms and fitted blank-fraction cutoffs.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodesLocal'].parameters.adaptive_task"}

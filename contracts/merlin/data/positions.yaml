@@ -1,0 +1,5 @@
+id: positions
+meaning: Input stage X/Y coordinates in microns, indexed by zero-based row as field of view.
+location: {file: "{parameters_home}/positions/{positions}"}
+format: CSV
+layout: No header; column 1 is X and column 2 is Y, with one row per FOV.

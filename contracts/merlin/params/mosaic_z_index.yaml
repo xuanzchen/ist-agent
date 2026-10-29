@@ -1,0 +1,5 @@
+id: mosaic_z_index
+meaning: Z index or list to mosaic, maximum_projection for all-plane maxima, or null for every z plane.
+type: json
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateMosaic'].parameters.z_index"}

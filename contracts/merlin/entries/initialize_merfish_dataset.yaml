@@ -1,0 +1,56 @@
+id: initialize_merfish_dataset
+file: merlin/core/dataset.py
+kind: stage
+reads:
+  - raw_image_files
+  - data_organization
+  - codebook
+  - microscope_parameters
+  - positions
+  - dataset_metadata
+  - stored_data_organization
+  - image_file_map
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+writes:
+  - dataset_metadata
+  - stored_data_organization
+  - image_file_map
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - flip_horizontal
+  - flip_vertical
+  - transpose_images
+  - microns_per_pixel
+  - image_dimensions
+steps:
+  - title: Create the analysis dataset
+    algorithm: >-
+      Resolve the data and analysis homes, open the raw-data portal, create the
+      analysis and logs directories, and create dataset.json when it is absent;
+      reject metadata from an incompatible MERlin major version.
+  - title: Import microscope and image organization settings
+    algorithm: >-
+      Copy a supplied microscope JSON and data-organization CSV into the
+      analysis root, parse frame and z-position lists, and otherwise reuse the
+      stored copies. Microscope keys absent from JSON receive code defaults.
+  - title: Map and validate image stacks
+    algorithm: >-
+      If filemap.csv is absent, match DAX, TIFF, or Zarr names against each
+      image and fiducial regular expression, deduplicate matches, and verify
+      every channel/FOV file, required frame index, and common image size.
+  - title: Import codebooks and positions
+    algorithm: >-
+      Parse each supplied codebook and save it under its zero-based index. Copy
+      supplied stage positions, or derive them from raw XML metadata when the
+      stored positions CSV is absent, then load rows as FOV-indexed X/Y values.
+note: >-
+  Supplying -o, -m, or -p replaces the stored copy. A supplied codebook is
+  saved only when its index is empty and conflicts are rejected. Omitted inputs
+  reuse stored copies, except positions can be derived from image XML metadata.

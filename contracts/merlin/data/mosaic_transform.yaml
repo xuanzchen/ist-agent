@@ -1,0 +1,5 @@
+id: mosaic_transform
+meaning: Affine transform from global micron coordinates to pixels in the generated mosaic canvas.
+location: {file: "{analysis_home}/{dataset_name}/{mosaic_name}/micron_to_mosaic_pixel_transform.csv"}
+format: whitespace-delimited numeric text with CSV extension
+layout: Three rows by three columns; scales by 1/microns_per_pixel and translates the global minimum to zero.

@@ -1,0 +1,7 @@
+id: care_preprocessed_images
+meaning: Optional preprocessed bit-by-z image stack written by CARE or Richardson-Lucy preprocessing.
+location: {file: "{analysis_home}/{dataset_name}/*/images/preprocessed_images{fov}.tif"}
+format: BigTIFF
+layout: Pages ordered by codebook bit, then ascending z index; CARE is float32 and Richardson-Lucy is uint16.
+per: [fov]
+note: CARE writes this with each histogram; Richardson-Lucy writes pages only when write_preprocessed_images is true.

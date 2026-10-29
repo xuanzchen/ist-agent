@@ -1,0 +1,5 @@
+id: snakemake_parameters
+meaning: Optional JSON object of extra keyword arguments passed to the Snakemake Python API.
+location: {file: "{parameters_home}/snakemake/{snakemake_parameters_file}"}
+format: JSON
+layout: Top-level keys are Snakemake API keyword names and values are passed unchanged.

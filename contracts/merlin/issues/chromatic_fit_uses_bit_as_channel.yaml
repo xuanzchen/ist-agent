@@ -1,0 +1,7 @@
+id: chromatic_fit_uses_bit_as_channel
+about: [entries/optimize, data/optimization_chromatic_corrections]
+severity: correctness
+source: merlin/analysis/optimize.py:376-393; merlin/data/dataorganization.py:144-163
+what: Chromatic fitting passes codebook bit indexes to get_data_channel_color, which expects data-channel indexes.
+consequence: When bit and data-channel indexes differ, color pairs are mislabeled and corrections can be wrong or fail.
+remedy: Map each on-bit name through get_data_channel_for_bit before requesting its color.

@@ -1,0 +1,10 @@
+id: mosaic_crop_requires_square_image
+about: [entries/generate_mosaic, params/mosaic_fov_crop_width, params/image_dimensions]
+severity: correctness
+source: merlin/analysis/generatemosaic.py:172-176
+what: The right-edge crop uses inputImage.shape[0] as a column boundary instead of shape[1].
+consequence: For non-square images and a positive crop width, the wrong columns are zeroed and one intended edge is retained.
+remedy: Use shape[1] for column slicing; until fixed, crop only square images and keep the width below half the axis.
+check:
+  kind: formula
+  holds: mosaic_fov_crop_width == 0 or (image_dimensions[0] == image_dimensions[1] and 2 * mosaic_fov_crop_width < image_dimensions[0])

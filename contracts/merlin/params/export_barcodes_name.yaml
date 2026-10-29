@@ -1,0 +1,5 @@
+id: export_barcodes_name
+meaning: Saved task and output directory name for the combined barcode CSV export.
+type: str
+default: ExportBarcodes
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportBarcodes'].analysis_name"}

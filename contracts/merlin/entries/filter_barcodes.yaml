@@ -1,0 +1,23 @@
+id: filter_barcodes
+file: merlin/analysis/filterbarcodes.py
+kind: stage
+per: [fov]
+reads: [dataset_metadata, stored_codebooks, analysis_task_definitions, decoded_barcodes]
+writes: [filtered_barcodes, analysis_task_status, parallel_fragment_status]
+params:
+  - dataset_name
+  - analysis_home
+  - filter_barcodes_selected
+  - filter_barcodes_name
+  - filter_decode_task
+  - filter_area_threshold
+  - filter_intensity_threshold
+  - filter_distance_threshold
+  - filter_resumable_z_decoding
+steps:
+  - title: Apply fixed thresholds
+    algorithm: >-
+      Retain decoded rows with area >= area_threshold, mean_intensity >= intensity_threshold,
+      and min_distance <= distance_threshold, then append them to the per-FOV barcode database.
+log: "{analysis_home}/{dataset_name}/{filter_barcodes_name}/log/{filter_barcodes_name}_{fov}.log"
+resources: {time: 30 min, memory: 1000 MB}

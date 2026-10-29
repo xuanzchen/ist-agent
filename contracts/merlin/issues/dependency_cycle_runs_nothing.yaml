@@ -1,0 +1,7 @@
+id: dependency_cycle_runs_nothing
+about: [entries/generate_analysis_workflow, data/generated_snakefile]
+severity: correctness
+source: merlin/util/snakewriter.py:161-188
+what: Workflow generation finds out-degree-zero terminal tasks without checking the dependency graph for cycles.
+consequence: A cyclic graph can have no terminal task, leaving rule all with an empty target so no analysis runs.
+remedy: Validate that the dependency graph is acyclic and has at least one terminal task before writing the Snakefile.

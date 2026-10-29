@@ -1,0 +1,7 @@
+id: plot_completeness_ignores_pdf
+about: [entries/plot_performance, data/performance_plots]
+severity: correctness
+source: merlin/plots/_base.py:108-115; merlin/core/dataset.py:127-166
+what: Every plot writes PNG and PDF, but is_complete checks only whether the PNG exists.
+consequence: If a PDF is deleted while its PNG remains, rerunning reports completion and does not recreate the missing PDF.
+remedy: Require both promised files in figure_exists, or make PDF output explicitly optional.

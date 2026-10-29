@@ -1,0 +1,5 @@
+id: merlin_environment
+meaning: MERlin home directories loaded from the user's ~/.merlinenv before command parsing.
+location: {file: "~/.merlinenv"}
+format: dotenv
+layout: Keys DATA_HOME, ANALYSIS_HOME, and PARAMETERS_HOME.

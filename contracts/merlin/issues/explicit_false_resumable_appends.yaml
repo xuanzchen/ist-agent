@@ -1,0 +1,7 @@
+id: explicit_false_resumable_appends
+about: [entries/decode, entries/optimize, entries/filter_barcodes, entries/adaptive_filter_barcodes, entries/adaptive_filter_barcodes_local, params/decode_resumable_z_decoding, params/filter_resumable_z_decoding, data/decoded_barcodes, data/filtered_barcodes]
+severity: correctness
+source: merlin/analysis/decode.py:26-35; merlin/analysis/filterbarcodes.py:26-61,372-392,677-717
+what: Barcode databases are emptied only when resumable_z_decoding is absent; explicit true or false preserves existing rows.
+consequence: Filters never skip existing rows, so either value duplicates filtered barcodes on rerun. False also duplicates Decode output; either value can duplicate OptimizeIteration and OptimizeIterationFOV barcodes.
+remedy: Omit the key for a clean filter rerun, or remove that task's barcode database before rerunning.

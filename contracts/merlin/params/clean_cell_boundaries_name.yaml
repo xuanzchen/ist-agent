@@ -1,0 +1,5 @@
+id: clean_cell_boundaries_name
+meaning: Saved task and output directory name for per-FOV boundary cleaning.
+type: str
+default: CleanCellBoundaries
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CleanCellBoundaries'].analysis_name"}

@@ -1,0 +1,19 @@
+id: cellpose_3d_parameters
+meaning: Native CellPoseSegment3D options; omitted keys use the per-key defaults shown here.
+type: record
+default:
+  diameter: 120
+  channel_1_name: DAPI
+  channel_2_name: null
+  model_type: cyto2
+  path_to_user_model: false
+  dump_segmented_masks: true
+  dump_segmented_images: true
+  dump_segmented_FOVs: all dataset FOV ids
+  dump_rgb_masks: true
+  use_gpu: false
+  cellpose_2D_to_3D_stitching: true
+  anisotropy: 1
+  stitch_threshold: 0.4
+  downsample_factor: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment3D'].parameters"}

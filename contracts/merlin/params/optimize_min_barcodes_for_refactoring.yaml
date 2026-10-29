@@ -1,0 +1,5 @@
+id: optimize_min_barcodes_for_refactoring
+meaning: Barcode-count threshold below which a codeword is excluded from scale refactoring; zero disables exclusion.
+type: int
+default: 0
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.min_barcodes_for_refactoring"}

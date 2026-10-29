@@ -1,0 +1,5 @@
+id: analysis_task
+meaning: Saved analysis task name to run directly instead of launching the generated Snakemake workflow.
+type: str
+default: null
+set_in: {given: flag, name: --analysis-task}

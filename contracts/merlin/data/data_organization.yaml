@@ -1,0 +1,8 @@
+id: data_organization
+meaning: Input table mapping logical data channels and fiducials to image names, frames, rounds, colors, and z positions.
+location: {file: "{data_organization}"}
+format: CSV
+layout: >-
+  One row per channel. Required columns are readoutName, channelName, color, imageType, imageRegExp,
+  imagingRound, frame, zPos, fiducialImageType, fiducialRegExp, fiducialImagingRound, and fiducialFrame.
+  frame and zPos are numeric lists; both regexes capture imageType and fov, plus optional imagingRound.

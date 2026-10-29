@@ -1,0 +1,56 @@
+id: warp
+file: merlin/analysis/warp.py
+kind: stage
+per: [fov]
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - image_file_map
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+  - analysis_task_definitions
+  - raw_image_files
+  - warp3d_piezo_correction
+reads_when:
+  warp3d_piezo_correction: fiducial_warp_3d_selected
+writes:
+  - warp_transformations
+  - warp3d_transformation_table
+  - warp_aligned_images
+  - warp_aligned_fiducial_images
+  - analysis_task_status
+  - parallel_fragment_status
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - fiducial_correlation_warp_selected
+  - fiducial_correlation_warp_name
+  - flip_horizontal
+  - flip_vertical
+  - transpose_images
+  - warp_write_fiducial_images
+  - warp_write_aligned_images
+  - warp3d_write_aligned_images
+  - warp_boundary_smooth
+  - warp_highpass_sigma
+  - warp_median_filter
+  - warp_percentile_pixel_to_keep
+  - warp_edge_width_to_remove
+  - fiducial_warp_3d_selected
+  - fiducial_warp_3d_name
+  - warp3d_piezo_correction_file
+  - fiducial_warp_3d_parameters
+steps:
+  - title: Fit 2D fiducial offsets
+    algorithm: FiducialCorrelationWarp filters each channel's fiducial frame, phase-correlates it to channel zero at 100-fold upsampling, saves similarity transforms, and optionally warps and writes signal or fiducial stacks.
+  - title: Serve 2D-aligned frames
+    algorithm: Load a raw frame and saved transform, optionally apply chromatic correction, warp with preserved range, and optionally replace dilated zero-valued regions from a blurred edge-padded warp.
+  - title: Fit 2D and 3D fiducial offsets
+    algorithm: FiducialCorrelationWarp3D corrects fiducial stacks with pickled piezo shift functions, fits surface 2D and stack 3D offsets to channel zero, and saves 2D transforms plus z-dependent shifts.
+  - title: Serve 3D-aligned frames
+    algorithm: Interpolate two raw signal planes at the shifted z position, then apply the saved 2D transform and optional chromatic correction. Unlike fitted fiducial stacks, these signal planes do not receive per-plane piezo x/y correction.
+log: "{analysis_home}/{dataset_name}/*/log/*.log"
+resources: {time: 5 min, memory: 4096 MB}
+note: The selected 2D or 3D class runs one generated fragment per FOV; memory is the maximum of the variants.

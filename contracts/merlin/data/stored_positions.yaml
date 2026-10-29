@@ -1,0 +1,5 @@
+id: stored_positions
+meaning: Analysis-local stage X/Y coordinates indexed by field of view.
+location: {file: "{analysis_home}/{dataset_name}/positions.csv"}
+format: CSV
+layout: No header; columns X and Y in microns, one zero-based row per FOV.

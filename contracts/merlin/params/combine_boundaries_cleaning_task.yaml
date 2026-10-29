@@ -1,0 +1,4 @@
+id: combine_boundaries_cleaning_task
+meaning: CleanCellBoundaries task whose per-FOV overlap graphs are composed.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CombineCleanedBoundaries'].parameters.cleaning_task"}

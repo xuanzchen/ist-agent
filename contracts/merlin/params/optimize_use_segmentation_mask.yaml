@@ -1,0 +1,4 @@
+id: optimize_use_segmentation_mask
+meaning: False decodes the whole plane; otherwise names a segmentation task whose mask limits decoded pixels.
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'OptimizeIteration'].parameters.use_segmentation_mask"}

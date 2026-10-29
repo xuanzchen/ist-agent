@@ -1,0 +1,4 @@
+id: refine_cells_segment_task
+meaning: Original segmentation task supplying features selected by the cleaned-cell table.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'RefineCellDatabases'].parameters.segment_task"}

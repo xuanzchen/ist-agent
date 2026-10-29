@@ -1,0 +1,7 @@
+id: chromatic_fit_swaps_image_axes
+about: [entries/optimize, data/optimization_chromatic_corrections]
+severity: correctness
+source: merlin/analysis/optimize.py:380-382; merlin/analysis/preprocess.py:97-113
+what: The edge test compares barcode x with image shape[1] and y with shape[2], reversing width and height.
+consequence: Rectangular images retain edge spots on one axis and discard valid spots on the other, biasing fitted corrections.
+remedy: Compare x with shape[2] and y with shape[1].

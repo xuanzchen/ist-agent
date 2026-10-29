@@ -1,0 +1,6 @@
+id: decode_z_duplicate_xy_threshold
+meaning: Largest xy centroid distance connecting same-id spots into a cross-z duplicate component.
+type: float
+default: 1.4142135623730951
+unit: pixels
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.z_duplicate_xy_pixel_threshold"}

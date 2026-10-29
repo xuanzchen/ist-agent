@@ -1,0 +1,78 @@
+id: decode
+file: merlin/analysis/decode.py
+kind: stage
+per: [fov]
+reads:
+  - dataset_metadata
+  - stored_data_organization
+  - stored_codebooks
+  - stored_microscope_parameters
+  - stored_positions
+  - analysis_task_definitions
+  - decode_processed_image_set
+  - optimization_summaries
+  - optimization_fov_summaries
+  - optimization_chromatic_corrections
+  - analysis_task_status
+  - decoded_barcodes
+  - decode_segmentation_mask
+reads_when:
+  optimization_summaries: decode_single_fov_optimization == false
+  optimization_fov_summaries: decode_single_fov_optimization
+  decoded_barcodes: decode_resumable_z_decoding
+  optimization_chromatic_corrections: optimize_chromatic_correction == true
+  decode_segmentation_mask: decode_use_segmentation_mask
+writes:
+  - decoded_barcodes
+  - decoded_image_zarr
+  - analysis_task_status
+  - parallel_fragment_status
+params:
+  - dataset_name
+  - data_home
+  - analysis_home
+  - decode_selected
+  - decode_name
+  - decode_preprocess_task
+  - decode_optimize_task
+  - decode_global_align_task
+  - decode_crop_width
+  - decode_write_decoded_images
+  - decode_write_decoded_fovs
+  - decode_minimum_area
+  - decode_distance_threshold
+  - decode_lowpass_sigma
+  - decode_3d
+  - decode_memory_map
+  - decode_remove_z_duplicates
+  - decode_z_duplicate_plane_threshold
+  - decode_z_duplicate_xy_threshold
+  - decode_single_fov_optimization
+  - decode_use_segmentation_mask
+  - decode_use_gpu
+  - decode_resumable_z_decoding
+steps:
+  - title: Decode pixel traces
+    algorithm: >-
+      For each z plane, obtain the preprocessing task's registered bit stack, Gaussian-low-pass each bit,
+      subtract optimized backgrounds, divide by optimized scales, normalize each pixel trace, and assign the
+      nearest normalized codeword when distance <= distance_threshold and magnitude >= 1. Optionally restrict
+      pixels to a segmentation mask or calculate distances with CuPy.
+  - title: Measure barcode regions
+    algorithm: >-
+      Label connected equal-codeword pixels, remove objects below minimum_area, exclude centroids within
+      crop_width of an edge, and measure barcode id, area, intensity, codeword distance, local/global centroid,
+      and per-bit mean normalized intensity. Append rows to one HDF5 table per FOV.
+  - title: Save diagnostics and remove z duplicates
+    algorithm: >-
+      Create a float32 Zarr with z by decoded-id/magnitude/distance planes and fill selected FOVs when image
+      writing is enabled. If requested, compare eligible z-plane pairs, connect each spot only to its nearest
+      same-id spot within the xy threshold, and retain each graph component's brightest spot. The 3D branch
+      intends to write a BigTIFF but
+      raises during barcode extraction before reaching that writer.
+qc: [decoded_barcodes, decoded_image_zarr]
+log: "{analysis_home}/{dataset_name}/{decode_name}/log/{decode_name}_{fov}.log"
+resources:
+  time: 5 min
+  memory: 2048 MB
+note: The source's decode_3d extraction raises before its TIFF writer because 3D barcode extraction is not implemented.

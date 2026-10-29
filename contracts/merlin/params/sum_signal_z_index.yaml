@@ -1,0 +1,5 @@
+id: sum_signal_z_index
+meaning: Zero-based z-plane index used for aligned images and cell-boundary polygons.
+type: int
+default: 0
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'SumSignal'].parameters.z_index"}

@@ -1,0 +1,4 @@
+id: mosaic_global_align_task
+meaning: Alignment task supplying FOV-to-global affine transforms and the global extent.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateMosaic'].parameters.global_align_task"}

@@ -1,0 +1,6 @@
+id: sum_signal_export_status
+meaning: Task-wide start, heartbeat, environment, success, or failure markers for sequential signal export.
+location:
+  file: "{analysis_home}/{dataset_name}/{sum_signal_export_name}/tasks/{sum_signal_export_name}.[!0-9]*"
+format: MERLin epoch text event files and environment JSON
+layout: Extensions are start, run, environment, done, and failure-only error.

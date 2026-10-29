@@ -1,0 +1,7 @@
+id: cellposesam_no_downsample_crashes
+about: [entries/cellpose_segment, params/cellpose_sam_parameters, workflows/merlin_analysis]
+severity: blocking
+source: merlin/analysis/segment.py:1225-1325
+what: CellPoseSegmentSAM defines rows_i and cols_i only when downsample_factor is set, but default image dumping uses them even when it is null.
+consequence: Selecting no downsampling with default dump_segmented_images raises an unbound-local error after segmentation.
+remedy: Keep a positive downsample factor or disable segmented-image dumping until original dimensions are initialized unconditionally.

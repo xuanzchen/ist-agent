@@ -1,0 +1,5 @@
+id: exported_partitioned_barcodes
+meaning: All per-FOV cell-by-barcode count matrices concatenated into one table.
+location: {file: "{analysis_home}/{dataset_name}/{partition_export_name}/barcodes_per_feature.csv"}
+format: CSV
+layout: Rows are spatial-feature UUIDs from all FOVs; columns are codebook barcode names.

@@ -1,0 +1,7 @@
+id: decoded_zarr_axes_require_square
+about: [entries/decode, data/decoded_image_zarr, params/image_dimensions, params/transpose_images, params/decode_write_decoded_images]
+severity: blocking
+source: merlin/analysis/decode.py:144-179; merlin/core/dataset.py:932-940,980-997
+what: Decode allocates Zarr spatial axes directly from image_dimensions, but writes arrays after the configured transpose and flips; the configured dimensions are not checked against that transformed array shape.
+consequence: Rectangular images work with the default transpose when dimensions match, but any mismatch between image_dimensions and post-transform shape makes diagnostic writes fail.
+remedy: Verify image_dimensions equals the transformed raw-image array shape, or disable decoded-image output; do not require square images.

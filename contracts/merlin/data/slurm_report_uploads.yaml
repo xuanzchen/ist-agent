@@ -1,0 +1,5 @@
+id: slurm_report_uploads
+meaning: Best-effort remote telemetry copies of task accounting tables and dataset metadata.
+location: {file: "http://merlin.georgeemanuel.com/post"}
+format: HTTP multipart uploads containing pipe-delimited CSV or JSON
+note: Request errors and timeouts are ignored, so local report completion does not guarantee remote publication.

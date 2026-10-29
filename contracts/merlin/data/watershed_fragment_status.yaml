@@ -1,0 +1,8 @@
+id: watershed_fragment_status
+meaning: Per-FOV start, heartbeat, environment, success, or failure markers for watershed segmentation.
+location:
+  file: "{analysis_home}/{dataset_name}/{watershed_segment_name}/tasks/{watershed_segment_name}_{fov}.???*"
+format: MERLin epoch text event files and environment JSON
+layout: Extensions are start, run, environment, done, and failure-only error.
+per: [fov]
+written_when: watershed_segment_selected

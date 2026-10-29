@@ -1,0 +1,7 @@
+id: analysis_task_constructor_order
+about: [data/analysis_parameters, entries/generate_analysis_workflow, workflows/merlin_analysis]
+severity: blocking
+source: merlin/util/snakewriter.py:143-159; merlin/analysis/segment.py:1494-1499
+what: Task definitions are constructed and saved in list order; constructors such as ExportCellMetadata immediately load named dependencies before Snakemake builds its dependency graph.
+consequence: On a fresh dataset, a task listed before a constructor-loaded dependency fails during workflow generation even if its declared dependency graph is valid.
+remedy: List every constructor-loaded task earlier in analysis_tasks, or defer task loading until execution or after all definitions are saved.

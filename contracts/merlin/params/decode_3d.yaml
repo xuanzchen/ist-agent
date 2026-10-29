@@ -1,0 +1,5 @@
+id: decode_3d
+meaning: False decodes and extracts each z plane independently; true selects the unfinished joint-3D branch.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.decode_3d"}

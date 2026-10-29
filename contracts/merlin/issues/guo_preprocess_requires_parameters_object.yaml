@@ -1,0 +1,12 @@
+id: guo_preprocess_requires_parameters_object
+about: [entries/preprocess, params/deconvolution_guo_parameters, workflows/merlin_analysis]
+severity: blocking
+source: merlin/analysis/preprocess.py:169-199
+what: >-
+  The inherited DeconvolutionPreprocess constructor unconditionally indexes warp_task after filling its optional defaults.
+consequence: Missing, empty, or warp_task-free parameters raise KeyError for warp_task before Guo's own parameter check.
+remedy: Provide a parameters object containing warp_task when naming DeconvolutionPreprocessGuo.
+check:
+  kind: formula
+  holds: deconvolution_guo_parameters != None and "warp_task" in deconvolution_guo_parameters
+  when: deconvolution_guo_selected

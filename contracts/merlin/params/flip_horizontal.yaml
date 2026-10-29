@@ -1,0 +1,5 @@
+id: flip_horizontal
+meaning: Flip transformed image loads left-to-right after transposition; transform=false bypasses it.
+type: bool
+default: true
+set_in: {file: microscope_parameters, at: "$.flip_horizontal"}

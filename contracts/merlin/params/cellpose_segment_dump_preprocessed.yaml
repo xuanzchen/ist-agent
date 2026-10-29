@@ -1,0 +1,5 @@
+id: cellpose_segment_dump_preprocessed
+meaning: Write preprocessed nuclear and membrane image stacks.
+type: bool
+default: true
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].parameters.dump_preprocessed_images"}

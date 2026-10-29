@@ -1,0 +1,7 @@
+id: care_histogram_omits_high_values
+about: [entries/preprocess, data/preprocess_pixel_histograms]
+severity: correctness
+source: merlin/analysis/preprocess.py:122-163,254-287,567-574; merlin/util/deconvolve.py:161-175
+what: CARE, DeconvolutionPreprocess, and its Guo subclass use histogram edges ending at 65534; CARE is unclipped and Guo clips at 65535.
+consequence: CARE values above 65534 and Guo pixels saturated at 65535 are silently absent from their pixel histograms.
+remedy: Extend the histogram edges to include 65535 and define how unclipped CARE values above that range are counted.

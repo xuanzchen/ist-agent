@@ -1,0 +1,27 @@
+id: execute_analysis_workflow
+file: generated:generated_snakefile
+kind: workflow
+reads:
+  - generated_snakefile
+  - snakemake_parameters
+writes:
+  - snakemake_statistics
+reads_when:
+  snakemake_parameters: snakemake_parameters_file
+params:
+  - dataset_name
+  - analysis_home
+  - generate_only
+  - core_count
+  - analysis_task
+  - snakemake_parameters_file
+steps:
+  - title: Run the generated Snakemake workflow
+    algorithm: >-
+      Unless generation-only or direct-task mode is selected, call Snakemake on the generated
+      Snakefile with the core limit, work directory, optional JSON keyword arguments, unlocked
+      execution, a 10-second latency wait, and a neighboring statistics output file.
+  - title: Leave workflow statistics on disk
+    algorithm: >-
+      The reporting and upload block is guarded by literal False, so it never reads or uploads
+      the statistics JSON regardless of the report argument.

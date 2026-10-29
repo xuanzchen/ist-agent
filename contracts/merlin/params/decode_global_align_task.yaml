@@ -1,0 +1,4 @@
+id: decode_global_align_task
+meaning: Global-alignment task that converts measured barcode centroids to global coordinates.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.global_align_task"}

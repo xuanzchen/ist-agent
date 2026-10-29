@@ -1,0 +1,8 @@
+id: adaptive_z_duplicate_xy_threshold
+meaning: Largest xy distance connecting same-id spots for adaptive-filter duplicate removal.
+type: float
+default: 1.4142135623730951
+unit: pixels
+set_in:
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodes'].parameters.z_duplicate_xy_pixel_threshold"}
+  - {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'AdaptiveFilterBarcodesLocal'].parameters.z_duplicate_xy_pixel_threshold"}

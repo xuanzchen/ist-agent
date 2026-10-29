@@ -1,0 +1,5 @@
+id: sum_signal_export_selected
+meaning: Whether the analysis task list instantiates ExportSumSignals.
+type: str[]
+default: null
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'ExportSumSignals'].task"}

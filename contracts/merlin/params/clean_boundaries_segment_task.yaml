@@ -1,0 +1,4 @@
+id: clean_boundaries_segment_task
+meaning: Segmentation task whose per-FOV feature databases are cleaned for overlaps.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CleanCellBoundaries'].parameters.segment_task"}

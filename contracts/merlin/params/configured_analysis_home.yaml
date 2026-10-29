@@ -1,0 +1,4 @@
+id: configured_analysis_home
+meaning: Analysis-directory value written to ANALYSIS_HOME by interactive configuration.
+type: dir
+set_in: {given: input, name: ANALYSIS_HOME prompt}

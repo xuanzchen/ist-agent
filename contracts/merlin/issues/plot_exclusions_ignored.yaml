@@ -1,0 +1,7 @@
+id: plot_exclusions_ignored
+about: [entries/plot_performance, params/plot_exclude_plots]
+severity: minor
+source: merlin/analysis/plotperformance.py:26-30
+what: Supplying exclude_plots immediately replaces the requested list with an empty list, and plot discovery never consults it.
+consequence: Plots the operator explicitly excluded are still generated, consuming time and storage.
+remedy: Preserve the list and filter discovered plot classes by it, or remove the unsupported setting.

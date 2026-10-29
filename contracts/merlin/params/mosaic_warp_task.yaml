@@ -1,0 +1,4 @@
+id: mosaic_warp_task
+meaning: Warp task supplying aligned source images and per-FOV transformations.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateMosaic'].parameters.warp_task"}

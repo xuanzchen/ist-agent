@@ -1,0 +1,5 @@
+id: decode_memory_map
+meaning: In joint-3D mode, store normalized pixel traces in a temporary memory-mapped file instead of RAM.
+type: bool
+default: false
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'Decode'].parameters.memory_map"}

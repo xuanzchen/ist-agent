@@ -1,0 +1,5 @@
+id: local_threshold_name
+meaning: Saved task and output directory name for per-FOV local adaptive-threshold generation.
+type: str
+default: GenerateAdaptiveThresholdLocal
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'GenerateAdaptiveThresholdLocal'].analysis_name"}

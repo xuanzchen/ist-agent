@@ -1,0 +1,5 @@
+id: analysis_parameters
+meaning: Ordered analysis task classes, names, dependencies, and task-specific settings for one run.
+location: {file: "{parameters_home}/analysis/{analysis_parameters_file}"}
+format: JSON
+layout: analysis_tasks is a list of objects with task, module, optional analysis_name, and optional parameters.

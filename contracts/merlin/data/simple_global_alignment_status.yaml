@@ -1,0 +1,7 @@
+id: simple_global_alignment_status
+meaning: Task-wide start, heartbeat, environment, success, or failure markers for theoretical alignment.
+location:
+  file: "{analysis_home}/{dataset_name}/{simple_global_alignment_name}/tasks/{simple_global_alignment_name}.???*"
+format: MERLin epoch text event files and environment JSON
+layout: Extensions are start, run, environment, done, and failure-only error.
+written_when: simple_global_alignment_selected

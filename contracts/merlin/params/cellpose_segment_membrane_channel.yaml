@@ -1,0 +1,4 @@
+id: cellpose_segment_membrane_channel
+meaning: Data-channel name used as the membrane stain; currently required because its intended default is not assigned.
+type: str
+set_in: {file: analysis_parameters, at: "$.analysis_tasks[?@.task == 'CellPoseSegment'].parameters.membrane_channel"}

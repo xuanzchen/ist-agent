@@ -1,0 +1,7 @@
+id: decoded_image_zarr
+meaning: Per-pixel decoded barcode id, scaled trace magnitude, and nearest-codeword distance for one FOV.
+location: {file: "{analysis_home}/{dataset_name}/{decode_name}/zarrs/decoded{fov}.zarr"}
+format: Zarr float32 array
+layout: Axes [z index, result, image y, image x], where result 0=id, 1=magnitude, and 2=distance; chunks are one z plane.
+per: [fov]
+note: The array metadata is always created; planes are populated only for selected FOVs when write_decoded_images is true.
