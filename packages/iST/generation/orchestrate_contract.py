@@ -352,7 +352,8 @@ class Run:
             problems.append(f'checks.yaml names files the task did not give: {sorted(mapped - given)}')
         outputs = self.task.get('outputs') or {}
         if outputs and list((spec.get('outputs') or {}).values()) != [outputs.get('instance')]:
-            problems.append(f"checks.yaml outputs must be {{<repeat id>: {outputs.get('instance')}}}")
+            problems.append(f"checks.yaml outputs must name exactly one repeat, the one the earlier run's outputs are an "
+                            f"instance of: {{<repeat id>: {outputs.get('instance')}}}; leave the other repeats out")
         return spec, problems
 
     def code_check(self) -> list[dict]:
