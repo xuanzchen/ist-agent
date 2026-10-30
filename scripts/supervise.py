@@ -29,14 +29,13 @@ from pathlib import Path
 INSTALL = Path(__file__).resolve().parents[1]
 IST = os.environ.get('IST_SUPERVISE_IST') or str(INSTALL / 'scripts/ist')       # a test can substitute a fake
 SQUEUE = os.environ.get('IST_SQUEUE') or 'squeue'
-CONTINUE = ("Continue the task. Check your runs with ist_run_progress; start the next steps when their inputs exist; "
+CONTINUE = ("Continue the task. Check your runs and jobs; start the next steps when their inputs exist; "
             "diagnose and fix failures. Do not wait inside this turn: end it once your jobs are submitted or "
             "running; you are called again when one of them leaves the queue. When everything the request asks "
             "for exists and you have checked it, begin your reply with DONE and give the report.")
 RESUME = ("You were interrupted: the process that follows your runs stopped and has started again, and time may "
           "have passed. Your request, as given at the start:\n\n{request}\n\nBefore starting anything, check every "
-          "run you started in this workspace (folders in .ist/runs) with ist_run_progress: their jobs may have "
-          "finished, failed or still be running. Go on from what exists; do not start again what is done or still "
+          "run and job you started in this workspace: they may have finished, failed or still be running. Go on from what exists; do not start again what is done or still "
           "running. " + CONTINUE.removeprefix('Continue the task. '))
 SESSION = '.ist/session-processing.json'          # written by scripts/ist once the role has a session
 JOBS = '.ist/jobs.tsv'                            # written by scripts/sbatch-record

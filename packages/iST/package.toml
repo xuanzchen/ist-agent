@@ -13,6 +13,27 @@ name = "processing"
 description = "Run a pipeline on a dataset through its contract, follow and recover it, record run experience"
 extends = []
 
+[[profiles]]
+name = "processing-source"
+description = "The benchmark's source-only arm: the same work from the pipeline's own source, without contract or memory"
+extends = []
+
+[[components]]
+kind = "system-prompt"
+name = "system-prompt-source"
+source = "iST"
+path = "system-prompt-source/iST"
+profiles = ["processing-source"]
+
+[[components]]
+kind = "skill"
+name = "process-dataset-source"
+source = "iST"
+path = "skills/process-dataset-source/iST"
+description = "The processing workflow from the pipeline's own source: read it, prepare copies, check, start, follow, deliver."
+include_in_context = true
+profiles = ["processing-source"]
+
 [[components]]
 kind = "system-prompt"
 name = "system-prompt"

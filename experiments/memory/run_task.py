@@ -1,9 +1,10 @@
 """Run one memory-experiment task in a fresh, isolated workspace and record what happened.
 
-    python experiments/memory/run_task.py TASK.yaml --name RUN --condition learn|frozen|off [--memory DIR]
+    python experiments/memory/run_task.py TASK.yaml --name RUN --condition learn|frozen|off|source [--memory DIR]
 
 learn: the session's memory is DIR and the agent may add to it; frozen: DIR, read-only; off: no
-memory. The session sees only its workspace, the shared inputs (prepare.py), the pipeline
+memory; source: no memory and no contract (the processing-source profile: basic tools only, the
+contracts hidden). The session sees only its workspace, the shared inputs (prepare.py), the pipeline
 checkout and the iST installation. Earlier runs, evaluation outputs, notes and the lab's results
 are hidden, because old session logs hold experience too and reference outputs could be copied.
 The supervisor (scripts/supervise.py) drives the agent; afterwards the outputs are compared with
@@ -55,22 +56,23 @@ def load_task(path: Path) -> dict:
 
 def sandbox(workspace: Path, native: Path, condition: str, memory: Path | None, hidden: list[str]) -> list[str]:
     """The session's view: the home folder holds only HOME_SHOWN, read-only; the repository is
-    read-only, without its history (the tasks and answers are committed), experiments/ and every
-    part of .local but LOCAL_SHOWN and Magenta's checkout; the task's `hidden` paths are empty."""
+    read-only, without its history (the tasks and answers are committed), experiments/, docs/ (which
+    tell what earlier runs met) and every part of .local but LOCAL_SHOWN and Magenta's checkout;
+    the task's `hidden` paths are empty. Condition source hides the contracts too."""
     home, local = Path.home(), ROOT / '.local'
     args = [BWRAP, '--dev-bind', '/', '/', '--tmpfs', str(home), '--tmpfs', '/tmp']
     for name in HOME_SHOWN:                # start-up files, software, the model's login; conda can be used, not changed
         if (home / name).exists():
             args += ['--ro-bind', str(home / name), str(home / name)]
     args += ['--ro-bind', str(ROOT), str(ROOT)]
-    for path in [ROOT / '.git', ROOT / 'experiments', *(p for p in sorted(local.iterdir()) if p.name not in LOCAL_SHOWN),
-                 *map(Path, hidden)]:
+    for path in [ROOT / '.git', ROOT / 'experiments', ROOT / 'docs', *(p for p in sorted(local.iterdir()) if p.name not in LOCAL_SHOWN),
+                 *([ROOT / 'contracts'] if condition == 'source' else []), *map(Path, hidden)]:
         if path.is_dir():
             args += ['--tmpfs', str(path)]
     args += ['--ro-bind', str(local / 'references/Magenta'), str(local / 'references/Magenta'),
              '--bind', str(workspace), str(workspace), '--ro-bind', str(EXP / 'data'), str(EXP / 'data'),
              '--ro-bind', str(native), str(native)]
-    if condition == 'off':
+    if condition in ('off', 'source'):
         args += ['--tmpfs', str(MEMORY)]
     elif condition == 'frozen':
         args += ['--ro-bind', str(memory), str(MEMORY)]
@@ -219,14 +221,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('task', type=Path)
     parser.add_argument('--name', required=True, help='run name, the workspace folder under .local/experiments/runs')
-    parser.add_argument('--condition', choices=('learn', 'frozen', 'off'), required=True)
+    parser.add_argument('--condition', choices=('learn', 'frozen', 'off', 'source'), required=True)
     parser.add_argument('--memory', type=Path, help='memory folder for learn and frozen')
     parser.add_argument('--hours', type=float, default=12)
     parser.add_argument('--resume', action='store_true',
                         help='continue this run in its workspace, after the job following it was stopped')
     args = parser.parse_args()
     task = load_task(args.task)
-    if args.condition != 'off' and not args.memory:
+    if args.condition in ('learn', 'frozen') and not args.memory:
         parser.error('learn and frozen need --memory')
     memory = args.memory.resolve() if args.memory else None
     if memory:
@@ -246,7 +248,7 @@ def main():
             sys.exit(f'{workspace} exists; every run needs a fresh workspace (or pass --resume)')
         (workspace / 'inputs').mkdir(parents=True)
         (workspace / '.ist').mkdir()
-        if args.condition == 'off':
+        if args.condition in ('off', 'source'):
             (workspace / '.ist/memory-off').touch()
         shutil.copy(ROOT / task['config'], workspace / 'inputs' / Path(task['config']).name)
         request = task['request'].format(workspace=workspace, data=EXP / 'data' / task.get('data_folder', task['sample']) / '01_data', native=native,
@@ -256,7 +258,8 @@ def main():
         before, started = experience(memory, task['pipeline']), time.time()
         yaml.safe_dump({**vars(args), 'task': str(args.task), 'memory': str(memory), 'started': started,
                         'experience_before': before}, (workspace / 'inputs/run.yaml').open('w'), default_flow_style=False)
-    os.environ.update({**egress(), 'IST_SESSION_SECONDS': '1800', 'IST_MAX_TOOL_CALLS': '200'})
+    os.environ.update({**egress(), 'IST_SESSION_SECONDS': '1800', 'IST_MAX_TOOL_CALLS': '200',
+                       'IST_PROCESSING_PROFILE': 'processing-source' if args.condition == 'source' else 'processing'})
     prefix = ['bash', str(ROOT / '.local/network/with-egress.sh')] + \
         sandbox(workspace, native, args.condition, memory, task.get('hidden', [])) + \
         ['env', f"IST_EGRESS_WRAPPER={ROOT / '.local/network/passthrough.sh'}"]

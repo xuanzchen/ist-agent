@@ -101,6 +101,16 @@ class MemoryExperiment(unittest.TestCase):
         self.assertLess(triples.index(['--tmpfs', str(home), '--tmpfs']), triples.index(['--ro-bind', conda, conda]))
         self.assertFalse([a for a in args if a.startswith(str(home / '01_project')) or a.startswith(str(home / '.codex'))])
 
+    def test_source_only_arm_does_not_see_the_contracts(self):
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        tmpfs = {arm: {args[i + 1] for i, a in enumerate(args) if a == '--tmpfs'}
+                 for arm in ('off', 'source') for args in [run_task.sandbox(tmp / 'ws', tmp / 'native', arm, None, [])]}
+        contracts, memory = str(run_task.ROOT / 'contracts'), str(run_task.MEMORY)
+        self.assertTrue({contracts, memory} <= tmpfs['source'])
+        self.assertIn(memory, tmpfs['off'])
+        self.assertNotIn(contracts, tmpfs['off'])
+
     def test_proxy_address_comes_from_the_site_settings(self):
         import run_task
         site = Path(tempfile.mkdtemp()) / 'site.json'

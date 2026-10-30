@@ -14,7 +14,11 @@ export async function agentProfile() {
   const root = join(packagesRoot, "iST/agents", role);
   // The processor works through the contract tools; building and optimizing wait for their redesign;
   // generating (the orchestrator's writer, auditor and verifier sessions) gets its tools per session.
-  const allTools = role === "processing"
+  // IST_PROCESSING_PROFILE=processing-source: the benchmark's source-only arm, the same instructions
+  // without the contract and its tools.
+  const processing = process.env.IST_PROCESSING_PROFILE ?? "processing";
+  if (!["processing", "processing-source"].includes(processing)) throw new Error("Unknown processing profile: " + processing);
+  const allTools = role === "processing" && processing === "processing"
     ? ["read", "write", "edit", "bash", "todo", "ist_read_contract", "ist_check_run", "ist_run_progress",
        "ist_start_run", "ist_run_command", "ist_record_experience"]
     : ["read", "write", "edit", "bash", "todo"];
@@ -32,7 +36,7 @@ export async function agentProfile() {
       // tools come from packages/iST, exactly as `magenta --harness-package iST:processing` loads them.
       // The other roles have only their placeholder instructions; a bare session (an orchestrated
       // round) has neither instructions nor skills.
-      harnessPackages: role === "processing" && !bare ? ["iST:processing"] : [],
+      harnessPackages: role === "processing" && !bare ? [`iST:${processing}`] : [],
       additionalSkillPaths: bare ? [] : [orchestration],
       // Left unset for the processor: an explicit list would replace the Package's system prompt.
       ...(role === "processing" && !bare ? {} : {appendSystemPrompt: bare ? [] : [await readFile(join(root, "AGENT.md"), "utf8")]}),
