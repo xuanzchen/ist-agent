@@ -1,0 +1,5 @@
+id: cellpose_log_config_file
+meaning: Python logging configuration for Cellpose and distributed segmentation
+location: {file: "conf/cellpose_logging_config.ini"}
+note: The cellpose_log_config parameter can replace this shipped default file.
+format: INI

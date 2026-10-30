@@ -1,8 +1,0 @@
-id: local_registration_metric
-meaning: Neighborhood correlation image comparing fixed and locally warped volumes.
-location: {file: "{outdir}/{registration_subdir}/local/correlation-metric.zarr"}
-format: Zarr numeric image container
-layout: Each pair's metric is stored in the shared container at registration_pair followed by local_correlation_output_subpath.
-per: [registration_pair]
-written_when: run_local_metric
-note: local_results_subdir and local_correlation_container change this default path.

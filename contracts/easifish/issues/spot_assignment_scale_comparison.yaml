@@ -1,8 +1,0 @@
-id: spot_assignment_scale_comparison
-about:
-- entries/spot_count_assign
-severity: correctness
-source: workflows/spot_assignment.nf:102-109
-what: Scale synchronization compares the labels scale component with image_dataset[-1], the final character, instead of image_dataset_comps[-1].
-consequence: Equal multi-character components are redundantly reassigned; a one-character label scale matching only the last character of a different image scale is falsely treated as equal, leaving the wrong image scale.
-remedy: Compare labels_dataset_comps[-1] with image_dataset_comps[-1].

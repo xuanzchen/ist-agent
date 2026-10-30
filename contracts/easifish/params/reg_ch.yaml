@@ -1,7 +1,7 @@
 id: reg_ch
-meaning: Fallback fixed global/local channel; each moving channel defaults to its corresponding fixed channel.
+meaning: Reference channel used for registration
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --reg_ch

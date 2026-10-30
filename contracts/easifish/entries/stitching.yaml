@@ -1,93 +1,109 @@
 id: stitching
 file: workflows/stitching.nf
 kind: workflow
-reads:
-- site_config
-- acquisition_metadata
-- prepared_tiles
-- bigstitcher_config_data
-- darkfield_image
-- flatfield_image
+per: [round]
+reads: [site_config, acquisition_bundle, source_tiles, bigstitcher_config_file, darkfield_image, flatfield_image]
 reads_when:
-  bigstitcher_config_data: stitching_method == BigStitcher
-  darkfield_image: stitching_method == SaalfeldStitcher and darkfieldfile != ''
-  flatfield_image: stitching_method == SaalfeldStitcher and flatfieldfile != ''
+  bigstitcher_config_file: "stitching_method == BigStitcher and bigstitcher_config"
+  darkfield_image: "stitching_method == SaalfeldStitcher and darkfieldfile"
+  flatfield_image: "stitching_method == SaalfeldStitcher and flatfieldfile"
 writes:
-- stitching_workspace
-- stitching_resaved_tiles
-- saalfeld_stitching_workspace
-- saalfeld_flatfields
-- stitched_image
-- stitching_metadata
-- stitching_diagnostics
+  - stitched_image
+  - bigstitcher_project
+  - resaved_tiles
+  - intensity_coefficients
 params:
-- outdir
-- workdir
-- axis_mapping
-- bigstitcher_config
-- bigstitcher_steps
-- bigstitcher_writes_diagnostics
-- bigstitcher_creates_dataset
-- bigstitcher_resaves_dataset
-- darkfieldfile
-- final_block_size_xy
-- flatfield_correction
-- flatfieldfile
-- min_spark_workers
-- resolution
-- run_stitching
-- spark_cluster
-- spark_driver_cores
-- spark_driver_mem_gb
-- spark_executor_cores
-- spark_executor_mem_gb
-- spark_executor_overhead_mem_gb
-- spark_gb_per_core
-- spark_local_dir
-- spark_max_partition_bytes
-- spark_task_cores
-- spark_worker_cores
-- spark_worker_mem_gb
-- spark_workers
-- stitching_block_size
-- stitching_blur_sigma
-- stitching_channel
-- stitching_dir
-- stitching_method
-- stitching_mode
-- stitching_padding
-- stitching_result_container
-- stitching_result_dir
-- stitching_writes_image
-per:
-- round
+  - run_stitching
+  - stitching_method
+  - stitching_dir
+  - effective_stitching_dir
+  - stitching_result_dir
+  - effective_stitching_result_dir
+  - stitching_result_container
+  - bigstitcher_config
+  - bigstitcher_steps
+  - flatfield_correction
+  - darkfieldfile
+  - flatfieldfile
+  - stitching_channel
+  - resolution
+  - axis_mapping
+  - stitching_block_size
+  - stitching_mode
+  - stitching_padding
+  - stitching_blur_sigma
+  - final_block_size_xy
+  - spark_cluster
+  - spark_local_dir
+  - spark_workers
+  - min_spark_workers
+  - spark_worker_cores
+  - spark_worker_mem_gb
+  - spark_executor_cores
+  - spark_executor_mem_gb
+  - spark_executor_overhead_mem_gb
+  - spark_task_cores
+  - spark_driver_cores
+  - spark_driver_mem_gb
+  - spark_gb_per_core
+  - spark_max_partition_bytes
+  - outdir
+  - workdir
 steps:
-- title: Select the stitcher
-  algorithm: Resolve work/result directories and either pass existing result metadata through when disabled, run BigStitcher, or run the Saalfeld Spark workflow.
-- title: Start Spark
-  algorithm: Create one local or distributed Spark context per round; derive worker, executor, driver memory and parallelism from the Spark resource parameters and wait for the required workers.
-- title: Run configured BigStitcher steps
-  algorithm: >-
-    Use the list only to select steps, then execute selected steps in the workflow's fixed order:
-    create/resave, interest-point detection and solving, transform duplication, intensity correction,
-    container creation, and fusion.
-- title: Run Saalfeld stitching
-  algorithm: Parse CZI metadata, convert tiles to N5, optionally estimate flatfield correction, optimize tile positions, then blend and fuse channel outputs into the configured container.
-- title: Stop Spark and emit metadata
-  algorithm: Signal the transient Spark manager/workers to stop and emit each round metadata map with output container and dataset names.
-qc:
-- stitching_diagnostics
-log:
-- '{workdir}/*/stitching/spark/{round}/sparkmaster.log'
-- '{workdir}/*/stitching/spark/{round}/sparkworker-*.log'
-- '{workdir}/*/stitching/spark/{round}/app-*/**/stderr'
-- work/*/*/.command.log
+  - title: Select stitcher and paths
+    algorithm: >-
+      Resolve the intermediate and final directories, convert run_stitching to a skip flag, and dispatch
+      each acquisition to BigStitcher or SaalfeldStitcher.
+  - title: Start Spark context
+    algorithm: >-
+      Compute driver, worker, executor and task resources, write spark-defaults.conf, and either use local[*]
+      or start a manager and workers and wait for the required worker count.
+  - title: Create BigStitcher dataset
+    algorithm: Run the configured createDataset class on the acquisition filename pattern and write dataset.xml.
+  - title: Resave BigStitcher tiles
+    algorithm: Run the configured resave class to convert source tiles into dataset.zarr.
+  - title: Detect BigStitcher interest points
+    algorithm: Run detectInterestPoints with the class and advanced arguments from bigstitcher_config.
+  - title: Match and solve BigStitcher geometry
+    algorithm: >-
+      In the workflow's fixed order run selected solvePairs, matchInterestPoints, solveIPs,
+      refineInterestPointsMatches, solveRefinedIPS, and duplicateTransformation; list order is ignored and omissions skip.
+  - title: Correct BigStitcher intensities
+    algorithm: >-
+      Optionally run intensityMatch and intensitySolve and automatically pass the solved coefficient container
+      to fusion unless the fuse configuration ignores it.
+  - title: Create and fuse BigStitcher output
+    algorithm: >-
+      Optionally create the shared output container and fuse the registered views into the acquisition id group
+      using the configured Spark classes and arguments.
+  - title: Prepare Saalfeld acquisition
+    algorithm: >-
+      Convert acquisition paths, set per-round work paths, and stage any supplied darkfield or flatfield file
+      regardless of flatfield_correction.
+  - title: Parse and convert CZI tiles
+    algorithm: Parse CZI metadata, then convert each tile to N5 using resolution, axis mapping and block size.
+  - title: Flatfield-correct Saalfeld tiles
+    algorithm: >-
+      When enabled, run 2-D, 256-bin correction on converted tiles. Supplied darkfield and flatfield files remain in
+      its generic staged files input, but the command receives no explicit darkfield or flatfield arguments.
+  - title: Solve Saalfeld tile placement
+    algorithm: Stitch selected channels with configured mode, padding and blur, passing supplied darkfield and flatfield files.
+  - title: Fuse Saalfeld output
+    algorithm: Fuse with blending and fill, passing supplied darkfield and flatfield files, then retile using final_block_size_xy.
+  - title: Stop Spark
+    algorithm: Write the session terminate marker for distributed Spark; pass through local contexts.
+log: [".nextflow.log", "work/*/*/.command.log", "{workdir}/*/stitching/spark/{round}/*"]
 resources:
-  time: 48h
-  cpus: 'resolved {spark_driver_cores} distributed; resolved driver + {spark_worker_cores} locally'
-  memory: 'resolved {spark_driver_mem_gb} GB distributed; resolved driver + {spark_executor_mem_gb} GB locally'
+  time: "48h for BigStitcher and Spark manager/worker; 8h for Saalfeld stitch/fuse; 4h for other Saalfeld tasks"
+  cpus: "distributed: effective worker cores per worker and effective driver cores per app; local app: their sum"
+  memory: >-
+    workers: explicit memory or effective worker cores times effective GB/core; executors: explicit memory or effective
+    executor cores times effective GB/core minus overhead; drivers: explicit memory or raw driver cores times effective
+    GB/core; a local app requests driver plus executor memory
 env:
-- export PYTHONNOUSERSITE=1
-- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
-- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
-note: Each distributed Spark worker separately requests spark_worker_cores and derived or explicit spark_worker_mem_gb.
+  - "export PYTHONNOUSERSITE=1"
+  - 'export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"'
+note: >-
+  With run_stitching false or no BigStitcher steps, metadata names unverified existing outputs. BigStitcher writes
+  output paths directly. Nextflow task logs use its engine work directory (work by default or -work-dir), while
+  params.workdir controls session Spark/Dask storage.

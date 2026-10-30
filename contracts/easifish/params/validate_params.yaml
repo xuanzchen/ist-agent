@@ -1,5 +1,5 @@
 id: validate_params
-meaning: Validate effective parameters against nextflow_schema.json before analysis.
+meaning: validate effective parameters against nextflow_schema.json during initialization
 type: bool
 default: true
 set_in:

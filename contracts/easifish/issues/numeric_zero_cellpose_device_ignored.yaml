@@ -1,0 +1,13 @@
+id: numeric_zero_cellpose_device_ignored
+about:
+  - entries/segmentation
+  - params/cellpose_device
+severity: correctness
+source: conf/segmentation-modules.config:139
+what: The integer device 0 is false in Groovy, so the command omits --device; the string "0" is passed.
+consequence: Cellpose chooses its implicit device instead of the requested device 0.
+remedy: Supply "0" as a string, or test for null or empty text rather than truthiness.
+check:
+  kind: formula
+  holds: cellpose_device != 0
+  when: run_segmentation

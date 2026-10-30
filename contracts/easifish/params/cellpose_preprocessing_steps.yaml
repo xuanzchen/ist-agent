@@ -1,7 +1,7 @@
 id: cellpose_preprocessing_steps
-meaning: Nonempty value passed verbatim to Cellpose as --preprocessing-steps.
+meaning: Nonempty text forwarded as --preprocessing-steps; this repository does not define its syntax or available steps.
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --cellpose_preprocessing_steps

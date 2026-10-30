@@ -1,7 +1,7 @@
 id: mov_mask
-meaning: "Mask used for the moving image (applied to both global and local alignment). Absolute path, path relative to the regist\u2026"
-type: str
-default: ''
+meaning: Moving mask for alignments; absolute paths stay as-is, relative paths use outdir, or it names the generated container
+type: file
+default: null
 set_in:
 - given: flag
   name: --mov_mask

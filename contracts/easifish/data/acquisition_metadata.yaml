@@ -1,7 +1,0 @@
-id: acquisition_metadata
-meaning: Round metadata, expected image paths, and input-directory mounts consumed by stitching.
-location:
-  object: INPUT_CHECK.out.acquisitions
-layout: '[meta map, files]; files contains expected image paths followed by input-directory mounts; paths may not exist when staging is skipped.'
-per:
-- round

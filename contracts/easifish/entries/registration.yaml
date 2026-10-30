@@ -1,181 +1,159 @@
 id: registration
 file: workflows/registration.nf
 kind: workflow
+per: [round]
 reads:
-- site_config
-- stitching_metadata
-- stitched_image
-- bigstream_config_data
-- dask_config_data
-- fix_registration_mask
-- moving_registration_mask
-reads_when:
-  fix_registration_mask: fix_mask != '' and generate_fix_mask == false
-  moving_registration_mask: mov_mask != '' and generate_mov_mask == false
+  - stitched_image
+  - bigstream_config_file
+  - dask_config_file
+  - fix_registration_mask
+  - moving_registration_mask
 writes:
-- fix_registration_mask
-- moving_registration_mask
-- global_transforms
-- global_registered_image
-- local_transform
-- inverse_local_transform
-- registered_image
-- global_registration_config_copy
-- local_registration_config_copy
-- global_registration_metric
-- local_registration_metric
-- registration_metadata
+  - fix_registration_mask
+  - moving_registration_mask
+  - global_affine
+  - global_inverse_affine
+  - global_registered_image
+  - local_deformation
+  - local_inverse_deformation
+  - local_registered_image
+  - global_correlation_metric
+  - local_correlation_metric
+reads_when:
+  fix_registration_mask: fix_mask and generate_fix_mask == false
+  moving_registration_mask: mov_mask and generate_mov_mask == false
 params:
-- outdir
-- bigstream_align_blocksize
-- bigstream_alter_existing_deform
-- bigstream_config
-- bigstream_dashboard_port
-- bigstream_dask_min_workers
-- bigstream_dask_nprocs
-- bigstream_dask_nthreads
-- bigstream_dask_worker_cpus
-- bigstream_dask_worker_mem_gb
-- bigstream_dask_workers
-- bigstream_deform_blocksize
-- bigstream_inv_iterations
-- bigstream_inv_pad
-- bigstream_inv_shrink_spacings
-- bigstream_inv_smooth_sigmas
-- bigstream_inv_step
-- bigstream_inv_step_cut_factor
-- bigstream_inv_use_root
-- bigstream_local_blocksize
-- bigstream_local_deform_overlap
-- bigstream_local_fg_pct
-- bigstream_local_inv_overlap_factor
-- bigstream_local_overlap_factor
-- bigstream_max_concurrent_reads
-- bigstream_processsize
-- bigstream_scheduler_port
-- bigstream_verbose
-- bigstream_zarr_format
-- bigstream_zarr_sharding_factor
-- dask_config
-- default_mem_gb_per_cpu
-- deformation_inputs
-- distributed_bigstream
-- fix_global_channel
-- fix_global_subpath
-- fix_global_timeindex
-- fix_local_channel
-- fix_local_subpath
-- fix_local_timeindex
-- fix_mask
-- fix_mask_subpath
-- foreground_mask_cpus
-- foreground_mask_mem_gb
-- generate_fix_mask
-- generate_mov_mask
-- global_align_cpus
-- global_align_mem_gb
-- global_correlation_container
-- global_correlation_output_subpath
-- global_inv_transform_name
-- global_mov_origin_transform
-- global_registration_container
-- global_registration_timeindex
-- global_results_subdir
-- global_static_transforms
-- global_steps
-- global_transform_name
-- local_align_cpus
-- local_align_mem_gb
-- local_correlation_container
-- local_correlation_input_subpath
-- local_correlation_output_subpath
-- local_deform_cpus
-- local_deform_mem_gb
-- local_fix_roi
-- local_inv_transform_name
-- local_inverse_cpus
-- local_inverse_mem_gb
-- local_mov_origin_transform
-- local_mov_roi
-- local_registration_container
-- local_registration_timeindex
-- local_results_subdir
-- local_static_transforms
-- local_steps
-- local_transform_name
-- mask_background
-- mask_iterations
-- mask_lambda1
-- mask_lambda2
-- mask_shrink_factors
-- mask_smooth_sigmas
-- mask_smoothing
-- mask_subsampling
-- mask_thresh_percentile
-- mov_global_channel
-- mov_global_subpath
-- mov_global_timeindex
-- mov_local_channel
-- mov_local_subpath
-- mov_local_timeindex
-- mov_mask
-- mov_mask_subpath
-- multiscale_anisotropy
-- multiscale_cpus
-- multiscale_mem_gb
-- neighborhood_for_metric_eval
-- reg_ch
-- registration_compression
-- registration_compression_opts
-- registration_fix_id
-- registration_subdir
-- reuse_global_affine
-- run_deformations
-- run_global_align
-- run_global_metric
-- run_inverse
-- run_local_align
-- run_local_metric
-- run_registration
-- run_warped_multiscale
-- runtime_opts
-- volume_expansion
-- workdir
-- warped_subpaths
-- warped_channels
-- channels
-per:
-- registration_pair
+  - registration_fix_id
+  - registration_subdir
+  - run_registration
+  - run_global_align
+  - run_local_align
+  - run_deformations
+  - run_inverse
+  - run_warped_multiscale
+  - run_global_metric
+  - run_local_metric
+  - bigstream_config
+  - dask_config
+  - distributed_bigstream
+  - reg_ch
+  - global_steps
+  - fix_global_subpath
+  - fix_global_timeindex
+  - fix_global_channel
+  - mov_global_subpath
+  - mov_global_timeindex
+  - mov_global_channel
+  - global_results_subdir
+  - global_registration_container
+  - global_registration_timeindex
+  - global_transform_name
+  - global_inv_transform_name
+  - fix_mask
+  - fix_mask_subpath
+  - mov_mask
+  - mov_mask_subpath
+  - generate_fix_mask
+  - generate_mov_mask
+  - local_steps
+  - fix_local_subpath
+  - fix_local_timeindex
+  - fix_local_channel
+  - mov_local_subpath
+  - mov_local_timeindex
+  - mov_local_channel
+  - local_results_subdir
+  - local_registration_container
+  - local_registration_timeindex
+  - local_transform_name
+  - local_inv_transform_name
+  - warped_subpaths
+  - warped_channels
+  - global_align_cpus
+  - global_align_mem_gb
+  - local_align_cpus
+  - local_align_mem_gb
+  - local_deform_cpus
+  - local_deform_mem_gb
+  - local_inverse_cpus
+  - local_inverse_mem_gb
+  - foreground_mask_cpus
+  - foreground_mask_mem_gb
+  - bigstream_dask_workers
+  - bigstream_dask_min_workers
+  - bigstream_dask_worker_cpus
+  - bigstream_dask_worker_mem_gb
+  - global_correlation_container
+  - global_correlation_output_subpath
+  - local_correlation_container
+  - local_correlation_input_subpath
+  - local_correlation_output_subpath
+  - neighborhood_for_metric_eval
+  - registration_compression
+  - registration_compression_opts
+  - bigstream_zarr_format
+  - bigstream_zarr_sharding_factor
+  - bigstream_local_overlap_factor
+  - bigstream_local_deform_overlap
+  - bigstream_local_inv_overlap_factor
+  - bigstream_inv_step
+  - bigstream_inv_iterations
+  - bigstream_inv_shrink_spacings
+  - bigstream_inv_smooth_sigmas
+  - bigstream_inv_step_cut_factor
+  - bigstream_inv_pad
+  - bigstream_inv_use_root
+  - multiscale_cpus
+  - multiscale_mem_gb
+  - multiscale_anisotropy
+  - default_mem_gb_per_cpu
+  - outdir
+  - workdir
 steps:
-- title: Build fixed-moving pairs
-  algorithm: Select registration_fix_id as fixed, pair it with every other stitched round, and carry fixed/moving channel metadata and optional warped-channel mappings.
-- title: Resolve foreground masks
-  algorithm: For each unique fixed and moving volume, either use an optional absolute/outdir-relative mask or generate one at the global scale using thresholding or morphological active contours.
-- title: Run global registration
-  algorithm: Apply configured global steps such as RANSAC and affine optimization at selected datasets, timepoints, and channels; write forward/inverse affine matrices and the globally aligned moving image.
-- title: Start BigStream Dask
-  algorithm: Collect all fixed/moving containers, transform directories, masks, and config paths and optionally launch one shared transient Dask cluster keyed by fixed round.
-- title: Estimate local deformation
-  algorithm: Run configured local RANSAC, affine, and deform steps using the global affine as initialization and write a dense displacement field.
-- title: Invert and apply deformation
-  algorithm: Optionally invert the dense field iteratively, then apply affine plus dense transforms for every configured source/output channel and warped scale into the registration container.
-- title: Compute optional QC and pyramids
-  algorithm: Optionally calculate neighborhood correlation images for global/local alignments and generate multiscale pyramids for warped datasets.
-- title: Stop Dask and emit paths
-  algorithm: Wait for all pair outputs, stop the transient cluster, and emit fixed, moving, warped, affine, deform, and inverse-deform paths.
-qc:
-- global_registration_metric
-- local_registration_metric
-log:
-- '{workdir}/*/bigstream-dask/*/{round}/dask-scheduler.log'
-- '{workdir}/*/bigstream-dask/*/{round}/worker-*/worker-*.log'
-- work/*/*/.command.log
+  - title: Pair fixed and moving rounds
+    algorithm: >-
+      Select the round equal to registration_fix_id as fixed, combine it with every other round, and carry
+      channel metadata plus optional moving-to-output channel mappings.
+  - title: Resolve foreground masks
+    algorithm: >-
+      Use configured fixed and moving mask containers, or generate one mask per volume at global scale with
+      percentile thresholding or MorphACWE settings; reuse each resolved mask for global and local alignment.
+  - title: Compute global registration
+    algorithm: >-
+      When both registration and global alignment are enabled, run BigStream global registration steps on the
+      selected datasets, timepoints and channels and write forward/inverse affine matrices and a globally warped image.
+  - title: Start local-registration Dask context
+    algorithm: >-
+      Collect fixed, moving, transform, mask and config paths, then start one distributed cluster per fixed id
+      only when a local, deform, inverse or multiscale operation needs it; otherwise use a local context.
+  - title: Compute local deformation
+    algorithm: >-
+      Run configured local ransac, affine and deform steps with the global affine as initialization, selected masks,
+      overlap and block settings, and write the displacement field.
+  - title: Compute inverse deformation
+    algorithm: >-
+      When enabled, invert the local field over configured multilevel iterations, smoothing, shrink spacing,
+      overlap, padding and root-solving settings.
+  - title: Warp selected datasets
+    algorithm: >-
+      Form combinations of warped_subpaths and channel mappings, skip the local-alignment dataset already handled,
+      and apply the global affine plus local displacement into the shared local registration container.
+  - title: Evaluate registration correlation
+    algorithm: >-
+      Optionally calculate neighborhood correlation volumes for the globally aligned and locally deformed images.
+  - title: Build registered pyramids
+    algorithm: When enabled, generate multiscale metadata and downsampled levels in each warped dataset.
+  - title: Stop Dask
+    algorithm: Group completed registration pairs by cluster context and stop each cluster after all outputs finish.
+qc: [global_correlation_metric, local_correlation_metric]
+log: [".nextflow.log", "{workdir}/*/*/.command.log", "{workdir}/*/bigstream-dask/*"]
 resources:
-  time: 48h
-  cpus: '{global_align_cpus}'
-  memory: '{global_align_mem_gb} GB; zero uses CPUs times default_mem_gb_per_cpu'
+  time: "48h for registration processes; 8h for registration multiscale"
+  cpus: "driver CPUs from global/local/deform/inverse settings; {bigstream_dask_worker_cpus} per worker"
+  memory: "explicit *_mem_gb or CPUs times {default_mem_gb_per_cpu} GB"
 env:
-- export PYTHONNOUSERSITE=1
-- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
-- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
-note: Local/inverse/deform drivers and Dask workers use their own *_cpus and *_mem_gb settings; distributed tasks require shared paths.
+  - "export PYTHONNOUSERSITE=1"
+  - 'export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"'
+note: >-
+  When a run_* switch is false, the workflow still emits deterministic expected paths; downstream stages can
+  therefore consume prior outputs. Registration outputs repeat over fixed-to-moving pairs, not the fixed round itself.

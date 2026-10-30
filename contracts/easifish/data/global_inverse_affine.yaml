@@ -1,0 +1,5 @@
+id: global_inverse_affine
+meaning: inverse affine matrix mapping fixed coordinates back into a moving round
+location: {file: "{outdir}/{registration_subdir}/{global_results_subdir}/*/./{global_inv_transform_name}"}
+written_when: run_registration and run_global_align
+note: global_inv_transform_name selects the filename within each fixed-to-moving pair directory.

@@ -1,5 +1,7 @@
 id: rsfish_spark_task_cores
-meaning: CPU cores allocated per Spark task when calculating RS-FISH parallelism.
+meaning: CPU cores required by each RS-FISH Spark task
 type: int
 default: 1
-set_in: [{given: flag, name: --rsfish_spark_task_cores}, {file: run_params, at: $.rsfish_spark_task_cores}]
+set_in:
+  - {given: flag, name: --rsfish_spark_task_cores}
+  - {file: run_params, at: $.rsfish_spark_task_cores}

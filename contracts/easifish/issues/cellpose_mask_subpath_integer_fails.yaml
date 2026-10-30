@@ -1,0 +1,9 @@
+id: cellpose_mask_subpath_integer_fails
+about:
+  - entries/segmentation
+  - params/cellpose_mask_subpath
+severity: blocking
+source: workflows/segmentation.nf:63-67
+what: A schema-permitted integer mask subpath reaches startsWith(meta.id), a string method.
+consequence: Input preparation fails before segmentation.
+remedy: Supply the mask subpath as a string, or convert it to text before calling startsWith.

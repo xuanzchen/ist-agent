@@ -1,0 +1,19 @@
+id: segmentation_selection_can_be_empty
+about:
+  - entries/segmentation
+  - entries/spot_count_assign
+  - entries/extract_spots_props
+  - params/segmentation_ids
+  - params/segmentation_input
+severity: correctness
+source: workflows/segmentation.nf:20-34
+what: >-
+  With no segmentation_input and an empty or wholly unmatched segmentation_ids list, the segmentation input channel is
+  empty. The workflow logs a message only when the list itself is empty, not when nonempty ids match no acquisition.
+consequence: Segmentation and dependent counts and properties are silently omitted.
+remedy: Require an external segmentation input or at least one samplesheet id whenever these stages are requested.
+check:
+  kind: formula
+  holds: >-
+    not (run_segmentation or run_spots_counts or run_spots_properties) or segmentation_input != None or
+    segmentation_ids != None

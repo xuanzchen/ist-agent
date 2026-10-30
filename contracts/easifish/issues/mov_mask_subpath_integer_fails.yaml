@@ -1,0 +1,9 @@
+id: mov_mask_subpath_integer_fails
+about:
+  - entries/registration
+  - params/mov_mask_subpath
+severity: blocking
+source: nextflow_schema.json:519-520; workflows/registration.nf:955-961
+what: A schema-permitted nonzero integer manual moving-mask subpath reaches startsWith(mov_id), a string method.
+consequence: Mask resolution fails before registration.
+remedy: Supply mov_mask_subpath as a string, or convert it to text before calling startsWith.

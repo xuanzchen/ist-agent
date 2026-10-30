@@ -1,9 +1,7 @@
 id: bigstream_verbose
-meaning: Set verbosity for bigstream
+meaning: enable verbose logging in BigStream tools, including coordinate warping
 type: bool
 default: false
 set_in:
-- given: flag
-  name: --bigstream_verbose
-- file: run_params
-  at: $.bigstream_verbose
+  - {given: flag, name: --bigstream_verbose}
+  - {file: run_params, at: $.bigstream_verbose}

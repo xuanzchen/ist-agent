@@ -1,9 +1,0 @@
-id: reuse_global_affine
-meaning: If True and global affine exists, reuse it
-type: bool
-default: false
-set_in:
-- given: flag
-  name: --reuse_global_affine
-- file: run_params
-  at: $.reuse_global_affine

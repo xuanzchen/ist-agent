@@ -1,0 +1,5 @@
+id: bigstream_config_file
+meaning: BigStream RANSAC, affine, deform, and optimizer configuration
+location: {file: "conf/bigstream_config.yml"}
+note: Defaults to the shipped conf/bigstream_config.yml; bigstream_config can select another file.
+format: YAML

@@ -1,7 +1,7 @@
 id: dask_config
 meaning: Dask cluster configuration
 type: file
-default: conf/dask_config.yml
+default: ${projectDir}/conf/dask_config.yml
 set_in:
 - given: flag
   name: --dask_config

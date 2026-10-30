@@ -1,5 +1,7 @@
 id: spots_counts_process_blocksize
-meaning: Optional labels-image block shape processed serially during spot assignment.
+meaning: labels-image block size passed to the counter; blocks are processed serially
 type: str
-default: ''
-set_in: [{given: flag, name: --spots_counts_process_blocksize}, {file: run_params, at: $.spots_counts_process_blocksize}]
+default: null
+set_in:
+  - {given: flag, name: --spots_counts_process_blocksize}
+  - {file: run_params, at: $.spots_counts_process_blocksize}

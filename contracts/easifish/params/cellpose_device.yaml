@@ -1,5 +1,5 @@
 id: cellpose_device
-meaning: GPU device selector for Cellpose, accepted by the interface as either a string or integer.
+meaning: GPU device used for cellpose segmentation
 default: '0'
 set_in:
 - given: flag

@@ -1,0 +1,6 @@
+id: completion_report_html
+meaning: rendered HTML completion summary containing run metadata, effective parameters, and status
+location: {file: "{outdir}/pipeline_info/pipeline_report.html"}
+format: HTML
+written_when: email
+note: Also written when email_on_fail is set; the condition language cannot express OR.

@@ -1,7 +1,7 @@
 id: stitching_dir
-meaning: Directory for staged input tiles and intermediate stitching results; empty uses {outdir}/stitching.
+meaning: prepared-tile and intermediate stitching directory; defaults to the stitching directory beneath outdir
 type: dir
-default: ''
+default: null
 set_in:
 - given: flag
   name: --stitching_dir

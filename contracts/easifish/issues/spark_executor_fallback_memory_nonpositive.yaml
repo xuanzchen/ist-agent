@@ -1,0 +1,20 @@
+id: spark_executor_fallback_memory_nonpositive
+about:
+  - entries/stitching
+  - params/spark_executor_cores
+  - params/spark_executor_mem_gb
+  - params/spark_executor_overhead_mem_gb
+  - params/spark_gb_per_core
+severity: blocking
+source: subworkflows/janelia/spark_start/main.nf:46-57; modules/local/stitching/czi2n5/main.nf:18-35
+what: >-
+  With executor memory zero, fallback memory is effective executor cores times effective GB per core minus overhead;
+  a false core or GB-per-core value is replaced by 1.
+consequence: Overhead at least as large as that product produces zero or negative memory and passes it to the Spark application.
+remedy: Set positive executor memory, or keep overhead below the product after applying the two 1-value fallbacks.
+check:
+  kind: formula
+  holds: >-
+    spark_executor_mem_gb > 0 or (spark_executor_cores == 0 and spark_executor_overhead_mem_gb < spark_gb_per_core)
+    or spark_executor_overhead_mem_gb < spark_executor_cores * spark_gb_per_core
+  when: spark_gb_per_core != 0

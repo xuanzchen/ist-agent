@@ -1,5 +1,7 @@
 id: rsfish_spark_local_dir
-meaning: Optional node-local directory for Spark executor temporary files.
+meaning: Base for Spark temporary data; unset uses /tmp, then spark-${workflow.sessionId} is appended
 type: dir
-default: ''
-set_in: [{given: flag, name: --rsfish_spark_local_dir}, {file: run_params, at: $.rsfish_spark_local_dir}]
+default: null
+set_in:
+  - {given: flag, name: --rsfish_spark_local_dir}
+  - {file: run_params, at: $.rsfish_spark_local_dir}

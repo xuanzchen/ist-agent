@@ -1,5 +1,5 @@
 id: help_full
-meaning: Print full parameter help, including advanced groups, and exit before analysis.
+meaning: print full parameter help and exit before analysis
 type: bool
 default: false
 set_in:

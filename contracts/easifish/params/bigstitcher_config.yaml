@@ -1,5 +1,5 @@
 id: bigstitcher_config
-meaning: YAML whose invoked step maps require classname and may set advancedArgs or step-specific options.
+meaning: YAML file mapping implemented BigStitcher step keys to classname and advancedArgs
 type: file
 default: ${projectDir}/conf/bigstitcher_config.yml
 set_in:

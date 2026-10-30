@@ -1,0 +1,5 @@
+id: cellpose_mask_file
+meaning: optional mask restricting pixels considered during blockwise segmentation and label merging
+location: {file: "{cellpose_mask_file}"}
+note: The cellpose_mask parameter selects this file.
+format: Cellpose-readable image mask

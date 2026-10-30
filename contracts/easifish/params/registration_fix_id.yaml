@@ -1,7 +1,7 @@
 id: registration_fix_id
 meaning: ID of the fix image used for registration
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --registration_fix_id

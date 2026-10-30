@@ -1,5 +1,7 @@
 id: fishspots_dask_nthreads
-meaning: Threads per distributed FISHSPOT Dask worker process.
+meaning: threads per process in distributed DASK_STARTWORKER jobs; 0 omits the dask --nthreads option
 type: int
 default: 1
-set_in: [{given: flag, name: --fishspots_dask_nthreads}, {file: run_params, at: $.fishspots_dask_nthreads}]
+set_in:
+  - {given: flag, name: --fishspots_dask_nthreads}
+  - {file: run_params, at: $.fishspots_dask_nthreads}

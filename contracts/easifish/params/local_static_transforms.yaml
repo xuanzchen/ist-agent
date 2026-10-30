@@ -1,9 +1,0 @@
-id: local_static_transforms
-meaning: List of static transformations applied to local registration
-type: str
-default: ''
-set_in:
-- given: flag
-  name: --local_static_transforms
-- file: run_params
-  at: $.local_static_transforms

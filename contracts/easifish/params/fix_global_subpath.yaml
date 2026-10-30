@@ -1,6 +1,6 @@
 id: fix_global_subpath
-meaning: Suffix appended to the fixed stitched_dataset path; empty selects that dataset root.
-default: ''
+meaning: suffix appended to the fixed round's stitched_dataset id for global registration
+default: null
 set_in:
 - given: flag
   name: --fix_global_subpath

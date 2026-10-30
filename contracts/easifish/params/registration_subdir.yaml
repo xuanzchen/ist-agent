@@ -1,5 +1,5 @@
 id: registration_subdir
-meaning: Registration results subdirectory resolved beneath outdir.
+meaning: Subdirectory used for registration results
 type: str
 default: registration
 set_in:

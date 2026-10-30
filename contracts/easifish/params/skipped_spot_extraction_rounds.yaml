@@ -1,5 +1,7 @@
 id: skipped_spot_extraction_rounds
-meaning: Round IDs that skip detection and convert existing voxel CSVs; missing input is emitted as an empty item.
+meaning: comma-delimited round ids whose expected raw spot CSVs are verified rather than regenerated
 type: str
-default: ''
-set_in: [{given: flag, name: --skipped_spot_extraction_rounds}, {file: run_params, at: $.skipped_spot_extraction_rounds}]
+default: null
+set_in:
+  - {given: flag, name: --skipped_spot_extraction_rounds}
+  - {file: run_params, at: $.skipped_spot_extraction_rounds}

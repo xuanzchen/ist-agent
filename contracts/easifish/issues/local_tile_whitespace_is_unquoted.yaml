@@ -1,0 +1,11 @@
+id: local_tile_whitespace_is_unquoted
+about:
+  - entries/input_check
+  - data/samplesheet
+severity: correctness
+source: bin/check_samplesheet.py:72-75; modules/local/link/main.nf:21-34
+what: >-
+  Samplesheet validation accepts whitespace in filenames, but LINK expands the input path and ln source and
+  destination operands without shell quoting.
+consequence: Local tile preparation can fail or split a filename into multiple operands and link the wrong files.
+remedy: Quote every LINK path expansion, or reject filenames containing shell whitespace during samplesheet validation.

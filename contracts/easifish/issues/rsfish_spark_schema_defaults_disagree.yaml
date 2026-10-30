@@ -1,0 +1,19 @@
+id: rsfish_spark_schema_defaults_disagree
+about:
+  - entries/spot_extraction
+  - params/rsfish_spark_workers
+  - params/rsfish_spark_worker_cores
+  - params/rsfish_spark_executor_cores
+  - params/rsfish_spark_executor_overhead_mem_gb
+  - params/rsfish_spark_task_cores
+  - params/rsfish_spark_driver_mem_gb
+  - params/rsfish_spark_driver_cores
+  - params/rsfish_spark_gb_per_core
+severity: operational
+source: conf/spot-extraction-modules.config:30-39; nextflow_schema.json:1057-1116; subworkflows/janelia/spark_start/main.nf:46-57
+what: >-
+  Runtime defaults are 1 worker, 5 worker cores, 5 executor cores, 1 GB overhead, and 1 task core, while schema defaults
+  are 2, 1, 0, 0, and 0. Zero executor cores becomes 1, not worker cores. The schema calls driver memory 12 GB, but
+  runtime zero derives 1 driver core times 15 GB per core, or 15 GB.
+consequence: Generated help and parameter summaries misstate the Spark resources an unconfigured or zero-valued run uses.
+remedy: Make schema defaults and descriptions match loaded defaults and zero-value coercion, or change runtime behavior to match the schema.

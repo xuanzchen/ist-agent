@@ -1,5 +1,0 @@
-id: warped_spots_metadata
-meaning: In-memory fixed or moving spot paths with source-image and registration metadata.
-location:
-  object: WARP_SPOTS.out.done
-per: [registration_pair]

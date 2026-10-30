@@ -1,9 +1,0 @@
-id: spots_counts_memory_default_mismatch
-about:
-- entries/spot_count_assign
-- params/spots_counts_mem_gb
-severity: operational
-source: conf/spot-assignment-modules.config:3; nextflow_schema.json:1324-1328; workflows/spot_assignment.nf:76-81; lib/ParamUtils.groovy:76-78
-what: Runtime configuration defaults memory to 0, which computes cores times default_mem_gb_per_cpu, while the schema advertises 2 GB.
-consequence: Omitting the parameter can request different memory than schema-generated help implies.
-remedy: Set spots_counts_mem_gb explicitly, and align the runtime and schema defaults.

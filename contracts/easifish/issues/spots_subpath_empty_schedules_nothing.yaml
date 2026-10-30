@@ -1,0 +1,16 @@
+id: spots_subpath_empty_schedules_nothing
+about:
+  - entries/spot_extraction
+  - entries/spot_count_assign
+  - entries/extract_spots_props
+  - params/spots_subpath
+severity: correctness
+source: nextflow_schema.json:996-1001; workflows/spot_extraction.nf:188-205; workflows/spots_features.nf:199-215
+what: >-
+  An unset or empty spots_subpath returns no tasks; schema-permitted integer 0 is also false, unlike the working string "0".
+consequence: Requested spot extraction, counts, and properties can be silently omitted.
+remedy: Set spots_subpath to a nonempty dataset scale as text, or make the workflow distinguish a root dataset.
+check:
+  kind: formula
+  holds: >-
+    not (run_spot_extraction or run_spots_counts or run_spots_properties) or (spots_subpath != None and spots_subpath != 0)

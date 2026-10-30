@@ -1,45 +1,35 @@
 id: input_check
 file: subworkflows/local/input_check.nf
 kind: workflow
-reads:
-- samplesheet
-- source_tiles
+per: [round]
+reads: [samplesheet, source_tiles]
 reads_when:
-  source_tiles: staging_requested
-writes:
-- validated_samplesheet
-- prepared_tiles
-- acquisition_metadata
-- input_check_versions
-params:
-- input
-- indir
-- outdir
-- stitching_dir
-- run_stitching
-- download_all_first
-- staging_requested
-per:
-- filename
-- round
+  source_tiles: prepare_input_tiles
+writes: [validated_samplesheet, acquisition_bundle, prepared_tiles]
+params: [input, indir, outdir, stitching_dir, run_stitching, download_all_first, prepare_input_tiles]
 steps:
-- title: Validate the samplesheet
-  algorithm: Sniff the delimiter, require id and filename, reject blank values, replace spaces in ids with underscores, and require a pattern when one id has multiple CZI files.
-- title: Prepare remote tiles
-  algorithm: For rows with uri, download missing or empty files with curl, verify an optional MD5 checksum, and unzip ZIP inputs when stitching or download_all_first requests preparation.
-- title: Prepare local tiles
-  algorithm: For local rows, create the per-round output directory and symlink each source file when preparation is requested; otherwise retain source paths without linking.
-- title: Group acquisitions
-  algorithm: Group rows by sanitized id, combine row metadata, preserve the first nonblank filename pattern, and emit one metadata map plus file list per round.
-log:
-- .nextflow.log
-- work/*/*/.command.log
-resources:
-  time: 4h; DOWNLOAD requests 48h
-  cpus: 1
-  memory: 6 GB
+  - title: Validate the samplesheet
+    algorithm: >-
+      Run check_samplesheet.py, require id and filename, replace spaces in ids with underscores,
+      require a pattern when an id has multiple CZI files, and emit normalized CSV.
+  - title: Split local and remote tiles
+    algorithm: Branch rows with a nonempty uri as remote; treat every other row as local.
+  - title: Prepare tile files
+    algorithm: >-
+      When stitching or download_all_first is enabled, download nonempty remote files with curl,
+      optionally verify MD5 and unzip ZIP files, and symlink local files beneath the stitching directory.
+      Otherwise retain indir as input-directory metadata but emit tile filepath and image_dir values beneath
+      output_image_dir without transferring or creating those files.
+  - title: Group acquisitions
+    algorithm: >-
+      Group rows by sanitized id, carry optional channel metadata, use the first nonempty pattern,
+      and emit one metadata map plus tile and input-directory paths per acquisition.
+log: [".nextflow.log", "work/*/*/.command.log"]
+resources: {time: "4h for SAMPLESHEET_CHECK and LINK; 48h for DOWNLOAD", cpus: 1, memory: 6 GB}
 env:
-- export PYTHONNOUSERSITE=1
-- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
-- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
-note: DOWNLOAD and LINK run only when staging_requested; skipped remote rows become expected local paths under output_image_dir.
+  - "export PYTHONNOUSERSITE=1"
+  - 'export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"'
+note: >-
+  No numeric QC is emitted. The caller computes prepare_input_tiles as run_stitching or download_all_first;
+  indir falls back to the samplesheet parent. Task logs use Nextflow's work directory (work/ by default;
+  -work-dir overrides it).

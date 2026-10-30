@@ -1,9 +1,0 @@
-id: cellpose_dask_config_ignored
-about:
-- entries/segmentation
-- params/dask_config
-severity: operational
-source: workflows/segmentation.nf:87-101
-what: Segmentation passes the shared dask_config parameter; the declared cellpose_dask_config parameter is never read.
-consequence: Setting cellpose_dask_config alone does not change Cellpose scheduler or worker behavior.
-remedy: Set dask_config for this revision, or change the workflow to pass cellpose_dask_config.

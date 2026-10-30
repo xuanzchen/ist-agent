@@ -1,5 +1,7 @@
 id: spots_counts_pattern
-meaning: Glob selecting coordinate CSV files in each final spot directory for assignment.
+meaning: filename glob selecting coordinate CSVs counted for each round
 type: str
-default: '*coord*.csv'
-set_in: [{given: flag, name: --spots_counts_pattern}, {file: run_params, at: $.spots_counts_pattern}]
+default: "*coord*.csv"
+set_in:
+  - {given: flag, name: --spots_counts_pattern}
+  - {file: run_params, at: $.spots_counts_pattern}

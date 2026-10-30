@@ -1,0 +1,18 @@
+id: bigstitcher_unknown_steps_are_ignored
+about:
+  - entries/stitching
+  - params/bigstitcher_steps
+severity: correctness
+source: subworkflows/local/bigstitcher.nf:100-198
+what: >-
+  BigStitcher runs only hard-coded step names and silently ignores every other token. In particular, stitchPairs and
+  stitchSolve advertised by the schema and intensitySolver used by the supplied real parameters do not run.
+consequence: >-
+  A run can complete without requested pairwise stitching, solving, or intensity solving; without intensitySolve,
+  fusion is not configured to use the matched intensity coefficients.
+remedy: Reject unknown tokens and make the schema, examples, configuration keys, and implemented step names agree.
+check:
+  kind: pattern
+  param: bigstitcher_steps
+  pattern: '^(?!.*(?:intensitySolver|stitchPairs|stitchSolve)).*$'
+  when: stitching_method == BigStitcher and run_stitching

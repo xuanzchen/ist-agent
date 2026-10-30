@@ -1,5 +1,7 @@
 id: fishspots_intensity_threshold_minimum
-meaning: Minimum FISHSPOT intensity threshold; zero omits the command-line option.
+meaning: lower bound for Fishspot's selected intensity threshold; zero omits the option
 type: float
 default: 0
-set_in: [{given: flag, name: --fishspots_intensity_threshold_minimum}, {file: run_params, at: $.fishspots_intensity_threshold_minimum}]
+set_in:
+  - {given: flag, name: --fishspots_intensity_threshold_minimum}
+  - {file: run_params, at: $.fishspots_intensity_threshold_minimum}

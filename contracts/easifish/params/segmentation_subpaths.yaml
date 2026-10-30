@@ -1,7 +1,6 @@
 id: segmentation_subpaths
 meaning: Comma delimited list of segmentation datasets
-type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --segmentation_subpaths

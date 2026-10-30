@@ -1,4 +1,6 @@
 id: labels_timeindex
-meaning: Optional string or integer OME-Zarr labels time index used by counts and properties.
-default: ''
-set_in: [{given: flag, name: --labels_timeindex}, {file: run_params, at: $.labels_timeindex}]
+meaning: optional OME-Zarr time index selected from the segmentation labels
+default: null
+set_in:
+  - {given: flag, name: --labels_timeindex}
+  - {file: run_params, at: $.labels_timeindex}

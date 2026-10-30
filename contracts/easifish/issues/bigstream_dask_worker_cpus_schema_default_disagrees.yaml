@@ -1,0 +1,9 @@
+id: bigstream_dask_worker_cpus_schema_default_disagrees
+about:
+  - entries/registration
+  - params/bigstream_dask_worker_cpus
+severity: operational
+source: conf/bigstream-modules.config:134-137; nextflow_schema.json:734-738
+what: The schema and generated help default each BigStream Dask worker to 3 CPUs, but the loaded runtime default is 1 CPU.
+consequence: Operators relying on schema help can expect three times the CPU allocation actually used by an unconfigured run.
+remedy: Make the schema default equal the loaded runtime default.

@@ -1,4 +1,6 @@
 id: spots_timeindex
-meaning: Optional string or integer OME-Zarr image time index used for labeled-region property measurement.
-default: ''
-set_in: [{given: flag, name: --spots_timeindex}, {file: run_params, at: $.spots_timeindex}]
+meaning: optional OME-Zarr time index selected from images for cell-property measurement
+default: null
+set_in:
+  - {given: flag, name: --spots_timeindex}
+  - {file: run_params, at: $.spots_timeindex}

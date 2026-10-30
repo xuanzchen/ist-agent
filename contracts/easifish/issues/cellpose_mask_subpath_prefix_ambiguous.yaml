@@ -1,0 +1,9 @@
+id: cellpose_mask_subpath_prefix_ambiguous
+about:
+  - entries/segmentation
+  - params/cellpose_mask_subpath
+severity: correctness
+source: workflows/segmentation.nf:63-67
+what: Round-prefix detection uses startsWith(meta.id), not a complete path segment.
+consequence: For round t1, t10/mask is treated as already prefixed and can select another round's mask dataset.
+remedy: Require a prefix of meta.id followed by /, or always construct and validate the complete dataset path.

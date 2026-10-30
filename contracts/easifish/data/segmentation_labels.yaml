@@ -1,7 +1,11 @@
 id: segmentation_labels
-meaning: Cell labels for selected round datasets, optionally with a multiscale pyramid.
-location: {file: "{outdir}/{segmentation_subdir}/{segmentation_imgname}"}
-format: OME-Zarr label image container
-layout: Round and source dataset subpaths; integer labels, with added coarser scales when enabled.
+meaning: integer cell-label image and optional multiscale pyramid for selected rounds and datasets
+location:
+  file:
+    - "{outdir}/{segmentation_subdir}/segmentation.zarr/zarr.json"
+    - "{outdir}/{segmentation_subdir}/segmentation.zarr/{round}/zarr.json"
+    - "{outdir}/{segmentation_subdir}/segmentation.zarr/{round}/*/zarr.json"
+format: Zarr label image hierarchy
+layout: round group then source dataset and generated resolution levels
 per: [round]
-note: Written or modified when segmentation, standalone label merging, or label multiscale is enabled; otherwise only its expected path is emitted.
+note: Created or modified when run_segmentation, run_standalone_merge_labels, or run_segmentation_multiscale is enabled; the latter two can update existing labels while segmentation is off. segmentation_imgname can replace the shown default name.

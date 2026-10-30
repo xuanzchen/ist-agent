@@ -1,5 +1,7 @@
 id: spots_counts_workers
-meaning: Number of local Dask workers created by each spot counting program.
+meaning: local Dask workers used inside each cell spot-count task
 type: int
 default: 1
-set_in: [{given: flag, name: --spots_counts_workers}, {file: run_params, at: $.spots_counts_workers}]
+set_in:
+  - {given: flag, name: --spots_counts_workers}
+  - {file: run_params, at: $.spots_counts_workers}

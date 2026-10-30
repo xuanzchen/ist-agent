@@ -1,8 +1,0 @@
-id: spot_properties
-meaning: Per-label intensity properties measured for one selected image channel.
-location: {file: "{outdir}/{spots_props_subdir}/{round}/{round}-*-props.csv"}
-format: CSV
-layout: Labeled-region property rows for the selected image channel and optional DAPI and bleedthrough channels.
-per: [round]
-written_when: spot_properties_input_selected and run_spots_properties
-note: Input selection requires a truthy spots_subpath and at least one selected spot channel for the round.

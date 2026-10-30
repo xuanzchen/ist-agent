@@ -1,6 +1,6 @@
 id: fix_local_channel
-meaning: Fixed-image local channel; local alignment falls back to reg_ch when empty, but deformation does not.
-default: ''
+meaning: Explicit channel for fix high resolution image
+default: null
 set_in:
 - given: flag
   name: --fix_local_channel

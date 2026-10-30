@@ -1,5 +1,5 @@
 id: spark_gb_per_core
-meaning: Memory per core used to derive Spark worker, executor, and driver memory.
+meaning: fallback GB per core for worker, executor, and driver memory; zero or another false value uses 1
 type: int
 default: 15
 set_in:

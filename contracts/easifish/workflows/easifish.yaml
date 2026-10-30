@@ -1,0 +1,12 @@
+id: easifish
+goal: Process tiled microscopy acquisitions through reconstruction, registration, segmentation, and spot quantification.
+launch: [main]
+steps:
+  - entry: input_check
+  - entry: stitching
+  - entry: registration
+  - entry: segmentation
+  - entry: spot_extraction
+  - entry: warp_spots
+  - entry: spot_count_assign
+  - entry: extract_spots_props

@@ -1,0 +1,13 @@
+id: local_metric_duplicates_warped_outputs
+about:
+  - entries/registration
+  - params/run_local_metric
+  - params/warped_subpaths
+  - params/warped_channels
+severity: correctness
+source: workflows/registration.nf:1046-1067
+what: >-
+  The local-metric join emits one task per deformation result but discards each warped subpath. Every task instead reads
+  one configured or default moving subpath and writes the same configured output subpath for the registration pair.
+consequence: Multiple warped datasets or channels can create duplicate writers while omitting metrics for their actual warped subpaths.
+remedy: Use each deformation result's warped subpath and assign a unique metric output subpath to each result.

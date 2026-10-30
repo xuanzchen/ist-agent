@@ -1,0 +1,20 @@
+id: local_only_registration_channel_is_rejected
+about:
+  - entries/main
+  - entries/registration
+  - params/run_registration
+  - params/reg_ch
+  - params/fix_global_channel
+  - params/fix_local_channel
+severity: blocking
+source: subworkflows/local/utils_nfcore_easifish_pipeline/main.nf:148-153
+what: >-
+  Registration validation reads misspelled params.fix_local_channnel, so fix_local_channel cannot satisfy the general
+  registration-channel check.
+consequence: >-
+  A local-only registration configured with fix_local_channel but no reg_ch or fix_global_channel is rejected before
+  any task starts.
+remedy: Change fix_local_channnel to fix_local_channel and keep the stage-specific channel checks.
+check:
+  kind: formula
+  holds: not run_registration or reg_ch != None or fix_global_channel != None

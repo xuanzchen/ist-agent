@@ -1,0 +1,9 @@
+id: fishspots_mem_defaults_conflict
+about:
+  - entries/spot_extraction
+  - params/fishspots_mem_gb
+severity: operational
+source: nextflow.config:35,76; conf/modules.config:16; conf/spot-extraction-modules.config:62-63; nextflow_schema.json:1236-1240; workflows/spot_extraction.nf:87-91
+what: Runtime default 0 computes 14 GB with shipped CPU and memory defaults; the schema default is 4 GB while its description says 12 GB.
+consequence: Runtime allocation and two forms of schema guidance give three different driver-memory values.
+remedy: Make the schema default and description match the loaded runtime behavior.

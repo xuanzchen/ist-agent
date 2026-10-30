@@ -1,0 +1,10 @@
+id: completion_email_exit_unchecked
+about:
+  - entries/main
+  - params/email
+  - params/email_on_fail
+severity: operational
+source: subworkflows/nf-core/utils_nfcore_pipeline/main.nf:305-322
+what: The completion callback writes to sendmail or mail without waiting for or checking the command's exit status.
+consequence: An installed command can reject the message while the pipeline logs that the summary email was sent.
+remedy: Wait for the process, check a zero exit status, and use the fallback or report failure on a nonzero status.

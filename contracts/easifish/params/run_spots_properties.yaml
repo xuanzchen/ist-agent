@@ -1,5 +1,7 @@
 id: run_spots_properties
-meaning: Measure cell-label intensity properties for selected fixed and registered image channels.
+meaning: measure per-label properties for selected spot image channels
 type: bool
 default: false
-set_in: [{given: flag, name: --run_spots_properties}, {file: run_params, at: $.run_spots_properties}]
+set_in:
+  - {given: flag, name: --run_spots_properties}
+  - {file: run_params, at: $.run_spots_properties}

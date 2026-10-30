@@ -1,47 +1,51 @@
 id: main
 file: main.nf
 kind: workflow
-run: nextflow run . -c {site_config} -params-file {run_params}
-reads:
-  - run_params
-  - site_config
-  - samplesheet
-reads_when:
-  samplesheet: version == false and help == false and help_full == false
+run: nextflow run . -params-file {run_params}
+reads: [run_params, site_config, samplesheet]
 writes:
-  - pipeline_parameters_snapshot
+  - effective_params_report
   - execution_timeline
   - execution_report
-  - pipeline_report_html
-  - pipeline_report_text
+  - completion_report_html
+  - completion_report_text
 params:
   - version
   - validate_params
-  - outdir
   - help
   - help_full
   - show_hidden
+  - input
+  - indir
+  - outdir
+  - spark_workers
+  - spark_cluster
+  - run_registration
+  - run_global_align
+  - run_local_align
+  - reg_ch
+  - fix_global_channel
+  - fix_local_channel
   - email
   - email_on_fail
-  - completion_reports
   - plaintext_email
   - monochrome_logs
 steps:
-  - title: Initialize the pipeline
+  - title: Initialize and validate the run
     algorithm: >-
-      Exit immediately for version. Otherwise dump effective parameters when outdir is set, then
-      print help and exit when requested; normal runs print a parameter summary, validate
-      nextflow_schema.json when validate_params is true, check required settings, and resolve inputs.
-  - title: Launch EASI-FISH
+      Print version or help when requested, dump effective parameters, validate them against
+      nextflow_schema.json, reject invalid Spark and registration settings, and resolve each input
+      samplesheet with its explicit input directory or the samplesheet parent.
+  - title: Run the EASI-FISH workflow
     algorithm: >-
-      Pass the resolved samplesheet/input-directory channel and an initially empty software-version
-      channel to the EASIFISH workflow, which invokes the separately described analysis stages.
+      Pass resolved inputs into EASIFISH, which checks and groups acquisitions, then invokes stitching,
+      registration, segmentation, spot extraction, spot warping, count assignment, and spot properties.
   - title: Report completion
     algorithm: >-
-      Register completion and error callbacks and print final status. Either email setting renders
-      HTML and text reports; email sends on any outcome, while email_on_fail sends only after failure.
-log: .nextflow.log
+      Register completion and error handlers, summarize run status, optionally render and send email,
+      and let Nextflow write the configured execution timeline and report.
+log: ".nextflow.log"
 note: >-
-  Nextflow writes the timeline and execution report. HTML delivery tries sendmail and falls back to
-  mail only when starting or writing sendmail raises an exception. The launcher has no task resource
-  request or shell environment prelude.
+  The launcher has no process resources or numeric QC; nested entries describe those. Email rendering is attempted
+  for email or email_on_fail, but the shipped missing-logo issue prevents its reports. A custom config is optional;
+  append `-c {site_config}` when needed.

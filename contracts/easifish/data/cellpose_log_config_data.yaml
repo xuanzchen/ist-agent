@@ -1,5 +1,0 @@
-id: cellpose_log_config_data
-meaning: Python logging configuration for Cellpose and label merging.
-location: {file: "conf/cellpose_logging_config.ini"}
-format: INI
-note: Defaults to conf/cellpose_logging_config.ini; --cellpose_log_config can select another file.

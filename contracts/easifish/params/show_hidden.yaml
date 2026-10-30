@@ -1,5 +1,5 @@
 id: show_hidden
-meaning: Include schema parameters marked hidden in generated help output.
+meaning: include hidden parameters in generated help text
 type: bool
 default: false
 set_in:

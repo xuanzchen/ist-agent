@@ -1,9 +1,0 @@
-id: bigstream_worker_cpu_default_mismatch
-about:
-- params/bigstream_dask_worker_cpus
-- entries/registration
-severity: operational
-source: conf/bigstream-modules.config:134-137; nextflow_schema.json:722-737
-what: Runtime configuration defaults each BigStream Dask worker to 1 CPU, while the schema and generated help advertise 3 CPUs.
-consequence: Users relying on the documented default receive one third of the advertised CPU allocation per worker.
-remedy: Set bigstream_dask_worker_cpus explicitly, or make the schema and runtime defaults agree.

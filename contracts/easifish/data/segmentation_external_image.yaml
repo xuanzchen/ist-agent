@@ -1,5 +1,0 @@
-id: segmentation_external_image
-meaning: Optional image container used instead of the stitched round for segmentation.
-location: {file: "{segmentation_external_image}"}
-format: Zarr or N5 image container
-per: [round]

@@ -1,0 +1,6 @@
+id: global_correlation_metric
+meaning: neighborhood correlation values comparing fixed and globally aligned moving images
+location: {file: "{outdir}/{registration_subdir}/{global_results_subdir}/{global_correlation_container}/"}
+format: Zarr numeric image hierarchy
+layout: one dataset per pair at <fix-id>-<mov-id>/{global_correlation_output_subpath}
+written_when: run_global_metric

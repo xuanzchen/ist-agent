@@ -1,5 +1,5 @@
 id: spark_executor_cores
-meaning: Cores per Spark executor; zero resolves to 1.
+meaning: cores per Spark executor; zero or another false value uses one core
 type: int
 default: 0
 set_in:

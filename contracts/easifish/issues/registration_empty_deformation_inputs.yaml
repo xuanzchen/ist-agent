@@ -1,0 +1,14 @@
+id: registration_empty_deformation_inputs
+about:
+  - entries/registration
+  - params/warped_subpaths
+  - params/mov_local_subpath
+  - params/warped_channels
+  - params/channels
+severity: correctness
+source: lib/ParamUtils.groovy:11-42; workflows/registration.nf:201-258,743-752
+what: >-
+  If neither warped_subpaths nor mov_local_subpath supplies a dataset, or neither warped_channels nor channels
+  supplies channels, no deformation combination is produced.
+consequence: Registration results can silently be empty, and a Dask cluster started earlier may never reach the stop workflow.
+remedy: Configure a moving/local subpath and at least one available warped channel before starting registration work.

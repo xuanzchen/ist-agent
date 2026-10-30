@@ -1,6 +1,6 @@
 id: fix_global_timeindex
 meaning: selected timepoint for fix low resolution image
-default: ''
+default: null
 set_in:
 - given: flag
   name: --fix_global_timeindex

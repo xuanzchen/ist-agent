@@ -1,0 +1,13 @@
+id: numeric_zero_labels_channel_ignored
+about:
+  - entries/extract_spots_props
+  - params/labels_channel
+severity: correctness
+source: nextflow_schema.json:1342-1347; conf/spots-features-modules.config:24
+what: Integer channel 0 is false in Groovy, so the command omits --labels-channel; the string "0" is passed.
+consequence: Label properties use the tool's implicit channel instead of explicitly selecting channel 0.
+remedy: Supply "0" as a string, or test for null or empty text rather than truthiness.
+check:
+  kind: formula
+  holds: labels_channel != 0
+  when: run_spots_properties

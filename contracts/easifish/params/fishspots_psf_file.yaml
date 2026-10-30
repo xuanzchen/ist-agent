@@ -1,5 +1,7 @@
 id: fishspots_psf_file
-meaning: Optional point-spread-function image supplied to FISHSPOT.
+meaning: optional point-spread-function image supplied to Fishspot
 type: file
-default: ''
-set_in: [{given: flag, name: --fishspots_psf_file}, {file: run_params, at: $.fishspots_psf_file}]
+default: null
+set_in:
+  - {given: flag, name: --fishspots_psf_file}
+  - {file: run_params, at: $.fishspots_psf_file}

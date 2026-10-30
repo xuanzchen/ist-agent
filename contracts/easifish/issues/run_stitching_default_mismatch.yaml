@@ -1,9 +1,0 @@
-id: run_stitching_default_mismatch
-about:
-- entries/stitching
-- params/run_stitching
-severity: correctness
-source: nextflow_schema.json:74-78
-what: The schema advertises run_stitching default true, but conf/stitching-modules.config:1-5 sets the runtime default to false.
-consequence: A user relying on generated help can omit the flag expecting stitching, while the workflow skips it and advertises an expected prior output.
-remedy: Set run_stitching explicitly, and make the schema default match the runtime config.

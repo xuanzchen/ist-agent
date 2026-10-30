@@ -1,5 +1,7 @@
 id: rsfish_spark_executor_cores
-meaning: CPU cores assigned to each RS-FISH Spark executor.
+meaning: CPU cores assigned to each RS-FISH Spark executor
 type: int
 default: 5
-set_in: [{given: flag, name: --rsfish_spark_executor_cores}, {file: run_params, at: $.rsfish_spark_executor_cores}]
+set_in:
+  - {given: flag, name: --rsfish_spark_executor_cores}
+  - {file: run_params, at: $.rsfish_spark_executor_cores}

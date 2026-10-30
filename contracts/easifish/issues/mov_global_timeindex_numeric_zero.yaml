@@ -1,9 +1,0 @@
-id: mov_global_timeindex_numeric_zero
-about:
-- entries/registration
-- params/mov_global_timeindex
-severity: correctness
-source: nextflow_schema.json:417-421; modules/janelia/bigstream/globalalign/main.nf:45-47
-what: Schema-valid numeric time index 0 is false in the argument gate, so --global-mov-timeindex is omitted.
-consequence: BigStream chooses its omitted-option timepoint instead of receiving the requested index zero.
-remedy: Supply string '0', or test null and empty values rather than truthiness.

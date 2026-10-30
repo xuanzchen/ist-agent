@@ -1,5 +1,7 @@
 id: rsfish_min_intensity
-meaning: Minimum input intensities; comma items target selectors -1,0,1,... in order.
+meaning: Comma-delimited lower intensity bounds; first targets channel -1, later values channels 0 onward
 type: str
-default: '0'
-set_in: [{given: flag, name: --rsfish_min_intensity}, {file: run_params, at: $.rsfish_min_intensity}]
+default: "0"
+set_in:
+  - {given: flag, name: --rsfish_min_intensity}
+  - {file: run_params, at: $.rsfish_min_intensity}

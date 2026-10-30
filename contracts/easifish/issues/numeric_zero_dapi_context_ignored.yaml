@@ -1,0 +1,13 @@
+id: numeric_zero_dapi_context_ignored
+about:
+  - entries/extract_spots_props
+  - params/dapi_channel
+severity: correctness
+source: workflows/spots_features.nf:135-142
+what: Numeric DAPI channel 0 is false in Groovy, so no DAPI dataset is supplied for property measurement.
+consequence: Channel 0 DAPI context is silently omitted; the string "0" is passed correctly.
+remedy: Supply "0" as a string, or test channel presence rather than truthiness.
+check:
+  kind: formula
+  holds: dapi_channel != 0
+  when: run_spots_properties

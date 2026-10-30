@@ -1,5 +1,5 @@
 id: resolution
-meaning: Physical x,y,z image resolution used while parsing CZI tile metadata.
+meaning: Voxel resolution in all 3 dimensions.
 type: str
 default: 0.23,0.23,0.42
 set_in:

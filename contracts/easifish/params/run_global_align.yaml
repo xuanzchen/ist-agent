@@ -1,5 +1,5 @@
 id: run_global_align
-meaning: Run global alignment only when this and run_registration are both true.
+meaning: Run global alignment only when run_registration and run_global_align are true
 type: bool
 default: false
 set_in:

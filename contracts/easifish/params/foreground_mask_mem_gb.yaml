@@ -2,7 +2,6 @@ id: foreground_mask_mem_gb
 meaning: Memory (GB) for foreground mask generation. 0 = use default_mem_gb_per_cpu * foreground_mask_cpus
 type: int
 default: 0
-unit: GB
 set_in:
 - given: flag
   name: --foreground_mask_mem_gb

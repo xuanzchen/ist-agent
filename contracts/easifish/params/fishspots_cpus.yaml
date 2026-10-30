@@ -1,5 +1,7 @@
 id: fishspots_cpus
-meaning: CPU cores requested for the head FISHSPOT extraction task.
+meaning: CPU cores allocated to the Fishspot driver process
 type: int
 default: 1
-set_in: [{given: flag, name: --fishspots_cpus}, {file: run_params, at: $.fishspots_cpus}]
+set_in:
+  - {given: flag, name: --fishspots_cpus}
+  - {file: run_params, at: $.fishspots_cpus}

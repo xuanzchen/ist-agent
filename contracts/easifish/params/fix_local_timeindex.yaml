@@ -1,6 +1,6 @@
 id: fix_local_timeindex
 meaning: selected timepoint for fix high resolution image
-default: ''
+default: null
 set_in:
 - given: flag
   name: --fix_local_timeindex

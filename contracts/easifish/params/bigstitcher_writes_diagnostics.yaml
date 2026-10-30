@@ -1,5 +1,0 @@
-id: bigstitcher_writes_diagnostics
-meaning: Whether active BigStitcher steps include intensityMatch or intensitySolve.
-type: bool
-set_in:
-- computed_by: entries/stitching

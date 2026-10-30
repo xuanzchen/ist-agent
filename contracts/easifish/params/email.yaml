@@ -1,5 +1,5 @@
 id: email
-meaning: Address that receives a completion summary for either success or failure.
+meaning: address that receives a completion summary for every run outcome
 type: str
 default: null
 set_in:

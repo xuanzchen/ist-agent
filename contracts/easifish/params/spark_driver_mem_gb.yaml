@@ -1,5 +1,5 @@
 id: spark_driver_mem_gb
-meaning: 'Amount of memory to allocate for the Spark driver. Default: 14g'
+meaning: Amount of memory to allocate for the Spark driver.
 type: int
 default: 14
 unit: GB

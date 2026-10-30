@@ -1,5 +1,7 @@
 id: run_spots_counts
-meaning: Assign coordinate files to segmentation labels and count spots per label.
+meaning: assign spots to segmentation labels and write per-label counts
 type: bool
 default: false
-set_in: [{given: flag, name: --run_spots_counts}, {file: run_params, at: $.run_spots_counts}]
+set_in:
+  - {given: flag, name: --run_spots_counts}
+  - {file: run_params, at: $.run_spots_counts}

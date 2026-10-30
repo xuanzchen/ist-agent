@@ -1,7 +1,0 @@
-id: pipeline_parameters_snapshot
-meaning: Timestamped snapshot of effective Nextflow parameters for the invocation.
-location:
-  file: '{outdir}/pipeline_info/params_*.json'
-format: JSON
-layout: Parameter-name-to-value object omitting nulls; Path values are URI strings, Duration milliseconds, MemoryUnit bytes, and versions strings.
-written_when: outdir and version == false

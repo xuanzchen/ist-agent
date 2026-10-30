@@ -1,0 +1,15 @@
+id: completion_email_logo_missing
+about:
+  - entries/main
+  - data/completion_report_html
+  - data/completion_report_text
+severity: operational
+source: assets/sendmail_template.txt:15-18
+what: >-
+  Setting email or email_on_fail invokes a sendmail template that reads
+  assets/JaneliaSciComp-easifish_logo_light.png, but that file is absent from the checkout.
+consequence: Completion rendering fails before email delivery and before either pipeline_report file is written.
+remedy: Keep email and email_on_fail unset, or add the referenced logo asset before running.
+check:
+  kind: formula
+  holds: email == None and email_on_fail == None

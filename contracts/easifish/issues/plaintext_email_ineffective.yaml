@@ -1,0 +1,9 @@
+id: plaintext_email_ineffective
+about:
+  - entries/main
+  - params/plaintext_email
+severity: correctness
+source: subworkflows/nf-core/utils_nfcore_pipeline/main.nf:303-322
+what: plaintext_email only constructs an exception without throwing it; both the sendmail path and fallback send HTML content.
+consequence: Enabling plaintext_email still sends an HTML completion message rather than the requested plain text.
+remedy: Throw the exception to enter a true plain-text fallback, and send email_txt with a text content type.

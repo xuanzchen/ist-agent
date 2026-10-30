@@ -1,5 +1,5 @@
 id: sample_anisotropy
-meaning: Value passed to distributed Cellpose as --anisotropy; zero omits the option.
+meaning: sample anisotropy
 type: float
 default: 0
 set_in:

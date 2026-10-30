@@ -1,5 +1,5 @@
 id: stitching_block_size
-meaning: 'Block size to use when converting input data to n5 before stitching. Default: 128,128,64'
+meaning: Block size to use when converting input data to n5 before stitching.
 type: str
 default: 128,128,64
 set_in:

@@ -1,5 +1,5 @@
 id: run_deformations
-meaning: With run_registration, apply global affine and local displacement fields to each warped dataset/channel combination.
+meaning: Apply local deformations only when run_registration and run_deformations are true
 type: bool
 default: false
 set_in:

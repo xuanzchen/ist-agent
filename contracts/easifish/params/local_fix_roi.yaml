@@ -1,9 +1,0 @@
-id: local_fix_roi
-meaning: Fix local mask block coordinates as zmin,ymin,xmin,zmax,ymax,xmax
-type: str
-default: ''
-set_in:
-- given: flag
-  name: --local_fix_roi
-- file: run_params
-  at: $.local_fix_roi

@@ -1,0 +1,11 @@
+id: intensity_coefficients
+meaning: BigStitcher intensity-match artifacts and solved coefficients; only coefficients feed corrected fusion
+location: {file: "{outdir}/stitching/{round}/intensity/*"}
+layout: >-
+  intensityMatch writes pairwise matches below stitching/{round}/intensity/; intensitySolve reads that directory and
+  writes coefficients.zarr, the exact coefficients path optionally passed to fuse.
+per: [round]
+written_when: "run_stitching and stitching_method == BigStitcher and bigstitcher_steps"
+note: >-
+  Requires bigstitcher_steps to select intensityMatch and/or intensitySolve; other selected steps write none of these
+  artifacts. This is the default location; stitching_result_dir replaces outdir.

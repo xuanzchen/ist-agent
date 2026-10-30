@@ -1,9 +1,0 @@
-id: rsfish_spark_driver_memory_default_mismatch
-about:
-- entries/spot_extraction
-- params/rsfish_spark_driver_mem_gb
-severity: operational
-source: conf/spot-extraction-modules.config:38-41; nextflow_schema.json:1111-1115; subworkflows/janelia/spark_start/main.nf:53-57
-what: Schema text claims 12 GB, but runtime defaults to zero and computes driver cores times GB per core.
-consequence: Shipped defaults request 15 GB, not the documented 12 GB.
-remedy: Set driver memory explicitly, and align schema text with the computed runtime default.

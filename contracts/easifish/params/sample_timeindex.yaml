@@ -1,7 +1,6 @@
 id: sample_timeindex
-meaning: String or integer passed to distributed Cellpose as --timeindex.
-
-default: ''
+meaning: Segmentation input timepoint
+default: null
 set_in:
 - given: flag
   name: --sample_timeindex

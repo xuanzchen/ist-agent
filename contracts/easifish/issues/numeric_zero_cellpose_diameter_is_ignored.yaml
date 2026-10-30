@@ -1,0 +1,17 @@
+id: numeric_zero_cellpose_diameter_is_ignored
+about:
+  - entries/segmentation
+  - params/cellpose_diameter
+severity: correctness
+source: conf/segmentation-modules.config:136
+what: >-
+  The schema accepts an integer diameter, but the command adds --diameter only for a truthy value. Numeric 0 is false
+  in Groovy and is omitted, while the string "0" is passed.
+consequence: >-
+  A numeric zero diameter, including the supplied real-run value, silently omits --diameter; resulting behavior is
+  determined by the Cellpose version inside the container.
+remedy: Test for null or an empty value rather than truthiness when constructing --diameter.
+check:
+  kind: formula
+  holds: cellpose_diameter != 0
+  when: run_segmentation

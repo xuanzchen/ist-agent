@@ -1,5 +1,5 @@
 id: outdir
-meaning: Root directory for published pipeline results.
+meaning: The output directory where the results will be saved.
 type: dir
 set_in:
 - given: flag

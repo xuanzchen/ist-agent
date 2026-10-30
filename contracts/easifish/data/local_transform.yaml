@@ -1,8 +1,0 @@
-id: local_transform
-meaning: Dense local displacement field estimated after the global affine.
-location: {file: "{outdir}/{registration_subdir}/local/{registration_pair}/deform.zarr"}
-format: Zarr displacement-vector container
-layout: The field dataset defaults to the moving stitched_dataset followed by mov_local_subpath because an empty transform subpath falls back to the moving image subpath.
-per: [registration_pair]
-written_when: run_registration and run_local_align
-note: local_results_subdir and local_transform_name change this default path.

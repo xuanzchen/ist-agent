@@ -1,6 +1,8 @@
 id: spots_counts_mem_gb
-meaning: Counting-task memory; runtime zero computes cores times default memory per CPU, despite schema default 2.
+meaning: count-task memory; zero derives it from cores and default memory per CPU
 type: int
 default: 0
 unit: GB
-set_in: [{given: flag, name: --spots_counts_mem_gb}, {file: run_params, at: $.spots_counts_mem_gb}]
+set_in:
+  - {given: flag, name: --spots_counts_mem_gb}
+  - {file: run_params, at: $.spots_counts_mem_gb}

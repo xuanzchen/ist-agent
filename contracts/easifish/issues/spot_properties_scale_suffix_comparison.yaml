@@ -1,0 +1,9 @@
+id: spot_properties_scale_suffix_comparison
+about: [entries/extract_spots_props]
+severity: correctness
+source: workflows/spots_features.nf:189-196
+what: >-
+  Scale synchronization compares the labels dataset's final component with only the final character of
+  image_dataset, rather than with image_dataset_comps[-1].
+consequence: A labels scale equal to the image path's final character, but not its final component, leaves the image at the wrong scale.
+remedy: Compare labels_dataset_comps[-1] with image_dataset_comps[-1] before deciding whether to replace the image scale.

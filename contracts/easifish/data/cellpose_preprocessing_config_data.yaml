@@ -1,5 +1,0 @@
-id: cellpose_preprocessing_config_data
-meaning: Optional Cellpose preprocessing settings.
-location: {file: "{cellpose_preprocessing_config_data}"}
-format: YAML
-note: Gaussian filtering is the only preprocessing operation currently available.

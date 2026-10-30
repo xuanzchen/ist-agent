@@ -1,8 +1,10 @@
 id: stitched_image
-meaning: Shared multiscale container holding each reconstructed acquisition round.
-location: {file: "{outdir}/./{stitching_result_container}"}
-format: OME-Zarr or N5 image container
-layout: Each acquisition round is stored under the dataset named by its round id.
+meaning: Stitching result container with one round group; BigStitcher voxels appear only after fuse
+location: {file: "{outdir}/{stitching_result_container}/"}
+format: OME-Zarr, Zarr, or N5 image hierarchy
+layout: The group or dataset name for each fused acquisition is its round id.
 per: [round]
-written_when: stitching_writes_image
-note: This is the default location; when stitching_result_dir is set, it replaces outdir as the result root.
+note: >-
+  stitching_result_dir replaces outdir. Empty container names become fused.ome.zarr for BigStitcher or export.n5 for
+  Saalfeld; the location above then points to the result directory. BigStitcher creates output for createContainer/fuse;
+  empty steps skip work. Saalfeld writes it when enabled.

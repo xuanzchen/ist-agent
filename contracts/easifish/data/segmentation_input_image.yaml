@@ -1,0 +1,5 @@
+id: segmentation_input_image
+meaning: optional external image container used instead of the stitched round for segmentation
+location: {file: "{segmentation_input_image}"}
+note: The segmentation_input parameter selects this file.
+format: Cellpose-readable image container

@@ -1,118 +1,121 @@
 id: spot_extraction
 file: workflows/spot_extraction.nf
 kind: workflow
-reads:
-- stitching_metadata
-- stitched_image
-- registered_image
-- fishspots_config_data
-- fishspots_dask_config_data
-- fishspots_psf
-reads_when:
-  registered_image: extract_spots_from_warped
-  fishspots_config_data: spots_extraction_method == FISHSPOT
-  fishspots_dask_config_data: spots_extraction_method == FISHSPOT
-  fishspots_psf: spots_extraction_method == FISHSPOT and fishspots_psf_file
-writes:
-- voxel_spots
-- spot_coordinates
-- spot_inspection_image
-- registered_voxel_spots
-- registered_spot_coordinates
-- registered_spot_inspection_image
-- spot_extraction_metadata
-params:
-- outdir
-- workdir
-- default_mem_gb_per_cpu
-- volume_expansion
-- channels
-- dapi_channel
-- registration_fix_id
-- registration_subdir
-- local_registration_container
-- warped_spots_subdir
-- spot_extraction_ids
-- run_spot_extraction
-- skipped_spot_extraction_rounds
-- spot_extraction_active
-- extract_spots_from_warped
-- spots_extraction_method
-- distributed_spot_extraction
-- spots_extraction_subdir
-- spots_channels
-- spots_excluded_channels
-- spots_subpath
-- spots_image_name
-- spots_image_subpath_ref
-- rsfish_min_intensity
-- rsfish_max_intensity
-- rsfish_anisotropy
-- rsfish_sigma
-- rsfish_threshold
-- rsfish_background
-- rsfish_intensity_th
-- rsfish_intensity_method
-- rsfish_spark_local_dir
-- rsfish_spark_workers
-- rsfish_min_spark_workers
-- rsfish_spark_worker_cores
-- rsfish_spark_worker_mem_gb
-- rsfish_spark_executor_cores
-- rsfish_spark_executor_mem_gb
-- rsfish_spark_executor_overhead_mem_gb
-- rsfish_spark_task_cores
-- rsfish_spark_driver_cores
-- rsfish_spark_driver_mem_gb
-- rsfish_spark_max_partition_bytes
-- rsfish_spark_gb_per_core
-- fishspots_psf_file
-- fishspots_psf_retries
-- fishspots_psf_trim
-- fishspots_intensity_threshold
-- fishspots_intensity_threshold_minimum
-- fishspots_intensity_th_percentiles
-- fishspots_config
-- fishspots_dask_config
-- fishspots_roi
-- fishspots_blocksize
-- fishspots_verbose
-- fishspots_dask_workers
-- fishspots_dask_min_workers
-- fishspots_dask_worker_cpus
-- fishspots_dask_worker_mem_gb
-- fishspots_local_workers
-- fishspots_dask_nthreads
-- fishspots_dask_nprocs
-- fishspots_cpus
-- fishspots_mem_gb
-- post_spots_mem_gb
 per: [round]
+reads:
+  - stitched_image
+  - local_registered_image
+  - fishspots_configuration
+  - dask_config_file
+  - fishspots_psf
+  - raw_spot_coordinates
+writes:
+  - raw_spot_coordinates
+  - physical_spot_coordinates
+  - spot_inspection_image
+reads_when:
+  local_registered_image: extract_spots_from_warped
+  fishspots_configuration: run_spot_extraction and spots_extraction_method == FISHSPOT
+  dask_config_file: run_spot_extraction and spots_extraction_method == FISHSPOT
+  fishspots_psf: run_spot_extraction and spots_extraction_method == FISHSPOT and fishspots_psf_file
+  raw_spot_coordinates: run_spot_extraction == false
+params:
+  - channels
+  - dapi_channel
+  - volume_expansion
+  - spot_extraction_ids
+  - run_spot_extraction
+  - skipped_spot_extraction_rounds
+  - extract_spots_from_warped
+  - spots_extraction_method
+  - distributed_spot_extraction
+  - spots_extraction_subdir
+  - spots_channels
+  - spots_excluded_channels
+  - spots_subpath
+  - spots_image_name
+  - spots_image_subpath_ref
+  - registration_fix_id
+  - registration_subdir
+  - local_registration_container
+  - warped_spots_subdir
+  - rsfish_min_intensity
+  - rsfish_max_intensity
+  - rsfish_anisotropy
+  - rsfish_sigma
+  - rsfish_threshold
+  - rsfish_background
+  - rsfish_intensity_th
+  - rsfish_intensity_method
+  - rsfish_spark_local_dir
+  - rsfish_spark_workers
+  - rsfish_min_spark_workers
+  - rsfish_spark_worker_cores
+  - rsfish_spark_worker_mem_gb
+  - rsfish_spark_executor_cores
+  - rsfish_spark_executor_mem_gb
+  - rsfish_spark_executor_overhead_mem_gb
+  - rsfish_spark_task_cores
+  - rsfish_spark_driver_cores
+  - rsfish_spark_driver_mem_gb
+  - rsfish_spark_max_partition_bytes
+  - rsfish_spark_gb_per_core
+  - fishspots_psf_file
+  - fishspots_psf_retries
+  - fishspots_psf_trim
+  - fishspots_intensity_threshold
+  - fishspots_intensity_threshold_minimum
+  - fishspots_intensity_th_percentiles
+  - fishspots_config
+  - fishspots_dask_config
+  - fishspots_roi
+  - fishspots_blocksize
+  - fishspots_verbose
+  - fishspots_dask_workers
+  - fishspots_dask_min_workers
+  - fishspots_dask_worker_cpus
+  - fishspots_dask_worker_mem_gb
+  - fishspots_local_workers
+  - fishspots_dask_nthreads
+  - fishspots_dask_nprocs
+  - fishspots_cpus
+  - fishspots_mem_gb
+  - post_spots_mem_gb
+  - default_mem_gb_per_cpu
+  - outdir
+  - workdir
 steps:
-- title: Select images and channels
-  algorithm: Keep requested round IDs, select stitched images or registered moving images, and derive spot channels from metadata or parameters.
-- title: Split active and reused rounds
-  algorithm: For disabled or skipped rounds, invoke coordinate conversion on expected image and voxel CSV paths; its task script is written to log missing inputs and emit an empty result.
-- title: Start the extraction backend
-  algorithm: Select FISHSPOT with an optional Dask cluster and YAML settings, or RS-FISH with a local or distributed Spark context.
-- title: Detect spots
-  algorithm: FISHSPOT applies configured PSF, deconvolution, threshold, ROI, and block settings; RS-FISH applies per-channel DoG, intensity, anisotropy, and background settings.
-- title: Convert coordinates
-  algorithm: Convert each voxel-coordinate result through image metadata and volume expansion into one or more per-channel coordinate CSV files.
-- title: Stop workers and emit metadata
-  algorithm: Stop transient Spark or Dask workers and emit each image container, dataset, and coordinate file for downstream warping.
-log:
-- '{workdir}/*/spot_extraction/spark/{round}/sparkmaster.log'
-- '{workdir}/*/spot_extraction/spark/{round}/sparkworker-*.log'
-- '{workdir}/*/spot_extraction/*/{round}/dask-scheduler.log'
-- '{workdir}/*/spot_extraction/*/{round}/worker-*/worker-*.log'
-- work/*/*/.command.log
+  - title: Select spot volumes
+    algorithm: >-
+      Keep requested round ids, choose stitched images or registered images for moving rounds, and expand the
+      configured dataset into one extraction request with selected spot channels.
+  - title: Partition skipped rounds
+    algorithm: >-
+      When extraction is disabled, or a round is listed in skipped_spot_extraction_rounds, pass its expected raw
+      CSV to verification; otherwise send it to the selected detector.
+  - title: Start detector cluster
+    algorithm: >-
+      Start a Spark context for RS-FISH or a Dask context for Fishspot, using local or distributed workers and the
+      configured worker, executor, driver, memory and scheduler settings.
+  - title: Detect spots
+    algorithm: >-
+      RS-FISH applies per-channel DoG, intensity, anisotropy and background settings; Fishspot applies its YAML,
+      PSF, ROI, block, threshold and channel settings. Each writes a voxel-coordinate CSV.
+  - title: Convert coordinates
+    algorithm: >-
+      Verify skipped raw CSVs and postprocess new raw CSVs against image metadata, applying volume expansion and
+      emitting one physical-coordinate CSV per detected channel.
+  - title: Stop detector cluster
+    algorithm: Group detector results by scheduler context and terminate the Spark or Dask context after all work finishes.
+log: [".nextflow.log", "{workdir}/*/*/.command.log", "{workdir}/*/spot_extraction/*"]
 resources:
-  time: 48h
-  cpus: '{rsfish_spark_driver_cores} distributed or driver plus worker cores locally for RS-FISH; {fishspots_cpus} for FISHSPOT'
-  memory: 'RS-FISH driver/worker settings; {fishspots_mem_gb} GB with CPU fallback for FISHSPOT'
+  time: "48h for Spark and detector tasks; 4h for postprocessing and helpers without another override"
+  cpus: "{rsfish_spark_driver_cores} for RS-FISH, {fishspots_cpus} for Fishspot, plus configured workers"
+  memory: "configured driver/worker GB; zero-valued Fishspot memory falls back from CPUs and default_mem_gb_per_cpu"
 env:
-- export PYTHONNOUSERSITE=1
-- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
-- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
-note: Distributed backends additionally request their configured worker counts, CPUs, and memory on shared storage.
+  - "export PYTHONNOUSERSITE=1"
+  - 'export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"'
+note: >-
+  No numeric QC is emitted. Existing raw CSVs are read when extraction is disabled or a round is skipped. Fishspot
+  config, Dask config, optional PSF, and inspection image are used only if an active, non-skipped FISHSPOT request
+  exists. Detector raw outputs are named spots-rsfish-*.csv.

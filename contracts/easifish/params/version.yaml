@@ -1,5 +1,5 @@
 id: version
-meaning: Print the pipeline version and exit before initialization and analysis.
+meaning: print the pipeline version and exit before analysis
 type: bool
 default: false
 set_in:

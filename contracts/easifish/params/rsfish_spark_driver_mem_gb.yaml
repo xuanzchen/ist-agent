@@ -1,6 +1,8 @@
 id: rsfish_spark_driver_mem_gb
-meaning: Driver memory; zero computes driver cores times rsfish_spark_gb_per_core.
+meaning: memory for the RS-FISH Spark driver; zero derives it from driver cores and GB per core
 type: int
 default: 0
 unit: GB
-set_in: [{given: flag, name: --rsfish_spark_driver_mem_gb}, {file: run_params, at: $.rsfish_spark_driver_mem_gb}]
+set_in:
+  - {given: flag, name: --rsfish_spark_driver_mem_gb}
+  - {file: run_params, at: $.rsfish_spark_driver_mem_gb}

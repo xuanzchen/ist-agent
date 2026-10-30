@@ -1,5 +1,5 @@
 id: run_standalone_merge_labels
-meaning: Merge labels after current segmentation, or merge existing labels when run_segmentation is false.
+meaning: Merge labels after current segmentation, or with run_segmentation false merge labels from a previous run
 type: bool
 default: false
 set_in:

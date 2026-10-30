@@ -1,5 +1,5 @@
 id: run_registration
-meaning: Master-gate align, inverse, and deform flags; it does not gate metrics or warped multiscale generation.
+meaning: Master gate for alignment, deformation, and inverse; each also needs its own switch, and multiscale its separate switch
 type: bool
 default: false
 set_in:

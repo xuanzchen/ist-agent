@@ -1,6 +1,0 @@
-id: spot_coordinates
-meaning: Coordinate CSV files emitted by spot post-processing for one round.
-location: {file: "{outdir}/{spots_extraction_subdir}/{round}/spots-*-coord*.csv"}
-format: CSV
-per: [round]
-note: Existing voxel CSVs are also processed when extraction is disabled or a round is skipped.

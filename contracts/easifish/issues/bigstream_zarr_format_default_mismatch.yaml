@@ -1,8 +1,0 @@
-id: bigstream_zarr_format_default_mismatch
-about:
-- params/bigstream_zarr_format
-severity: correctness
-source: conf/bigstream-modules.config:31-34; nextflow_schema.json:878-882
-what: The runtime default selects Zarr 3, while the schema and generated help advertise Zarr 2.
-consequence: An operator relying on schema help may expect a different storage format than the pipeline writes.
-remedy: Set bigstream_zarr_format explicitly and make the schema default match the runtime configuration.

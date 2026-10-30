@@ -1,7 +1,0 @@
-id: registration_metadata
-meaning: Final in-memory image, dataset, and transform paths; Dask metadata and context are removed.
-location:
-  object: REGISTRATION.out.done
-layout: Pair metadata; fixed, moving, and warped image/subpaths; global, dense, and inverse transform paths.
-per:
-- registration_pair

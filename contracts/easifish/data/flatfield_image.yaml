@@ -1,4 +1,5 @@
 id: flatfield_image
-meaning: Optional precomputed flatfield image used by Saalfeld stitching.
+meaning: optional flatfield image passed to the Saalfeld stitch and fuse commands
 location: {file: "{flatfield_image}"}
-format: Image
+note: The flatfieldfile parameter selects this file.
+format: image file

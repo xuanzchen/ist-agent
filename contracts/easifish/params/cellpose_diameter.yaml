@@ -1,5 +1,5 @@
 id: cellpose_diameter
-meaning: Cell size along X,Y,Z; one string or integer value applies to every axis, while a list string specifies each axis.
+meaning: Cellpose diameter in X,Y,Z; one value applies to every axis, while multiple values specify axes separately.
 default: '30'
 set_in:
 - given: flag

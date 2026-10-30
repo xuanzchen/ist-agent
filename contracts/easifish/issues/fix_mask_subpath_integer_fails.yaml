@@ -1,0 +1,9 @@
+id: fix_mask_subpath_integer_fails
+about:
+  - entries/registration
+  - params/fix_mask_subpath
+severity: blocking
+source: nextflow_schema.json:509-510; workflows/registration.nf:898-904
+what: A schema-permitted nonzero integer manual mask subpath reaches startsWith(fix_id), a string method.
+consequence: Mask resolution fails before registration.
+remedy: Supply fix_mask_subpath as a string, or convert it to text before calling startsWith.

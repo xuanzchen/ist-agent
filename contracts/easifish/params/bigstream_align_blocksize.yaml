@@ -1,9 +1,0 @@
-id: bigstream_align_blocksize
-meaning: Block size used for applying the alignment transform as sizex,sizey,sizez as well as deformed image chunksize
-type: str
-default: ''
-set_in:
-- given: flag
-  name: --bigstream_align_blocksize
-- file: run_params
-  at: $.bigstream_align_blocksize

@@ -1,6 +1,6 @@
 id: mov_local_channel
-meaning: Moving channel for local registration; empty uses fix_local_channel, then reg_ch.
-default: ''
+meaning: Explicit channel for mov high resolution image
+default: null
 set_in:
 - given: flag
   name: --mov_local_channel

@@ -1,7 +1,0 @@
-id: registered_voxel_spots
-meaning: Detector CSV output produced from a registered moving-round image.
-location: {file: "{outdir}/{warped_spots_subdir}/{round}/./spots-rsfish-*.csv"}
-format: CSV
-per: [round]
-written_when: run_spot_extraction and extract_spots_from_warped
-note: Only unskipped moving rounds use this path; fixed-round output uses spots_extraction_subdir.

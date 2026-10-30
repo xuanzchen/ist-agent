@@ -1,8 +1,10 @@
 id: global_registered_image
-meaning: Moving low-resolution image after global affine registration.
-location: {file: "{outdir}/{registration_subdir}/global-registration.zarr"}
-format: OME-Zarr image container
-layout: Each moving round is stored at its stitched_dataset followed by mov_global_subpath, using global_registration_timeindex and the mapped output channel.
-per: [registration_pair]
+meaning: moving-round datasets warped by the global registration into a shared container
+location:
+  file: "{outdir}/{registration_subdir}/{global_registration_container}"
+format: Zarr image hierarchy
+layout: >-
+  Global alignment reads the configured moving subpath, time index, and channel; the output uses
+  global_registration_timeindex and the mapped moving channel, and its subpath defaults to the moving subpath.
 written_when: run_registration and run_global_align
-note: global_registration_container changes this default basename.
+note: global_registration_container selects the shared Zarr v2 or v3 output container name.

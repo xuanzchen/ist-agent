@@ -1,0 +1,10 @@
+id: spots_with_labels_output_not_published
+about:
+  - entries/spot_count_assign
+  - params/spots_with_labels_output
+  - data/labeled_spot_coordinates
+severity: correctness
+source: conf/spot-assignment-modules.config:27-28; modules/local/spots/counts/main.nf:19-25,42-50
+what: The labeled-spots side file is not a process output; a relative path stays hidden in task work, while all rounds share one parameter.
+consequence: A relative result is not delivered, and concurrent round tasks can overwrite one shared absolute result path.
+remedy: Declare and publish a per-round process output; until then, run one round at a time with a unique absolute path.

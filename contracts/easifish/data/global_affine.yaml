@@ -1,0 +1,5 @@
+id: global_affine
+meaning: forward affine matrix mapping a moving round into the fixed round coordinate system
+location: {file: "{outdir}/{registration_subdir}/{global_results_subdir}/*/{global_transform_name}"}
+written_when: run_registration and run_global_align
+note: global_transform_name selects the filename within each fixed-to-moving pair directory.

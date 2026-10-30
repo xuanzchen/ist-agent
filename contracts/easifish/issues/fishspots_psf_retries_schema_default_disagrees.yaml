@@ -1,0 +1,9 @@
+id: fishspots_psf_retries_schema_default_disagrees
+about:
+  - entries/spot_extraction
+  - params/fishspots_psf_retries
+severity: operational
+source: conf/spot-extraction-modules.config:44; nextflow_schema.json:1141-1145
+what: The loaded runtime default is 0 retries for determining the PSF, but the schema and generated help advertise 3.
+consequence: Operators relying on schema help can expect retries that an unconfigured run does not request.
+remedy: Make the schema default equal the loaded runtime default.

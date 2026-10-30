@@ -1,5 +1,0 @@
-id: fishspots_dask_config_data
-meaning: Dask scheduler, worker, transfer, and memory settings used by distributed FISHSPOT.
-location: {file: "{fishspots_dask_config_data}"}
-format: YAML
-note: Defaults to conf/dask_config.yml; --fishspots_dask_config can select another file.

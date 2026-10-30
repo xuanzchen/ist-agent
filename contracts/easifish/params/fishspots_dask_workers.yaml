@@ -1,5 +1,7 @@
 id: fishspots_dask_workers
-meaning: Distributed workers launched per FISHSPOT round; zero is coerced to one.
+meaning: distributed DASK_STARTWORKER jobs; 0 launches one, and each may run fishspots_dask_nprocs processes
 type: int
 default: 1
-set_in: [{given: flag, name: --fishspots_dask_workers}, {file: run_params, at: $.fishspots_dask_workers}]
+set_in:
+  - {given: flag, name: --fishspots_dask_workers}
+  - {file: run_params, at: $.fishspots_dask_workers}

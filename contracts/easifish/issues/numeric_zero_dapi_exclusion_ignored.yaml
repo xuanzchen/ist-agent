@@ -1,0 +1,10 @@
+id: numeric_zero_dapi_exclusion_ignored
+about:
+  - entries/spot_extraction
+  - entries/extract_spots_props
+  - params/dapi_channel
+severity: correctness
+source: lib/SpotsUtils.groovy:21-40
+what: Numeric DAPI channel 0 is false in Groovy and is not used as the explicit fallback exclusion channel.
+consequence: Spot-channel inference can retain channel 0 or instead exclude the last sample channel.
+remedy: Supply "0" as a string, or test channel presence rather than truthiness.

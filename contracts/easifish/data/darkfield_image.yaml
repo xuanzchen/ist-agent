@@ -1,4 +1,5 @@
 id: darkfield_image
-meaning: Optional precomputed darkfield image used by Saalfeld stitching.
+meaning: optional darkfield image passed to the Saalfeld stitch and fuse commands
 location: {file: "{darkfield_image}"}
-format: Image
+note: The darkfieldfile parameter selects this file.
+format: image file

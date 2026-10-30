@@ -1,9 +1,0 @@
-id: fishspots_memory_default_conflict
-about:
-- entries/spot_extraction
-- params/fishspots_mem_gb
-severity: operational
-source: conf/spot-extraction-modules.config:63; nextflow_schema.json:1236-1240
-what: Runtime configuration defaults fishspots_mem_gb to 0, while the schema default is 4 and its description says 12 GB.
-consequence: Help and schema-based configuration disagree with the memory the task actually requests.
-remedy: Set fishspots_mem_gb explicitly, and align the runtime default, schema default, and description.

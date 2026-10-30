@@ -1,6 +1,8 @@
 id: warp_spots_mem_in_gb
-meaning: Memory requested for each BigStream coordinate-warp task.
+meaning: memory allocated to each BigStream coordinate-warp task
 type: int
 default: 15
 unit: GB
-set_in: [{given: flag, name: --warp_spots_mem_in_gb}, {file: run_params, at: $.warp_spots_mem_in_gb}]
+set_in:
+  - {given: flag, name: --warp_spots_mem_in_gb}
+  - {file: run_params, at: $.warp_spots_mem_in_gb}

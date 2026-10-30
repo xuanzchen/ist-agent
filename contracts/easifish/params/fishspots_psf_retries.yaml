@@ -1,5 +1,7 @@
 id: fishspots_psf_retries
-meaning: PSF-estimation retries; a negative value omits the option and uses the tool default.
+meaning: retries for determining the Fishspots point-spread function; negative values omit --psf-retries
 type: int
 default: 0
-set_in: [{given: flag, name: --fishspots_psf_retries}, {file: run_params, at: $.fishspots_psf_retries}]
+set_in:
+  - {given: flag, name: --fishspots_psf_retries}
+  - {file: run_params, at: $.fishspots_psf_retries}

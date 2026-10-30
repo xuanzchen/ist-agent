@@ -1,5 +1,0 @@
-id: dask_config_data
-meaning: Dask scheduler, worker, transfer, and memory configuration.
-location: {file: "{dask_config}"}
-format: YAML
-note: Defaults to conf/dask_config.yml; --dask_config can select another file.

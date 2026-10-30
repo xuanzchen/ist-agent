@@ -1,5 +1,7 @@
 id: rsfish_anisotropy
-meaning: Z-to-xy scaling values; comma items target selectors -1,0,1,... in order.
+meaning: Comma-delimited z-to-xy factors; first targets channel -1, later values channels 0 onward
 type: str
-default: '0.7'
-set_in: [{given: flag, name: --rsfish_anisotropy}, {file: run_params, at: $.rsfish_anisotropy}]
+default: "0.7"
+set_in:
+  - {given: flag, name: --rsfish_anisotropy}
+  - {file: run_params, at: $.rsfish_anisotropy}

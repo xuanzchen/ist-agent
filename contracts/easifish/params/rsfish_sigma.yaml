@@ -1,5 +1,7 @@
 id: rsfish_sigma
-meaning: Difference-of-Gaussian sigma values; comma items target selectors -1,0,1,... in order.
+meaning: Comma-delimited DoG sigma values; first targets channel -1, later values channels 0 onward
 type: str
-default: '1.5'
-set_in: [{given: flag, name: --rsfish_sigma}, {file: run_params, at: $.rsfish_sigma}]
+default: "1.5"
+set_in:
+  - {given: flag, name: --rsfish_sigma}
+  - {file: run_params, at: $.rsfish_sigma}

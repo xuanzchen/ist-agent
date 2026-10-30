@@ -1,7 +1,7 @@
 id: bigstitcher_steps
-meaning: Comma list selecting BigStitcher steps in fixed workflow order; accepted tokens are in rule bigstitcher_step_tokens.
+meaning: Comma-delimited BigStitcher step tokens converted to a list and selected in fixed pipeline order
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --bigstitcher_steps

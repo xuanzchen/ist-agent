@@ -1,6 +1,6 @@
 id: mov_global_subpath
-meaning: Dataset suffix appended to the moving round's stitched_dataset for global registration.
-default: ''
+meaning: Suffix appended to each moving round's stitched_dataset id for global registration
+default: null
 set_in:
 - given: flag
   name: --mov_global_subpath

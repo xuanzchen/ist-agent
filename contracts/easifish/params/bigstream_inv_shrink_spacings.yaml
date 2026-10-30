@@ -1,7 +1,7 @@
 id: bigstream_inv_shrink_spacings
-meaning: "Comma separated list of shrink spacing values per level. The number of values here must equal the number of iteration l\u2026"
+meaning: Comma-separated shrink spacings per inverse level; count must equal the values in bigstream_inv_iterations
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --bigstream_inv_shrink_spacings

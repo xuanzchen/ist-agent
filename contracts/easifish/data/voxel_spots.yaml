@@ -1,7 +1,0 @@
-id: voxel_spots
-meaning: Detector CSV output produced from a stitched-round image.
-location: {file: "{outdir}/{spots_extraction_subdir}/{round}/spots-rsfish-*.csv"}
-format: CSV
-per: [round]
-written_when: spot_extraction_active
-note: spot_extraction_active is false when the round is listed in skipped_spot_extraction_rounds.

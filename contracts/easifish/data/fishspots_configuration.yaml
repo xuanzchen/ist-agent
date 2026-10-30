@@ -1,0 +1,5 @@
+id: fishspots_configuration
+meaning: Fishspot detector configuration passed to the Python extraction command
+location: {file: "{fishspots_configuration}"}
+format: YAML
+note: Defaults to the shipped conf/fishspots_config.yml; fishspots_config can select another file.

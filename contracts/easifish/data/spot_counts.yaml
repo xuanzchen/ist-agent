@@ -1,6 +1,0 @@
-id: spot_counts
-meaning: Number of spots from each coordinate file assigned to each segmented label.
-location: {file: "{outdir}/{spots_counts_subdir}/{round}/count.csv"}
-format: CSV
-per: [round]
-written_when: run_spots_counts

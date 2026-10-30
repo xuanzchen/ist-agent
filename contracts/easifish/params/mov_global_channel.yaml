@@ -1,6 +1,6 @@
 id: mov_global_channel
-meaning: Moving channel for global registration; empty uses fix_global_channel, then reg_ch.
-default: ''
+meaning: Moving-image channel for global registration; when unset, uses the fixed global channel
+default: null
 set_in:
 - given: flag
   name: --mov_global_channel

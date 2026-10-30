@@ -1,0 +1,6 @@
+id: local_correlation_metric
+meaning: neighborhood correlation values comparing fixed and locally deformed moving images
+location: {file: "{outdir}/{registration_subdir}/{local_results_subdir}/{local_correlation_container}/."}
+format: Zarr numeric image hierarchy
+layout: one dataset per pair at <fix-id>-<mov-id>/{local_correlation_output_subpath}
+written_when: run_local_metric

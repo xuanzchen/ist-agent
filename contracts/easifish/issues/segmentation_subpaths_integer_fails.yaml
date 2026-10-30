@@ -1,0 +1,9 @@
+id: segmentation_subpaths_integer_fails
+about:
+  - entries/segmentation
+  - params/segmentation_subpaths
+severity: blocking
+source: nextflow_schema.json:1571-1574; workflows/segmentation.nf:43-47; lib/ParamUtils.groovy:65-73
+what: A schema-permitted integer subpath reaches tokenize(','), a string method unavailable on integers.
+consequence: Segmentation input preparation fails before Cellpose runs.
+remedy: Supply each subpath as text, or convert non-collection values to text before tokenizing.

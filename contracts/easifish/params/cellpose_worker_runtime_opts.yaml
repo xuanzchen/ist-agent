@@ -1,9 +1,0 @@
-id: cellpose_worker_runtime_opts
-meaning: "Container runtime options for cellpose dask workers. This is used to enable GPU access from the container running cellp\u2026"
-type: str
-default: ''
-set_in:
-- given: flag
-  name: --cellpose_worker_runtime_opts
-- file: run_params
-  at: $.cellpose_worker_runtime_opts

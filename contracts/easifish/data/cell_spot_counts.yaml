@@ -1,0 +1,6 @@
+id: cell_spot_counts
+meaning: number of spots from each coordinate file assigned to each segmented cell label
+location: {file: "{outdir}/{spots_counts_subdir}/{round}/count.csv"}
+format: CSV
+per: [round]
+written_when: run_spots_counts

@@ -1,9 +1,0 @@
-id: local_mov_roi
-meaning: Moving local mask block coordinates as zmin,ymin,xmin,zmax,ymax,xmax
-type: str
-default: ''
-set_in:
-- given: flag
-  name: --local_mov_roi
-- file: run_params
-  at: $.local_mov_roi

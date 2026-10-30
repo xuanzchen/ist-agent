@@ -1,0 +1,4 @@
+id: effective_stitching_dir
+meaning: stitching_dir when supplied; otherwise the stitching directory beneath outdir
+type: dir
+set_in: {computed_by: entries/stitching}

@@ -1,0 +1,15 @@
+id: segmentation_subpaths_required_for_stitched_output
+about:
+  - entries/segmentation
+  - params/segmentation_subpaths
+  - data/stitched_image
+severity: blocking
+source: workflows/segmentation.nf:43-50; subworkflows/local/saalfeld_stitching.nf:47-51; subworkflows/local/bigstitcher.nf:49-52
+what: Native stitching stores each round below meta.id, but an unset segmentation_subpaths selects the container root.
+consequence: A native stitched container root is a group rather than the image array expected by segmentation.
+remedy: Set the dataset suffix so segmentation builds meta.id/<subpath>; leave it unset only when the root is itself an array.
+check:
+  kind: formula
+  holds: >-
+    not (run_segmentation or run_standalone_merge_labels or run_segmentation_multiscale)
+    or segmentation_input != None or not run_stitching or segmentation_subpaths != None

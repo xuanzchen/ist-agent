@@ -1,0 +1,21 @@
+id: schema_stage_defaults_disagree
+about:
+  - entries/main
+  - params/run_stitching
+  - params/run_registration
+  - params/run_segmentation
+  - params/run_spot_extraction
+  - params/run_spots_counts
+  - params/run_spots_properties
+  - params/segmentation_ids
+  - params/spots_counts_mem_gb
+severity: operational
+source: >-
+  nextflow_schema.json:74-78,1268-1279,1324-1328; conf/stitching-modules.config:1-5;
+  conf/spot-assignment-modules.config:1-10; conf/spots-features-modules.config:1-10
+what: >-
+  Runtime configs default stitching, spot counts, and spot properties off while the schema advertises them on; other
+  listed stages repeat this mismatch. The schema also advertises 2 GB for spot-count memory while runtime zero derives
+  it from cores, and advertises segmentation id t1 while runtime leaves it unset.
+consequence: Generated help and parameter summaries misstate which work runs and what resources it requests.
+remedy: Make nextflow_schema.json defaults identical to the defaults loaded from conf/*.config.

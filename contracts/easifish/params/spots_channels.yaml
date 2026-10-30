@@ -1,5 +1,7 @@
 id: spots_channels
-meaning: Comma-delimited channels explicitly included in extraction and property measurement.
+meaning: comma-delimited channels explicitly included in spot detection and property measurement
 type: str
-default: ''
-set_in: [{given: flag, name: --spots_channels}, {file: run_params, at: $.spots_channels}]
+default: null
+set_in:
+  - {given: flag, name: --spots_channels}
+  - {file: run_params, at: $.spots_channels}

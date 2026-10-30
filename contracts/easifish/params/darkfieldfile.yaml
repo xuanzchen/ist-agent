@@ -1,7 +1,7 @@
 id: darkfieldfile
 meaning: Path to the precomputed darkfield file used for flatfield correction
 type: file
-default: ''
+default: null
 set_in:
 - given: flag
   name: --darkfieldfile

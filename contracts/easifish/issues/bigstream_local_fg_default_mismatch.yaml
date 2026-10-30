@@ -1,8 +1,0 @@
-id: bigstream_local_fg_default_mismatch
-about:
-- params/bigstream_local_fg_pct
-severity: correctness
-source: conf/bigstream-modules.config:88-90; nextflow_schema.json:770-775
-what: The runtime default foreground percentage is 0.1, while the schema and generated help advertise 0.5.
-consequence: An operator relying on schema help may expect a different local-alignment foreground threshold than the pipeline uses.
-remedy: Set bigstream_local_fg_pct explicitly and make the schema default match the runtime configuration.

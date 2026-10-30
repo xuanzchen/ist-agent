@@ -1,0 +1,18 @@
+id: generated_masks_require_output_paths
+about:
+  - entries/registration
+  - params/generate_fix_mask
+  - params/generate_mov_mask
+  - params/fix_mask
+  - params/mov_mask
+severity: correctness
+source: workflows/registration.nf:873-954
+what: >-
+  Mask generation runs only when its generate flag and mask output path are both set. A true flag without a path falls
+  through to the no-mask branch without warning.
+consequence: Registration runs unmasked although the operator requested generated foreground masks.
+remedy: Require fix_mask or mov_mask as the output path when the corresponding generation flag is true.
+check:
+  kind: formula
+  holds: >-
+    (not generate_fix_mask or fix_mask != None) and (not generate_mov_mask or mov_mask != None)

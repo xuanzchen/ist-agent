@@ -1,0 +1,16 @@
+id: spot_channel_exclusion_uses_all_channels
+about:
+  - entries/spot_extraction
+  - entries/extract_spots_props
+  - params/channels
+  - params/spots_channels
+  - params/spots_excluded_channels
+severity: correctness
+source: lib/SpotsUtils.groovy:13-40
+what: >-
+  When neither metadata nor spots_channels supplies spot channels, get_spots_channels uses params.channels as the
+  exclusion list instead of spots_excluded_channels.
+consequence: >-
+  A normal nonempty channels setting can remove every sample channel. Extraction then omits included-channel
+  selection and the properties workflow schedules no tasks.
+remedy: Use params.spots_excluded_channels when constructing excluded_channels.

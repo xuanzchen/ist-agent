@@ -1,5 +1,8 @@
 id: source_tiles
-meaning: Local input files selected by each samplesheet filename.
-location: {file: "{indir}/{filename}"}
-per: [filename, round]
-note: The validator accepts arbitrary manifest-listed filenames; .czi is special only to its multi-file pattern check.
+meaning: local microscopy tiles named by samplesheet rows
+location: {file: "{indir}/./{tile}"}
+format: microscopy image files such as CZI
+per: [tile]
+note: >-
+  Each local path is indir plus the samplesheet filename, retaining relative subpaths. If indir is unset, the
+  samplesheet parent is used. Remote rows are downloaded only when prepare_input_tiles is true.

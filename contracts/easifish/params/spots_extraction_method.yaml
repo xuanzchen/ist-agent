@@ -1,6 +1,8 @@
 id: spots_extraction_method
-meaning: Detection backend used for selected image datasets.
+meaning: detector implementation used to locate spots
 type: str
 default: RS_FISH
 choices: [RS_FISH, FISHSPOT]
-set_in: [{given: flag, name: --spots_extraction_method}, {file: run_params, at: $.spots_extraction_method}]
+set_in:
+  - {given: flag, name: --spots_extraction_method}
+  - {file: run_params, at: $.spots_extraction_method}

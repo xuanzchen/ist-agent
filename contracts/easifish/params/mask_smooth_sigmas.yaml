@@ -1,8 +1,0 @@
-id: mask_smooth_sigmas
-meaning: "One or more gaussian smoothing sigmas from the finest to the coarser resolution. Use larger sigmas for coarser resoluti\u2026"
-default: '4.5'
-set_in:
-- given: flag
-  name: --mask_smooth_sigmas
-- file: run_params
-  at: $.mask_smooth_sigmas

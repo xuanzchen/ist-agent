@@ -1,0 +1,14 @@
+id: bigstream_dask_worker_cpus_must_be_positive
+about:
+  - entries/registration
+  - params/bigstream_dask_worker_cpus
+severity: blocking
+source: subworkflows/janelia/dask_start/templates/startworker.sh:13-15
+what: The schema accepts zero worker CPUs, but worker script generation divides the computed worker memory by this value.
+consequence: Distributed BigStream registration fails while generating the Dask worker script when worker CPUs is zero.
+remedy: Require bigstream_dask_worker_cpus to be at least 1.
+check:
+  kind: formula
+  holds: >-
+    not (distributed_bigstream and run_registration and
+    (run_local_align or run_deformations or run_inverse or run_warped_multiscale)) or bigstream_dask_worker_cpus >= 1

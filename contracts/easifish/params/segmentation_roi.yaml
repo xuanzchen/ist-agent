@@ -1,7 +1,7 @@
 id: segmentation_roi
 meaning: ROI for segmentation as zmin,ymin,xmin,zmax,ymax,xmax
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --segmentation_roi

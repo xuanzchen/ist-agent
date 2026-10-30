@@ -1,5 +1,0 @@
-id: bigstitcher_creates_dataset
-meaning: Whether active BigStitcher steps include createDataset.
-type: bool
-set_in:
-- computed_by: entries/stitching

@@ -1,9 +1,0 @@
-id: rsfish_spark_task_cores_default_mismatch
-about:
-- entries/spot_extraction
-- params/rsfish_spark_task_cores
-severity: operational
-source: conf/spot-extraction-modules.config:39; nextflow_schema.json:1099-1103; subworkflows/janelia/spark_start/main.nf:46-52
-what: Runtime configuration defaults to 1 core while the schema advertises 0; explicit zero is also normalized to 1.
-consequence: The schema default does not represent the task-core value used to calculate parallelism.
-remedy: Align the schema default with runtime normalization, or preserve a distinct meaning for zero.

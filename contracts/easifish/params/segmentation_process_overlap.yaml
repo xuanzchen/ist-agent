@@ -1,7 +1,7 @@
 id: segmentation_process_overlap
 meaning: Blocks overlap used for distributed segmentation
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --segmentation_process_overlap

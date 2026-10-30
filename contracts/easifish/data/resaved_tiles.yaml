@@ -1,0 +1,8 @@
+id: resaved_tiles
+meaning: BigStitcher-resaved tile arrays used for interest-point processing and fusion
+location: {file: "{outdir}/stitching/{round}/dataset.zarr/zarr.json"}
+format: Zarr image hierarchy
+per: [round]
+note: >-
+  Written only when run_stitching is true, BigStitcher is selected, and bigstitcher_steps selects resave.
+  This is the default location; stitching_dir overrides the outdir/stitching directory.

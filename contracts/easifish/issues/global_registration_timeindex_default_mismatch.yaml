@@ -1,9 +1,0 @@
-id: global_registration_timeindex_default_mismatch
-about:
-- entries/registration
-- params/global_registration_timeindex
-severity: correctness
-source: conf/bigstream-modules.config:34-36; nextflow_schema.json:889-893; modules/janelia/bigstream/globalalign/main.nf:60-62
-what: The schema advertises default string '0', but runtime configuration defaults to empty and omits the global output time-index argument.
-consequence: An unset parameter leaves output timepoint selection to BigStream rather than explicitly selecting timepoint 0 as help suggests.
-remedy: Set global_registration_timeindex explicitly, and align the schema and runtime defaults.

@@ -1,8 +1,0 @@
-id: global_registration_metric
-meaning: Neighborhood correlation image comparing fixed and globally aligned volumes.
-location: {file: "{outdir}/{registration_subdir}/global/correlation-metric.zarr"}
-format: Zarr numeric image container
-layout: Each pair's metric is stored in the shared container at registration_pair followed by global_correlation_output_subpath.
-per: [registration_pair]
-written_when: run_global_metric
-note: global_results_subdir and global_correlation_container change this default path.

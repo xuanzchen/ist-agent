@@ -1,8 +1,0 @@
-id: mask_iterations
-meaning: One or more iteration counts for MorphACWE mask refinement from the finest to the coarser resolution.
-default: 15,25
-set_in:
-- given: flag
-  name: --mask_iterations
-- file: run_params
-  at: $.mask_iterations

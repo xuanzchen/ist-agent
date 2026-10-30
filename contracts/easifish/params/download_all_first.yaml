@@ -1,5 +1,5 @@
 id: download_all_first
-meaning: Request DOWNLOAD/LINK even if stitching is off, then collect all acquisitions before invoking stitching.
+meaning: If set, wait for all input checks (downloads) to complete before starting stitching.
 type: bool
 default: false
 set_in:

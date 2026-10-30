@@ -1,9 +1,0 @@
-id: mask_background
-meaning: Background intensity value used for foreground mask generation.
-type: float
-default: 0
-set_in:
-- given: flag
-  name: --mask_background
-- file: run_params
-  at: $.mask_background

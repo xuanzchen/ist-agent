@@ -1,5 +1,7 @@
 id: fishspots_intensity_threshold
-meaning: Absolute FISHSPOT intensity threshold; zero omits the command-line option.
+meaning: fixed Fishspot intensity threshold; zero omits this command option
 type: float
 default: 0
-set_in: [{given: flag, name: --fishspots_intensity_threshold}, {file: run_params, at: $.fishspots_intensity_threshold}]
+set_in:
+  - {given: flag, name: --fishspots_intensity_threshold}
+  - {file: run_params, at: $.fishspots_intensity_threshold}

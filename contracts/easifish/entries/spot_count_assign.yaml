@@ -1,57 +1,57 @@
 id: spot_count_assign
 file: workflows/spot_assignment.nf
 kind: workflow
-reads:
-- warped_spots_metadata
-- spot_coordinates
-- registered_spot_coordinates
-- warped_spot_coordinates
-- stitched_image
-- registered_image
-- segmentation_metadata
-- segmentation_labels
-reads_when:
-  registered_spot_coordinates: extract_spots_from_warped
-  warped_spot_coordinates: extract_spots_from_warped == false
-  registered_image: run_spots_counts and extract_spots_from_warped
-writes:
-- spot_counts
-- labeled_spot_coordinates
-- spot_counts_metadata
-params:
-- outdir
-- run_spots_counts
-- spots_counts_subdir
-- spots_counts_pattern
-- spots_counts_cores
-- spots_counts_mem_gb
-- spots_counts_workers
-- spots_counts_worker_cores
-- spots_counts_process_blocksize
-- spots_with_labels_output
-- labels_timeindex
-- labels_channel
-- volume_expansion
-- default_mem_gb_per_cpu
 per: [round]
+reads:
+  - physical_spot_coordinates
+  - warped_spot_coordinates
+  - stitched_image
+  - local_registered_image
+  - segmentation_labels
+writes:
+  - cell_spot_counts
+  - labeled_spot_coordinates
+reads_when:
+  warped_spot_coordinates: extract_spots_from_warped == false
+  local_registered_image: extract_spots_from_warped
+params:
+  - run_spots_counts
+  - extract_spots_from_warped
+  - spots_counts_subdir
+  - spots_counts_pattern
+  - spots_counts_cores
+  - spots_counts_mem_gb
+  - spots_counts_workers
+  - spots_counts_worker_cores
+  - spots_counts_process_blocksize
+  - spots_with_labels_output
+  - labels_timeindex
+  - labels_channel
+  - volume_expansion
+  - default_mem_gb_per_cpu
+  - outdir
+  - workdir
 steps:
-- title: Join spots and labels
-  algorithm: Group fixed and transformed spot results by registration fixed ID and join them to the segmentation for that fixed round.
-- title: Match image scale
-  algorithm: Replace the spot image dataset's final scale component with the labels dataset scale so assignment uses corresponding resolutions.
-- title: Assign spots to labels
-  algorithm: For each unique source round, pass its coordinate-file glob, image and label datasets, and processing options to easifish_spots_tools.labeled_spots_counts.
-- title: Count assigned spots
-  algorithm: Direct the counting command to <round output>/count.csv and optionally pass a configured --labeled-spots-output path.
-- title: Emit result paths
-  algorithm: Emit the source image, dataset, coordinate directory, and count.csv when enabled; when disabled, emit the per-round output directory instead.
-log: work/*/*/.command.log
+  - title: Join spots to fixed-round labels
+    algorithm: >-
+      Group candidates by registration fixed id, join the corresponding segmentation, build candidates per spot
+      dataset, then retain one request per source-round id; that request globs files in the selected round directory.
+  - title: Match image and label scales
+    algorithm: Replace the image dataset's final scale component with the labels dataset's final component.
+  - title: Assign and count spots
+    algorithm: >-
+      Match coordinate CSVs selected by spots_counts_pattern to integer labels, optionally process serial blocks,
+      apply time/channel and expansion settings, and count each spot file per label; optionally write labeled spots.
+  - title: Pass expected outputs when skipped
+    algorithm: When run_spots_counts is false, emit deterministic input and output paths without running the counter.
+log: [".nextflow.log", "{workdir}/*/*/.command.log"]
 resources:
   time: 48h
-  cpus: '{spots_counts_cores}'
-  memory: '{spots_counts_mem_gb} GB; zero uses CPUs times default_mem_gb_per_cpu'
+  cpus: "{spots_counts_cores}; internal local workers use {spots_counts_worker_cores} each"
+  memory: "{spots_counts_mem_gb} GB, or spots_counts_cores times default_mem_gb_per_cpu when zero"
 env:
-- export PYTHONNOUSERSITE=1
-- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
-- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
-note: The counting program may create local Dask workers using spots_counts_workers and spots_counts_worker_cores.
+  - "export PYTHONNOUSERSITE=1"
+  - 'export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"'
+note: >-
+  No numeric QC file is emitted; cell_spot_counts is a biological result. Only falsey final_spots values are filtered;
+  a nonempty path is not checked for existence before its parent directory is staged.

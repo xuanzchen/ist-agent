@@ -1,5 +1,5 @@
 id: spark_local_dir
-meaning: Base directory for Spark session storage; appends spark-{session ID}, using /tmp when unset.
+meaning: base directory for spark-{sessionId} local storage; when unset the base is /tmp
 type: dir
 default: null
 set_in:

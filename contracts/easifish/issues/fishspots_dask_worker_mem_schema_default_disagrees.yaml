@@ -1,0 +1,9 @@
+id: fishspots_dask_worker_mem_schema_default_disagrees
+about:
+  - entries/spot_extraction
+  - params/fishspots_dask_worker_mem_gb
+severity: operational
+source: nextflow.config:76; conf/modules.config:16; conf/spot-extraction-modules.config:58; nextflow_schema.json:1204-1208
+what: The loaded runtime default is 4 GB per distributed worker job, but the schema and generated help advertise 0 GB.
+consequence: When Fishspots distributed extraction runs without an override, schema users can expect computed memory but get 4 GB.
+remedy: Make the schema default equal the loaded runtime default.

@@ -1,0 +1,9 @@
+id: spots_props_mem_schema_default_disagrees
+about:
+  - entries/extract_spots_props
+  - params/spots_props_mem_gb
+severity: operational
+source: conf/spots-features-modules.config:1-4; nextflow_schema.json:1371-1376
+what: The loaded runtime default is 0, which derives memory from cores, while the schema advertises a 2 GB default.
+consequence: Operators relying on schema help can expect a different property-task memory allocation from an unconfigured run.
+remedy: Make the schema default equal the loaded runtime default and describe the derived-memory behavior.

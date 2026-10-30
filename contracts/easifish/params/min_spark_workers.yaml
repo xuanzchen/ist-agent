@@ -1,5 +1,5 @@
 id: min_spark_workers
-meaning: Workers required before stitching; <=0 or >spark_workers is replaced with spark_workers, requiring all.
+meaning: Minimum workers before stitching starts; <=0 or > spark_workers waits for all configured workers
 type: int
 default: 1
 set_in:

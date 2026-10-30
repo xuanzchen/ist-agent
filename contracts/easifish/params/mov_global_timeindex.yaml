@@ -1,6 +1,6 @@
 id: mov_global_timeindex
 meaning: selected timepoint for moving low resolution image
-default: ''
+default: null
 set_in:
 - given: flag
   name: --mov_global_timeindex

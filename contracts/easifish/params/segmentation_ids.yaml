@@ -1,5 +1,5 @@
 id: segmentation_ids
-meaning: Comma-delimited round IDs; empty selects none unless segmentation_input is set, which selects every metadata item.
+meaning: One round id or comma-separated round ids; every matching metadata id is segmented
 type: str
 default: null
 set_in:

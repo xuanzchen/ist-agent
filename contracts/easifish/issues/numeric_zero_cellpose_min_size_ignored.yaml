@@ -1,0 +1,13 @@
+id: numeric_zero_cellpose_min_size_ignored
+about:
+  - entries/segmentation
+  - params/cellpose_min_size
+severity: correctness
+source: conf/segmentation-modules.config:138
+what: Integer min_size 0 is false in Groovy, so the command silently omits --min_size.
+consequence: Cellpose uses its implicit minimum mask size instead of the requested zero.
+remedy: Test for null rather than truthiness when constructing --min_size.
+check:
+  kind: formula
+  holds: cellpose_min_size != 0
+  when: run_segmentation

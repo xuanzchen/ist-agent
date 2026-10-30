@@ -1,5 +1,5 @@
 id: run_inverse
-meaning: With run_registration, compute the inverse local displacement field; global affine inversion is independent.
+meaning: Numerically invert the local deformation only when run_registration and run_inverse are true
 type: bool
 default: false
 set_in:

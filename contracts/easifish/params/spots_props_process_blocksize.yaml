@@ -1,5 +1,7 @@
 id: spots_props_process_blocksize
-meaning: Optional labels-image block shape processed serially during property measurement.
+meaning: labels-image block size passed to property measurement; blocks are processed serially
 type: str
-default: ''
-set_in: [{given: flag, name: --spots_props_process_blocksize}, {file: run_params, at: $.spots_props_process_blocksize}]
+default: null
+set_in:
+  - {given: flag, name: --spots_props_process_blocksize}
+  - {file: run_params, at: $.spots_props_process_blocksize}

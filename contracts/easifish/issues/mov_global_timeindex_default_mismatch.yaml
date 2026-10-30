@@ -1,9 +1,0 @@
-id: mov_global_timeindex_default_mismatch
-about:
-- entries/registration
-- params/mov_global_timeindex
-severity: correctness
-source: conf/bigstream-modules.config:17; nextflow_schema.json:417-421
-what: Runtime configuration defaults to empty, while schema-driven help advertises string '0'.
-consequence: An unset value leaves the moving timepoint to BigStream instead of explicitly selecting timepoint 0.
-remedy: Set mov_global_timeindex explicitly, and align the schema and runtime defaults.

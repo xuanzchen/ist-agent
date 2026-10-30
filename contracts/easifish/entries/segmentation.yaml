@@ -1,121 +1,121 @@
 id: segmentation
 file: workflows/segmentation.nf
 kind: workflow
+per: [round]
 reads:
-- site_config
-- stitching_metadata
-- stitched_image
-- segmentation_external_image
-- cellpose_mask_data
-- cellpose_models
-- segmentation_labels
-- dask_config_data
-- cellpose_preprocessing_config_data
-- cellpose_log_config_data
+  - site_config
+  - stitched_image
+  - segmentation_input_image
+  - cellpose_mask_file
+  - cellpose_preprocessing_config
+  - cellpose_log_config_file
+  - dask_config_file
+writes: [segmentation_labels]
 reads_when:
-  stitched_image: segmentation_input == ''
-  segmentation_external_image: segmentation_input != ''
-  cellpose_mask_data: cellpose_mask != ''
-  cellpose_preprocessing_config_data: run_segmentation and cellpose_preprocessing_config_file != ''
-writes:
-- cellpose_models
-- segmentation_labels
-- segmentation_metadata
+  stitched_image: "segmentation_input == null"
+  segmentation_input_image: segmentation_input
+  cellpose_mask_file: cellpose_mask
+  cellpose_preprocessing_config: cellpose_preprocessing_config_file
 params:
-- outdir
-- cellpose_dashboard_port
-- cellpose_dask_min_workers
-- cellpose_dask_worker_cpus
-- cellpose_dask_worker_mem_gb
-- cellpose_dask_worker_threads
-- cellpose_dask_workers
-- cellpose_device
-- cellpose_diameter
-- cellpose_do_3D
-- cellpose_driver_cluster_opts
-- cellpose_driver_runtime_opts
-- cellpose_flow3D_smooth
-- cellpose_inference_batch_size
-- cellpose_input_channels
-- cellpose_labels_distance_th
-- cellpose_log_config
-- cellpose_mask
-- cellpose_mask_subpath
-- cellpose_mergelabels_cpus
-- cellpose_mergelabels_mem_gb
-- cellpose_min_size
-- cellpose_model
-- cellpose_models_dir
-- cellpose_niter
-- cellpose_no_resampling
-- cellpose_norm_percentile
-- cellpose_preprocessing_config_file
-- cellpose_preprocessing_steps
-- cellpose_scheduler_port
-- cellpose_segmentation_cpus
-- cellpose_segmentation_mem_gb
-- cellpose_stitch_threshold
-- cellpose_use_gpu
-- cellpose_verbose
-- cellpose_worker_cluster_opts
-- cellpose_worker_runtime_opts
-- cellprob_threshold
-- dask_config
-- default_mem_gb_per_cpu
-- distributed_cellpose
-- multiscale_anisotropy
-- multiscale_cpus
-- multiscale_mem_gb
-- run_segmentation
-- run_segmentation_multiscale
-- run_standalone_merge_labels
-- runtime_opts
-- sample_anisotropy
-- sample_channel_axis
-- sample_expansion_factor
-- sample_timeindex
-- sample_voxel_spacing
-- sample_z_axis
-- segmentation_compression
-- segmentation_compression_opts
-- segmentation_ids
-- segmentation_imgname
-- segmentation_input
-- segmentation_output_chunksize
-- segmentation_process_overlap
-- segmentation_processsize
-- segmentation_roi
-- segmentation_subdir
-- segmentation_subpaths
-- segmentation_zarr_format
-- segmentation_zarr_sharding_factor
-- skip_cellpose_merge_labels
-- workdir
-per:
-- round
+  - segmentation_ids
+  - segmentation_input
+  - segmentation_subpaths
+  - segmentation_subdir
+  - segmentation_imgname
+  - run_segmentation
+  - skip_cellpose_merge_labels
+  - run_standalone_merge_labels
+  - run_segmentation_multiscale
+  - distributed_cellpose
+  - cellpose_model
+  - cellpose_models_dir
+  - cellpose_mask
+  - cellpose_mask_subpath
+  - cellpose_log_config
+  - cellpose_preprocessing_config_file
+  - dask_config
+  - sample_timeindex
+  - sample_anisotropy
+  - sample_expansion_factor
+  - sample_voxel_spacing
+  - sample_z_axis
+  - sample_channel_axis
+  - segmentation_processsize
+  - segmentation_process_overlap
+  - segmentation_roi
+  - segmentation_compression
+  - segmentation_compression_opts
+  - segmentation_zarr_format
+  - segmentation_zarr_sharding_factor
+  - segmentation_output_chunksize
+  - cellpose_use_gpu
+  - cellpose_device
+  - cellpose_do_3D
+  - cellpose_verbose
+  - cellpose_diameter
+  - cellpose_no_resampling
+  - cellpose_inference_batch_size
+  - cellpose_min_size
+  - cellpose_input_channels
+  - cellpose_norm_percentile
+  - cellpose_niter
+  - cellpose_stitch_threshold
+  - cellprob_threshold
+  - cellpose_flow3D_smooth
+  - cellpose_labels_distance_th
+  - cellpose_preprocessing_steps
+  - cellpose_segmentation_cpus
+  - cellpose_segmentation_mem_gb
+  - cellpose_mergelabels_cpus
+  - cellpose_mergelabels_mem_gb
+  - cellpose_dask_workers
+  - cellpose_dask_min_workers
+  - cellpose_dask_worker_cpus
+  - cellpose_dask_worker_mem_gb
+  - cellpose_dask_worker_threads
+  - multiscale_cpus
+  - multiscale_mem_gb
+  - multiscale_anisotropy
+  - default_mem_gb_per_cpu
+  - outdir
+  - workdir
 steps:
-- title: Select volumes and datasets
-  algorithm: Keep rounds listed by segmentation_ids, or all metadata when segmentation_input is supplied; expand selected source subpaths and resolve an optional mask.
-- title: Start Cellpose Dask
-  algorithm: Prepare shared input/output/model/work directories and either create the configured distributed Dask scheduler/workers or use a local context.
-- title: Segment image blocks
-  algorithm: Run distributed Cellpose on configured blocks, channels, timepoint, ROI, normalization percentiles, model, diameter, thresholds, 3-D and device settings; write integer labels to the configured container.
-- title: Merge labels
-  algorithm: Unless performed inside segmentation, optionally run standalone cross-block label merging using the distance threshold and mask, writing in place by default.
-- title: Build a label pyramid
-  algorithm: When enabled, generate coarser segmentation scales in each labels container while preserving the source dataset path.
-- title: Stop Dask and emit labels
-  algorithm: Wait for all pyramids, stop transient Dask processes, and emit the source image/dataset and label container/subpath.
-log:
-- '{workdir}/*/{round}/dask-scheduler.log'
-- '{workdir}/*/{round}/worker-*/worker-*.log'
-- work/*/*/.command.log
+  - title: Select volumes and datasets
+    algorithm: >-
+      Keep rounds in segmentation_ids, unless segmentation_input is supplied; expand each segmentation_subpaths
+      item beneath the round id and resolve optional mask and output paths.
+  - title: Start Dask context
+    algorithm: >-
+      Mount image, output, mask and model paths, then start configured workers when distributed_cellpose is true
+      or provide a local scheduler context otherwise.
+  - title: Run blockwise Cellpose
+    algorithm: >-
+      Segment process blocks with configured overlap, ROI, channel/time selection, normalization, model, diameter,
+      dynamics, thresholds, device and optional preprocessing; write labels into the chosen Zarr dataset.
+  - title: Merge labels
+    algorithm: >-
+      Unless internal merging was retained, optionally run the standalone distributed merge over label blocks,
+      respecting a mask and label-distance threshold and updating labels in place.
+  - title: Build label pyramid
+    algorithm: >-
+      When run_segmentation_multiscale is true, generate segmentation-typed multiscale levels, optionally
+      preserving anisotropy.
+  - title: Stop Dask
+    algorithm: Wait for every selected dataset pyramid and stop the per-round cluster.
+log: [".nextflow.log", "{workdir}/*/*/.command.log", "{workdir}/*/{round}/*"]
 resources:
-  time: 48h
-  cpus: '{cellpose_segmentation_cpus}'
-  memory: '{cellpose_segmentation_mem_gb} GB; zero uses CPUs times default_mem_gb_per_cpu'
+  time: "48h for Cellpose, merge, and Dask tasks; 8h for multiscale generation"
+  cpus: >-
+    {cellpose_segmentation_cpus} for Cellpose; {cellpose_mergelabels_cpus} for standalone merge;
+    {cellpose_dask_worker_cpus} per worker; {multiscale_cpus} for pyramid generation
+  memory: >-
+    explicit Cellpose, merge, and worker GB or their CPUs times {default_mem_gb_per_cpu} GB;
+    {multiscale_mem_gb} GB for pyramid generation
+  gpus: "requested externally when cellpose_use_gpu is true"
 env:
-- export PYTHONNOUSERSITE=1
-- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
-- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
-note: Model and label directories are staged when segmentation, standalone merge, or pyramid mode runs; skipped segmentation reuses labels. Dask workers use configured CPUs/memory. Scheduler GPU requests come from driver and worker cluster options; runtime options configure containers.
+  - "export PYTHONNOUSERSITE=1"
+  - 'export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"'
+  - 'export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"'
+note: >-
+  No numeric segmentation QC file is emitted. Cellpose receives a model name and models directory but declares no model file output. If all three run switches are false,
+  the workflow only emits the expected existing segmentation path.

@@ -1,4 +1,7 @@
 id: bleeding_channel
-meaning: Optional non-DAPI channel selector, accepted as either a string or integer, for bleedthrough property measurement.
-default: ''
-set_in: [{given: flag, name: --bleeding_channel}, {file: run_params, at: $.bleeding_channel}]
+meaning: optional non-DAPI channel supplied for bleedthrough-aware property measurement
+type: str
+default: null
+set_in:
+  - {given: flag, name: --bleeding_channel}
+  - {file: run_params, at: $.bleeding_channel}

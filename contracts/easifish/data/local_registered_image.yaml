@@ -1,0 +1,10 @@
+id: local_registered_image
+meaning: selected moving-round channels warped by global affine and local displacement
+location:
+  file:
+    - "{outdir}/{registration_subdir}/registration.zarr/zarr.json"
+    - "{outdir}/{registration_subdir}/registration.zarr/*/zarr.json"
+    - "{outdir}/{registration_subdir}/registration.zarr/*/*/zarr.json"
+format: Zarr image hierarchy
+per: [round]
+note: Written only when registration and deformations are enabled and warped subpaths plus warped/output channels yield tasks; empty warped_subpaths and mov_local_subpath yield none. local_registration_container can replace the shown default name.

@@ -1,9 +1,0 @@
-id: local_mov_origin_transform
-meaning: Initial transformation applied to the moving image origin for local registration
-type: str
-default: ''
-set_in:
-- given: flag
-  name: --local_mov_origin_transform
-- file: run_params
-  at: $.local_mov_origin_transform

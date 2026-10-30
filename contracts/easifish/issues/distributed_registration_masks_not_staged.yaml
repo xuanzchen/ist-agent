@@ -1,0 +1,14 @@
+id: distributed_registration_masks_not_staged
+about:
+  - entries/registration
+  - params/fix_mask
+  - params/mov_mask
+  - params/generate_fix_mask
+  - params/generate_mov_mask
+severity: operational
+source: workflows/registration.nf:94-105
+what: >-
+  The files added for distributed Dask workers include only fix_mask and mov_mask values that begin with '/'.
+  Relative masks and generated mask paths beneath outdir are omitted.
+consequence: Distributed workers may be unable to access a mask even though the driver resolved or generated it.
+remedy: Use worker-visible absolute existing masks, or amend cluster staging to include resolved and generated mask paths.

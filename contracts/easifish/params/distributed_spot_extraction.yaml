@@ -1,5 +1,7 @@
 id: distributed_spot_extraction
-meaning: Launch Spark or Dask workers rather than using the extraction backend's local context.
+meaning: launch detector workers as distributed jobs rather than a local cluster
 type: bool
 default: true
-set_in: [{given: flag, name: --distributed_spot_extraction}, {file: run_params, at: $.distributed_spot_extraction}]
+set_in:
+  - {given: flag, name: --distributed_spot_extraction}
+  - {file: run_params, at: $.distributed_spot_extraction}

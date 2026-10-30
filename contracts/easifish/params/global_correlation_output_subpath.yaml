@@ -1,7 +1,7 @@
 id: global_correlation_output_subpath
-meaning: Suffix after the always-prepended registration-pair id in the global metric output container.
+meaning: Global metric output dataset under the pair ID; a value adds a suffix, while unset uses the pair-ID directory
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --global_correlation_output_subpath

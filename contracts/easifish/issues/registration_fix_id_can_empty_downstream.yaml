@@ -1,0 +1,19 @@
+id: registration_fix_id_can_empty_downstream
+about:
+  - entries/registration
+  - entries/warp_spots
+  - entries/spot_count_assign
+  - entries/extract_spots_props
+  - params/registration_fix_id
+severity: correctness
+source: workflows/registration.nf:35-49
+what: >-
+  The fixed round is selected only by exact equality with registration_fix_id. A missing or unmatched value makes the
+  fixed channel, all registration pairs, and registration-dependent downstream channels empty without an error.
+consequence: The workflow can finish without registration, warped spots, counts, or spot properties.
+remedy: Require registration_fix_id when dependent stages run and verify it is an id in the validated samplesheet.
+check:
+  kind: formula
+  holds: >-
+    not (run_registration or run_warp_spots or run_spots_counts or run_spots_properties) or
+    registration_fix_id != None

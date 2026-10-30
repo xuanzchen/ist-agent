@@ -1,4 +1,7 @@
 id: spots_image_subpath_ref
-meaning: String or integer dataset whose shape sets the optional spot-inspection image resolution.
-default: ''
-set_in: [{given: flag, name: --spots_image_subpath_ref}, {file: run_params, at: $.spots_image_subpath_ref}]
+meaning: reference dataset whose shape determines the optional Fishspot inspection image size
+type: str
+default: null
+set_in:
+  - {given: flag, name: --spots_image_subpath_ref}
+  - {file: run_params, at: $.spots_image_subpath_ref}

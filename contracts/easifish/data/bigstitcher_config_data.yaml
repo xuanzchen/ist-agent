@@ -1,5 +1,0 @@
-id: bigstitcher_config_data
-meaning: BigStitcher class names and advanced arguments for each selectable stitching step.
-location: {file: "conf/bigstitcher_config.yml"}
-format: YAML
-note: Defaults to conf/bigstitcher_config.yml; --bigstitcher_config can select another file.

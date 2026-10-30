@@ -1,5 +1,7 @@
 id: spots_image_name
-meaning: Optional FISHSPOT-only NRRD filename for rendered spot inspection; RS-FISH does not create it.
+meaning: optional NRRD filename for an inspection image marking detected spots
 type: str
-default: ''
-set_in: [{given: flag, name: --spots_image_name}, {file: run_params, at: $.spots_image_name}]
+default: null
+set_in:
+  - {given: flag, name: --spots_image_name}
+  - {file: run_params, at: $.spots_image_name}

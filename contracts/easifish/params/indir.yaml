@@ -1,9 +1,7 @@
 id: indir
-meaning: Input-image/cache directory; when unset, runtime uses each samplesheet's parent directory.
+meaning: Input image directory; when unset, each samplesheet's parent directory is used
 type: dir
 default: null
 set_in:
-- given: flag
-  name: --indir
-- file: run_params
-  at: $.indir
+  - {given: flag, name: --indir}
+  - {file: run_params, at: $.indir}

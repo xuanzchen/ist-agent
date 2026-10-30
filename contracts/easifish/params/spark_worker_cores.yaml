@@ -1,5 +1,5 @@
 id: spark_worker_cores
-meaning: Cores allocated to each Spark worker.
+meaning: Number of cores allocated to each Spark worker.
 type: int
 default: 1
 set_in:

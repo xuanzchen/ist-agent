@@ -1,5 +1,7 @@
 id: rsfish_spark_worker_cores
-meaning: CPU cores requested for each RS-FISH Spark worker.
+meaning: CPU cores allocated to each RS-FISH Spark worker
 type: int
 default: 5
-set_in: [{given: flag, name: --rsfish_spark_worker_cores}, {file: run_params, at: $.rsfish_spark_worker_cores}]
+set_in:
+  - {given: flag, name: --rsfish_spark_worker_cores}
+  - {file: run_params, at: $.rsfish_spark_worker_cores}

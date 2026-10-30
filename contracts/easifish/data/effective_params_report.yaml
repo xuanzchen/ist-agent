@@ -1,0 +1,5 @@
+id: effective_params_report
+meaning: timestamped JSON snapshot of effective Nextflow parameters at pipeline initialization
+location: {file: "{outdir}/pipeline_info/params_*.json"}
+format: JSON
+layout: null values omitted; Path as URI string, Duration as milliseconds, MemoryUnit as bytes, version objects as strings

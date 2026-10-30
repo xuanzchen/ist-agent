@@ -1,7 +1,7 @@
 id: segmentation_output_chunksize
 meaning: Output blocksize (as CX,CY,CZ) for segmentation results. If not specified it defaults to 128x128x128
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --segmentation_output_chunksize

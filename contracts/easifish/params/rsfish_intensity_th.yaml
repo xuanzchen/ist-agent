@@ -1,5 +1,7 @@
 id: rsfish_intensity_th
-meaning: RS-FISH intensity thresholds; comma items target selectors -1,0,1,... in order.
+meaning: Comma-delimited candidate thresholds; first targets channel -1, later values channels 0 onward
 type: str
-default: '0'
-set_in: [{given: flag, name: --rsfish_intensity_th}, {file: run_params, at: $.rsfish_intensity_th}]
+default: "0"
+set_in:
+  - {given: flag, name: --rsfish_intensity_th}
+  - {file: run_params, at: $.rsfish_intensity_th}

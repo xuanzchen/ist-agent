@@ -1,0 +1,12 @@
+id: skipped_spot_extraction_requires_existing_csv
+about:
+  - entries/spot_extraction
+  - params/run_spot_extraction
+  - params/skipped_spot_extraction_rounds
+severity: blocking
+source: workflows/spot_extraction.nf:41-78
+what: >-
+  Turning extraction off, globally or for selected rounds, does not skip the stage; it constructs expected raw spot CSV
+  paths and sends them to verification as required path inputs.
+consequence: A fresh run with extraction disabled fails staging when the expected prior CSV files do not exist.
+remedy: Treat these switches as reuse modes in validation, check required files explicitly, or provide a true no-op path.

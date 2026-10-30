@@ -1,0 +1,5 @@
+id: prepare_input_tiles
+meaning: internal input-check flag; true when stitching or eager download/link preparation is enabled
+type: bool
+set_in: {computed_by: entries/main}
+note: EASIFISH passes run_stitching or download_all_first as this INPUT_CHECK workflow input.

@@ -1,9 +1,0 @@
-id: fix_global_subpath_numeric_zero
-about:
-- entries/registration
-- params/fix_global_subpath
-severity: correctness
-source: nextflow_schema.json:393-397; workflows/registration.nf:297-298,324-326
-what: Numeric 0 is schema-valid but the Elvis expression converts it to an empty suffix.
-consequence: The fixed stitched dataset root is selected instead of dataset 0.
-remedy: Supply string '0', or distinguish null and empty values from numeric zero.

@@ -1,9 +1,7 @@
 id: runtime_opts
-meaning: Container runtime options applied to BigStream and Cellpose tasks.
+meaning: container runtime options shared by coordinate warping, registration and Dask, and segmentation processes
 type: str
-default: ''
+default: null
 set_in:
-- given: flag
-  name: --runtime_opts
-- file: run_params
-  at: $.runtime_opts
+  - {given: flag, name: --runtime_opts}
+  - {file: run_params, at: $.runtime_opts}

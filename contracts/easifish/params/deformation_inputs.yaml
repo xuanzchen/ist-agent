@@ -1,5 +1,0 @@
-id: deformation_inputs
-meaning: Effective warped-subpath and channel combinations emitted for deformation.
-type: record
-set_in:
-- computed_by: entries/registration

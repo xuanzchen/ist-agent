@@ -1,5 +1,5 @@
 id: bigstream_dask_min_workers
-meaning: Workers required before registration starts, capped at the requested worker count.
+meaning: Requested worker threshold; 0 becomes 1, and waiting also ends when every configured worker has registered
 type: int
 default: 1
 set_in:

@@ -1,8 +1,0 @@
-id: inverse_local_transform
-meaning: Numerically inverted local displacement field.
-location: {file: "{outdir}/{registration_subdir}/local/{registration_pair}/inv-deform.zarr"}
-format: Zarr displacement-vector container
-layout: The inverse field uses the same internal dataset subpath as the forward local transform.
-per: [registration_pair]
-written_when: run_registration and run_inverse
-note: local_results_subdir and local_inv_transform_name change this default path.

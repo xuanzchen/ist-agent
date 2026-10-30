@@ -1,5 +1,7 @@
 id: use_inverse_transforms
-meaning: Apply coordinate transforms in inverse mode and reverse multiple-transform order.
+meaning: invert each spot warp transform and apply multiple transforms in reverse order
 type: bool
 default: true
-set_in: [{given: flag, name: --use_inverse_transforms}, {file: run_params, at: $.use_inverse_transforms}]
+set_in:
+  - {given: flag, name: --use_inverse_transforms}
+  - {file: run_params, at: $.use_inverse_transforms}

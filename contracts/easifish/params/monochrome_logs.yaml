@@ -1,5 +1,5 @@
 id: monochrome_logs
-meaning: Suppress ANSI colors in completion and status log messages.
+meaning: suppress ANSI color codes inserted into completion log messages
 type: bool
 default: false
 set_in:

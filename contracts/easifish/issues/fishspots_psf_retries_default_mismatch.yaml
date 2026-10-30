@@ -1,9 +1,0 @@
-id: fishspots_psf_retries_default_mismatch
-about:
-- entries/spot_extraction
-- params/fishspots_psf_retries
-severity: correctness
-source: conf/spot-extraction-modules.config:44; nextflow_schema.json:1141-1144
-what: Runtime configuration defaults PSF retries to 0, while the schema advertises a default of 3.
-consequence: An unset parameter performs no retries despite schema-generated help indicating three.
-remedy: Set fishspots_psf_retries explicitly, and align the schema and runtime defaults.

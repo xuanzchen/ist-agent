@@ -1,8 +1,8 @@
 id: default_mem_gb_per_cpu
-meaning: Fallback memory in GB per CPU when a stage memory parameter is zero.
+meaning: Memory multiplied by CPU count when a process-specific memory setting is zero or false
+unit: GB
 type: int
 default: 15
-unit: GB
 set_in:
 - given: flag
   name: --default_mem_gb_per_cpu

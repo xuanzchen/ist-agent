@@ -1,9 +1,0 @@
-id: unknown_spot_extraction_ids
-about:
-- entries/spot_extraction
-- params/spot_extraction_ids
-severity: correctness
-source: workflows/spot_extraction.nf:20-24
-what: Requested round IDs are only membership filters; unknown or misspelled IDs are silently ignored.
-consequence: A mixed list can yield partial output, and a wholly unmatched list yields no spot-extraction output without an error.
-remedy: Compare requested IDs with samplesheet round IDs before running, or make the workflow reject unmatched IDs.

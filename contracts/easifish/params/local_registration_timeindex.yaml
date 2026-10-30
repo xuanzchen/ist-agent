@@ -1,6 +1,6 @@
 id: local_registration_timeindex
-meaning: Output timepoint for the locally warped image produced by applying the deformation.
-default: ''
+meaning: String or integer output time index for local-aligned/deformed moving images and the local-correlation moving input
+default: null
 set_in:
 - given: flag
   name: --local_registration_timeindex

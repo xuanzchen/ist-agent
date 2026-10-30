@@ -1,7 +1,7 @@
 id: segmentation_zarr_sharding_factor
 meaning: Sharding factor (as SX,SY,SZ) for zarr v3 segmentation output. Only used when segmentation_zarr_format is 3
 type: str
-default: ''
+default: null
 set_in:
 - given: flag
   name: --segmentation_zarr_sharding_factor

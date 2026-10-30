@@ -1,5 +1,0 @@
-id: spot_counts_metadata
-meaning: Round metadata, image, dataset, spots directory, and count.csv or expected count directory when skipped.
-location:
-  object: SPOT_COUNT_ASSIGN.out.done
-per: [round]

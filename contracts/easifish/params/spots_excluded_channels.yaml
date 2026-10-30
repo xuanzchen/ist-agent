@@ -1,5 +1,7 @@
 id: spots_excluded_channels
-meaning: Comma-delimited channels passed to extraction backends as exclusions.
+meaning: comma-delimited channels excluded by either spot detector
 type: str
-default: ''
-set_in: [{given: flag, name: --spots_excluded_channels}, {file: run_params, at: $.spots_excluded_channels}]
+default: null
+set_in:
+  - {given: flag, name: --spots_excluded_channels}
+  - {file: run_params, at: $.spots_excluded_channels}

@@ -1,5 +1,7 @@
 id: rsfish_min_spark_workers
-meaning: Required registered workers; values <=0 or above total workers become the total.
+meaning: Minimum ready workers; values <=0 or above rsfish_spark_workers require all launched workers
 type: int
 default: 1
-set_in: [{given: flag, name: --rsfish_min_spark_workers}, {file: run_params, at: $.rsfish_min_spark_workers}]
+set_in:
+  - {given: flag, name: --rsfish_min_spark_workers}
+  - {file: run_params, at: $.rsfish_min_spark_workers}

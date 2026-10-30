@@ -1,6 +1,4 @@
 id: execution_report
-meaning: Nextflow execution summary and task resource report for the invocation.
-location:
-  file: '{outdir}/pipeline_info/execution_report_*.html'
+meaning: Nextflow task resource and status report for the run
+location: {file: "{outdir}/pipeline_info/execution_report_*.html"}
 format: HTML
-written_when: outdir

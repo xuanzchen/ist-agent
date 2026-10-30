@@ -1,7 +1,9 @@
 id: spot_inspection_image
-meaning: Optional NRRD spot-inspection image shaped from spots_image_subpath_ref.
-location: {file: "{outdir}/{spots_extraction_subdir}/{round}/{spots_image_name}"}
-format: NRRD image
+meaning: optional reduced-resolution image marking detected spots for visual inspection
+location: {file: "{spot_inspection_image}"}
+format: NRRD image generated as an undeclared FISHSPOT side effect
 per: [round]
-written_when: spot_extraction_active and spots_extraction_method == FISHSPOT and spots_image_name
-note: spots_image_subpath_ref selects the shape source and is typically, but not necessarily, lower resolution.
+written_when: run_spot_extraction and spots_extraction_method == FISHSPOT and spots_image_name
+note: >-
+  The schema specifies NRRD, but native code does not establish the side effect's path. The condition is necessary;
+  an image is written only for a selected request whose round is not in skipped_spot_extraction_rounds.

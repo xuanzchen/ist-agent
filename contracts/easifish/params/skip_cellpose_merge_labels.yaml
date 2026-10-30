@@ -1,9 +1,7 @@
 id: skip_cellpose_merge_labels
-meaning: If true pass --skip-merge-labels to distributed cellpose, skipping internal label merging
+meaning: pass --skip-merge-labels to distributed Cellpose so it does not merge labels internally
 type: bool
 default: false
 set_in:
-- given: flag
-  name: --skip_cellpose_merge_labels
-- file: run_params
-  at: $.skip_cellpose_merge_labels
+  - {given: flag, name: --skip_cellpose_merge_labels}
+  - {file: run_params, at: $.skip_cellpose_merge_labels}

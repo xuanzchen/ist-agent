@@ -1,0 +1,9 @@
+id: local_registration_timeindex_schema_default_disagrees
+about:
+  - entries/registration
+  - params/local_registration_timeindex
+severity: operational
+source: conf/bigstream-modules.config:73-76; nextflow_schema.json:915-918; modules/janelia/bigstream/localalign/main.nf:73
+what: The schema and generated help default the local-registration output time index to "0", but runtime config leaves it unset.
+consequence: An unconfigured local alignment omits --local-align-timeindex although the schema promises time index 0.
+remedy: Make the schema default equal the loaded runtime default, or set local_registration_timeindex explicitly.

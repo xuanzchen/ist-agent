@@ -1,0 +1,7 @@
+id: spot_cell_properties
+meaning: labeled-cell intensity properties for one selected spot image channel
+location: {file: "{outdir}/{spots_props_subdir}/{round}/{round}-*-props.csv"}
+format: CSV
+per: [round]
+written_when: run_spots_properties and spots_subpath
+note: Output also requires a nonempty channel list derived from samplesheet metadata, spots_channels, or automatic channel selection; explicit spots_channels is not required.

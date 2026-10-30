@@ -1,5 +1,5 @@
 id: generate_mov_mask
-meaning: "If true, generate the moving foreground mask using bigstream. The same mask is used for both global and local alignment\u2026"
+meaning: Generate the moving mask for both alignments with BigStream; mov_mask names the output container
 type: bool
 default: false
 set_in:

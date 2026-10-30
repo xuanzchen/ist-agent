@@ -1,5 +1,4 @@
 id: run_params
-meaning: Nextflow parameter file for one pipeline invocation.
-location:
-  file: '{run_params}'
+meaning: Nextflow parameter file selecting inputs, stages, algorithms, output names, and resources
+location: {file: "{run_params}"}
 format: JSON

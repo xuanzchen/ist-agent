@@ -1,0 +1,7 @@
+id: local_inverse_deformation
+meaning: numerically inverted local displacement field for fixed-to-moving coordinate mapping
+location:
+  file: "{outdir}/{registration_subdir}/{local_results_subdir}/*/{local_inv_transform_name}/*/zarr.json"
+format: Zarr displacement-vector hierarchy
+written_when: run_registration and run_inverse
+note: The pair directory is named fixed-round-moving-round.

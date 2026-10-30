@@ -1,5 +1,7 @@
 id: channels
-meaning: Fallback comma-delimited image-channel IDs when acquisition metadata has no sample-channel list.
+meaning: comma-delimited image channels available when samplesheet metadata does not provide them
 type: str
 default: null
-set_in: [{given: flag, name: --channels}, {file: run_params, at: $.channels}]
+set_in:
+  - {given: flag, name: --channels}
+  - {file: run_params, at: $.channels}

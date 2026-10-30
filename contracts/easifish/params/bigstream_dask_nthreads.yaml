@@ -1,9 +1,0 @@
-id: bigstream_dask_nthreads
-meaning: Number of threads per Dask worker process
-type: int
-default: 1
-set_in:
-- given: flag
-  name: --bigstream_dask_nthreads
-- file: run_params
-  at: $.bigstream_dask_nthreads

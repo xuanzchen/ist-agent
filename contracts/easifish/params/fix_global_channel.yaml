@@ -1,6 +1,6 @@
 id: fix_global_channel
-meaning: Fixed-image global channel; an empty value falls back to reg_ch.
-default: ''
+meaning: Explicit fix image channel used for global registration
+default: null
 set_in:
 - given: flag
   name: --fix_global_channel

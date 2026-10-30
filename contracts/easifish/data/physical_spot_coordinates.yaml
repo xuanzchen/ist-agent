@@ -1,0 +1,9 @@
+id: physical_spot_coordinates
+meaning: per-channel spot coordinates converted from detector voxels using source-image metadata
+location:
+  file:
+    - "{outdir}/{spots_extraction_subdir}/{round}/spots-*-coord*.csv"
+    - "{outdir}/{warped_spots_subdir}/{round}/spots-*-coord*.csv"
+format: CSV
+per: [round]
+note: The second location is used when extracting moving-round spots from registered images.

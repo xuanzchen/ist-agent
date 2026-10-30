@@ -1,5 +1,7 @@
 id: rsfish_max_intensity
-meaning: Maximum input intensities; comma items target selectors -1,0,1,... in order.
+meaning: Comma-delimited upper intensity bounds; first targets channel -1, later values channels 0 onward
 type: str
-default: '4096'
-set_in: [{given: flag, name: --rsfish_max_intensity}, {file: run_params, at: $.rsfish_max_intensity}]
+default: "4096"
+set_in:
+  - {given: flag, name: --rsfish_max_intensity}
+  - {file: run_params, at: $.rsfish_max_intensity}

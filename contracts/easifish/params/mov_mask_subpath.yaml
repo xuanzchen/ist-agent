@@ -1,6 +1,6 @@
 id: mov_mask_subpath
-meaning: Dataset subpath within the moving mask container, used for global and local alignment.
-default: ''
+meaning: Moving-mask subpath; manual values gain mov_id unless prefixed; generation uses it instead of mov_global_subpath
+default: null
 set_in:
 - given: flag
   name: --mov_mask_subpath

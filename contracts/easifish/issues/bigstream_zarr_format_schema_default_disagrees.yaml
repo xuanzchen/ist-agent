@@ -1,0 +1,9 @@
+id: bigstream_zarr_format_schema_default_disagrees
+about:
+  - entries/registration
+  - params/bigstream_zarr_format
+severity: operational
+source: conf/bigstream-modules.config:30-34; nextflow_schema.json:878-882
+what: The schema and generated help default BigStream outputs to Zarr v2, but the loaded runtime default is Zarr v3.
+consequence: An unconfigured run writes a different Zarr version than schema help tells the operator to expect.
+remedy: Make the schema default equal the loaded runtime default.

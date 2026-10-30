@@ -1,5 +1,5 @@
 id: distributed_bigstream
-meaning: With registration on, start Dask for local align, deform, inverse, or warped pyramid work; never global align.
+meaning: Use Dask for registration-gated local alignment, deformation, inverse, or warped multiscale work
 type: bool
 default: true
 set_in:

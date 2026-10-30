@@ -1,5 +1,5 @@
 id: axis_mapping
-meaning: Axis sign/order mapping used while parsing CZI tile metadata.
+meaning: Axis mapping for the objective->pixel coordinates conversion.
 type: str
 default: -x,y,z
 set_in:

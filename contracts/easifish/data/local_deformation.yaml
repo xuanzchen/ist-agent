@@ -1,0 +1,7 @@
+id: local_deformation
+meaning: forward blockwise displacement field from a moving round into fixed-round coordinates
+location:
+  file: "{outdir}/{registration_subdir}/{local_results_subdir}/*/{local_transform_name}/zarr.json"
+format: Zarr displacement-vector hierarchy
+written_when: run_registration and run_local_align
+note: The pair directory is named fixed-round-moving-round.

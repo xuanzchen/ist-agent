@@ -1,5 +1,7 @@
 id: warped_spots_subdir
-meaning: Output subdirectory for transformed spots or spots extracted from registered images.
+meaning: output subdirectory for warped coordinates or direct spot detection on registered moving-round images
 type: str
 default: warped-spots
-set_in: [{given: flag, name: --warped_spots_subdir}, {file: run_params, at: $.warped_spots_subdir}]
+set_in:
+  - {given: flag, name: --warped_spots_subdir}
+  - {file: run_params, at: $.warped_spots_subdir}

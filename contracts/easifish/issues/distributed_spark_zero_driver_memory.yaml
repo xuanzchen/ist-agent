@@ -1,0 +1,21 @@
+id: distributed_spark_zero_driver_memory
+about:
+  - entries/stitching
+  - params/spark_cluster
+  - params/spark_driver_cores
+  - params/spark_driver_mem_gb
+severity: blocking
+source: subworkflows/janelia/spark_start/main.nf:46-57,336-340; modules/local/stitching/parseczi/main.nf:4-5
+what: >-
+  When stitching starts a distributed Spark application with both driver settings zero, effective driver cores become 1
+  but fallback driver memory uses the raw zero core value, producing a 0 GB application memory request.
+consequence: Distributed Spark application processes can fail when Nextflow schedules them with a 0 GB memory request.
+remedy: >-
+  For a Saalfeld run or a BigStitcher run with an executable selected step, set spark_driver_mem_gb or
+  spark_driver_cores positive.
+check:
+  kind: formula
+  holds: >-
+    not run_stitching or not spark_cluster or
+    (stitching_method == 'BigStitcher' and bigstitcher_steps == None) or
+    spark_driver_mem_gb > 0 or spark_driver_cores > 0

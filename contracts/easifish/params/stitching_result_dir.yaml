@@ -1,7 +1,7 @@
 id: stitching_result_dir
-meaning: Directory containing final stitching results
+meaning: directory containing final stitching results; an unset value resolves to outdir
 type: dir
-default: ''
+default: null
 set_in:
 - given: flag
   name: --stitching_result_dir

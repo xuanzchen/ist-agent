@@ -1,0 +1,17 @@
+id: distributed_dask_wait_has_no_timeout
+about:
+  - entries/registration
+  - entries/segmentation
+  - entries/spot_extraction
+  - params/distributed_bigstream
+  - params/distributed_cellpose
+  - params/distributed_spot_extraction
+severity: operational
+source: subworkflows/janelia/dask_start/templates/waitforworkers.sh:11-50
+what: >-
+  The Dask worker wait timeout defaults to -1 and no shipped configuration overrides it, so the polling loop has no
+  deadline.
+consequence: >-
+  If workers never register, the wait occupies its task until Nextflow's process limit: 48 hours for registration or
+  segmentation and 4 hours by default for Fishspot extraction, delaying failure and diagnosis.
+remedy: Set a finite default timeout and expose or configure it for every Dask-backed stage.

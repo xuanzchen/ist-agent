@@ -1,7 +1,7 @@
 id: prepared_tiles
-meaning: Downloaded files or symlinks staged by acquisition round for stitching.
+meaning: downloaded remote tiles and symlinked local tiles staged by round for stitching
 location: {file: "{outdir}/stitching/{round}/*"}
-layout: Each round directory contains downloaded filename paths or local symlinks named by source basename; ZIP downloads are also extracted there.
-per: [filename, round]
-written_when: staging_requested
-note: outdir/stitching is used unless stitching_dir is set; any samplesheet-listed file type can be staged.
+format: microscopy image files and optional extracted archive contents
+per: [round]
+written_when: run_stitching
+note: Also written when download_all_first is true; stitching_dir overrides the default location.

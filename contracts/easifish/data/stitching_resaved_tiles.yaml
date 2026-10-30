@@ -1,7 +1,0 @@
-id: stitching_resaved_tiles
-meaning: Default-location tile image container produced by the BigStitcher resave step.
-location: {file: "{outdir}/stitching/{round}/dataset.zarr"}
-format: Zarr image container
-per: [round]
-written_when: bigstitcher_resaves_dataset
-note: When stitching_dir is set, the location is {stitching_dir}/{round}/dataset.zarr instead.

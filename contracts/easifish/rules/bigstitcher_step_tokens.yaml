@@ -1,9 +1,0 @@
-id: bigstitcher_step_tokens
-statement: >-
-  Accepted tokens are createDataset, resave, detectInterestPoints, solvePairs (alias stitch),
-  matchInterestPoints, solveIPs, refineInterestPointsMatches, solveRefinedIPS,
-  duplicateTransformation, intensityMatch, intensitySolve, createContainer, and fuse.
-applies_to:
-- params/bigstitcher_steps
-- params/bigstitcher_config
-- entries/stitching

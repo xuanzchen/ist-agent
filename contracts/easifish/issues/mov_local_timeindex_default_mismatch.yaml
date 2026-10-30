@@ -1,9 +1,0 @@
-id: mov_local_timeindex_default_mismatch
-about:
-- entries/registration
-- params/mov_local_timeindex
-severity: correctness
-source: conf/bigstream-modules.config:50; nextflow_schema.json:482-486
-what: Runtime configuration defaults to empty, while schema-driven help advertises string '0'.
-consequence: An unset value omits the moving local time-index argument rather than explicitly selecting timepoint 0.
-remedy: Set mov_local_timeindex explicitly, and align the schema and runtime defaults.

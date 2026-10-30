@@ -1,0 +1,13 @@
+id: numeric_zero_bleeding_channel_ignored
+about:
+  - entries/extract_spots_props
+  - params/bleeding_channel
+severity: correctness
+source: workflows/spots_features.nf:139-142
+what: Numeric channel 0 is false in Groovy, so no bleedthrough dataset is supplied for property measurement.
+consequence: Channel 0 bleedthrough context is silently omitted; the string "0" is passed correctly.
+remedy: Supply "0" as a string, or test channel presence rather than truthiness.
+check:
+  kind: formula
+  holds: bleeding_channel != 0
+  when: run_spots_properties

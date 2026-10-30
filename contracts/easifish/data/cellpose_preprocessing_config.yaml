@@ -1,0 +1,5 @@
+id: cellpose_preprocessing_config
+meaning: optional preprocessing configuration passed to distributed Cellpose
+location: {file: "{cellpose_preprocessing_config}"}
+note: The cellpose_preprocessing_config_file parameter selects this file.
+format: YAML

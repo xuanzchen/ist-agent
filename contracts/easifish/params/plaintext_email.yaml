@@ -1,5 +1,5 @@
 id: plaintext_email
-meaning: Requests plain-text completion email; the current implementation still sends HTML.
+meaning: send completion email as plain text instead of HTML
 type: bool
 default: false
 set_in:

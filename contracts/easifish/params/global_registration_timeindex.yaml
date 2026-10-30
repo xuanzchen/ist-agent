@@ -1,6 +1,6 @@
 id: global_registration_timeindex
 meaning: selected timepoint for low resolution alignment output
-default: ''
+default: null
 set_in:
 - given: flag
   name: --global_registration_timeindex

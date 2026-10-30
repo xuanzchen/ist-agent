@@ -1,9 +1,0 @@
-id: mask_thresh_percentile
-meaning: "Intensity percentile used for finding the foreground threshold; when set, uses a simple threshold cutoff instead of the\u2026"
-type: int
-default: 0
-set_in:
-- given: flag
-  name: --mask_thresh_percentile
-- file: run_params
-  at: $.mask_thresh_percentile

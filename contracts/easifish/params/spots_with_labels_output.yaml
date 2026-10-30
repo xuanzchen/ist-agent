@@ -1,5 +1,7 @@
 id: spots_with_labels_output
-meaning: Optional output filename for spot rows augmented with assigned labels.
+meaning: optional filename for spot coordinates augmented with their assigned label
 type: file
-default: ''
-set_in: [{given: flag, name: --spots_with_labels_output}, {file: run_params, at: $.spots_with_labels_output}]
+default: null
+set_in:
+  - {given: flag, name: --spots_with_labels_output}
+  - {file: run_params, at: $.spots_with_labels_output}

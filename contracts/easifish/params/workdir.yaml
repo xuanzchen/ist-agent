@@ -1,6 +1,6 @@
 id: workdir
-meaning: Shared session workspace used for Spark and Dask coordination files and logs.
-type: str
+meaning: base for session-specific Spark and Dask directories; it does not set Nextflow's task work directory
+type: dir
 default: work
 set_in:
 - given: flag

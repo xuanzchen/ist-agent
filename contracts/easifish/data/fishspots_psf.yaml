@@ -1,4 +1,5 @@
 id: fishspots_psf
-meaning: Optional point-spread function supplied to FISHSPOT instead of estimating one.
+meaning: optional point-spread-function image used by the Fishspot detector
 location: {file: "{fishspots_psf}"}
-format: PSF image file
+format: point-spread-function image
+note: The fishspots_psf_file parameter selects this runtime file.

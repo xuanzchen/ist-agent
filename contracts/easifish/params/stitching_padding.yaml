@@ -1,5 +1,5 @@
 id: stitching_padding
-meaning: 'Padding for the overlap regions. Default: 0,0,0'
+meaning: Padding for the overlap regions.
 type: str
 default: 0,0,0
 set_in:

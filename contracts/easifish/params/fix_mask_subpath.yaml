@@ -1,6 +1,6 @@
 id: fix_mask_subpath
-meaning: Supplied-mask dataset; for generated masks, overrides fix_global_subpath as source suffix and determines output subpath.
-default: ''
+meaning: Fixed-mask subpath; manual values gain fix_id unless prefixed; generation uses it instead of fix_global_subpath
+default: null
 set_in:
 - given: flag
   name: --fix_mask_subpath

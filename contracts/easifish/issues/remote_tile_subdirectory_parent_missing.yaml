@@ -1,0 +1,11 @@
+id: remote_tile_subdirectory_parent_missing
+about:
+  - entries/input_check
+  - data/samplesheet
+severity: blocking
+source: modules/local/download/main.nf:23-33
+what: >-
+  DOWNLOAD creates only the acquisition directory; it does not create parent directories from a remote filename
+  containing a relative subdirectory before passing that nested target to curl -o.
+consequence: The download fails because the target filename's parent directory does not exist.
+remedy: Create dirname of the complete target path before curl, or require remote filenames to be basenames.

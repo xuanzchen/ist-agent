@@ -1,7 +1,0 @@
-id: stitching_workspace
-meaning: Default-location BigStitcher XML project created by the createDataset step.
-location: {file: "{outdir}/stitching/{round}/dataset.xml*"}
-format: BigStitcher XML project
-per: [round]
-written_when: bigstitcher_creates_dataset
-note: When stitching_dir is set, the location is {stitching_dir}/{round}/dataset.xml* instead.

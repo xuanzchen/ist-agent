@@ -1,0 +1,6 @@
+id: acquisition_bundle
+meaning: per-round metadata map and list of tile and input-directory paths passed to stitching
+location: {object: prepared_acquisitions channel}
+format: Nextflow tuple
+layout: "[meta map containing id and optional pattern/channels, list of file paths]"
+per: [round]

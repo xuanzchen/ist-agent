@@ -1,0 +1,15 @@
+id: cellpose_dask_worker_cpus_must_be_positive
+about:
+  - entries/segmentation
+  - params/cellpose_dask_worker_cpus
+severity: blocking
+source: subworkflows/janelia/dask_start/templates/startworker.sh:15
+what: A distributed Cellpose worker with zero CPUs divides its memory by zero while rendering the worker command.
+consequence: Distributed segmentation fails before the Dask worker starts.
+remedy: Set cellpose_dask_worker_cpus to at least 1.
+check:
+  kind: formula
+  holds: >-
+    not (distributed_cellpose and
+    (run_segmentation or run_standalone_merge_labels or run_segmentation_multiscale)) or
+    cellpose_dask_worker_cpus >= 1

@@ -1,5 +1,5 @@
 id: spark_workers
-meaning: 'Number of Spark workers to use for stitching one acquisition. Default: 10'
+meaning: Number of Spark workers to use for stitching one acquisition.
 type: int
 default: 10
 set_in:

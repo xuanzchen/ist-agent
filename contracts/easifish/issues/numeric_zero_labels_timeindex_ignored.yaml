@@ -1,0 +1,13 @@
+id: numeric_zero_labels_timeindex_ignored
+about:
+  - entries/extract_spots_props
+  - params/labels_timeindex
+severity: correctness
+source: nextflow_schema.json:1336-1341; conf/spots-features-modules.config:23
+what: Integer time index 0 is false in Groovy, so the command omits --labels-timeindex; the string "0" is passed.
+consequence: Label properties use the tool's implicit timepoint instead of explicitly selecting the first one.
+remedy: Supply "0" as a string, or test for null or empty text rather than truthiness.
+check:
+  kind: formula
+  holds: labels_timeindex != 0
+  when: run_spots_properties

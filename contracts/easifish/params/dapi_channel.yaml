@@ -1,4 +1,7 @@
 id: dapi_channel
-meaning: String or integer DAPI selector for properties; fallback spot exclusion only without spot lists or params.channels.
-default: ''
-set_in: [{given: flag, name: --dapi_channel}, {file: run_params, at: $.dapi_channel}]
+meaning: DAPI channel used for automatic spot-channel exclusion and cell-property context
+type: str
+default: null
+set_in:
+  - {given: flag, name: --dapi_channel}
+  - {file: run_params, at: $.dapi_channel}

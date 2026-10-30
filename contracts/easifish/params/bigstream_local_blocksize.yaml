@@ -1,9 +1,0 @@
-id: bigstream_local_blocksize
-meaning: Output block or chunk size X,Y,Z for the local alignment transform.
-type: str
-default: ''
-set_in:
-- given: flag
-  name: --bigstream_local_blocksize
-- file: run_params
-  at: $.bigstream_local_blocksize

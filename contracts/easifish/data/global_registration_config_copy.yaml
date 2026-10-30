@@ -1,7 +1,0 @@
-id: global_registration_config_copy
-meaning: BigStream settings copied beside the global affine results.
-location: {file: "{outdir}/{registration_subdir}/global/{registration_pair}/bigstream_config.yml"}
-format: YAML
-per: [registration_pair]
-written_when: run_registration and run_global_align
-note: global_results_subdir changes the directory; the copy keeps the selected bigstream_config basename, so a custom name is not bigstream_config.yml.

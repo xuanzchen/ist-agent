@@ -1,5 +1,5 @@
 id: flatfield_correction
-meaning: Run flatfield estimation; supplied correction files still reach stitching and fusion when false.
+meaning: Apply flatfield correction before stitching.
 type: bool
 default: false
 set_in:

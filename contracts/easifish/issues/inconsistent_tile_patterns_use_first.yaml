@@ -1,0 +1,12 @@
+id: inconsistent_tile_patterns_use_first
+about:
+  - entries/input_check
+  - data/samplesheet
+severity: correctness
+source: subworkflows/local/input_check.nf:71-79
+what: >-
+  After grouping rows by round, the workflow silently chooses the first nonempty pattern and does not verify that all
+  nonempty pattern values for that round agree.
+consequence: A mixed-pattern samplesheet can stitch only a subset or select the wrong tiles while other listed rows are
+  ignored by the stitcher's pattern.
+remedy: Validate exactly one distinct nonempty pattern per multi-tile round before grouping.

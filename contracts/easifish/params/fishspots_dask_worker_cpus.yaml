@@ -1,5 +1,7 @@
 id: fishspots_dask_worker_cpus
-meaning: CPUs per distributed worker task, also passed to FISHSPOT as --worker-cpus.
+meaning: CPUs allocated to each distributed worker job and forwarded to Fishspots as --worker-cpus
 type: int
 default: 1
-set_in: [{given: flag, name: --fishspots_dask_worker_cpus}, {file: run_params, at: $.fishspots_dask_worker_cpus}]
+set_in:
+  - {given: flag, name: --fishspots_dask_worker_cpus}
+  - {file: run_params, at: $.fishspots_dask_worker_cpus}

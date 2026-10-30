@@ -1,0 +1,5 @@
+id: bigstitcher_config_file
+meaning: BigStitcher class names and advanced arguments keyed by stitching step
+location: {file: "conf/bigstitcher_config.yml"}
+note: The bigstitcher_config parameter can replace this shipped default file.
+format: YAML

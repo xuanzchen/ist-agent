@@ -1,0 +1,9 @@
+id: fishspots_psf_file_not_staged
+about:
+  - entries/spot_extraction
+  - params/fishspots_psf_file
+severity: operational
+source: modules/janelia/spots/fishspots/main.nf:7-18; conf/spot-extraction-modules.config:142-147
+what: The PSF path is interpolated into --psf-file but is not declared as a process path input.
+consequence: A containerized task may not be able to access the PSF unless its host path is independently bind-mounted.
+remedy: Declare the PSF as a path input, or use a path guaranteed to be mounted in the task container.

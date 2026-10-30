@@ -1,5 +1,5 @@
 id: final_block_size_xy
-meaning: Scalar passed as --n5BlockSize; the schema calls it the Z-dimension retiling block size.
+meaning: Block size (in Z dimension) when retiling after stitching.
 type: int
 default: 512
 set_in:

@@ -1,9 +1,0 @@
-id: bigstream_dashboard_port
-meaning: "Bigstream dask dashboard port - if 0 the scheduler will pick a port that is available. The typical port used by the das\u2026"
-type: int
-default: 0
-set_in:
-- given: flag
-  name: --bigstream_dashboard_port
-- file: run_params
-  at: $.bigstream_dashboard_port

@@ -1,51 +1,53 @@
 id: warp_spots
 file: workflows/warp_spots.nf
 kind: workflow
+per: [round]
 reads:
-- site_config
-- registration_metadata
-- spot_extraction_metadata
-- spot_coordinates
-- registered_spot_coordinates
-- stitched_image
-- global_transforms
-- inverse_local_transform
+  - physical_spot_coordinates
+  - stitched_image
+  - local_registered_image
+  - global_inverse_affine
+  - local_inverse_deformation
+writes: [warped_spot_coordinates]
 reads_when:
-  registered_spot_coordinates: extract_spots_from_warped
-  stitched_image: run_warp_spots and extract_spots_from_warped == false
-  global_transforms: run_warp_spots and extract_spots_from_warped == false
-  inverse_local_transform: run_warp_spots and extract_spots_from_warped == false
-writes:
-- warped_spot_coordinates
-- warped_spots_metadata
+  local_registered_image: extract_spots_from_warped
+  global_inverse_affine: run_warp_spots and extract_spots_from_warped == false
+  local_inverse_deformation: run_warp_spots and extract_spots_from_warped == false
 params:
-- outdir
-- run_warp_spots
-- extract_spots_from_warped
-- warped_spots_subdir
-- warp_spots_cpus
-- warp_spots_mem_in_gb
-- volume_expansion
-- use_inverse_transforms
-- bigstream_verbose
-- runtime_opts
-per: [registration_pair]
+  - run_warp_spots
+  - extract_spots_from_warped
+  - warped_spots_subdir
+  - warp_spots_cpus
+  - warp_spots_mem_in_gb
+  - use_inverse_transforms
+  - volume_expansion
+  - bigstream_verbose
+  - runtime_opts
+  - outdir
+  - workdir
 steps:
-- title: Match spots to registration
-  algorithm: Index inverse affine and dense transforms by moving-round ID, retain the fixed-round coordinates unchanged, and match moving spot files by round.
-- title: Build coordinate transforms
-  algorithm: For each unique moving coordinate file, combine its source image and dataset with inverse global affine and inverse dense displacement paths.
-- title: Warp moving coordinates
-  algorithm: When enabled and spots were extracted before registration, apply BigStream coordinate transforms, optional inverse ordering, and volume expansion.
-- title: Emit fixed and moving spots
-  algorithm: Concatenate unchanged fixed coordinates with transformed or expected moving coordinates and attach source-image and registration metadata.
-log: work/*/*/.command.log
+  - title: Pair spots with registration
+    algorithm: >-
+      Index extracted spot CSVs and registration results by moving round; pass fixed-round spots through unchanged
+      and attach inverse affine and inverse displacement paths to moving-round spots.
+  - title: Build unique warp requests
+    algorithm: >-
+      Drop missing spot files, retain one request per round and source filename, and derive a warped-* output name
+      beneath the configured warped-spots directory.
+  - title: Transform coordinates
+    algorithm: >-
+      Unless disabled or spots were extracted from already warped images, apply BigStream's affine and vector-field
+      coordinate transforms, optionally in inverse/reverse order and with volume-expansion scaling.
+  - title: Rejoin image metadata
+    algorithm: Concatenate fixed and moving results and attach the image container and dataset used for extraction.
+log: [".nextflow.log", "{workdir}/*/*/.command.log"]
 resources:
   time: 48h
-  cpus: '{warp_spots_cpus}'
-  memory: '{warp_spots_mem_in_gb} GB'
+  cpus: "{warp_spots_cpus}"
+  memory: "{warp_spots_mem_in_gb} GB"
 env:
-- export PYTHONNOUSERSITE=1
-- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
-- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
-note: Warping is skipped when extract_spots_from_warped is true; disabled execution propagates the expected output path without creating it.
+  - "export PYTHONNOUSERSITE=1"
+  - 'export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"'
+note: >-
+  No numeric QC file is emitted. Fixed-round coordinates are not copied into warped_spots_subdir. If warping is
+  skipped, the workflow emits the expected moving-round warped path without creating it.

@@ -1,5 +1,5 @@
 id: cellpose_no_resampling
-meaning: "This is the cellpose no_resample command line argument which if set disables flows resampling to original image size be\u2026"
+meaning: When true, --no_resample disables resampling flows to the original image size before computing masks.
 type: bool
 default: false
 set_in:

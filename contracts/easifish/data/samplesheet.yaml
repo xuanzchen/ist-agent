@@ -1,5 +1,7 @@
 id: samplesheet
-meaning: Input tile manifest grouped into acquisition rounds.
+meaning: table assigning each source tile or remote URI to an acquisition round
 location: {file: "{samplesheet}"}
-format: Delimiter-sniffed tabular text (CSV, TSV, or another csv.Sniffer-recognized dialect)
-layout: One manifest with required id and filename columns; optional pattern, uri, checksum and per-round channel metadata.
+note: The input parameter supplies this path to pipeline initialization.
+format: CSV, TSV, or other csv.Sniffer-recognized delimited text
+layout: rows are tiles; required columns id and filename; optional pattern, uri, checksum, and channel metadata
+per: [round]

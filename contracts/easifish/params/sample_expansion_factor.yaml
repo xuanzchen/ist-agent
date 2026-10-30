@@ -1,5 +1,5 @@
 id: sample_expansion_factor
-meaning: Value passed to distributed Cellpose as --expansion-factor.
+meaning: sample expansion factor
 type: float
 default: 1.0
 set_in:

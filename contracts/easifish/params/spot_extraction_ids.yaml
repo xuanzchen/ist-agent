@@ -1,5 +1,7 @@
 id: spot_extraction_ids
-meaning: Comma-delimited round-ID filter; empty processes every available round and unknown IDs match nothing.
+meaning: comma-delimited round ids retained for spot extraction; unset selects all rounds
 type: str
-default: ''
-set_in: [{given: flag, name: --spot_extraction_ids}, {file: run_params, at: $.spot_extraction_ids}]
+default: null
+set_in:
+  - {given: flag, name: --spot_extraction_ids}
+  - {file: run_params, at: $.spot_extraction_ids}

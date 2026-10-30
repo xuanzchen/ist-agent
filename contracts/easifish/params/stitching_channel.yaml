@@ -1,5 +1,5 @@
 id: stitching_channel
-meaning: String or integer stitching channel selector; all uses every channel.
+meaning: channel name or integer index used for stitching; all selects every channel
 default: all
 set_in:
 - given: flag

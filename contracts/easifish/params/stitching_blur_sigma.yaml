@@ -1,5 +1,5 @@
 id: stitching_blur_sigma
-meaning: 'Sigma value of the gaussian blur pre-applied to the images before stitching. Default: 2'
+meaning: Sigma value of the gaussian blur pre-applied to the images before stitching.
 type: int
 default: 2
 set_in:

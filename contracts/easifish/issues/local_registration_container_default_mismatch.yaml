@@ -1,9 +1,0 @@
-id: local_registration_container_default_mismatch
-about:
-- data/registered_image
-- params/local_registration_container
-severity: minor
-source: conf/bigstream-modules.config:72-76; nextflow_schema.json:909-913
-what: Runtime configuration defaults to registration.zarr, but schema-driven help advertises registration.ome.zarr.
-consequence: Users relying on schema help may look for or plan the wrong default output basename.
-remedy: Follow the runtime default or set local_registration_container explicitly.

@@ -1,5 +1,5 @@
 id: email_on_fail
-meaning: Address that receives a completion summary only when the workflow fails.
+meaning: failure-only fallback address used when email is unset; email takes precedence when both are set
 type: str
 default: null
 set_in:

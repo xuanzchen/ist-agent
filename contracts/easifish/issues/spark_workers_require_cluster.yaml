@@ -1,0 +1,13 @@
+id: spark_workers_require_cluster
+about:
+  - entries/stitching
+  - params/spark_workers
+  - params/spark_cluster
+severity: blocking
+source: subworkflows/local/utils_nfcore_easifish_pipeline/main.nf:144-146
+what: More than one stitching Spark worker is rejected when spark_cluster is false.
+consequence: Parameter validation stops the run before any task starts.
+remedy: Enable spark_cluster or set spark_workers to one.
+check:
+  kind: formula
+  holds: spark_cluster or spark_workers <= 1

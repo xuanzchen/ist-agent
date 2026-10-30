@@ -1,5 +1,5 @@
 id: stitching_mode
-meaning: 'Rematching mode (''full'' or ''incremental''). Default: incremental'
+meaning: Rematching mode ('full' or 'incremental').
 type: str
 default: incremental
 choices: [full, incremental]

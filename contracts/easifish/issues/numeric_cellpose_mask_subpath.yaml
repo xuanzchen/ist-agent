@@ -1,9 +1,0 @@
-id: numeric_cellpose_mask_subpath
-about:
-- entries/segmentation
-- params/cellpose_mask_subpath
-severity: correctness
-source: nextflow_schema.json:1598-1602; workflows/segmentation.nf:63-67
-what: The schema permits an integer mask subpath; numeric zero is treated as absent, while a truthy integer reaches startsWith and fails during workflow setup.
-consequence: Dataset 0 is silently not selected, and any nonzero integer prevents segmentation tasks from launching.
-remedy: Supply this selector as a string, or coerce it to a string before truth and prefix operations.

@@ -1,8 +1,6 @@
 id: validated_samplesheet
-meaning: Normalized samplesheet after required-column and row checks.
-location:
-  managed: samplesheet.valid.csv
+meaning: normalized samplesheet with checked required fields and sanitized round ids
+location: {managed: "SAMPLESHEET_CHECK:*.csv"}
 format: CSV
-per:
-- filename
-- round
+layout: input columns preserved; spaces in id values become underscores
+per: [round]

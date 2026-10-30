@@ -1,0 +1,13 @@
+id: numeric_zero_cellpose_input_channels_ignored
+about:
+  - entries/segmentation
+  - params/cellpose_input_channels
+severity: correctness
+source: conf/segmentation-modules.config:130
+what: Integer channel 0 is false in Groovy, so the command omits --input-channels; the string "0" is passed.
+consequence: Cellpose uses its implicit input channels instead of channel 0.
+remedy: Supply "0" as a string, or test for null or empty text rather than truthiness.
+check:
+  kind: formula
+  holds: cellpose_input_channels != 0
+  when: run_segmentation

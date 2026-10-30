@@ -1,5 +1,7 @@
 id: fishspots_dask_min_workers
-meaning: Workers awaited before FISHSPOT; zero becomes 1 and positive values are capped by total workers.
+meaning: distributed worker-job readiness threshold; 0 waits for 1, above launched jobs waits for all, negative skips waiting
 type: int
 default: 1
-set_in: [{given: flag, name: --fishspots_dask_min_workers}, {file: run_params, at: $.fishspots_dask_min_workers}]
+set_in:
+  - {given: flag, name: --fishspots_dask_min_workers}
+  - {file: run_params, at: $.fishspots_dask_min_workers}

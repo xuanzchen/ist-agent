@@ -1,7 +1,6 @@
 id: warped_subpaths
-meaning: Comma-delimited datasets to deform; each item may map fixed:moving and falls back to mov_local_subpath.
-type: str
-default: ''
+meaning: comma-separated fixed[:moving] datasets to warp; omitted moving reuses fixed, and unset uses mov_local_subpath
+default: null
 set_in:
 - given: flag
   name: --warped_subpaths

@@ -1,9 +1,0 @@
-id: rsfish_spark_executor_overhead_default_mismatch
-about:
-- entries/spot_extraction
-- params/rsfish_spark_executor_overhead_mem_gb
-severity: operational
-source: conf/spot-extraction-modules.config:36; nextflow_schema.json:1093-1097
-what: Runtime configuration defaults executor overhead to 1 GB, while the schema advertises 0 GB.
-consequence: The executor heap computed from total memory differs by 1 GB from schema-based expectations.
-remedy: Set executor overhead explicitly, and align the runtime and schema defaults.

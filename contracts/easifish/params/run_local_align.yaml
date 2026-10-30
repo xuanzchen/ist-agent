@@ -1,5 +1,5 @@
 id: run_local_align
-meaning: Run local blockwise alignment only when this and run_registration are both true.
+meaning: Run local blockwise alignment only when run_registration and run_local_align are true
 type: bool
 default: false
 set_in:

@@ -1,0 +1,10 @@
+id: raw_spot_coordinates
+meaning: detector output table of spot locations in source-image voxel coordinates
+location:
+  file:
+    - "{outdir}/{spots_extraction_subdir}/{round}/spots-rsfish-*.csv"
+    - "{outdir}/{warped_spots_subdir}/{round}/spots-rsfish-*.csv"
+format: CSV
+per: [round]
+written_when: run_spot_extraction and spots_subpath
+note: Created only for selected non-skipped rounds; skipped rounds verify an existing CSV. The second path is used for moving rounds only when extract_spots_from_warped is true.

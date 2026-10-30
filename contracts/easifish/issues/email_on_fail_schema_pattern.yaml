@@ -1,9 +1,0 @@
-id: email_on_fail_schema_pattern
-about:
-- entries/main
-- params/email_on_fail
-severity: minor
-source: nextflow.config:201; nextflow_schema.json:1965-1971
-what: The failure-email regex excludes plus signs and top-level domains over five letters, but lenient validation only warns.
-consequence: Common valid addresses produce a misleading schema warning; analysis continues.
-remedy: Broaden the schema pattern, or recognize this warning as non-blocking.

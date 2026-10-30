@@ -1,0 +1,8 @@
+id: bigstitcher_project
+meaning: BigStitcher XML project containing views, registrations, and references to resaved tiles
+location: {file: "{outdir}/stitching/{round}/dataset.xml*"}
+format: BigStitcher XML project
+per: [round]
+note: >-
+  Written only when run_stitching is true, BigStitcher is selected, and bigstitcher_steps selects createDataset.
+  This is the default location; stitching_dir overrides the outdir/stitching directory.

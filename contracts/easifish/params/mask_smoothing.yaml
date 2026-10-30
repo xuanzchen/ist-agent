@@ -1,9 +1,0 @@
-id: mask_smoothing
-meaning: Number of iterations to apply mask smoothing - smaller value results in a rougher mask
-type: int
-default: 2
-set_in:
-- given: flag
-  name: --mask_smoothing
-- file: run_params
-  at: $.mask_smoothing

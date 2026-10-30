@@ -1,56 +1,53 @@
 id: extract_spots_props
 file: workflows/spots_features.nf
 kind: workflow
-reads:
-- registration_metadata
-- segmentation_metadata
-- stitched_image
-- registered_image
-- segmentation_labels
-reads_when:
-  stitched_image: run_spots_properties
-  registered_image: run_spots_properties
-  segmentation_labels: run_spots_properties
-writes:
-- spot_properties
-- spot_properties_metadata
-params:
-- outdir
-- run_spots_properties
-- spots_props_subdir
-- spots_props_cores
-- spots_props_mem_gb
-- spots_props_process_blocksize
-- spots_timeindex
-- labels_timeindex
-- labels_channel
-- dapi_channel
-- bleeding_channel
-- channels
-- spots_channels
-- spots_subpath
-- spot_properties_input_selected
-- volume_expansion
-- default_mem_gb_per_cpu
 per: [round]
+reads:
+  - stitched_image
+  - local_registered_image
+  - segmentation_labels
+writes: [spot_cell_properties]
+params:
+  - run_spots_properties
+  - spots_props_subdir
+  - spots_props_cores
+  - spots_props_mem_gb
+  - spots_props_process_blocksize
+  - spots_timeindex
+  - labels_timeindex
+  - labels_channel
+  - channels
+  - spots_channels
+  - spots_subpath
+  - dapi_channel
+  - bleeding_channel
+  - volume_expansion
+  - default_mem_gb_per_cpu
+  - outdir
 steps:
-- title: Select fixed and registered channels
-  algorithm: Derive spot channels for each fixed and moving round, map channel IDs after registration, and deduplicate images by fixed ID, image ID, and channel.
-- title: Join images to labels
-  algorithm: Join all selected images to the fixed-round segmentation and replace each image dataset's scale with the labels dataset scale.
-- title: Resolve auxiliary channels
-  algorithm: Build optional DAPI and bleedthrough dataset paths, applying registration channel mappings for moving images.
-- title: Measure labeled regions
-  algorithm: For each selected image channel, measure labeled-cell spot properties with optional DAPI, bleedthrough, timepoint, channel, expansion, and serial block settings.
-- title: Emit property paths
-  algorithm: Write one per-round, per-channel properties CSV and emit its source image and dataset; when disabled, emit only expected names.
-log: work/*/*/.command.log
+  - title: Select fixed and registered images
+    algorithm: >-
+      Derive spot channels for fixed and moving rounds, map moving, DAPI and bleedthrough channels through any
+      warped-channel mapping, and deduplicate images by fixed id, image id and channel.
+  - title: Join labels and synchronize scale
+    algorithm: >-
+      Join each fixed or registered image to the fixed-round segmentation, replace the image dataset's final scale
+      component with the labels scale, and derive optional DAPI and bleedthrough datasets.
+  - title: Measure labeled-cell properties
+    algorithm: >-
+      For each selected channel, compute labeled-region intensity properties with optional DAPI and bleedthrough
+      channels, time/channel selectors, expansion scaling and serial processing blocks; write one CSV per channel.
+  - title: Pass expected outputs when skipped
+    algorithm: When run_spots_properties is false, emit image metadata and expected result names without running measurement.
+log: [".nextflow.log", "work/*/*/.command.log"]
 resources:
   time: 48h
-  cpus: '{spots_props_cores}'
-  memory: '{spots_props_mem_gb} GB; zero uses CPUs times default_mem_gb_per_cpu'
+  cpus: "{spots_props_cores}"
+  memory: "{spots_props_mem_gb} GB, or spots_props_cores times default_mem_gb_per_cpu when zero"
 env:
-- export PYTHONNOUSERSITE=1
-- export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"
-- export TORCH_HOME="${TMPDIR:-/tmp}/torch-cache"
-note: No property tasks are created when channel selection returns no spot channels or spots_subpath is empty.
+  - "export PYTHONNOUSERSITE=1"
+  - 'export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-config"'
+note: >-
+  No numeric QC is emitted. Empty derived spot channels produce no task or file; when disabled, expected names are
+  channel values, not full paths. Task .command.log files use Nextflow's engine work directory (work/ by default;
+  -work-dir overrides it).

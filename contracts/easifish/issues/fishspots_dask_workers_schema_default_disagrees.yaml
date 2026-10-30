@@ -1,0 +1,9 @@
+id: fishspots_dask_workers_schema_default_disagrees
+about:
+  - entries/spot_extraction
+  - params/fishspots_dask_workers
+severity: operational
+source: nextflow.config:76; conf/modules.config:16; conf/spot-extraction-modules.config:55; nextflow_schema.json:1186-1190
+what: The loaded runtime default launches 1 distributed worker job, but the schema and generated help advertise 8.
+consequence: When Fishspots distributed extraction runs without an override, schema users can expect eight jobs but get one.
+remedy: Make the schema default equal the loaded runtime default.

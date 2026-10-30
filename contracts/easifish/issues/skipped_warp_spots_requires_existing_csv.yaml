@@ -1,0 +1,9 @@
+id: skipped_warp_spots_requires_existing_csv
+about: [entries/warp_spots, entries/spot_count_assign]
+severity: blocking
+source: workflows/warp_spots.nf:125-150
+what: >-
+  With extract_spots_from_warped false, disabling run_warp_spots emits expected warped CSV names without creating
+  them; spot counting stages each emitted path's parent directory without checking that the file exists.
+consequence: Spot counting fails unless compatible warped CSV outputs already exist at the expected paths.
+remedy: Enable run_warp_spots, disable spot counting, or retain the matching warped CSV outputs from an earlier run.

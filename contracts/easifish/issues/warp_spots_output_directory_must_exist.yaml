@@ -1,0 +1,14 @@
+id: warp_spots_output_directory_must_exist
+about:
+  - entries/warp_spots
+  - data/warped_spot_coordinates
+  - params/warped_spots_subdir
+severity: blocking
+source: modules/janelia/bigstream/transformcoords/main.nf:9-12
+what: >-
+  Each derived per-round output directory is a path input, although the task script attempts to create it only after
+  Nextflow stages inputs.
+consequence: >-
+  On a fresh run, Nextflow path staging requires that directory to exist; warping can fail before the task script can
+  create it.
+remedy: Create each per-round output directory before invoking the process, or pass it as a value and create it in the task.
