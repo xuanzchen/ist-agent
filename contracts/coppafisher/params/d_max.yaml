@@ -1,8 +1,0 @@
-id: d_max
-meaning: dye index expected to be brightest in each used channel; null selects built-ins only for 7 or
-  9 channels
-type: int[]
-default: null
-set_in:
-  file: config_ini
-  at: $.call_spots.d_max

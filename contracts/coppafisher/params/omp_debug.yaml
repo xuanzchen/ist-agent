@@ -1,7 +1,5 @@
 id: omp_debug
-meaning: whether to write full-volume stopping, iteration-count, and background-subtraction diagnostics
+meaning: save per-pixel iteration counts, stopping reasons and background-subtraction masks when true
 type: bool
 default: false
-set_in:
-  file: config_ini
-  at: $.omp.debug
+set_in: {file: pipeline_config, at: "$.omp.debug"}

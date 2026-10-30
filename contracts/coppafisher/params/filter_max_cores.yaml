@@ -1,7 +1,5 @@
 id: filter_max_cores
-meaning: upper bound on concurrent image-filtering worker processes
+meaning: upper bound on simultaneously filtered images and joblib worker processes
 type: int
 default: 4
-set_in:
-  file: config_ini
-  at: $.filter.max_cores
+set_in: {file: pipeline_config, at: "$.filter.max_cores"}

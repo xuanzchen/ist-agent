@@ -1,0 +1,6 @@
+id: point_spread_function
+meaning: configured or packaged point-spread function used to deconvolve extracted images
+location: {object: "psf loaded from nbp_file.psf"}
+format: NumPy ndarray loaded from NPZ
+layout: arr_0 is a numeric ZYX array; filtering converts it to YXZ, normalises its range, and tapers every edge
+note: Initialization substitutes the packaged default when psf_path is null; filtering opens the resolved path.

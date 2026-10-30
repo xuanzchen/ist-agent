@@ -1,0 +1,7 @@
+id: filter_changed_config_missing_checkpoint
+about: [entries/filter]
+severity: blocking
+source: coppafisher/pipeline/filter_run.py:50-60,88-95
+what: When filter configuration changes, the stage unconditionally removes filter_completed_indices.pkl even if an earlier attempt wrote only filter_last_config.pkl.
+consequence: A retry after failure before completion-state creation raises FileNotFoundError before filtering starts.
+remedy: Remove the completion file only when it exists.

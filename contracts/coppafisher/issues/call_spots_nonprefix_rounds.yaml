@@ -1,0 +1,7 @@
+id: call_spots_nonprefix_rounds
+about: [entries/call_spots, params/use_rounds, params/code_book_path, data/notebook_call_spots_page]
+severity: correctness
+source: coppafisher/pipeline/call_reference_spots.py:112-151,161-190; coppafisher/call_spots/base.py:60-65
+what: Initial probabilities select code columns by use_rounds, but bleed estimation, Bayesian priors and scale fitting index columns from zero to len(use_rounds)-1.
+consequence: A non-prefix round selection can use dyes from the wrong raw rounds and silently produce incorrect calls.
+remedy: Restrict use_rounds to a zero-based prefix, or apply use_rounds consistently to every gene-code lookup.

@@ -1,0 +1,7 @@
+id: z_subset_local_index_mismatch
+about: [entries/extract, entries/omp, entries/diagnostic_pdfs, params/use_z]
+severity: correctness
+source: coppafisher/pipeline/extract_run.py:108-110; coppafisher/pipeline/omp_torch.py:213-219; coppafisher/pdf/base.py:209-231
+what: Extraction compacts selected raw planes to local z indices, but OMP and the find-spots PDF index compact arrays and local spot coordinates with raw use_z values.
+consequence: Subsets not starting at raw plane zero use the wrong middle plane or go out of bounds; the PDF also selects the wrong spots for its overlay.
+remedy: Use local index len(use_z)//2 for compact arrays and spot coordinates; retain the raw plane only as a label.

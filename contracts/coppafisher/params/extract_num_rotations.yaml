@@ -1,0 +1,6 @@
+id: extract_num_rotations
+meaning: number of anticlockwise 90-degree rotations applied independently to every extracted YX plane
+type: int
+default: 1
+unit: quarter-turns
+set_in: {file: pipeline_config, at: "$.extract.num_rotations"}

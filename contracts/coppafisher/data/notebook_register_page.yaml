@@ -1,0 +1,5 @@
+id: notebook_register_page
+meaning: dense round-registration fields, combined affine corrections and registered diagnostic image subsets
+location: {file: "{output_dir}/{notebook_name}/register"}
+format: Coppafisher notebook page directory with zipped Zarr arrays and compressed NumPy arrays
+layout: raw and smoothed YXZ flow plus correlations by tile and round; 4x3 ICP corrections by tile, round and channel; uint8 image subsets

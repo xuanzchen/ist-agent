@@ -1,5 +1,0 @@
-id: find_spots_notebook_page
-meaning: persisted thresholds, counts, and local coordinates for detected spots
-location: {file: "{output_dir}/{notebook_name}/find_spots"}
-format: coppafisher notebook page directory
-layout: auto_thresh float32 and spot_no int32 NPZ arrays; spot_yxz.zip has int16 t{tile}r{round}c{channel} YXZ arrays

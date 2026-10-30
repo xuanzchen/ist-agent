@@ -1,8 +1,0 @@
-id: point_spread_function_path
-meaning: 3D ZYX arr_0 PSF NPZ; converted to float32 YXZ, rescaled and Hanning-tapered; null uses packaged
-  default
-type: file
-default: null
-set_in:
-  file: config_ini
-  at: $.file_names.psf

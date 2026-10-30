@@ -1,7 +1,5 @@
 id: raw_anchor_channel_indices
-meaning: raw anchor and DAPI channel indices replacing their sequencing-file indices
-type: int[]
+meaning: raw anchor-file [anchor, DAPI] channel indices; null uses logical anchor_channel and dapi_channel indices unchanged
+type: int[2]
 default: null
-set_in:
-  file: config_ini
-  at: $.file_names.raw_anchor_channel_indices
+set_in: {file: pipeline_config, at: "$.file_names.raw_anchor_channel_indices"}

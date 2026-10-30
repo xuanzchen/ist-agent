@@ -1,0 +1,7 @@
+id: diagnostic_obsolete_page_metadata
+about: [entries/diagnostic_pdfs, data/basic_info_diagnostic_pdf, data/extract_diagnostic_pdf, data/filter_diagnostic_pdf]
+severity: correctness
+source: coppafisher/pdf/base.py:463-486,517-530,643-648; coppafisher/setup/notebook_page.py:66-69,671-673
+what: Diagnostic text helpers request software_version, revision_hash, and time_taken, but current NotebookPage objects expose version and time_created instead.
+consequence: Current basic reports are mislabeled as Coppafisher <0.5.0, while extraction/filter versions and elapsed-time metadata are silently omitted.
+remedy: Update diagnostic helpers to use supported NotebookPage fields and report elapsed time only from an available duration source.

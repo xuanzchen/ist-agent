@@ -1,7 +1,5 @@
 id: use_dyes
-meaning: dye indices used for gene calling; null selects every dye name
+meaning: dye indices available for gene assignment; null selects every named dye
 type: int[]
 default: null
-set_in:
-  file: config_ini
-  at: $.basic_info.use_dyes
+set_in: {file: pipeline_config, at: "$.basic_info.use_dyes"}

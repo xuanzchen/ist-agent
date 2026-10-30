@@ -1,8 +1,0 @@
-id: register_sample_factor_fixed_upsample
-about: [entries/register, params/sample_factor_yx, data/register_debug_notebook_page]
-severity: blocking
-source: coppafisher/register/base.py:65-317
-what: Images are reduced by sample_factor_yx, but raw flow, correlation, and smoothed flow helpers always upsample YX by their default factor four.
-consequence: Values other than four generally produce arrays that do not match the fixed native-size registration stores.
-remedy: Keep sample_factor_yx at four, or pass it to every upsampling helper and make resulting shapes consistent.
-check: {kind: allowed_values, param: sample_factor_yx, allowed: [4]}

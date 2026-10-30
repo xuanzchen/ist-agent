@@ -1,0 +1,6 @@
+id: raw_metadata_json
+meaning: microscope dimensions, pixel scales, tile positions and channel metadata for NPY or TIFF input
+location: {file: "{input_dir}/**/*.json"}
+format: JSON
+layout: keys n_tiles, n_rounds, n_channels, nz, tile_sz, pixel_size_xy, pixel_size_z, tile_centre, tilepos_yx, tilepos_yx_nd2, channel_camera and channel_laser
+note: Initialization sorts all input files and reads the first JSON, rather than selecting raw_metadata_name.

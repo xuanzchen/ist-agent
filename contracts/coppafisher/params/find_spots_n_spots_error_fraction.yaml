@@ -1,0 +1,5 @@
+id: find_spots_n_spots_error_fraction
+meaning: floor(image count × value) is the inclusive failure count for channels, tiles and rounds; anchor failure is strict
+type: float
+default: 0.5
+set_in: {file: pipeline_config, at: "$.find_spots.n_spots_error_fraction"}

@@ -1,0 +1,7 @@
+id: find_spots_restart_resets_summaries
+about: [entries/find_spots, data/notebook_find_spots_page]
+severity: correctness
+source: coppafisher/pipeline/find_spots.py:63-95
+what: An interrupted same-config retry skips checkpointed images but reinitialises their thresholds to -1 and spot counts to zero.
+consequence: The final page retains checkpointed coordinates but records wrong thresholds and counts, affecting QC and diagnostics.
+remedy: Reload or checkpoint threshold and count arrays, or recompute every image when resuming.

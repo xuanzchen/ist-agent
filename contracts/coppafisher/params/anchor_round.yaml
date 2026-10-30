@@ -1,7 +1,5 @@
 id: anchor_round
-meaning: reference anchor-round index; null sets it to metadata n_rounds
+meaning: logical anchor-round index; null sets it immediately after the sequencing rounds
 type: int
 default: null
-set_in:
-  file: config_ini
-  at: $.basic_info.anchor_round
+set_in: {file: pipeline_config, at: "$.basic_info.anchor_round"}

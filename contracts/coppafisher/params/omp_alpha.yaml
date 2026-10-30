@@ -1,0 +1,5 @@
+id: omp_alpha
+meaning: brightness-dependent component of OMP round-channel error variance after gene fitting
+type: float
+default: 120
+set_in: {file: pipeline_config, at: "$.omp.alpha"}

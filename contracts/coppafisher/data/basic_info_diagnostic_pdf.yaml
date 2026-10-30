@@ -1,4 +1,5 @@
 id: basic_info_diagnostic_pdf
-meaning: diagnostic summary of dataset dimensions, selected indices, paths, and software revision
+meaning: diagnostic summary of software version, selected dimensions, channels and run directories
 location: {file: "{output_dir}/_basic_info.pdf"}
 format: PDF
+note: Intended after basic_info exists; the source existence test is defective and is documented as an issue.

@@ -1,0 +1,6 @@
+id: find_spots_auto_thresh_percentiles
+meaning: per-channel middle-plane absolute-intensity percentiles used to calculate detection thresholds
+type: float[]
+default: [5]
+unit: percent
+set_in: {file: pipeline_config, at: "$.find_spots.auto_thresh_percentiles"}

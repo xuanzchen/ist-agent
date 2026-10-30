@@ -1,7 +1,0 @@
-id: auto_thresh_clip
-meaning: clamp each automatic threshold to at least its channel multiplier
-type: bool
-default: false
-set_in:
-  file: config_ini
-  at: $.find_spots.auto_thresh_clip

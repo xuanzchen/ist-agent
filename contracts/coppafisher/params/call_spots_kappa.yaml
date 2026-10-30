@@ -1,0 +1,5 @@
+id: call_spots_kappa
+meaning: concentration of the von Mises-Fisher model converting gene-colour similarity into probabilities
+type: float
+default: null
+set_in: {file: pipeline_config, at: "$.call_spots.kappa"}

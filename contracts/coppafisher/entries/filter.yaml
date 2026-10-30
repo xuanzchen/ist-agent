@@ -1,0 +1,40 @@
+id: filter
+file: coppafisher/pipeline/filter_run.py
+kind: stage
+reads:
+  - loaded_pipeline_config
+  - file_names_page
+  - notebook_basic_info_page
+  - extracted_tile_images
+  - radius_normalisation_profiles
+  - channel_radius_normalisation_data
+  - dapi_radius_normalisation_data
+  - point_spread_function
+reads_when:
+  channel_radius_normalisation_data: channel_radius_normalisation_filepath
+  dapi_radius_normalisation_data: dapi_radius_normalisation_filepath
+writes:
+  - notebook_filter_page
+  - notebook_filter_debug_page
+params:
+  - filter_num_cores
+  - filter_max_cores
+  - channel_radius_normalisation_filepath
+  - dapi_radius_normalisation_filepath
+  - use_wiener_deconvolution
+  - wiener_constant
+steps:
+  - title: Prepare output and restart state
+    algorithm: Create a float16 six-dimensional zipped Zarr image array, fill configured bad tile-round-channel images with zero, and reset completion state when filter configuration changed.
+  - title: Load correction profiles
+    algorithm: Validate optional radial profiles against tile radius, choose packaged seven/nine-channel and DAPI profiles for matching channel sets, and load and taper the YXZ PSF.
+  - title: Choose parallel batches
+    algorithm: Use filter_num_cores when set; otherwise use floor(available CPU memory in GB / 27), at least one, then cap the batch at filter_max_cores.
+  - title: Normalise and deconvolve images
+    algorithm: Apply radial correction and Wiener deconvolution; when Wiener is off, copy in-range pixels but divide an image reaching float16 range by abs_max times 65503 before casting, collapsing its magnitude.
+  - title: Save filtered notebook pages
+    algorithm: Store filtered YXZ images by tile, round and channel, checkpoint every completed index, remove successful-run checkpoint files, and save filter plus PSF debug pages.
+log: "{output_dir}/{log_name}"
+resources:
+  cpus: "{filter_max_cores}"
+note: run_pipeline skips only when both filter pages exist. Temporary checkpoint files are deleted on success, but a source defect prevents effective interrupted-run reuse; see filter_checkpoint_not_reused.

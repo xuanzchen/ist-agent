@@ -1,0 +1,7 @@
+id: pdf_gene_mean_uses_global_probability
+about: [entries/diagnostic_pdfs, data/call_spots_diagnostic_pdf]
+severity: correctness
+source: coppafisher/pdf/base.py:268-281
+what: Each gene's mean-colour panel tests only whether any probability anywhere exceeds 0.7, then includes every spot whose best gene is that gene regardless of its own score.
+consequence: Low-confidence spots contaminate the displayed gene mean and can make call quality look better or worse than the stated threshold.
+remedy: Combine the gene assignment mask with each spot's maximum probability exceeding 0.7.

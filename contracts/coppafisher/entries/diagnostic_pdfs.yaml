@@ -1,0 +1,45 @@
+id: diagnostic_pdfs
+file: coppafisher/pdf/base.py
+kind: stage
+reads:
+  - coppafisher_notebook
+  - file_names_page
+  - extract_pixel_histogram_cache
+  - gene_code_book
+writes:
+  - basic_info_diagnostic_pdf
+  - extract_diagnostic_pdf
+  - filter_diagnostic_pdf
+  - find_spots_diagnostic_pdf
+  - call_spots_diagnostic_pdf
+  - omp_diagnostic_pdf
+  - call_spots_heatmap_pdfs
+  - omp_heatmap_pdf
+params:
+  - output_dir
+  - diagnostic_output_dir
+  - diagnostic_auto_open
+steps:
+  - title: Select available reports
+    algorithm: Resolve diagnostic_output_dir to the run output when unset, inspect available notebook pages, and normally skip each section PDF already present.
+  - title: Summarise setup and image preparation
+    algorithm: Write experiment dimensions and paths with a legacy-version heading, optionally add cached uint16 pixel histograms, and emit filter information without stage version or elapsed time.
+  - title: Diagnose detected spots
+    algorithm: Plot tile-round-channel spot-count matrices and each tile's middle anchor plane before and after overlaying detected anchor spots.
+  - title: Diagnose gene calls and OMP
+    algorithm: Plot reference-spot positions, per-gene colour/code matches, OMP score and z/tile distributions, mean spot shape, gene counts across ten score thresholds, and OMP positions.
+  - title: Map called spots
+    algorithm: Bin global YX positions in 12-pixel bins and emit per-gene log10 count heat maps at anchor score >= 0.5, gene probability >= 0.5 and OMP score >= 0.2; omit genes with no passing spots.
+qc:
+  - basic_info_diagnostic_pdf
+  - extract_diagnostic_pdf
+  - filter_diagnostic_pdf
+  - find_spots_diagnostic_pdf
+  - call_spots_diagnostic_pdf
+  - omp_diagnostic_pdf
+  - call_spots_heatmap_pdfs
+  - omp_heatmap_pdf
+log: "{output_dir}/{log_name}"
+resources:
+  cpus: 1
+note: Later reports are emitted only after their required notebook pages exist. auto_open opens the report directory in a browser when true.

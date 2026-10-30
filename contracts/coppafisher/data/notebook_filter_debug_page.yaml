@@ -1,0 +1,5 @@
+id: notebook_filter_debug_page
+meaning: normalised and edge-tapered point spread function retained for filter diagnostics
+location: {file: "{output_dir}/{notebook_name}/filter_debug"}
+format: Coppafisher notebook page directory
+layout: psf.npz contains a float YXZ array scaled to [0,1] before three Hanning windows taper its edges; its stored maximum may be below one

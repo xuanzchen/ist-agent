@@ -1,7 +1,5 @@
 id: notify_on_crash
-meaning: whether a logged crash requests an OS notification when notifications are allowed
+meaning: request an operating-system notification when pipeline error handling reports a crash
 type: bool
 default: true
-set_in:
-  file: config_ini
-  at: $.notifications.notify_on_crash
+set_in: {file: pipeline_config, at: "$.notifications.notify_on_crash"}

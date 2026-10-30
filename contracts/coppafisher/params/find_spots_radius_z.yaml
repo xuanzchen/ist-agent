@@ -1,8 +1,6 @@
 id: find_spots_radius_z
-meaning: Z neighbor radius used to anisotropically scale duplicate suppression
+meaning: z scaling control for the joint ellipsoidal neighbourhood, not an independent z-distance cutoff
 type: int
 default: 2
 unit: planes
-set_in:
-  file: config_ini
-  at: $.find_spots.radius_z
+set_in: {file: pipeline_config, at: "$.find_spots.radius_z"}

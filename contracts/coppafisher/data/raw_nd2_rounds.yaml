@@ -1,6 +1,0 @@
-id: raw_nd2_rounds
-meaning: Nikon ND2 inputs for monolithic rounds or JOBS files split by tile and laser
-location: {file: "{input_dir}/*.nd2"}
-format: ND2
-layout: tile, z, channel, y, x
-note: Monolithic ND2 uses one stack per round; JOBS uses multiple tile/laser files.

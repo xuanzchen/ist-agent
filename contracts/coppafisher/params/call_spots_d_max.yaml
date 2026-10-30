@@ -1,0 +1,5 @@
+id: call_spots_d_max
+meaning: representative dye index for each selected channel when fitting target and tile colour scales
+type: int[]
+default: null
+set_in: {file: pipeline_config, at: "$.call_spots.d_max"}

@@ -1,0 +1,5 @@
+id: call_spots_target_values
+meaning: target brightness per selected channel for fitting round-channel constrained bled-code scales
+type: float[]
+default: null
+set_in: {file: pipeline_config, at: "$.call_spots.target_values"}

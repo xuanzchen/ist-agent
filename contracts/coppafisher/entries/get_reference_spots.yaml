@@ -1,30 +1,24 @@
 id: get_reference_spots
 file: coppafisher/pipeline/get_reference_spots.py
-kind: function
+kind: stage
 reads:
-  - basic_info_page
   - file_names_page
-  - filter_notebook_page
-  - find_spots_notebook_page
-  - register_notebook_page
-  - stitch_notebook_page
-writes: [ref_spots_notebook_page]
-params:
-  - output_dir
-  - notebook_name
-  - log_name
-  - use_tiles
-  - use_rounds
-  - use_channels
-  - anchor_round
-  - anchor_channel
+  - notebook_basic_info_page
+  - notebook_filter_page
+  - notebook_find_spots_page
+  - notebook_register_page
+  - notebook_stitch_page
+writes:
+  - notebook_ref_spots_page
 steps:
-  - title: Remove duplicate anchor spots
-    algorithm: Convert anchor-round/channel detections to global YXZ with stitch origins and keep a spot only when its assigned tile centre is the nearest centre.
-  - title: Gather registered colours
-    algorithm: For each tile, apply its round flow then channel affine correction to every retained local coordinate and trilinearly sample filtered images over used rounds and channels.
-  - title: Reject invalid colour vectors
-    algorithm: Drop spots having any out-of-bounds NaN colour or an all-zero channel vector in any round while retaining local coordinates and tile indices.
+  - title: Remove overlap duplicates
+    algorithm: Gather anchor-round, anchor-channel detections from every selected tile and discard each spot whose global position is closer to another tile centre than to its assigned tile centre.
+  - title: Sample registered sequencing colours
+    algorithm: For each retained anchor spot, use dense flow and affine registration to sample every selected sequencing round and channel from the filtered tile; discard spots with any NaN or with every channel in any round numerically close to zero.
   - title: Save reference spots
-    algorithm: Write int16 local YXZ, int16 tile indices, and float32 round-channel colours as ZipStore arrays and return them for ref_spots notebook persistence.
+    algorithm: Save valid local YXZ coordinates, tile indices and float32 spot colours as zipped Zarr arrays in the ref_spots notebook page.
+qc: [notebook_ref_spots_page]
 log: "{output_dir}/{log_name}"
+resources:
+  cpus: 1
+note: run_pipeline skips this stage when the ref_spots page exists; its temporary output-directory Zarr files are moved into the page when saved.

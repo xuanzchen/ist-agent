@@ -1,0 +1,5 @@
+id: extract_version_marker
+meaning: earliest Coppafisher version associated with the extracted image directory
+location: {file: "{tile_dir}/extract/.version"}
+format: plain text
+layout: one software version string

@@ -1,0 +1,7 @@
+id: diagnostic_no_spots_crash
+about: [entries/diagnostic_pdfs, data/find_spots_diagnostic_pdf]
+severity: blocking
+source: coppafisher/pdf/base.py:155-166
+what: The find-spots report takes min over only nonzero spot counts without handling an empty selection.
+consequence: If detection finds no spots and QC thresholds permit continuation, PDF generation raises and stops the pipeline.
+remedy: Handle an all-zero count array with a linear scale or an explicit no-spots report page.

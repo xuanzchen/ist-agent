@@ -1,8 +1,5 @@
 id: channel_radius_normalisation_filepath
-meaning: NPZ arr_0 divisors [len(use_channels), R], R=ceil(sqrt(2*((tile_sz-1)/2)^2))+1; null may use
-  exact-list bundle
+meaning: optional NPZ channel-by-radius brightness correction for sequencing images
 type: file
 default: null
-set_in:
-  file: config_ini
-  at: $.filter.channel_radius_normalisation_filepath
+set_in: {file: pipeline_config, at: "$.filter.channel_radius_normalisation_filepath"}

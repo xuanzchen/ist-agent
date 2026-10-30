@@ -1,0 +1,5 @@
+id: notebook_register_debug_page
+meaning: initial transforms and ICP corrections, match counts, errors and convergence diagnostics
+location: {file: "{output_dir}/{notebook_name}/register_debug"}
+format: Coppafisher notebook page directory of compressed NumPy arrays
+layout: match/error arrays are tile by round/channel by iteration; convergence is tile by round/channel; initial transforms are channel by 4 by 3, corrections tile by round/channel by 4 by 3

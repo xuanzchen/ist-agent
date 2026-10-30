@@ -1,0 +1,8 @@
+id: call_spots_heatmap_pdfs
+meaning: per-gene spatial count heat maps from anchor scores and gene probabilities
+location:
+  file:
+    - "{output_dir}/_heat_maps_anchor.pdf"
+    - "{output_dir}/_heat_maps_prob.pdf"
+format: PDF
+note: Both files are rewritten together when call_spots exists and either report is absent.

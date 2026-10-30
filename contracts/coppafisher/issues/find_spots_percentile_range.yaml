@@ -1,0 +1,10 @@
+id: find_spots_percentile_range
+about: [entries/find_spots, params/find_spots_auto_thresh_percentiles]
+severity: blocking
+source: coppafisher/setup/config.py:207-215; coppafisher/pipeline/find_spots.py:104-110
+what: Percentile values are only type-checked and may fall outside 0 to 100 before being passed to NumPy percentile calculation.
+consequence: Out-of-range values are assumed to make NumPy reject the stage before any notebook page is written.
+remedy: Validate every automatic-threshold percentile in the inclusive range 0 to 100.
+check:
+  kind: formula
+  holds: 0 <= find_spots_auto_thresh_percentiles[0] <= 100

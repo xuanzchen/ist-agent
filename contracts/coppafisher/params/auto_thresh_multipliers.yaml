@@ -1,8 +1,0 @@
-id: auto_thresh_multipliers
-meaning: positive per-channel factors multiplying middle-plane absolute-intensity percentiles
-type: float[]
-default:
-- 180.0
-set_in:
-  file: config_ini
-  at: $.find_spots.auto_thresh_multipliers

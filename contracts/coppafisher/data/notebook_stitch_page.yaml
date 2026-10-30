@@ -1,0 +1,5 @@
+id: notebook_stitch_page
+meaning: global tile origins and pairwise overlap metrics used to place local coordinates in the mosaic
+location: {file: "{output_dir}/{notebook_name}/stitch"}
+format: Coppafisher notebook page directory with compressed NumPy and zipped Zarr values
+layout: tile_origin is tile by YXZ; scores is a full tile-pair matrix; shifts currently contains the used-tile score matrix; dapi_image is one zero

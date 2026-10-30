@@ -1,5 +1,0 @@
-id: extracted_images
-meaning: rotated uint16 microscope images extracted per tile, round, and channel
-location: {file: "{tile_dir}/extract/*_t*c*.zarr"}
-format: Zarr v2 ZipStore
-layout: y, x, selected z; chunks are full y and x by one z plane

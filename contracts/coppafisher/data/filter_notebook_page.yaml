@@ -1,5 +1,0 @@
-id: filter_notebook_page
-meaning: persisted filter page containing all filtered microscope images
-location: {file: "{output_dir}/{notebook_name}/filter"}
-format: coppafisher notebook page directory
-layout: images.ziparray is float16 tile, round, channel, y, x, z

@@ -1,0 +1,5 @@
+id: register_icp_min_spots
+meaning: minimum spot count required to fit a round or pooled-channel ICP correction
+type: int
+default: 100
+set_in: {file: pipeline_config, at: "$.register.icp_min_spots"}

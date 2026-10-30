@@ -1,0 +1,10 @@
+id: anchor_channel_must_be_selected
+about: [entries/find_spots, params/anchor_channel, params/use_channels]
+severity: blocking
+source: coppafisher/pipeline/find_spots.py:53-62,86-105
+what: Threshold vectors are indexed only by use_channels, but the same lookup is used for the separately included anchor channel.
+consequence: If anchor_channel is not selected as a sequencing channel, find_spots fails with a missing-key error on the anchor image.
+remedy: Include anchor_channel in use_channels, or give the anchor an independent threshold mapping.
+check:
+  kind: formula
+  holds: anchor_channel in use_channels

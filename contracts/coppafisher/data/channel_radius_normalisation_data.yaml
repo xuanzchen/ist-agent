@@ -1,0 +1,6 @@
+id: channel_radius_normalisation_data
+meaning: custom radial brightness corrections for all selected sequencing channels
+location: {file: "{channel_radius_normalisation_filepath}"}
+format: NumPy NPZ
+layout: arr_0 is numeric and 2D; row i matches use_channels[i], with len(use_channels) rows and ceil(sqrt(2*((tile_sz-1)/2)^2))+1 radius columns
+note: This input is exactly the file selected by channel_radius_normalisation_filepath.

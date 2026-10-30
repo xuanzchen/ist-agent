@@ -1,0 +1,7 @@
+id: rerun_config_changes_ignored
+about: [workflows/run_pipeline, entries/initialize_notebook, data/loaded_pipeline_config]
+severity: correctness
+source: coppafisher/pipeline/run.py:42-103; coppafisher/setup/notebook.py:127-151
+what: run_pipeline skips every existing page solely by page presence; changed stage settings are checked only while adding a new page.
+consequence: Re-running a completed notebook with changed processing parameters reports completion without recomputing or warning that every result is stale.
+remedy: Compare each page's associated config before skipping and invalidate that page plus downstream pages, or require explicit deletion with a clear error.

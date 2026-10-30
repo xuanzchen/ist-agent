@@ -1,7 +1,5 @@
 id: filter_num_cores
-meaning: requested parallel image filters; null derives a count from available memory
+meaning: desired parallel filter batch size; null computes one worker per 27 GB of available CPU memory
 type: int
 default: null
-set_in:
-  file: config_ini
-  at: $.filter.num_cores
+set_in: {file: pipeline_config, at: "$.filter.num_cores"}

@@ -1,0 +1,10 @@
+id: filter_max_cores_null
+about: [entries/filter, params/filter_max_cores]
+severity: blocking
+source: coppafisher/setup/config.py:200-201; coppafisher/pipeline/filter_run.py:145-149
+what: Validation permits blank max_cores as None, but filter passes it directly as the second argument to min.
+consequence: Filtering fails with a type error before processing any image.
+remedy: Keep max_cores positive, or treat null as an unbounded cap.
+check:
+  kind: formula
+  holds: filter_max_cores != None

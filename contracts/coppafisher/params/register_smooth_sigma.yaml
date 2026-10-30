@@ -1,11 +1,6 @@
 id: register_smooth_sigma
-meaning: Gaussian smoothing standard deviations for correlation-weighted Y, X, and Z flow
+meaning: YXZ Gaussian sigmas for correlation-weighted optical-flow interpolation
 type: float[]
-default:
-- 10
-- 10
-- 5
-unit: downsampled YX pixel and native Z plane
-set_in:
-  file: config_ini
-  at: $.register.smooth_sigma
+default: [10, 10, 5]
+unit: downsampled YX pixels and unchanged z-plane units
+set_in: {file: pipeline_config, at: "$.register.smooth_sigma"}

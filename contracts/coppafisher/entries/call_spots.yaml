@@ -1,0 +1,36 @@
+id: call_spots
+file: coppafisher/pipeline/call_reference_spots.py
+kind: stage
+reads:
+  - loaded_pipeline_config
+  - file_names_page
+  - notebook_basic_info_page
+  - notebook_ref_spots_page
+  - gene_code_book
+  - initial_bleed_matrix
+writes:
+  - notebook_call_spots_page
+params:
+  - initial_bleed_matrix_path
+  - call_spots_background_subtract
+  - call_spots_gene_prob_threshold
+  - call_spots_gene_intensity_threshold
+  - call_spots_target_values
+  - call_spots_d_max
+  - call_spots_kappa
+  - call_spots_concentration_parameter_parallel
+  - call_spots_concentration_parameter_perpendicular
+steps:
+  - title: Initialise codes and spot scaling
+    algorithm: Parse gene names and dye codes, load and row-normalise the configured or packaged bleed matrix, divide each tile-round-channel by its spot-colour 95th percentile, and optionally subtract each channel's across-round 25th percentile.
+  - title: Select confident initial calls
+    algorithm: Build raw bled codes from gene dye codes, compute von Mises-Fisher gene probabilities, and select spots exceeding both the capped probability threshold and gene intensity threshold; estimate each dye spectrum by rank-one sparse SVD.
+  - title: Estimate bled codes and scales
+    algorithm: Compute Bayesian mean colours from spots passing probability and intensity thresholds; fit round-channel and tile scales weighted by square roots of counts passing only the probability threshold; normalise the constrained codes.
+  - title: Reassign and save reference spots
+    algorithm: Apply final scales, recompute gene probabilities and the final bleed matrix, batch round-normalised dot-product scores by available memory, and save genes, codes, scales, matrices, probabilities, best calls, scores and intensities.
+qc: [notebook_call_spots_page]
+log: "{output_dir}/{log_name}"
+resources:
+  cpus: 1
+note: run_pipeline skips this stage when the call_spots page exists. Null target_values and d_max are inferred only for seven or nine selected channels; null kappa becomes 2 for at most 100 genes and 3 otherwise.

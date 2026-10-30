@@ -1,0 +1,10 @@
+id: bad_trc_zero_threshold
+about: [entries/filter, entries/find_spots, params/bad_trc, params/find_spots_auto_thresh_clip]
+severity: blocking
+source: coppafisher/pipeline/filter_run.py:88-92; coppafisher/pipeline/find_spots.py:86-95,108-116
+what: Filter fills each bad_trc image with zeros, but find_spots deliberately includes bad triples and rejects their zero threshold when clipping is off.
+consequence: The documented bad-image mechanism makes the default find_spots configuration abort.
+remedy: Exclude bad triples from spot detection, or enable threshold clipping as a workaround.
+check:
+  kind: formula
+  holds: bad_trc == None or find_spots_auto_thresh_clip

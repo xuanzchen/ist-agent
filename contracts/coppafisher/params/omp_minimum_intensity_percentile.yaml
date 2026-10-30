@@ -1,0 +1,6 @@
+id: omp_minimum_intensity_percentile
+meaning: middle-z-plane pixel-intensity percentile used as each tile's OMP residual-intensity baseline
+type: float
+default: 5
+unit: percent
+set_in: {file: pipeline_config, at: "$.omp.minimum_intensity_percentile"}

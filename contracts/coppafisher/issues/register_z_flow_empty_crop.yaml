@@ -1,0 +1,10 @@
+id: register_z_flow_empty_crop
+about: [entries/register, params/register_window_radius, params/use_z, data/notebook_register_page]
+severity: correctness
+source: coppafisher/register/base.py:272-307
+what: Z-flow regression removes the final 2*window_radius planes; when that is at least the z depth, least squares receives no samples and its coefficients replace all z flow.
+consequence: The fitted z-flow volume becomes zero, silently discarding axial registration; the shipped defaults do this for 10-plane data.
+remedy: Require retained z samples or skip the regression and preserve smoothed z flow when the crop is empty.
+check:
+  kind: formula
+  holds: 2 * register_window_radius < len(use_z)

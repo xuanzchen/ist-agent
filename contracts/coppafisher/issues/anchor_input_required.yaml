@@ -1,0 +1,10 @@
+id: anchor_input_required
+about: [entries/initialize_notebook, entries/extract, params/anchor_file_name, params/raw_extension]
+severity: blocking
+source: coppafisher/pipeline/basic_info.py:98-108; coppafisher/setup/file_names.py:74-77; coppafisher/pipeline/extract_run.py:78-96
+what: Non-JOBS runs always declare one extra anchor round and extraction indexes it, even when the optional anchor filename is null.
+consequence: A sequencing-only configuration builds no anchor file slot and extraction fails when it indexes the computed anchor round.
+remedy: Provide an anchor input, or make basic_info, extraction and later DAPI-dependent stages consistently support no-anchor runs.
+check:
+  kind: formula
+  holds: raw_extension == "jobs" or anchor_file_name != None

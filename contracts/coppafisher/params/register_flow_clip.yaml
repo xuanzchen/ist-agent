@@ -1,12 +1,6 @@
 id: register_flow_clip
-meaning: largest absolute Lucas-Kanade residual before the phase-correlation shift is added, in Y, X,
-  and Z
+meaning: maximum absolute YXZ optical-flow displacement before phase-correlation shift is added
 type: float[]
-default:
-- 40
-- 40
-- 15
-unit: pixel
-set_in:
-  file: config_ini
-  at: $.register.flow_clip
+default: [40, 40, 15]
+unit: full-resolution pixels
+set_in: {file: pipeline_config, at: "$.register.flow_clip"}

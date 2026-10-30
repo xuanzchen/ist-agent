@@ -1,8 +1,0 @@
-id: subset_pixels
-meaning: requested OMP batch size; batches over one register chunk align to chunk multiples and tile remainder;
-  null uses memory
-type: int
-default: null
-set_in:
-  file: config_ini
-  at: $.omp.subset_pixels

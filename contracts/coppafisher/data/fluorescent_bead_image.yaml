@@ -1,0 +1,6 @@
+id: fluorescent_bead_image
+meaning: optional fluorescent-bead camera images used to estimate initial channel transforms
+location: {file: "{fluorescent_bead_image}"}
+format: Nikon ND2 image
+layout: camera images in CYX or ZCYX; 28-channel input is reduced to camera representatives 0, 9, 18 and 23
+note: Registration opens exactly fluorescent_bead_path; when it is unset, registration uses identity channel transforms.

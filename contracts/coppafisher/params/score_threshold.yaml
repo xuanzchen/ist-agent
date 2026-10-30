@@ -1,8 +1,0 @@
-id: score_threshold
-meaning: convolved OMP candidate score must be strictly greater than this value to be retained as a gene
-  read
-type: float
-default: 0.1
-set_in:
-  file: config_ini
-  at: $.omp.score_threshold

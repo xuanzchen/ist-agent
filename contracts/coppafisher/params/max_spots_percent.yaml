@@ -1,9 +1,0 @@
-id: max_spots_percent
-meaning: factor used only to derive the low-spot warning count as a percentage of tile area; it does not
-  cap spots
-type: float
-default: 0.0094
-unit: percent
-set_in:
-  file: config_ini
-  at: $.find_spots.max_spots_percent

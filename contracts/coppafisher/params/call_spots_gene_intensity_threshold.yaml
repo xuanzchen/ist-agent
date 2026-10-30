@@ -1,0 +1,5 @@
+id: call_spots_gene_intensity_threshold
+meaning: minimum initial scaled intensity for spots used to learn bleed matrices, bled codes and scales
+type: float
+default: 0.2
+set_in: {file: pipeline_config, at: "$.call_spots.gene_intensity_threshold"}

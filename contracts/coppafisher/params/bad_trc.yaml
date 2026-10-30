@@ -1,7 +1,5 @@
 id: bad_trc
-meaning: flattened tile, round, channel triples treated as unusable images
+meaning: flattened tile, round, channel triples treated as corrupted; filter stores zero for each triple
 type: int[]
 default: null
-set_in:
-  file: config_ini
-  at: $.basic_info.bad_trc
+set_in: {file: pipeline_config, at: "$.basic_info.bad_trc"}

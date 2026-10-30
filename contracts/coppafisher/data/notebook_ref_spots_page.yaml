@@ -1,0 +1,5 @@
+id: notebook_ref_spots_page
+meaning: deduplicated anchor detections with registered fluorescence sampled across sequencing rounds and channels
+location: {file: "{output_dir}/{notebook_name}/ref_spots"}
+format: Coppafisher notebook page directory with zipped Zarr arrays
+layout: local_yxz is spot by YXZ int16; tile is spot int16; colours is spot by selected round by selected channel float32

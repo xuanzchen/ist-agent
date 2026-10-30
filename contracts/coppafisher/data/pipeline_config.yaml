@@ -1,0 +1,5 @@
+id: pipeline_config
+meaning: user INI whose values override packaged defaults for one Coppafisher run
+location: {file: "{pipeline_config}"}
+format: INI
+layout: sections file_names, basic_info, notifications, extract, filter, find_spots, stitch, register, call_spots, omp, thresholds and reg_to_anchor_info

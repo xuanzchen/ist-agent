@@ -1,7 +1,5 @@
 id: initial_bleed_matrix_path
-meaning: NPY dye-by-used-channel starting spectra; null uses the packaged raw dye spectra
+meaning: optional NPY starting bleed matrix path retained for call-spots processing
 type: file
 default: null
-set_in:
-  file: config_ini
-  at: $.file_names.initial_bleed_matrix
+set_in: {file: pipeline_config, at: "$.file_names.initial_bleed_matrix"}

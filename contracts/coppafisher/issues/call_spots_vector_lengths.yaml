@@ -1,0 +1,10 @@
+id: call_spots_vector_lengths
+about: [entries/call_spots, params/call_spots_target_values, params/call_spots_d_max, params/use_channels]
+severity: blocking
+source: coppafisher/pipeline/call_reference_spots.py:67-68
+what: Explicit target_values and d_max must each match the selected-channel count, but this cross-setting relation is checked only during call_spots.
+consequence: A mismatch aborts after all image processing and registration have completed.
+remedy: Give one target and brightest-dye index for every selected channel.
+check:
+  kind: formula
+  holds: (call_spots_target_values == None or len(call_spots_target_values) == len(use_channels)) and (call_spots_d_max == None or len(call_spots_d_max) == len(use_channels))

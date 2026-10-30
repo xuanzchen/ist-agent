@@ -1,0 +1,5 @@
+id: call_spots_gene_prob_threshold
+meaning: maximum gene-probability cutoff for spots used to learn bleed matrices, bled codes and scales
+type: float
+default: 0.9
+set_in: {file: pipeline_config, at: "$.call_spots.gene_prob_threshold"}

@@ -1,8 +1,0 @@
-id: register_zero_icp_iterations
-about: [entries/register, params/icp_max_iter]
-severity: blocking
-source: coppafisher/register/base.py:589-598
-what: Configuration permits icp_max_iter=0, but ICP allocates zero-length histories and immediately writes element zero.
-consequence: Registration raises IndexError as soon as any round or channel has enough spots for ICP.
-remedy: Set icp_max_iter to at least one; configuration validation should reject zero.
-check: {kind: at_least, param: icp_max_iter, min: 1}

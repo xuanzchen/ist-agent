@@ -1,0 +1,10 @@
+id: call_spots_negative_concentration
+about: [entries/call_spots, params/call_spots_concentration_parameter_parallel, params/call_spots_concentration_parameter_perpendicular]
+severity: correctness
+source: coppafisher/setup/config.py:234-242; coppafisher/call_spots/base.py:23-35
+what: Concentration parameters have no sign validation and are added to observed spot counts as Bayesian-mean denominators.
+consequence: Negative values invert prior weighting and can divide by zero when their magnitude equals a spot count, yielding invalid bled codes.
+remedy: Require both concentration parameters to be nonnegative.
+check:
+  kind: formula
+  holds: call_spots_concentration_parameter_parallel >= 0 and call_spots_concentration_parameter_perpendicular >= 0

@@ -1,0 +1,7 @@
+id: filter_radius_profile_division
+about: [entries/filter, data/radius_normalisation_profiles]
+severity: correctness
+source: coppafisher/filter/radius_normalisation.py:11-20,71-79
+what: Radius-profile validation checks only rank and length; it accepts non-finite values and profiles whose linear interpolation reaches zero.
+consequence: Dividing images by those interpolated values produces NaN or infinite filtered pixels and corrupts later image analysis.
+remedy: Require every profile and its interpolated values to be finite and nonzero before division.

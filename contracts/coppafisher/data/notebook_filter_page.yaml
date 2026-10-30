@@ -1,0 +1,5 @@
+id: notebook_filter_page
+meaning: filtered image volumes used by spot finding, registration, stitching, OMP and diagnostics
+location: {file: "{output_dir}/{notebook_name}/filter"}
+format: Coppafisher notebook page directory with zipped Zarr array
+layout: images.ziparray is float16 tile, round, channel, y, x, z; bad images are zero and unused slots are NaN

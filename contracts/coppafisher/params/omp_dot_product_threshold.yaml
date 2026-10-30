@@ -1,0 +1,5 @@
+id: omp_dot_product_threshold
+meaning: minimum residual-colour round-dot-product score required to assign the next gene to a pixel
+type: float
+default: 0.72
+set_in: {file: pipeline_config, at: "$.omp.dot_product_threshold"}

@@ -1,0 +1,5 @@
+id: notebook_call_spots_page
+meaning: reference-spot gene calls, probabilities, learned dye spectra, bled codes and colour-normalisation factors
+location: {file: "{output_dir}/{notebook_name}/call_spots"}
+format: Coppafisher notebook page directory with compressed NumPy and zipped Zarr arrays
+layout: genes and dye codes; tile-round-channel scales; dye and gene colour models; per-spot probabilities, best gene, score and intensity

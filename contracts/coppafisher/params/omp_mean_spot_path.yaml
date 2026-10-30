@@ -1,7 +1,5 @@
 id: omp_mean_spot_path
-meaning: NPY mean spot kernel for OMP convolution; null uses the packaged kernel
+meaning: optional NPY mean-spot path retained for OMP; null lets OMP use its packaged mean spot
 type: file
 default: null
-set_in:
-  file: config_ini
-  at: $.file_names.omp_mean_spot
+set_in: {file: pipeline_config, at: "$.file_names.omp_mean_spot"}

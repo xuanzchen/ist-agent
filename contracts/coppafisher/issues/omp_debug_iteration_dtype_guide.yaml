@@ -1,0 +1,7 @@
+id: omp_debug_iteration_dtype_guide
+about: [entries/omp, data/omp_debug_guide, data/omp_debug_arrays]
+severity: minor
+source: coppafisher/pipeline/omp_torch.py:99-101,248-249,303-308
+what: The debug guide says iteration-count arrays are int8, but OMP allocates and writes them as uint8.
+consequence: Operators or tools relying on the guide may read the debug array with the wrong signed dtype.
+remedy: Change the guide's iteration-count dtype to uint8.

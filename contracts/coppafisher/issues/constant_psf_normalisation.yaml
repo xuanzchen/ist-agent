@@ -1,7 +1,0 @@
-id: constant_psf_normalisation
-about: [entries/run_filter, params/point_spread_function_path]
-severity: correctness
-source: coppafisher/pipeline/filter_run.py:133-141
-what: A constant-valued PSF passes configuration, but subtracting its minimum leaves all zeros and normalization divides by zero.
-consequence: The tapered PSF contains invalid values, so filtering can silently produce invalid image data.
-remedy: Supply a nonconstant three-dimensional PSF, or reject constant PSFs before normalization.

@@ -1,0 +1,7 @@
+id: basic_info_pdf_existence_check
+about: [entries/diagnostic_pdfs, data/basic_info_diagnostic_pdf]
+severity: operational
+source: coppafisher/pdf/base.py:85
+what: The basic-info guard passes the boolean result of `path and has_page` to os.path.isfile instead of passing the PDF path.
+consequence: The report may be rewritten every call, or skipped when file descriptor 1 is a regular file, regardless of whether the PDF exists.
+remedy: Test `not os.path.isfile(os.path.join(output_dir, "_basic_info.pdf")) and nb.has_page("basic_info")`.

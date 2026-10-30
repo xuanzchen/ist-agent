@@ -1,0 +1,7 @@
+id: call_spots_probability_threshold_capped
+about: [entries/call_spots, params/call_spots_gene_prob_threshold]
+severity: correctness
+source: coppafisher/setup/default.ini:336-338; coppafisher/pipeline/call_reference_spots.py:115-130
+what: The documented probability threshold is silently replaced by the smaller of its configured value and the data's 90th-percentile score.
+consequence: Spots below the requested confidence can train bleed matrices, bled codes and scale factors, changing all later assignments.
+remedy: Apply the configured threshold directly, or expose and document a separate adaptive-threshold option.

@@ -1,5 +1,5 @@
 id: omp_diagnostic_pdf
-meaning: OMP score, location, mean-shape, and thresholded gene-count diagnostics
+meaning: OMP score, spot-shape, gene-count and position diagnostics
 location: {file: "{output_dir}/_omp.pdf"}
 format: PDF
-note: Written only when the OMP page exists and this PDF is absent.
+note: Created when the OMP page exists and this report is absent.

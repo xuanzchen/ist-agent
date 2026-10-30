@@ -1,0 +1,4 @@
+id: stitch_expected_overlap
+meaning: expected fractional tile overlap used to turn ND2 or JOBS stage positions into grid positions
+type: float
+set_in: {file: pipeline_config, at: "$.stitch.expected_overlap"}

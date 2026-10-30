@@ -1,6 +1,0 @@
-id: expected_overlap
-meaning: expected adjacent-tile overlap as a fraction of tile width and height
-type: float
-set_in:
-  file: config_ini
-  at: $.stitch.expected_overlap

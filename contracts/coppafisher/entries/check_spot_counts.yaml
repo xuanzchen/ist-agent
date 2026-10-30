@@ -1,0 +1,24 @@
+id: check_spot_counts
+file: coppafisher/find_spots/check_spots.py
+kind: stage
+reads:
+  - notebook_basic_info_page
+  - notebook_find_spots_page
+params:
+  - find_spots_max_spots_percent
+  - find_spots_n_spots_warn_fraction
+  - find_spots_n_spots_error_fraction
+steps:
+  - title: Derive the low-count threshold
+    algorithm: Floor n_spots_warn_fraction times max_spots_percent times tile YX area times z-plane count divided by 100; return without checking anything when no sequencing rounds are selected.
+  - title: Check sequencing channels
+    algorithm: Warn for each tile-round image below the count threshold and fail channels whose low-count image total is at least floor(tile-round count times n_spots_error_fraction); remove failed channels from later checks.
+  - title: Check tiles and rounds
+    algorithm: Apply the same failure fraction to each tile across remaining round-channel images, remove failed tiles, then test each sequencing round across remaining tile-channel images.
+  - title: Check anchor detections
+    algorithm: Warn for anchor tile images below the count threshold and fail only when their count is greater than floor(tile count times n_spots_error_fraction); raise one combined error after all checks.
+qc: [notebook_find_spots_page]
+log: "{output_dir}/{log_name}"
+resources:
+  cpus: 1
+note: Unlike find_spots computation, run_pipeline invokes this check on every rerun, even when the find_spots page already exists.

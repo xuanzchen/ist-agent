@@ -1,0 +1,7 @@
+id: register_icp_convergence_flag
+about: [entries/register, params/register_icp_max_iter]
+severity: correctness
+source: coppafisher/register/base.py:466-479,596-612
+what: ICP sets converged to i < n_iters, but every positive-iteration loop leaves i at most n_iters minus one, including when it exhausts the iteration limit.
+consequence: Saved diagnostics always report convergence, and exhausted bead-camera fits never take the intended identity fallback.
+remedy: Mark convergence from the neighbour-stability stopping condition rather than the final zero-based iteration index.

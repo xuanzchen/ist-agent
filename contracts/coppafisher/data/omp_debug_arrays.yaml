@@ -1,0 +1,11 @@
+id: omp_debug_arrays
+meaning: per-pixel counts of final gene scores not numerically close to zero, stopping reasons and channel-background masks
+location:
+  file:
+    - "{output_dir}/omp_tile_{tile}_iteration_counts.npz"
+    - "{output_dir}/omp_tile_{tile}_stopping_criteria.npz"
+    - "{output_dir}/omp_tile_{tile}_background_is_subtracted.npz"
+format: compressed NumPy NPZ arrays
+layout: each NPZ stores its sole unnamed array as arr_0; arrays are YXZ uint8 counts, YXZ int8 reasons, or YXZ by selected-channel boolean masks
+per: [tile]
+written_when: omp_debug

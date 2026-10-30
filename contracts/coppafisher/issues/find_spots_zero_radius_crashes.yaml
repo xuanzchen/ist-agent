@@ -1,0 +1,10 @@
+id: find_spots_zero_radius_crashes
+about: [entries/find_spots, params/find_spots_radius_xy, params/find_spots_radius_z]
+severity: blocking
+source: coppafisher/find_spots/detect.py:38-41
+what: Configuration validation accepts zero radii, but duplicate removal asserts that both radii are positive.
+consequence: find_spots aborts before producing its notebook page when either radius is zero.
+remedy: Set both radii to at least one.
+check:
+  kind: formula
+  holds: find_spots_radius_xy >= 1 and find_spots_radius_z >= 1

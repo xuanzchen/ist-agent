@@ -1,7 +1,5 @@
 id: email_me
-meaning: recipient for crash and forced completion email; null disables email
+meaning: recipient address for completion and crash emails; null disables email delivery
 type: str
 default: null
-set_in:
-  file: config_ini
-  at: $.notifications.email_me
+set_in: {file: pipeline_config, at: "$.notifications.email_me"}

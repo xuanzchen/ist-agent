@@ -1,0 +1,10 @@
+id: stitch_overlap_range
+about: [entries/stitch, params/stitch_expected_overlap]
+severity: blocking
+source: coppafisher/setup/config.py:217-219; coppafisher/stitch/base.py:70-77,101-127
+what: expected_overlap is only constrained nonnegative, but it is used as a fractional crop and as 1-overlap in nominal origins.
+consequence: Zero creates an empty overlap crop; values at least one collapse or reverse nominal tile spacing and can produce invalid stitching.
+remedy: Set expected_overlap strictly between zero and one.
+check:
+  kind: formula
+  holds: stitch_expected_overlap > 0 and stitch_expected_overlap < 1

@@ -1,7 +1,0 @@
-id: find_spots_resume_loses_summaries
-about: [entries/find_spots, data/find_spots_notebook_page]
-severity: correctness
-source: coppafisher/pipeline/find_spots.py:63-95
-what: Resume skips completed images after initializing auto_thresh to -1 and spot_no to zero, without loading their prior values.
-consequence: Coordinates survive; thresholds are -1 for every skipped image, while counts are wrong only where a skipped image had spots.
-remedy: Checkpoint and reload thresholds and counts, or recompute summaries before skipping completed images.

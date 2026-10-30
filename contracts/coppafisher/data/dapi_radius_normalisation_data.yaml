@@ -1,0 +1,6 @@
+id: dapi_radius_normalisation_data
+meaning: custom radial brightness correction for the DAPI channel
+location: {file: "{dapi_radius_normalisation_data}"}
+format: NumPy NPZ
+layout: arr_0 is a numeric 1D array with exactly ceil(sqrt(2*((tile_sz-1)/2)^2))+1 integer-radius values
+note: This input is exactly the file selected by dapi_radius_normalisation_filepath.

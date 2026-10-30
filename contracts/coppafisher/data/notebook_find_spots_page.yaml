@@ -1,0 +1,5 @@
+id: notebook_find_spots_page
+meaning: detected spot coordinates, image thresholds and spot counts for selected tile-round-channel images
+location: {file: "{output_dir}/{notebook_name}/find_spots"}
+format: Coppafisher notebook page directory with a zipped Zarr group
+layout: auto_thresh and spot_no are tile, round, channel NPZ arrays; spot_yxz.zip holds int16 YXZ arrays named t{tile}r{round}c{channel}

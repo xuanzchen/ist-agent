@@ -1,0 +1,7 @@
+id: filter_bad_trc_indices
+about: [entries/filter, params/bad_trc]
+severity: correctness
+source: coppafisher/setup/config.py:156-161; coppafisher/pipeline/basic_info.py:72-83; coppafisher/pipeline/filter_run.py:65-90
+what: bad_trc is validated only as integer triples, then its values directly index an image array sized from selected non-bad indices without bounds or membership checks.
+consequence: Negative indices can zero and checkpoint the wrong image; an excluded high or out-of-range tile, round, or channel can abort filtering.
+remedy: Require every bad_trc triple to use valid nonnegative experiment indices and size the output safely before assigning zero images.

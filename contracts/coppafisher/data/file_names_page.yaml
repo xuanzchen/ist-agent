@@ -1,4 +1,5 @@
 id: file_names_page
-meaning: in-memory page resolving configured inputs and derived extraction image paths
+meaning: transient resolved paths for raw files, extracted tiles, code book, PSF, bleed matrix and output directory
 location: {object: nbp_file}
-format: NotebookPage
+format: Coppafisher NotebookPage object
+layout: fields include code_book, psf and initial_bleed_matrix paths; tile_unfiltered is indexed by tile, round and channel

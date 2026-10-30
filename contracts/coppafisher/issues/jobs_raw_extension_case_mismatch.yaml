@@ -1,0 +1,11 @@
+id: jobs_raw_extension_case_mismatch
+about: [entries/initialize_notebook, entries/extract, params/raw_extension]
+severity: blocking
+source: coppafisher/pipeline/basic_info.py:12,64-69; coppafisher/pipeline/extract_run.py:48-54
+what: Initialization accepts and documents lowercase `jobs`, but extraction registers the JOBS reader only under uppercase `JOBS`.
+consequence: A run with raw_extension=jobs reaches extraction and fails with KeyError before writing images.
+remedy: Use the same lowercase spelling in extract_run's reader map.
+check:
+  kind: allowed_values
+  param: raw_extension
+  allowed: [.nd2, .npy, .tif]

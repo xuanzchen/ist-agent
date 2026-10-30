@@ -1,8 +1,6 @@
 id: register_window_radius
-meaning: Lucas-Kanade radius and Z-edge crop radius used when interpolating flow
+meaning: radius for iterative Lucas-Kanade flow and count controlling how many terminal z planes regression excludes
 type: int
 default: 8
-unit: downsampled YX pixel and native Z plane
-set_in:
-  file: config_ini
-  at: $.register.window_radius
+unit: downsampled pixels
+set_in: {file: pipeline_config, at: "$.register.window_radius"}

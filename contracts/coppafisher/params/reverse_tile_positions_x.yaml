@@ -1,7 +1,5 @@
 id: reverse_tile_positions_x
-meaning: whether to reverse ordinary ND2 metadata tile positions along X; ignored by other raw formats
+meaning: reverse ND2 stage positions along x before deriving tile-grid coordinates
 type: bool
 default: false
-set_in:
-  file: config_ini
-  at: $.basic_info.reverse_tile_positions_x
+set_in: {file: pipeline_config, at: "$.basic_info.reverse_tile_positions_x"}

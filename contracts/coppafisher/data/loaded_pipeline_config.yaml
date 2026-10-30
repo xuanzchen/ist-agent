@@ -1,0 +1,5 @@
+id: loaded_pipeline_config
+meaning: validated configuration after packaged defaults and the user INI have been merged
+location: {object: config}
+format: Coppafisher Config object
+layout: named ConfigSection objects with typed values

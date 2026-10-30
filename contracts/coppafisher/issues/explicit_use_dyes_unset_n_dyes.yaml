@@ -1,8 +1,0 @@
-id: explicit_use_dyes_unset_n_dyes
-about: [entries/run_pipeline, data/basic_info_page, params/use_dyes]
-severity: blocking
-source: coppafisher/pipeline/basic_info.py:151-154
-what: n_dyes is assigned only while replacing a null use_dyes value; an explicitly configured dye subset leaves required basic_info.n_dyes unset.
-consequence: Persisting the basic_info notebook page fails before extraction for every non-null use_dyes setting.
-remedy: Set n_dyes after both branches, or remove the required redundant notebook variable.
-check: {kind: formula, holds: "use_dyes == None"}

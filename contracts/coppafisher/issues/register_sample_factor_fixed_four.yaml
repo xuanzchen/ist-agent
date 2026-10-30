@@ -1,0 +1,11 @@
+id: register_sample_factor_fixed_four
+about: [entries/register, params/register_sample_factor_yx]
+severity: blocking
+source: coppafisher/register/base.py:64-101,105-112,178-184,230-237
+what: Images are downsampled by sample_factor_yx, but all three registration helpers are called without an upsample factor and therefore use their fixed default of four.
+consequence: Any other factor writes arrays with the wrong YX size or scales displacement incorrectly.
+remedy: Pass sample_factor_yx through as each helper's upsample_factor_yx; until then use four.
+check:
+  kind: allowed_values
+  param: register_sample_factor_yx
+  allowed: [4]

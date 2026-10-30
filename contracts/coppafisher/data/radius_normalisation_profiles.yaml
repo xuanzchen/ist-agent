@@ -1,0 +1,10 @@
+id: radius_normalisation_profiles
+meaning: packaged radial brightness corrections for supported seven-channel and nine-channel experiments
+location:
+  file:
+    - coppafisher/setup/seven_channel_normalisations.npz
+    - coppafisher/setup/nine_channel_normalisations.npz
+    - coppafisher/setup/dapi_channel_normalisations.npz
+format: NumPy NPZ
+layout: arr_0 is channel by radius for sequencing profiles or radius for DAPI
+note: A sequencing profile needs its exact supported channel set and no custom path; the packaged DAPI profile also requires dapi_channel 0.

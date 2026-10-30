@@ -1,0 +1,5 @@
+id: diagnostic_auto_open
+meaning: open the diagnostic report directory in a browser after PDF generation
+type: bool
+default: false
+set_in: {given: argument, name: auto_open}

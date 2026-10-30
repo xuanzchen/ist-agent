@@ -1,0 +1,7 @@
+id: raw_microscope_images
+meaning: raw sequencing and anchor image stacks for all acquired tiles, rounds, channels and z planes
+location: {file: "{input_dir}/**"}
+format: Nikon ND2, flattened TIFF, JOBS ND2 collection, or Dask NPY stack
+layout: ND2 is tile-Z-channel-Y-X; JOBS uses multiple tile/laser ND2 files per round; each Dask NPY-stack tile is channel-Y-X-Z; TIFF is flattened tile then Z then channel followed by Y-X; readers return channel-Y-X-Z
+per: [tile, round, channel]
+note: The active pattern is selected by raw_extension; NPY stacks are directories containing Dask stack chunks.

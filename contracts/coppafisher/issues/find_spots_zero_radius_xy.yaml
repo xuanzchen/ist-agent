@@ -1,8 +1,0 @@
-id: find_spots_zero_radius_xy
-about: [entries/find_spots, params/find_spots_radius_xy]
-severity: blocking
-source: coppafisher/find_spots/detect.py:35-41
-what: Configuration accepts radius_xy=0, but duplicate suppression asserts that radius_xy is greater than zero.
-consequence: Find-spots aborts on its first image when radius_xy is zero.
-remedy: Set radius_xy to at least one; configuration loading should reject zero.
-check: {kind: at_least, param: find_spots_radius_xy, min: 1}

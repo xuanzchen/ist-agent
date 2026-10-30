@@ -1,0 +1,7 @@
+id: omp_subset_final_batch_shape
+about: [entries/omp, params/omp_subset_pixels]
+severity: blocking
+source: coppafisher/pipeline/omp_torch.py:253-266,278-295,334-338
+what: When the batch increment is no larger than one registration chunk, index_max is not clamped to the tile size, yet the score matrix uses the full increment while the final pixel slice can be shorter.
+consequence: Unless tile pixels divide the increment exactly, final-batch indexing fails or accumulated scores cannot reshape; automatic one-chunk batching is also affected.
+remedy: Clamp every index_max to the tile pixel count and allocate each score matrix from the actual slice length.

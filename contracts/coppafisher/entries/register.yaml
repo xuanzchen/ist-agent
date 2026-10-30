@@ -1,48 +1,42 @@
 id: register
 file: coppafisher/pipeline/register.py
-kind: function
+kind: stage
 reads:
-  - basic_info_page
+  - loaded_pipeline_config
   - file_names_page
-  - filter_notebook_page
-  - find_spots_notebook_page
-  - fluorescent_bead_images
+  - notebook_basic_info_page
+  - notebook_filter_page
+  - notebook_find_spots_page
+  - fluorescent_bead_image
 reads_when:
-  fluorescent_bead_images: fluorescent_bead_path
+  fluorescent_bead_image: fluorescent_bead_path
 writes:
-  - register_notebook_page
-  - register_debug_notebook_page
+  - notebook_register_page
+  - notebook_register_debug_page
 params:
-  - output_dir
-  - notebook_name
-  - log_name
-  - use_tiles
-  - use_rounds
-  - use_channels
-  - anchor_round
-  - anchor_channel
-  - dapi_channel
   - fluorescent_bead_path
-  - bead_radii
-  - sample_factor_yx
+  - register_bead_radii
+  - register_sample_factor_yx
   - register_window_radius
   - register_smooth_sigma
   - register_flow_clip
   - register_neighb_dist_thresh_yx
   - register_neighb_dist_thresh_z
-  - icp_min_spots
-  - icp_max_iter
+  - register_icp_min_spots
+  - register_icp_max_iter
 steps:
-  - title: Initialize registration
-    algorithm: Load registration_data.pkl when present, derive the z neighbour threshold from pixel sizes when unset, and initialize register and debug pages.
-  - title: Register channels
-    algorithm: If cached channel transforms are all zero, detect bead centres by circular Hough transforms and fit camera affine maps by ICP; without a bead file use identity maps.
-  - title: Estimate dense round motion
-    algorithm: For each tile and sequencing round, align DAPI to anchor DAPI by phase correlation and Lucas-Kanade flow; score warped-base times target intensity after percentile normalization and clipping, then Gaussian-interpolate flow.
+  - title: Initialise channel transforms
+    algorithm: Reuse registration_data.pkl when present; otherwise initialise transforms, using identities without a bead image or detecting Hough-circle bead centres and fitting camera transforms by phase correlation followed by ICP.
+  - title: Estimate dense round flow
+    algorithm: For each selected tile and sequencing round, align its DAPI volume to anchor DAPI by phase correlation and iterative Lucas-Kanade flow after YX downsampling, Gaussian smoothing and configured clipping.
+  - title: Weight, smooth and upsample flow
+    algorithm: Correlate the warped anchor and target, smooth correlation-weighted flow, regress z flow away from biased edge planes, upsample YX, and store raw flow, correlation and smoothed flow as float16.
   - title: Refine round and channel transforms
-    algorithm: Fit least-squares ICP corrections from detected spots for each tile-round and pooled tile-channel point cloud; use identity corrections where fewer than icp_min_spots are available.
+    algorithm: Fit round ICP between flowed anchor spots and round anchor-channel spots, then fit channel ICP from pooled round spots; use identity corrections below icp_min_spots and combine corrections per tile, round and channel.
   - title: Save registration diagnostics
-    algorithm: Return dense raw flow, correlation, smoothed flow, affine corrections, ICP match/error/convergence arrays, and central uint8 before/after image subsets for notebook persistence.
-qc: [register_notebook_page, register_debug_notebook_page]
+    algorithm: Save affine corrections, match counts, errors and convergence flags, plus central registered anchor, round and channel uint8 image subsets, in register and register_debug notebook pages.
+qc: [notebook_register_debug_page]
 log: "{output_dir}/{log_name}"
-note: If present, registration_data.pkl initializes transforms; bead images are read only when channel transforms need initialization.
+resources:
+  cpus: 1
+note: run_pipeline skips only when both pages exist. The optional output_dir/registration_data.pkl is a legacy input cache; this stage does not write it.

@@ -1,8 +1,0 @@
-id: background_subtract_percentile
-meaning: across-round percentile subtracted when a channel background code is detected
-type: float
-default: 25
-unit: percent
-set_in:
-  file: config_ini
-  at: $.omp.background_subtract_percentile

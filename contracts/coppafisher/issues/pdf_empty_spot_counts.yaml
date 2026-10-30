@@ -1,7 +1,0 @@
-id: pdf_empty_spot_counts
-about: [entries/build_pdf, data/find_spots_notebook_page, data/find_spots_diagnostic_pdf]
-severity: blocking
-source: coppafisher/pdf/base.py:165-166
-what: Find-spots diagnostics take min() of the nonzero spot counts without handling an empty subset.
-consequence: If no image has a detected spot, BuildPDF raises ValueError and does not finish the diagnostic file.
-remedy: Supply a safe plotting lower bound when all spot counts are zero.

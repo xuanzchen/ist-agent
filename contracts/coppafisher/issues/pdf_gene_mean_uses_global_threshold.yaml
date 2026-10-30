@@ -1,7 +1,0 @@
-id: pdf_gene_mean_uses_global_threshold
-about: [entries/build_pdf, data/call_spots_diagnostic_pdf]
-severity: minor
-source: coppafisher/pdf/base.py:268-281
-what: Each gene's mean-colour panel gates on the maximum probability anywhere in the dataset, not on each selected spot's probability.
-consequence: Once any spot exceeds 0.7, low-confidence spots assigned to every gene enter panels labeled as containing only probability-above-0.7 spots.
-remedy: Combine the per-gene assignment mask with gene_probabilities[:, g] greater than the threshold.

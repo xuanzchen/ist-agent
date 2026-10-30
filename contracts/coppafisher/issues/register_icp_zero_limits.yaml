@@ -1,0 +1,10 @@
+id: register_icp_zero_limits
+about: [entries/register, params/register_icp_min_spots, params/register_icp_max_iter]
+severity: blocking
+source: coppafisher/setup/config.py:229-232; coppafisher/pipeline/register.py:187-205; coppafisher/register/base.py:589-608
+what: Validation allows zero ICP iterations and a zero minimum; zero iterations is indexed at element zero, while a zero minimum lets empty point sets reach ICP.
+consequence: Registration can fail with an index error or inside nearest-neighbour fitting instead of taking the identity fallback.
+remedy: Require both values to be at least one.
+check:
+  kind: formula
+  holds: register_icp_min_spots >= 1 and register_icp_max_iter >= 1

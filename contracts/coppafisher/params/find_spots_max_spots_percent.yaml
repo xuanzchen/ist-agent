@@ -1,0 +1,6 @@
+id: find_spots_max_spots_percent
+meaning: tile-area percentage scaling the low-count warning threshold; it does not cap detected spots
+type: float
+default: 0.0094
+unit: percent
+set_in: {file: pipeline_config, at: "$.find_spots.max_spots_percent"}

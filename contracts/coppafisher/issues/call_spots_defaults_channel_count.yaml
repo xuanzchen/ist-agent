@@ -1,0 +1,10 @@
+id: call_spots_defaults_channel_count
+about: [entries/call_spots, params/call_spots_target_values, params/call_spots_d_max, params/use_channels]
+severity: blocking
+source: coppafisher/pipeline/call_reference_spots.py:45-59
+what: Null target_values and d_max have built-in replacements only for exactly seven or nine selected channels.
+consequence: Runs with any other channel count abort in call_spots unless both vectors are explicitly provided.
+remedy: Provide both vectors for non-seven/non-nine-channel experiments.
+check:
+  kind: formula
+  holds: len(use_channels) in [7, 9] or (call_spots_target_values != None and call_spots_d_max != None)

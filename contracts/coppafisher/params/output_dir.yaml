@@ -1,6 +1,4 @@
 id: output_dir
-meaning: existing directory receiving the notebook, logs, intermediate stores, and diagnostic PDFs
+meaning: existing directory receiving the notebook, log, diagnostic PDFs and temporary filter state
 type: dir
-set_in:
-  file: config_ini
-  at: $.file_names.output_dir
+set_in: {file: pipeline_config, at: "$.file_names.output_dir"}

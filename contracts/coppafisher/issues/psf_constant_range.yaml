@@ -1,0 +1,7 @@
+id: psf_constant_range
+about: [entries/filter, params/psf_path, params/use_wiener_deconvolution, data/point_spread_function]
+severity: correctness
+source: coppafisher/pipeline/filter_run.py:130-143,186-204
+what: PSF normalisation does not require finite values or a strictly positive finite intensity range, so constant, NaN, or infinite input can produce a non-finite kernel.
+consequence: When Wiener deconvolution is enabled, a non-finite kernel produces invalid filtered images; the disabled branch does not use the kernel for filtering.
+remedy: Supply a finite PSF with a strictly positive finite range, and validate these conditions before normalisation.

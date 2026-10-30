@@ -1,0 +1,7 @@
+id: raw_metadata_name_ignored
+about: [entries/initialize_notebook, params/raw_metadata_name, data/raw_metadata_json]
+severity: correctness
+source: coppafisher/pipeline/basic_info.py:42-63
+what: For NPY and TIFF input, initialization ignores raw_metadata and loads the alphabetically first JSON anywhere below input_dir.
+consequence: An unrelated or stale JSON can supply experiment dimensions and positions, silently misindexing images; no JSON causes IndexError instead of the documented error.
+remedy: Resolve raw_metadata under input_dir and check that exact file exists before loading it.

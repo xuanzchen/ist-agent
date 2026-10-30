@@ -1,6 +1,4 @@
 id: code_book_path
-meaning: text file mapping each gene name to its expected round-wise dye code
+meaning: path to the gene-name and dye-code text file
 type: file
-set_in:
-  file: config_ini
-  at: $.file_names.code_book
+set_in: {file: pipeline_config, at: "$.file_names.code_book"}

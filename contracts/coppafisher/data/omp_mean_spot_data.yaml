@@ -1,0 +1,6 @@
+id: omp_mean_spot_data
+meaning: optional three-dimensional mean spot kernel used to turn OMP pixel scores into spot scores
+location: {file: "{omp_mean_spot_data}"}
+format: NumPy NPY array
+layout: nonnegative floating-point YXZ array with odd dimensions, at least one positive value, and reflection symmetry about the middle z plane
+note: This input is exactly omp_mean_spot_path; when null, OMP uses packaged coppafisher/omp/mean_spot.npy.

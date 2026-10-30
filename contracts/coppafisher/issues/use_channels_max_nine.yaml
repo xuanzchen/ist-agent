@@ -1,0 +1,8 @@
+id: use_channels_max_nine
+about: [entries/initialize_notebook, params/use_channels]
+severity: blocking
+source: coppafisher/pipeline/basic_info.py:122-127
+what: Initialization expands null to every metadata channel and then rejects a selected channel list longer than nine.
+consequence: Explicitly selecting more than nine channels, or using null with metadata containing more than nine, stops initialization.
+remedy: Explicitly select at most nine sequencing channels when the metadata has more than nine.
+check: {kind: formula, holds: "len(use_channels) <= 9"}

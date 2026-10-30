@@ -1,7 +1,5 @@
 id: allow_notifications
-meaning: whether coppafisher may post operating-system notifications
+meaning: permit operating-system notifications from the shared logger
 type: bool
 default: false
-set_in:
-  file: config_ini
-  at: $.notifications.allow_notifications
+set_in: {file: pipeline_config, at: "$.notifications.allow_notifications"}

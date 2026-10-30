@@ -1,0 +1,11 @@
+id: omp_dot_product_threshold_range
+about: [entries/omp, params/omp_dot_product_threshold]
+severity: blocking
+source: coppafisher/setup/config.py:244-256; coppafisher/call_spots/dot_product.py:50-76; coppafisher/pipeline/omp_torch.py:374-391
+what: OMP validation allows dot_product_threshold above one although its score is an average of dot products between unit vectors.
+consequence: No pixel can receive a gene, and OMP later aborts when it finds no spots on a tile.
+remedy: Keep the threshold at most one.
+check:
+  kind: at_most
+  param: omp_dot_product_threshold
+  max: 1

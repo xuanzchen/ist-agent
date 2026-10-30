@@ -1,8 +1,6 @@
 id: register_neighb_dist_thresh_yx
-meaning: maximum scaled YX separation for an ICP point match
+meaning: maximum scaled YX distance for a spot pair to contribute to ICP affine fitting
 type: float
 default: 5
-unit: pixel
-set_in:
-  file: config_ini
-  at: $.register.neighb_dist_thresh_yx
+unit: pixels
+set_in: {file: pipeline_config, at: "$.register.neighb_dist_thresh_yx"}

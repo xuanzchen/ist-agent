@@ -1,34 +1,30 @@
 id: find_spots
 file: coppafisher/pipeline/find_spots.py
-kind: function
-reads: [basic_info_page, file_names_page, filter_notebook_page]
-writes: [find_spots_notebook_page]
+kind: stage
+reads:
+  - loaded_pipeline_config
+  - file_names_page
+  - notebook_basic_info_page
+  - notebook_filter_page
+writes:
+  - notebook_find_spots_page
 params:
-  - output_dir
-  - log_name
-  - auto_thresh_multipliers
-  - auto_thresh_percentiles
-  - auto_thresh_clip
+  - find_spots_auto_thresh_multipliers
+  - find_spots_auto_thresh_percentiles
+  - find_spots_auto_thresh_clip
   - find_spots_radius_xy
   - find_spots_radius_z
-  - use_tiles
-  - use_rounds
-  - use_channels
-  - anchor_round
-  - anchor_channel
-  - bad_trc
 steps:
-  - title: Validate channel thresholds
-    algorithm: Require positive multipliers; expand singleton multiplier and percentile lists across use_channels and reject other list lengths.
-  - title: Select images and recovery state
-    algorithm: Select sequencing and anchor reference images, including bad images; retain a Zarr spot group and skip indices marked complete when the saved config is unchanged.
-  - title: Compute automatic thresholds
-    algorithm: For each selected image, multiply the configured percentile of absolute intensities on its middle z plane by the channel multiplier; optionally clip to at least that multiplier and reject a zero threshold.
-  - title: Detect and de-duplicate spots
-    algorithm: Collect pixels above threshold, scale z distance by radius_xy/radius_z, query neighbors within radius_xy using a KD-tree, and retain the brightest member of each local neighborhood.
+  - title: Prepare restartable spot storage
+    algorithm: Compare the find_spots configuration with the last attempted run, reset temporary spot and completion stores when it changed, and select unfinished tile-round-channel images including anchor images and configured bad images.
+  - title: Calculate image thresholds
+    algorithm: For each selected image, multiply the configured percentile of absolute values on its middle z plane by the channel multiplier; optionally clip the result to at least that multiplier and reject a threshold numerically close to zero.
+  - title: Detect separated bright maxima
+    algorithm: Select voxels above the threshold, use a KD-tree with radius_xy and z rescaled by radius_xy/radius_z, and retain one greatest-intensity voxel from each nearby group.
   - title: Save spot results
-    algorithm: Store each image's int16 local YXZ positions under t{tile}r{round}c{channel}; return float32 thresholds and int32 counts with the group for notebook persistence.
-qc: [find_spots_notebook_page]
+    algorithm: Checkpoint each image's int16 local YXZ point cloud, then remove successful-run checkpoints and save thresholds, counts and the zipped point-cloud group in the find_spots notebook page.
+qc: [notebook_find_spots_page]
 log: "{output_dir}/{log_name}"
 resources:
   cpus: 1
+note: run_pipeline skips the stage when its page exists. Interrupted same-config retries can lose counts for skipped images; see find_spots_restart_resets_summaries.

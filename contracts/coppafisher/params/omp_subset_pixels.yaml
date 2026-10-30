@@ -1,0 +1,6 @@
+id: omp_subset_pixels
+meaning: requested OMP batch increment; above one registration chunk it is rounded down to a chunk multiple; null is automatic
+type: int
+default: null
+unit: pixels
+set_in: {file: pipeline_config, at: "$.omp.subset_pixels"}

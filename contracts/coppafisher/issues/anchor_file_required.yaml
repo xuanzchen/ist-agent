@@ -1,8 +1,0 @@
-id: anchor_file_required
-about: [params/anchor_file, params/raw_extension, entries/run_extract, entries/run_pipeline]
-severity: blocking
-source: coppafisher/setup/file_names.py:33-99
-what: For non-jobs inputs, a null anchor omits the anchor file from tile_unfiltered although extraction requests its anchor-round index; jobs derives an anchor-file list.
-consequence: Extraction indexes an absent anchor-round slot for .nd2, .npy, and .tif inputs; jobs does not depend on the configured anchor value.
-remedy: For non-jobs input, set file_names.anchor to the raw file or stack name for the anchor round.
-check: {kind: formula, holds: "raw_extension == 'jobs' or anchor_file != None"}

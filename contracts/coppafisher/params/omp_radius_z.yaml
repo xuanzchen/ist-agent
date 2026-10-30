@@ -1,8 +1,6 @@
 id: omp_radius_z
-meaning: z exclusion radius used to retain only local OMP score maxima
+meaning: axial exclusion radius for retaining only the greatest nearby OMP score maximum for each gene
 type: int
 default: 2
-unit: planes
-set_in:
-  file: config_ini
-  at: $.omp.radius_z
+unit: pixels
+set_in: {file: pipeline_config, at: "$.omp.radius_z"}

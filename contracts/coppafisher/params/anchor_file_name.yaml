@@ -1,0 +1,5 @@
+id: anchor_file_name
+meaning: raw file or directory base name for the anchor round; null means no anchor file was named
+type: str
+default: null
+set_in: {file: pipeline_config, at: "$.file_names.anchor"}

@@ -1,7 +1,0 @@
-id: stale_diagnostic_pdfs
-about: [entries/build_pdf]
-severity: operational
-source: coppafisher/pdf/base.py:98-99,136-137,154-155,244-245,332-333,398-400
-what: Every non-basic diagnostic is skipped solely when its pathname already exists, without checking notebook page freshness or PDF completeness.
-consequence: Recomputed pages leave stale diagnostics, and a partial PDF from a failed build is treated as complete on retry.
-remedy: Delete affected PDFs before rebuilding, or make the guards validate freshness and successful completion.

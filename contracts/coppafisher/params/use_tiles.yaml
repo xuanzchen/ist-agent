@@ -1,7 +1,5 @@
 id: use_tiles
-meaning: tile indices processed; null selects every tile found in metadata
+meaning: Coppafisher tile indices in tile-directory order; null selects all; ND2/JOBS map them to raw FOV indices
 type: int[]
 default: null
-set_in:
-  file: config_ini
-  at: $.basic_info.use_tiles
+set_in: {file: pipeline_config, at: "$.basic_info.use_tiles"}

@@ -1,15 +1,12 @@
 id: coppafisher_cli
 file: coppafisher/__main__.py
-kind: script
-run: python -m coppafisher {config_ini}
-reads: [config_ini]
-writes: [pipeline_notebook]
-params: [output_dir, notebook_name, log_name, filter_max_cores]
+kind: command
+run: python -m coppafisher {pipeline_config}
+reads: [pipeline_config]
 steps:
   - title: Parse the pipeline command
-    algorithm: Parse the positional config path; with neither viewer flag selected, pass that path to run_pipeline.
-  - title: Run the pipeline
-    algorithm: Execute notebook initialization, all missing analysis stages, checks, and diagnostic PDF builds through run_pipeline.
-qc: [pipeline_notebook]
+    algorithm: Parse the positional filepath and, when neither interactive viewer flag is selected, pass it to run_pipeline as the user configuration path.
+  - title: Run the fixed pipeline workflow
+    algorithm: Initialise or load the configured notebook, run every missing pipeline stage in order, build milestone diagnostic PDFs, report elapsed time, and optionally send the configured completion notification.
 log: "{output_dir}/{log_name}"
-note: The --view and --find_spots interactive branches are outside this contract; this entry describes the default command.
+note: The --view and --find_spots branches launch interactive viewers and are outside this contract's pipeline scope.

@@ -1,0 +1,5 @@
+id: raw_metadata_name
+meaning: configured metadata JSON name copied into file_names; initialization actually selects the first input JSON
+type: file
+default: null
+set_in: {file: pipeline_config, at: "$.file_names.raw_metadata"}

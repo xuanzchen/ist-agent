@@ -1,5 +1,5 @@
 id: extract_diagnostic_pdf
-meaning: extraction provenance and optional raw pixel-value histograms
+meaning: extraction version summary and optional per-image uint16 pixel-value histograms
 location: {file: "{output_dir}/_extract.pdf"}
 format: PDF
-note: Written only when the extract page exists and this PDF is absent.
+note: Created when the extract page exists and this report is absent.

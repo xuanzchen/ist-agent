@@ -1,4 +1,0 @@
-id: config_ini
-meaning: user INI selecting pipeline inputs, outputs, and algorithm settings
-location: {file: "{config_ini}"}
-format: INI

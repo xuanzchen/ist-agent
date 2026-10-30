@@ -1,5 +1,0 @@
-id: gene_codebook
-meaning: gene names and their expected dye index in each sequencing round
-location: {file: "{code_book_path}****"}
-format: whitespace-delimited text
-layout: At least two rows, each exactly gene name and decimal-digit code; codes have equal lengths and cover each selected round index.

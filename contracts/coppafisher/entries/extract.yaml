@@ -1,0 +1,29 @@
+id: extract
+file: coppafisher/pipeline/extract_run.py
+kind: stage
+reads:
+  - loaded_pipeline_config
+  - file_names_page
+  - notebook_basic_info_page
+  - raw_microscope_images
+writes:
+  - extracted_tile_images
+  - extract_version_marker
+  - notebook_extract_page
+params:
+  - raw_extension
+  - extract_num_rotations
+  - z_plane_mean_warning
+steps:
+  - title: Select required tile-round-channel images
+    algorithm: Enumerate selected sequencing, anchor and DAPI combinations, including bad images, then group reads by tile and round.
+  - title: Read and orient raw images
+    algorithm: Read ND2, JOBS, Dask NPY stacks or TIFF, remap anchor channels when configured, subset use_z, cast safely to uint16, and rotate each YX plane by 90-degree increments.
+  - title: Warn about dim planes
+    algorithm: Compute each extracted image's mean over YX and log a warning for z planes below z_plane_mean_warning; pixels are not changed.
+  - title: Save restartable extracted tiles
+    algorithm: Write each absent channel as a zipped Zarr v2 YXZ array, skip an image already present, maintain the extraction-version marker, and save the extract notebook page.
+log: "{output_dir}/{log_name}"
+resources:
+  cpus: 1
+note: run_pipeline skips this whole stage when the extract notebook page exists; within a fresh page, existing image stores are reused.

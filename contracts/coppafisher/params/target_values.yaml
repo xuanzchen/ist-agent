@@ -1,7 +1,0 @@
-id: target_values
-meaning: target peak brightness per used channel; null selects built-in values only for 7 or 9 channels
-type: float[]
-default: null
-set_in:
-  file: config_ini
-  at: $.call_spots.target_values

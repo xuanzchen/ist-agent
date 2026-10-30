@@ -1,0 +1,7 @@
+id: bad_trc_spot_qc
+about: [entries/check_spot_counts, params/bad_trc]
+severity: operational
+source: coppafisher/find_spots/check_spots.py:35-60,73-125
+what: Spot-count QC slices all selected images and never removes bad_trc triples, whose filter images and spot counts are intentionally zero.
+consequence: Declared bad images inflate low-count totals and can falsely fail their channel, tile, round, or anchor QC.
+remedy: Mask bad_trc entries before computing each QC denominator and failure count.

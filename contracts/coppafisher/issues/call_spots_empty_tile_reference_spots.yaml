@@ -1,0 +1,7 @@
+id: call_spots_empty_tile_reference_spots
+about: [entries/call_spots, entries/omp, data/notebook_ref_spots_page]
+severity: correctness
+source: coppafisher/pipeline/call_reference_spots.py:95-101; coppafisher/pipeline/omp_torch.py:140,219-223,267-270
+what: A selected tile with no reference spots gets a 95th percentile from an empty slice, and the resulting NaN normalisation factors are not replaced.
+consequence: OMP applies those NaN factors throughout that tile, so its scores are invalid and the tile may fail with no detected spots.
+remedy: Reject empty reference-spot tiles or replace their non-finite normalisation factors before OMP.

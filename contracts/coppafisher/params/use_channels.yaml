@@ -1,8 +1,5 @@
 id: use_channels
-meaning: sequencing channels processed, at most nine; null selects all and fails when metadata has more
-  than nine
+meaning: sequencing channel indices processed; null selects every metadata channel
 type: int[]
 default: null
-set_in:
-  file: config_ini
-  at: $.basic_info.use_channels
+set_in: {file: pipeline_config, at: "$.basic_info.use_channels"}

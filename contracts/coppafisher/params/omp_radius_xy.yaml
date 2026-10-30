@@ -1,8 +1,6 @@
 id: omp_radius_xy
-meaning: YX exclusion radius used to retain only local OMP score maxima
+meaning: YX exclusion radius for retaining only the greatest nearby OMP score maximum for each gene
 type: int
 default: 3
 unit: pixels
-set_in:
-  file: config_ini
-  at: $.omp.radius_xy
+set_in: {file: pipeline_config, at: "$.omp.radius_xy"}

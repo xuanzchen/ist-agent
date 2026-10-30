@@ -1,0 +1,7 @@
+id: call_spots_missing_dye_observations
+about: [entries/call_spots, params/code_book_path, data/notebook_ref_spots_page]
+severity: blocking
+source: coppafisher/pipeline/call_reference_spots.py:128-130; coppafisher/call_spots/base.py:59-73
+what: Bleed estimation runs rank-one sparse SVD for every named dye without handling a dye that has no confidently assigned spot colours.
+consequence: Such a dye supplies an empty matrix and is assumed to make the SVD fail, so call_spots cannot finish on sparse or imbalanced data.
+remedy: Fall back to the prior dye spectrum when observations are insufficient for rank-one SVD.

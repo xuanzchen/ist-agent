@@ -1,0 +1,6 @@
+id: omp_background_subtract_percentile
+meaning: across-round percentile subtracted from a channel when its background code passes the cutoff
+type: float
+default: 25
+unit: percent
+set_in: {file: pipeline_config, at: "$.omp.background_subtract_percentile"}

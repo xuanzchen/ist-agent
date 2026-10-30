@@ -1,0 +1,10 @@
+id: anchor_round_file_order
+about: [entries/initialize_notebook, entries/extract, params/anchor_round, params/round_file_names]
+severity: blocking
+source: coppafisher/pipeline/basic_info.py:102-106; coppafisher/setup/file_names.py:74-77; coppafisher/pipeline/extract_run.py:91-109
+what: File enumeration always appends the anchor after all sequencing files, but an explicit anchor_round is accepted without checking that index.
+consequence: A smaller index reads a sequencing file as anchor and collides with that round; a larger index goes past the file/path arrays.
+remedy: Leave anchor_round null or set it to the number of sequencing round filenames.
+check:
+  kind: formula
+  holds: anchor_round == None or anchor_round == len(round_file_names)

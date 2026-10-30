@@ -1,6 +1,0 @@
-id: stitch_notebook_page
-meaning: persisted global tile origins, pairwise registration results, and placeholder DAPI array
-location: {file: "{output_dir}/{notebook_name}/stitch"}
-format: coppafisher notebook page directory
-layout: tile_origin, shifts, and scores NPZ arrays; dapi_image is a one-value float16 ZipStore array
-note: shifts receives the used-tile score matrix because stitch.base.stitch returns that matrix in the second slot.

@@ -1,5 +1,0 @@
-id: extract_notebook_page
-meaning: persisted extraction page with rotation setting and provenance metadata
-location: {file: "{output_dir}/{notebook_name}/extract"}
-format: coppafisher notebook page directory
-layout: metadata JSON and num_rotations JSON

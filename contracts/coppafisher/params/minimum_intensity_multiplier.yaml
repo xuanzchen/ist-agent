@@ -1,7 +1,0 @@
-id: minimum_intensity_multiplier
-meaning: multiplier applied to the tile's percentile-derived OMP intensity cutoff
-type: float
-default: 6
-set_in:
-  file: config_ini
-  at: $.omp.minimum_intensity_multiplier

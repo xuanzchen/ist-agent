@@ -1,0 +1,5 @@
+id: notebook_basic_info_page
+meaning: selected experiment indices and microscope dimensions used by every image-processing stage
+location: {file: "{output_dir}/{notebook_name}/basic_info"}
+format: Coppafisher notebook page directory
+layout: JSON scalars and tuples plus NPZ arrays for tile centres, positions, channel metadata and pixel scales

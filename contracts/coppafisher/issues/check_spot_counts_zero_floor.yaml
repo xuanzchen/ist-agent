@@ -1,0 +1,8 @@
+id: check_spot_counts_zero_floor
+about: [entries/check_spot_counts, params/find_spots_n_spots_error_fraction, params/use_tiles, params/use_rounds]
+severity: blocking
+source: coppafisher/find_spots/check_spots.py:46-60,74-80,94-100
+what: Channel, tile and round checks fail at bad_count >= floor(image_count times error_fraction), so a floor of zero makes every group fail even with no low-count images.
+consequence: Small runs can be rejected unconditionally; one tile-round image and the default fraction 0.5 is enough to trigger this defect.
+remedy: Require at least one bad image for failure or compare strictly when the floored threshold is zero.
+check: {kind: formula, holds: "find_spots_n_spots_error_fraction * len(use_tiles) * len(use_rounds) >= 1"}

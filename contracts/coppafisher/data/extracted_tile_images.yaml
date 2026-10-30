@@ -1,0 +1,6 @@
+id: extracted_tile_images
+meaning: selected raw image volumes converted to oriented uint16 tile stores
+location: {file: "{tile_dir}/extract/*_t{tile}c{channel}.zarr"}
+format: zipped Zarr v2 array
+layout: y, x, selected z planes; uint16; chunks span y and x with one z plane
+per: [tile, round, channel]

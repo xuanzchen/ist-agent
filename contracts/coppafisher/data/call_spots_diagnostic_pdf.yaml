@@ -1,5 +1,5 @@
 id: call_spots_diagnostic_pdf
-meaning: reference-spot spatial, gene-probability, expected-code, and mean-colour diagnostics
+meaning: reference-spot positions and per-gene probability, dye-code and colour diagnostics
 location: {file: "{output_dir}/_call_spots.pdf"}
 format: PDF
-note: Written only when ref_spots and call_spots pages exist and this PDF is absent.
+note: Created when both ref_spots and call_spots pages exist and this report is absent.

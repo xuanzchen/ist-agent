@@ -1,0 +1,7 @@
+id: initial_bleed_matrix_invalid_rows
+about: [entries/call_spots, params/initial_bleed_matrix_path]
+severity: blocking
+source: coppafisher/pipeline/call_reference_spots.py:84-92
+what: Call-spots divides every initial bleed-matrix row by its L2 norm without checking for zero or non-finite rows.
+consequence: A zero or non-finite row produces NaNs, corrupting gene calls and causing downstream OMP validation to fail.
+remedy: Supply only finite rows with nonzero L2 norm, and validate rows before normalising them.

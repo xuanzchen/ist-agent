@@ -1,0 +1,8 @@
+id: anchor_only_pipeline_unsupported
+about: [entries/initialize_notebook, entries/register, params/round_file_names, params/raw_extension]
+severity: blocking
+source: coppafisher/pipeline/basic_info.py:48-57; coppafisher/extract/nd2.py:70-71; coppafisher/setup/file_names.py:37-43; coppafisher/pipeline/register.py:94-105
+what: Although round_file_names accepts null, anchor-only ND2 reaches len(None) in metadata, JOBS divides by zero while resolving file names, and NPY/TIFF reach max(use_rounds) on an empty sequence in registration.
+consequence: The complete pipeline cannot run with only an anchor image.
+remedy: Supply at least one sequencing-round file or add consistent anchor-only handling to metadata and registration.
+check: {kind: formula, holds: "raw_extension == 'jobs' or round_file_names != None"}

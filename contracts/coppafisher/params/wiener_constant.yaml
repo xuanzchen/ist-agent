@@ -1,7 +1,5 @@
 id: wiener_constant
-meaning: Wiener regularization balance controlling deconvolution noise suppression
+meaning: regularisation balance passed to skimage Wiener deconvolution
 type: float
-default: 50.0
-set_in:
-  file: config_ini
-  at: $.filter.wiener_constant
+default: 50
+set_in: {file: pipeline_config, at: "$.filter.wiener_constant"}

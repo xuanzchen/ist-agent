@@ -1,0 +1,6 @@
+id: coppafisher_notebook
+meaning: persistent Coppafisher run state containing metadata and one directory per completed pipeline page
+location: {file: "{output_dir}/{notebook_name}"}
+format: Coppafisher notebook directory of JSON, compressed NumPy and zipped Zarr values
+layout: root _metadata.json plus basic_info, extract, filter, filter_debug and later-stage page directories
+note: It is created or loaded by initialization and incrementally extended after each successful stage.

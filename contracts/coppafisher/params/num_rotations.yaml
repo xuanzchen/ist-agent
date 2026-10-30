@@ -1,7 +1,0 @@
-id: num_rotations
-meaning: anti-clockwise 90-degree turns applied independently to each extracted YX plane
-type: int
-default: 1
-set_in:
-  file: config_ini
-  at: $.extract.num_rotations

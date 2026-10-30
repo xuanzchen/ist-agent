@@ -1,7 +1,0 @@
-id: register_icp_convergence_always_true
-about: [entries/register, data/register_debug_notebook_page, params/icp_max_iter]
-severity: correctness
-source: coppafisher/register/base.py:591-610
-what: For every positive iteration limit, the loop leaves i at most n_iters-1 but reports convergence as i < n_iters, which is always true.
-consequence: Round and channel convergence flags and logs cannot identify ICP runs that exhausted their iteration limit.
-remedy: Report convergence from the neighbor-stability exit condition, not from i < n_iters.

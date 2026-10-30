@@ -1,0 +1,6 @@
+id: extract_pixel_histogram_cache
+meaning: optional cached unique uint16 pixel values and per-image counts used by extraction diagnostics
+location: {file: "{tile_dir}/extract/hist_counts_values.npz"}
+format: NumPy NPZ
+layout: arr_0 holds counts indexed by unique value, tile, round and channel; arr_1 holds the unique pixel values
+note: Diagnostic generation loads this legacy cache only when the file exists; the current extraction stage does not write it.

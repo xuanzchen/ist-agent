@@ -1,6 +1,4 @@
 id: tile_dir
-meaning: directory whose extract subdirectory receives per-image raw Zarr stores
+meaning: existing directory under which extraction stores are placed in an extract subdirectory
 type: dir
-set_in:
-  file: config_ini
-  at: $.file_names.tile_dir
+set_in: {file: pipeline_config, at: "$.file_names.tile_dir"}

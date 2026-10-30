@@ -1,14 +1,5 @@
 id: dye_names
-meaning: ordered dye names whose indices are encoded in the gene codebook
+meaning: ordered dye names used to interpret each digit of a gene code
 type: str[]
-default:
-- ATTO425
-- AF488
-- DY520XL
-- AF532
-- AF594
-- AF647
-- AF750
-set_in:
-  file: config_ini
-  at: $.basic_info.dye_names
+default: [ATTO425, AF488, DY520XL, AF532, AF594, AF647, AF750]
+set_in: {file: pipeline_config, at: "$.basic_info.dye_names"}

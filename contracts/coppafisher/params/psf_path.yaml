@@ -1,0 +1,5 @@
+id: psf_path
+meaning: NPZ point spread function path; null selects the packaged default PSF
+type: file
+default: null
+set_in: {file: pipeline_config, at: "$.file_names.psf"}

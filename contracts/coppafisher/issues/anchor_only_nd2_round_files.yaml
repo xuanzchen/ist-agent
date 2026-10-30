@@ -1,8 +1,0 @@
-id: anchor_only_nd2_round_files
-about: [entries/run_pipeline, params/round_files, params/raw_extension, data/raw_nd2_rounds]
-severity: blocking
-source: coppafisher/extract/nd2.py:69-71
-what: Anchor-only ND2 input reaches get_metadata with round unset, but metadata loading calls len on that null value.
-consequence: The pipeline raises TypeError while building basic information, before extraction starts.
-remedy: Treat an unset round list as zero sequencing rounds when loading ND2 metadata.
-check: {kind: formula, holds: "raw_extension != '.nd2' or round_files != None"}

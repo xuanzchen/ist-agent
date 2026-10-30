@@ -1,7 +1,5 @@
 id: fluorescent_bead_path
-meaning: optional ND2 bead image used for camera registration; null assumes identity channel transforms
+meaning: optional ND2 fluorescent-bead image path retained for later channel registration
 type: file
 default: null
-set_in:
-  file: config_ini
-  at: $.file_names.fluorescent_bead_path
+set_in: {file: pipeline_config, at: "$.file_names.fluorescent_bead_path"}

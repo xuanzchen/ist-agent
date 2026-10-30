@@ -1,7 +1,5 @@
 id: z_plane_mean_warning
-meaning: z planes with a lower mean raw intensity trigger a warning
+meaning: warn when an extracted z plane has a mean pixel intensity below this value
 type: float
-default: 125.0
-set_in:
-  file: config_ini
-  at: $.extract.z_plane_mean_warning
+default: 125
+set_in: {file: pipeline_config, at: "$.extract.z_plane_mean_warning"}

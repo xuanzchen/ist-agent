@@ -1,7 +1,5 @@
 id: use_wiener_deconvolution
-meaning: apply Wiener deblurring; false performs only range-safe identity filtering
+meaning: apply Wiener deconvolution to every selected image; false performs only overflow-safe conversion
 type: bool
 default: true
-set_in:
-  file: config_ini
-  at: $.filter.use_wiener_deconvolution
+set_in: {file: pipeline_config, at: "$.filter.use_wiener_deconvolution"}

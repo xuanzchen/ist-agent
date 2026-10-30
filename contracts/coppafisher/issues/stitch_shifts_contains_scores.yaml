@@ -1,0 +1,7 @@
+id: stitch_shifts_contains_scores
+about: [entries/stitch, data/notebook_stitch_page]
+severity: correctness
+source: coppafisher/stitch/base.py:57-79
+what: stitch builds the full 3D pairwise shift array but returns the used-tile 2D score matrix in its place.
+consequence: The notebook shifts field contains scores with the wrong rank, so consumers cannot inspect pairwise YXZ shifts.
+remedy: Return pairwise_shifts_full as the second result.

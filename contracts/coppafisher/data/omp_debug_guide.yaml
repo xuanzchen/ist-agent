@@ -1,0 +1,5 @@
+id: omp_debug_guide
+meaning: text key explaining OMP debug volume names, shapes and stopping-reason integer codes
+location: {file: "{output_dir}/omp_debug_info.txt"}
+format: plain text
+written_when: omp_debug

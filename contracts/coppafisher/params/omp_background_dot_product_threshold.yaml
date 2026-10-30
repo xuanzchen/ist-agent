@@ -1,0 +1,5 @@
+id: omp_background_dot_product_threshold
+meaning: minimum round-dot-product score that triggers subtraction of a channel-background code
+type: float
+default: 0.72
+set_in: {file: pipeline_config, at: "$.omp.background_dot_product_threshold"}

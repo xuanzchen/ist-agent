@@ -1,0 +1,5 @@
+id: notebook_extract_page
+meaning: extraction completion page recording the applied number of quarter-turn rotations
+location: {file: "{output_dir}/{notebook_name}/extract"}
+format: Coppafisher notebook page directory
+layout: page metadata JSON and num_rotations JSON

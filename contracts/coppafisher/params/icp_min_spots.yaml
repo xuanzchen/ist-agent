@@ -1,8 +1,0 @@
-id: icp_min_spots
-meaning: minimum target-round or pooled target-channel spots required to fit ICP; anchor spot count is
-  not checked
-type: int
-default: 100
-set_in:
-  file: config_ini
-  at: $.register.icp_min_spots

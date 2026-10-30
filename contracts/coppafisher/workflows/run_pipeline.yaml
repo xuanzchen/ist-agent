@@ -1,0 +1,20 @@
+id: run_pipeline
+goal: Process one Coppafisher experiment from raw images through gene calling and diagnostic reports.
+launch: [coppafisher_cli]
+steps:
+  - entry: initialize_notebook
+  - entry: extract
+  - entry: diagnostic_pdfs
+  - entry: filter
+  - entry: diagnostic_pdfs
+  - entry: find_spots
+  - entry: check_spot_counts
+  - entry: diagnostic_pdfs
+  - entry: register
+  - entry: diagnostic_pdfs
+  - entry: stitch
+  - entry: get_reference_spots
+  - entry: call_spots
+  - entry: diagnostic_pdfs
+  - entry: omp
+  - entry: diagnostic_pdfs

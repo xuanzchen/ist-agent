@@ -1,0 +1,5 @@
+id: call_spots_concentration_parameter_parallel
+meaning: prior weight resisting changes in Bayesian mean spot colour parallel to the expected dye spectrum
+type: float
+default: 10
+set_in: {file: pipeline_config, at: "$.call_spots.concentration_parameter_parallel"}

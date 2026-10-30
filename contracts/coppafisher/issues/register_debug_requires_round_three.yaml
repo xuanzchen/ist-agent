@@ -1,0 +1,10 @@
+id: register_debug_requires_round_three
+about: [entries/register, params/use_rounds, data/notebook_register_debug_page]
+severity: blocking
+source: coppafisher/register/preprocessing.py:201-240
+what: Channel diagnostic images hard-code physical round 3 and also take position 3 from arrays ordered by use_rounds.
+consequence: Fewer than four rounds causes an index error; if the fourth selected round is not round 3, raw and registered panels show different rounds.
+remedy: Choose an available round and use its position consistently.
+check:
+  kind: formula
+  holds: len(use_rounds) >= 4 and use_rounds[3] == 3

@@ -1,0 +1,8 @@
+id: omp_score_threshold_above_one
+about: [entries/omp, params/omp_score_threshold]
+severity: blocking
+source: coppafisher/setup/config.py:253-257; coppafisher/call_spots/dot_product.py:54-67; coppafisher/omp/pixel_scores.py:502-510; coppafisher/omp/scores.py:27-39,62-82; coppafisher/find_spots/detect.py:44; coppafisher/pipeline/omp_torch.py:387-391
+what: Validation has no strict upper bound for score_threshold even though OMP scores are at most one and detection keeps only values strictly greater than the threshold.
+consequence: A threshold at or above one yields no detections, and OMP aborts with "No OMP spots found".
+remedy: Keep score_threshold below one.
+check: {kind: formula, holds: "omp_score_threshold < 1"}

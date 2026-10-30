@@ -1,0 +1,64 @@
+id: initialize_notebook
+file: coppafisher/pipeline/run.py
+kind: stage
+reads:
+  - pipeline_config
+  - raw_microscope_images
+  - raw_metadata_json
+  - coppafisher_notebook
+reads_when:
+  raw_microscope_images: raw_extension != .npy and raw_extension != .tif
+  raw_metadata_json: raw_extension != .nd2 and raw_extension != jobs
+writes:
+  - coppafisher_notebook
+  - notebook_basic_info_page
+  - loaded_pipeline_config
+  - file_names_page
+params:
+  - notebook_name
+  - input_dir
+  - output_dir
+  - tile_dir
+  - round_file_names
+  - anchor_file_name
+  - raw_extension
+  - raw_metadata_name
+  - raw_anchor_channel_indices
+  - code_book_path
+  - psf_path
+  - fluorescent_bead_path
+  - initial_bleed_matrix_path
+  - omp_mean_spot_path
+  - use_tiles
+  - use_rounds
+  - use_channels
+  - use_z
+  - use_dyes
+  - anchor_round
+  - anchor_channel
+  - dapi_channel
+  - dye_names
+  - bad_trc
+  - reverse_tile_positions_x
+  - reverse_tile_positions_y
+  - stitch_expected_overlap
+  - log_name
+  - minimum_print_severity
+  - allow_notifications
+  - notify_on_crash
+  - sender_email
+  - sender_email_password
+  - email_me
+steps:
+  - title: Load and validate configuration
+    algorithm: Load packaged default.ini, overlay the user INI, validate every declared section and value, and retain the resulting Config object.
+  - title: Create or load the notebook
+    algorithm: Open output_dir/notebook_name or create it with metadata, configure the shared log, and reject notebook page versions marked incompatible.
+  - title: Derive basic experiment information
+    algorithm: If basic_info is absent, read ND2/JOBS metadata or the first JSON for NPY/TIFF, apply selected tiles, rounds, channels, dyes and connected z planes, and save the page.
+  - title: Resolve run file names
+    algorithm: Build the transient file_names page, strip raw extensions, select the packaged PSF when psf_path is unset, and enumerate each extracted tile image path.
+log: "{output_dir}/{log_name}"
+resources:
+  cpus: 1
+note: Existing basic_info is reused. Raw inputs are read for metadata only when that page must be created; remote version lookup failure is tolerated.

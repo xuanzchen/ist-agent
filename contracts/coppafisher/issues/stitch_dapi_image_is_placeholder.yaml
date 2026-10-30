@@ -1,0 +1,7 @@
+id: stitch_dapi_image_is_placeholder
+about: [entries/stitch, data/notebook_stitch_page]
+severity: correctness
+source: coppafisher/pipeline/stitch.py:49-57
+what: The documented fused DAPI output is written as a one-element float16 zero array; no tiles are fused into it.
+consequence: Any consumer expecting a stitched DAPI volume receives no image data.
+remedy: Fuse shifted DAPI tiles at the solved origins and store the resulting YXZ volume.

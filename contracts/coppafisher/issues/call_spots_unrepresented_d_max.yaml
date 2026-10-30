@@ -1,0 +1,7 @@
+id: call_spots_unrepresented_d_max
+about: [entries/call_spots, params/call_spots_d_max, params/code_book_path]
+severity: correctness
+source: coppafisher/pipeline/call_reference_spots.py:161-190
+what: If no gene uses d_max[c] in a fitted round, both scale fits have no relevant observations and leave that round-channel or tile scale at one; the first skip is silent.
+consequence: The unfitted round-channel scale is silent and can alter final reference calls and OMP scores; each unfitted tile scale emits a warning.
+remedy: Ensure every representative dye in d_max occurs in the code book in every fitted round, or reject the missing representation.

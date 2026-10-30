@@ -1,0 +1,10 @@
+id: dapi_channel_required
+about: [entries/register, entries/stitch, params/dapi_channel]
+severity: blocking
+source: coppafisher/setup/default.ini:96-98; coppafisher/pipeline/register.py:138-147; coppafisher/pipeline/stitch.py:31-39
+what: The configuration says DAPI may be disabled with a blank channel, but registration and stitching unconditionally index DAPI images.
+consequence: A null dapi_channel gives malformed array indexing and these mandatory stages cannot produce valid registration or origins.
+remedy: Supply a valid DAPI channel, or skip/replace all DAPI-dependent registration and stitching logic when it is null.
+check:
+  kind: formula
+  holds: dapi_channel != None

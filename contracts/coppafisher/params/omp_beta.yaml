@@ -1,0 +1,5 @@
+id: omp_beta
+meaning: constant component of OMP round-channel error standard deviation after gene fitting
+type: float
+default: 1
+set_in: {file: pipeline_config, at: "$.omp.beta"}

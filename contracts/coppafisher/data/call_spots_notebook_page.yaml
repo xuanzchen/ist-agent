@@ -1,5 +1,0 @@
-id: call_spots_notebook_page
-meaning: persisted reference gene calls, probabilities, learned spectra, and colour scales
-location: {file: "{output_dir}/{notebook_name}/call_spots"}
-format: coppafisher notebook page directory
-layout: gene arrays and scale matrices as NPZ/JSON; intensity, dot-product calls, and initial/final probabilities as ZipStore arrays

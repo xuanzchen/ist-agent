@@ -1,7 +1,0 @@
-id: concentration_parameter_perpendicular
-meaning: prior strength for learned spot-colour components perpendicular to the expected dye vector
-type: float
-default: 50
-set_in:
-  file: config_ini
-  at: $.call_spots.concentration_parameter_perpendicular

@@ -1,0 +1,6 @@
+id: gene_code_book
+meaning: gene names and per-round dye codes used for reference calls and diagnostic labels
+location: {object: "gene_names and gene_codes loaded from nbp_file.code_book"}
+format: NumPy string arrays parsed from whitespace-delimited text
+layout: one gene per row with gene name then a digit string containing one dye index per sequencing round
+note: This input is exactly code_book_path.

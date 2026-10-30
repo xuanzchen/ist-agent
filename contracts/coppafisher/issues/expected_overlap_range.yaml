@@ -1,7 +1,0 @@
-id: expected_overlap_range
-about: [entries/stitch, params/expected_overlap]
-severity: correctness
-source: coppafisher/stitch/base.py:90-108
-what: Stitching accepts fractions outside (0,1) and positive fractions whose product with a tile dimension truncates to zero pixels.
-consequence: A zero-pixel overlap makes one opposing crop full and the other empty, normally failing registration; values at least one make nominal spacing zero or negative.
-remedy: Use 0 < expected_overlap < 1 and ensure its product with both tile width and tile height is at least one pixel.

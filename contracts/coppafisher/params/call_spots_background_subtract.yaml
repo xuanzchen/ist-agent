@@ -1,0 +1,5 @@
+id: call_spots_background_subtract
+meaning: subtract each channel's across-round 25th percentile from initially scaled reference-spot colours
+type: bool
+default: false
+set_in: {file: pipeline_config, at: "$.call_spots.background_subtract"}

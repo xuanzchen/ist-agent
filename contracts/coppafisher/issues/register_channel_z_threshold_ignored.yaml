@@ -1,0 +1,7 @@
+id: register_channel_z_threshold_ignored
+about: [entries/register, params/register_neighb_dist_thresh_yx, params/register_neighb_dist_thresh_z]
+severity: correctness
+source: coppafisher/pipeline/register.py:63-67,242-252
+what: Round ICP uses the configured or derived z distance, but channel ICP passes neighb_dist_thresh_yx for both YX and z.
+consequence: Channel affine fits accept or reject axial matches using the wrong physical threshold whenever YX and z thresholds differ.
+remedy: Pass neighb_dist_thresh_z to channel ICP.

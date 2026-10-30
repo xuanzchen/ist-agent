@@ -1,0 +1,7 @@
+id: filter_passthrough_scaling
+about: [entries/filter, params/use_wiener_deconvolution, data/notebook_filter_page]
+severity: correctness
+source: coppafisher/pipeline/filter_run.py:191-199
+what: With Wiener deconvolution off, an image exceeding float16 range is divided by abs_max times 65503 instead of by abs_max divided by 65503.
+consequence: Saturated uint16 input collapses nearly to zero rather than being rescaled into float16 range, suppressing downstream spots.
+remedy: Multiply by (float16_max - 1) / abs_max, or clip with a documented policy.

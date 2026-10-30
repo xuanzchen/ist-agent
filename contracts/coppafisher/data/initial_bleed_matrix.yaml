@@ -1,0 +1,6 @@
+id: initial_bleed_matrix
+meaning: configured or packaged starting dye-by-channel bleed matrix for reference calling
+location: {object: "raw_bleed_matrix loaded from nbp_file.initial_bleed_matrix or the packaged default"}
+format: NumPy ndarray loaded from NPY
+layout: rows are selected dyes and columns are selected channels in use_channels order
+note: The configured file is used when initial_bleed_matrix_path is set; otherwise the packaged matrix is subset to use_channels.

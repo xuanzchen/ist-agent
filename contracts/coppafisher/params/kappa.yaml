@@ -1,7 +1,0 @@
-id: kappa
-meaning: concentration of gene probability scoring; null becomes 2 for at most 100 genes and 3 otherwise
-type: float
-default: null
-set_in:
-  file: config_ini
-  at: $.call_spots.kappa

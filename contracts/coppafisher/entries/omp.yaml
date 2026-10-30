@@ -1,0 +1,52 @@
+id: omp
+file: coppafisher/pipeline/omp_torch.py
+kind: stage
+reads:
+  - loaded_pipeline_config
+  - file_names_page
+  - notebook_basic_info_page
+  - notebook_extract_page
+  - notebook_filter_page
+  - notebook_register_page
+  - notebook_stitch_page
+  - notebook_call_spots_page
+  - omp_mean_spot_data
+reads_when:
+  omp_mean_spot_data: omp_mean_spot_path
+writes:
+  - notebook_omp_page
+  - omp_debug_guide
+  - omp_debug_arrays
+params:
+  - omp_mean_spot_path
+  - omp_minimum_intensity_percentile
+  - omp_minimum_intensity_multiplier
+  - omp_max_genes
+  - omp_background_dot_product_threshold
+  - omp_background_subtract_percentile
+  - omp_alpha
+  - omp_beta
+  - omp_dot_product_threshold
+  - omp_subset_pixels
+  - omp_radius_xy
+  - omp_radius_z
+  - omp_score_threshold
+  - omp_debug
+steps:
+  - title: Validate the mean spot and prepare restart state
+    algorithm: Load the configured or packaged floating-point 3D mean spot, require odd dimensions and z symmetry, compare the OMP configuration with omp_last_config.pkl, and reuse completed, same-version tile groups only when the configuration is unchanged.
+  - title: Preprocess tile colours
+    algorithm: Register every selected sequencing colour to each tile pixel, apply call-spots colour normalisation, iteratively subtract high-scoring per-channel background genes, and set the tile minimum intensity to the configured middle-plane intensity percentile times its multiplier.
+  - title: Solve sparse pixel gene scores
+    algorithm: In memory-sized or configured pixel subsets, greedily assign at most max_genes bled codes while residual intensity and dot-product criteria pass; refit gene weights by least squares and weight round-channel errors using alpha and beta.
+  - title: Detect gene spots
+    algorithm: Rebuild each gene's 3D pixel-score image, convolve it with the sum-normalised mean spot, boost truncated z-edge scores, detect separated maxima above score_threshold, and remove tile-overlap duplicates.
+  - title: Save calls and optional debug volumes
+    algorithm: For every tile, save local YXZ, gene, score, raw registered colours and minimum intensity in a zipped Zarr group; when debug is true also save iteration counts, stopping criteria and background-subtraction masks.
+qc:
+  - notebook_omp_page
+  - omp_debug_arrays
+log: "{output_dir}/{log_name}"
+resources:
+  cpus: 1
+note: run_pipeline skips OMP when its page exists. On non-Windows systems the stage sets PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True; computations create CPU tensors despite checking CUDA availability.

@@ -1,7 +1,0 @@
-id: register_empty_channel_camera
-about: [entries/register]
-severity: blocking
-source: coppafisher/pipeline/register.py:73-91
-what: Empty channel_camera creates a fallback camera list, but anchor and used channels are still indexed from the empty array.
-consequence: Registration initialization raises IndexError before channel transforms are computed.
-remedy: Populate channel_camera metadata, or use the fallback camera list consistently for channel lookup.

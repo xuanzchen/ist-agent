@@ -1,0 +1,5 @@
+id: diagnostic_output_dir
+meaning: report destination for direct BuildPDF calls; null uses file_names_page output_dir
+type: dir
+default: null
+set_in: {given: argument, name: output_dir}

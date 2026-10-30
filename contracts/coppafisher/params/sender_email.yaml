@@ -1,7 +1,5 @@
 id: sender_email
-meaning: Google SMTP account used to send crash or completion mail; null disables email
+meaning: Gmail SMTP sender account; null from a blank value disables all email delivery
 type: str
 default: coppafisher@gmail.com
-set_in:
-  file: config_ini
-  at: $.notifications.sender_email
+set_in: {file: pipeline_config, at: "$.notifications.sender_email"}

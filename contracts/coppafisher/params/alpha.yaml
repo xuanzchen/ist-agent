@@ -1,7 +1,0 @@
-id: alpha
-meaning: scale of fitted-gene contributions in OMP round-channel uncertainty weights
-type: float
-default: 120
-set_in:
-  file: config_ini
-  at: $.omp.alpha

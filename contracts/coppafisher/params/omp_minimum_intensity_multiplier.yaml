@@ -1,0 +1,5 @@
+id: omp_minimum_intensity_multiplier
+meaning: multiplier applied to the tile intensity percentile to set the OMP residual-intensity cutoff
+type: float
+default: 6
+set_in: {file: pipeline_config, at: "$.omp.minimum_intensity_multiplier"}

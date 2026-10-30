@@ -1,0 +1,10 @@
+id: find_spots_threshold_vector_lengths
+about: [entries/find_spots, params/find_spots_auto_thresh_multipliers, params/find_spots_auto_thresh_percentiles, params/use_channels]
+severity: blocking
+source: coppafisher/pipeline/find_spots.py:48-60
+what: Each automatic-threshold vector must contain one value or exactly one per selected sequencing channel, but INI validation does not enforce this relation.
+consequence: find_spots aborts before detecting spots when either vector has another length.
+remedy: Supply one shared value or one value for every use_channels item.
+check:
+  kind: formula
+  holds: len(find_spots_auto_thresh_multipliers) in [1, len(use_channels)] and len(find_spots_auto_thresh_percentiles) in [1, len(use_channels)]

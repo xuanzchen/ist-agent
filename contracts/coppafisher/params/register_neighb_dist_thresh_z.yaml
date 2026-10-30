@@ -1,8 +1,6 @@
 id: register_neighb_dist_thresh_z
-meaning: maximum Z separation for round ICP; null derives it from YX threshold and pixel sizes
+meaning: maximum z distance for ICP matching; null derives it from YX threshold and microscope pixel scales
 type: float
 default: null
-unit: pixel
-set_in:
-  file: config_ini
-  at: $.register.neighb_dist_thresh_z
+unit: planes
+set_in: {file: pipeline_config, at: "$.register.neighb_dist_thresh_z"}

@@ -1,0 +1,7 @@
+id: omp_mean_spot_values
+about: [entries/omp, data/omp_mean_spot_data]
+severity: blocking
+source: coppafisher/pipeline/omp_torch.py:154-164; coppafisher/omp/scores.py:27-39,62-75
+what: OMP input checks omit kernel values; scoring asserts nonnegative values and divides the kernel by its sum.
+consequence: A negative kernel fails an assertion, while an all-zero kernel is divided by zero and invalidates spot scores.
+remedy: Supply a nonnegative mean-spot kernel containing at least one positive value, and validate this when loading it.

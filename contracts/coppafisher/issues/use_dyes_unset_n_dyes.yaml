@@ -1,0 +1,10 @@
+id: use_dyes_unset_n_dyes
+about: [entries/initialize_notebook, params/use_dyes, data/notebook_basic_info_page]
+severity: blocking
+source: coppafisher/pipeline/basic_info.py:151-154; coppafisher/setup/notebook.py:137-142
+what: basic_info assigns required n_dyes only inside the branch that replaces a null use_dyes; an explicit dye selection leaves n_dyes unset.
+consequence: Adding the basic_info page to the notebook fails before extraction for every non-null use_dyes setting.
+remedy: Set n_dyes after both branches, or leave use_dyes blank until subset handling is implemented.
+check:
+  kind: formula
+  holds: use_dyes == None

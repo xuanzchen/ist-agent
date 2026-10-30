@@ -1,0 +1,5 @@
+id: omp_heatmap_pdf
+meaning: per-gene spatial count heat maps for OMP spots scoring at least 0.2
+location: {file: "{output_dir}/_heat_maps_omp.pdf"}
+format: PDF
+note: Created when the OMP page exists and this report is absent.

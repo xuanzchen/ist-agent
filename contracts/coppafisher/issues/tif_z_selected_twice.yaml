@@ -1,0 +1,7 @@
+id: tif_z_selected_twice
+about: [entries/extract, params/raw_extension, params/use_z, data/extracted_tile_images]
+severity: correctness
+source: coppafisher/extract/raw_tif.py:41-49; coppafisher/pipeline/extract_run.py:108-110
+what: TifReader already selects use_z, then run_extract applies the original raw z indices a second time to the shortened array.
+consequence: A non-prefix z subset can raise an index error or save different planes than requested.
+remedy: Return all TIFF z planes from TifReader and select once in run_extract, as the other readers do.

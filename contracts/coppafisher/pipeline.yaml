@@ -1,36 +1,50 @@
-format: '2.0'
+format: "2.0"
 id: coppafisher
-name: coppafisher image-based transcriptomics pipeline
-purpose: Extract, align, decode, and diagnose multiplexed fluorescence image data.
-assay: image-based spatial transcriptomics
+name: Coppafisher
+purpose: Assign gene identities to spots in 3D combinatorial padlock-probe FISH images and emit diagnostics.
+assay: Combinatorial padlock-probe-amplified fluorescence in situ hybridization (coppafish)
 source:
-  repository: /gpfs/share/home/2300012257/codex/projects/ist-agent/.local/references/coppafisher
+  repository: https://github.com/paulshuker/coppafisher
   revision: 702e00a423f1844ae869a6f5a39162bf1a5390bc
-start: full_pipeline
+requires:
+  - Python 3.12 with the Coppafisher package and its declared dependencies installed
+  - Writable configured output_dir and tile_dir directories
+  - Memory sized for the selected image tiles; 64 GB is recommended for 64x2048x2048 tiles
+start: run_pipeline
+repeats:
+  tile:
+    meaning: selected microscope field-of-view tile index
+    listed_by: The basic_info.use_tiles setting, or every metadata tile when that setting is absent.
+  round:
+    meaning: selected sequencing or anchor imaging round index
+    listed_by: The basic_info.use_rounds setting together with basic_info.anchor_round.
+  channel:
+    meaning: selected sequencing, anchor, or DAPI image channel index
+    listed_by: The basic_info channel selections for sequencing, anchor, and DAPI images.
+  z_plane:
+    meaning: selected axial image-plane index
+    listed_by: The basic_info.use_z setting, or every metadata z plane when that setting is absent.
+  gene:
+    meaning: gene name and barcode represented in the code book
+    listed_by: The first field of each nonempty code-book line.
 configuration: >-
-  One run is the INI path passed positionally to `python3 -m coppafisher`; `--view`
-  and `--find_spots` choose viewers instead, and INI sections are components of that
-  run, not separate runs (coppafisher/__main__.py:11-26). The loader reads packaged
-  `coppafisher/setup/default.ini` first, then the user INI, so the user file overrides
-  defaults; there are no CLI setting overrides (coppafisher/setup/config.py:307-332).
-  No stage-enable settings exist: all missing stages run in fixed order, while existing
-  notebook page(s) suppress their stage (coppafisher/pipeline/run.py:29-103). Thus every
-  stage is on for a new notebook; only optional OMP debug output is off by default
-  (`debug = false`) (coppafisher/setup/default.ini:425-427).
+  The CLI takes one positional filepath and, unless a viewer flag is selected, passes that INI to run_pipeline
+  (coppafisher/__main__.py:13-26). Config.load reads packaged coppafisher/setup/default.ini first, then overwrites it
+  with the user INI; unknown user keys are warned about and ignored (coppafisher/setup/config.py:307-333,357-365).
+  One INI therefore defines one run; there is no run-section selector. There are no stage-enable settings:
+  run_pipeline attempts every stage in fixed order (coppafisher/pipeline/run.py:42-103). OS notifications,
+  find-spots threshold clipping, call-spots background subtraction, and OMP debug output are off by default
+  (coppafisher/setup/default.ini:159,247,334,427).
 restart: >-
-  Resume by rerunning the same command: it loads `{output_dir}/{notebook_name}`;
-  completed pages skip stages (coppafisher/pipeline/run.py:44-103,126-132). A stopped
-  extraction reuses images and OMP reuses compatible tiles, but filter opens its image
-  store with mode `w` and overwrites it (coppafisher/pipeline/extract_run.py:95-101;
-  coppafisher/pipeline/omp_torch.py:166-188; coppafisher/pipeline/filter_run.py:73-80).
-  Existing diagnostic PDFs are retained (coppafisher/pdf/base.py:45-47). To restart
-  earlier, delete that and later pages and output files first (docs/advanced_usage.md:3-19).
+  The configured output_dir/notebook_name identifies a persistent notebook that initialization loads or creates
+  (coppafisher/pipeline/run.py:127-132). A rerun reuses basic_info and skips each computation whose required notebook
+  page(s) exist; the spot-count check still runs (coppafisher/pipeline/run.py:42-103,159-162). PDF generation is called
+  after milestones but skips existing section reports (coppafisher/pdf/base.py:46-47,98-155,243-398). Continue a
+  stopped run by rerunning the same command and config; changing saved-stage config is warned as risky
+  (coppafisher/setup/notebook.py:137-148).
 environment: >-
-  Run on Windows or Linux with Python 3.12 (package constraint >=3.12,<3.13); docs
-  recommend a conda environment named `coppa`, then installing `requirements.txt` and
-  the package (docs/index.md:29-45,74-85; pyproject.toml:10-42). Requirements select
-  PyTorch 2.7.1 CPU wheels; no module loads or container are defined
-  (requirements.txt:1,128). Runtime tolerates no Internet but probes Google/GitHub for
-  the latest version; configured email uses TLS to smtp.gmail.com:587
-  (coppafisher/utils/system.py:87-102; coppafisher/utils/web.py:5-45;
-  coppafisher/log/base.py:233-239).
+  Python must be >=3.12,<3.13 and project dependencies include torch 2.7.1 (pyproject.toml:10,18-40); the locked
+  requirements select the CPU wheel from the PyTorch index (requirements.txt:1,128). The docs recommend a conda
+  environment on Linux or Windows and 64 GB for 64x2048x2048 tiles (docs/index.md:23-39). No scheduler, module, or
+  container is declared. Startup optionally queries GitHub for the latest version and tolerates no network
+  (coppafisher/utils/system.py:87-101); configured email uses Gmail SMTP (coppafisher/log/base.py:232-241).

@@ -1,0 +1,10 @@
+id: register_vector_lengths
+about: [entries/register, params/register_smooth_sigma, params/register_flow_clip]
+severity: blocking
+source: coppafisher/setup/config.py:220-227; coppafisher/register/base.py:70-72,265-270
+what: Validation accepts any nonempty smooth_sigma and flow_clip lengths, although registration indexes three flow components and smooths 3D volumes.
+consequence: Short clip vectors fail by direct indexing; non-3D sigma vectors are assumed to be rejected by Gaussian filtering.
+remedy: Supply exactly three YXZ values for each vector.
+check:
+  kind: formula
+  holds: len(register_smooth_sigma) == 3 and (register_flow_clip == None or len(register_flow_clip) == 3)

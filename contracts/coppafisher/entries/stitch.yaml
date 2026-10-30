@@ -1,25 +1,26 @@
 id: stitch
 file: coppafisher/pipeline/stitch.py
-kind: function
-reads: [basic_info_page, file_names_page, filter_notebook_page]
-writes: [stitch_notebook_page]
+kind: stage
+reads:
+  - loaded_pipeline_config
+  - file_names_page
+  - notebook_basic_info_page
+  - notebook_filter_page
+writes:
+  - notebook_stitch_page
 params:
-  - output_dir
-  - notebook_name
-  - log_name
-  - use_tiles
-  - anchor_round
-  - dapi_channel
-  - expected_overlap
+  - stitch_expected_overlap
 steps:
   - title: Load anchor DAPI tiles
-    algorithm: Read each used tile at the anchor round and DAPI channel into one float32 tile stack with its grid position.
-  - title: Measure adjacent-tile offsets
-    algorithm: Crop expected overlap regions for every ordered adjacent pair, apply YX Hann and Z fade windows, find phase-correlation shifts, and score shifted overlap by squared Pearson correlation.
+    algorithm: Read each selected tile's filtered DAPI volume at the anchor round and pair tiles whose integer YX grid positions differ by one step.
+  - title: Align adjacent overlaps
+    algorithm: Crop the expected overlap from each ordered adjacent pair, apply a Hann YX window and quarter-plane z taper, estimate a 3D phase-correlation shift, and score its integer-shifted overlap by squared correlation.
   - title: Solve global tile origins
-    algorithm: Weight pairwise shift residuals by their scores, solve the resulting least-squares system, and add deviations to nominal origins based on expected overlap.
+    algorithm: Solve a score-weighted least-squares system for deviations from nominal origins, then add grid positions times tile size times one minus expected_overlap and mark unused tiles as NaN.
   - title: Save stitch results
-    algorithm: Return full tile origins and pairwise results, create a one-value float16 placeholder DAPI Zarr array, and persist them in the stitch notebook page.
-qc: [stitch_notebook_page]
+    algorithm: Save tile origins and pairwise score arrays in the stitch notebook page and create its dapi_image as a one-element float16 zero placeholder rather than fusing tiles.
+qc: [notebook_stitch_page]
 log: "{output_dir}/{log_name}"
-note: The base function returns the used-tile score matrix in its second slot, so the page's shifts value receives that matrix.
+resources:
+  cpus: 1
+note: run_pipeline skips the stage when its page exists. The saved shifts field contains scores rather than shifts; see stitch_shifts_contains_scores.

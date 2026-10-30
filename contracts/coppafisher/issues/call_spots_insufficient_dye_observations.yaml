@@ -1,7 +1,0 @@
-id: call_spots_insufficient_dye_observations
-about: [entries/call_reference_spots, data/call_spots_notebook_page]
-severity: blocking
-source: coppafisher/call_spots/base.py:59-69
-what: Each dye spectrum is passed to svds(k=1) without checking that probability and intensity filtering left enough colour rows.
-consequence: Reference calling fails during either bleed-matrix estimate when a dye has fewer than two observations.
-remedy: Ensure each used dye has enough retained observations, or guard and define a fallback spectrum before SVD.

@@ -1,0 +1,10 @@
+id: find_spots_multiplier_positive
+about: [entries/find_spots, params/find_spots_auto_thresh_multipliers]
+severity: blocking
+source: coppafisher/setup/config.py:207-215; coppafisher/pipeline/find_spots.py:49-52
+what: INI validation accepts zero and negative threshold multipliers, but find_spots rejects them only after the stage starts.
+consequence: The run stops before spot detection.
+remedy: Make every multiplier positive during configuration validation.
+check:
+  kind: formula
+  holds: find_spots_auto_thresh_multipliers[0] > 0

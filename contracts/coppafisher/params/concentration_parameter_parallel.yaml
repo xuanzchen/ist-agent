@@ -1,7 +1,0 @@
-id: concentration_parameter_parallel
-meaning: prior strength for learned spot-colour components parallel to the expected dye vector
-type: float
-default: 10
-set_in:
-  file: config_ini
-  at: $.call_spots.concentration_parameter_parallel

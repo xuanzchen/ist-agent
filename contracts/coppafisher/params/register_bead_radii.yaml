@@ -1,0 +1,6 @@
+id: register_bead_radii
+meaning: candidate fluorescent-bead circle radii passed to the Hough transform for channel registration
+type: float[]
+default: [10, 11, 12]
+unit: pixels
+set_in: {file: pipeline_config, at: "$.register.bead_radii"}

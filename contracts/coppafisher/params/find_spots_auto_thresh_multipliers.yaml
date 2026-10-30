@@ -1,0 +1,5 @@
+id: find_spots_auto_thresh_multipliers
+meaning: per-channel factors multiplying middle-plane absolute-intensity percentiles to set detection thresholds
+type: float[]
+default: [180]
+set_in: {file: pipeline_config, at: "$.find_spots.auto_thresh_multipliers"}

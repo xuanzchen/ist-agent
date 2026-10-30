@@ -1,0 +1,7 @@
+id: omp_tile_array_shape_conflict
+about: [entries/omp, data/notebook_omp_page]
+severity: blocking
+source: coppafisher/pipeline/omp_torch.py:387-401; requirements.txt:144
+what: After finding spots, OMP gives Zarr a nonempty tile vector together with shape=0 when creating the tile result array.
+consequence: The pinned Zarr 2 API rejects the conflicting data and shape, so OMP cannot create its notebook page.
+remedy: Remove shape=0 and let the supplied tile vector determine the array shape.

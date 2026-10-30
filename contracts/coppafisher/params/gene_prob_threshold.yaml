@@ -1,8 +1,0 @@
-id: gene_prob_threshold
-meaning: upper bound on the strict initial gene-probability cutoff; actual cutoff is min(value, score
-  90th percentile)
-type: float
-default: 0.9
-set_in:
-  file: config_ini
-  at: $.call_spots.gene_prob_threshold

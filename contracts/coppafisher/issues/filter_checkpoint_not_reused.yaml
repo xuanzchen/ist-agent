@@ -1,0 +1,7 @@
+id: filter_checkpoint_not_reused
+about: [entries/filter, data/notebook_filter_page]
+severity: operational
+source: coppafisher/pipeline/filter_run.py:57-60,76-85,159-162
+what: Completed triples are stored under completed_indices["a"], but restart checks membership in the dictionary itself; output is also reopened with mode w.
+consequence: After interruption, saved completion indices never skip work and the partial image store is overwritten, so filtering restarts from scratch.
+remedy: Reopen the existing store without truncation and test `(t, r, c) in completed_indices["a"]`.

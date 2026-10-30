@@ -1,0 +1,5 @@
+id: notebook_omp_page
+meaning: final OMP gene spots, scores and registered colours for every selected tile
+location: {file: "{output_dir}/{notebook_name}/omp"}
+format: Coppafisher notebook page directory with compressed NumPy mean spot and zipped Zarr result group
+layout: tile_{tile} groups contain local_yxz int16, tile int16, gene_no int16, scores float16 and spot by round by channel colours float16; attributes include minimum_intensity

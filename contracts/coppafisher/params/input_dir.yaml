@@ -1,6 +1,4 @@
 id: input_dir
-meaning: directory containing raw round images
+meaning: directory containing raw microscope stacks and, for NPY or TIFF input, metadata JSON
 type: dir
-set_in:
-  file: config_ini
-  at: $.file_names.input_dir
+set_in: {file: pipeline_config, at: "$.file_names.input_dir"}
