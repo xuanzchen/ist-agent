@@ -136,10 +136,10 @@ absent; problems are issues, not edits to the records they concern; every step a
 starts separately is its own entry; each fact once, records referring to each other by id;
 short prose.
 
-Instances: `contracts/auto_starfinder/` (generated from Auto_starFinder 514ce35),
-`contracts/pipefish/` (hand-written reference) and `contracts/coppafisher/` (generated from
-coppafisher 1.14.0), all converted from 1.1. Memory: `memory/<pipeline id>.yaml`, an
-`experience:` list written by `record_experience`.
+Instances: `contracts/<pipeline id>/` for Auto_starFinder, MERlin, pipefish, coppafisher,
+EASI-FISH, Baysor and in situ sequencing, each generated from scratch under the method frozen
+at 813af53; the commit that installed each names the revision it describes. Memory:
+`memory/<pipeline id>.yaml`, an `experience:` list written by `record_experience`.
 
 ## Using a contract (processor workflow)
 
