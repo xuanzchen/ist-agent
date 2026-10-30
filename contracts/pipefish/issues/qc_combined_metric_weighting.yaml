@@ -1,0 +1,7 @@
+id: qc_combined_metric_weighting
+about: [entries/qc]
+severity: correctness
+source: bin/qcDriver.py:1365-1391
+what: Combined transcript density and fraction_spots_used are weighted by each FOV's transcript total instead of being recomputed from combined numerators and denominators.
+consequence: Multi-FOV QC reports incorrect combined values, especially when FOV transcript and spot totals differ substantially.
+remedy: Recompute density from the total transcripts and codebook size, and the spot fraction from summed used and total spots.

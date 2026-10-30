@@ -1,9 +1,7 @@
 id: skip_qc
-meaning: skip QC
+meaning: whether to bypass quality-control metric generation
 type: bool
 default: false
 set_in:
-- file: parameter_file
-  at: $.skip_qc
-- file: inputs_file
-  at: $.skip_qc
+  - {file: parameter_json, at: $.skip_qc}
+  - {file: inputs_yml, at: $.skip_qc}

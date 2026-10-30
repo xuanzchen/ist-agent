@@ -1,9 +1,7 @@
 id: register_to_primary
-meaning: align primary rounds to one single-round aux image
+meaning: align every primary round/channel directly to the first image of register_aux_view
 type: bool
 default: false
 set_in:
-- file: parameter_file
-  at: $.register_to_primary
-- file: inputs_file
-  at: $.register_to_primary
+  - {file: parameter_json, at: $.register_to_primary}
+  - {file: inputs_yml, at: $.register_to_primary}

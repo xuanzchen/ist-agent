@@ -1,0 +1,7 @@
+id: sorter_undeclared_round_count
+about: [entries/sorter, workflows/pipefish, params/round_count]
+severity: blocking
+source: pipeline.cwl:677-706, steps/sorter.cwl:8-120
+what: The parent connects round_count to the sorter step, but steps/sorter.cwl declares no round_count input.
+consequence: A CWL engine may reject the pipeline during static input-sink validation.
+remedy: Remove the round_count connection or declare and use that input in the sorter workflow.

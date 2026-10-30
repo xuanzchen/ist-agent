@@ -1,0 +1,7 @@
+id: corrected_rounds_condition_always_true
+about: [entries/starfishRunner, params/decoding_pixel]
+severity: correctness
+source: bin/starfishDriver.py:1008-1015
+what: The non-one-hot test uses `row_sum != channel_count or row_sum != 0`, a condition that is true for every positive channel count.
+consequence: Pixel decoding always applies MERFISH one-bit correction metadata, including to codebooks for which that calculation is invalid.
+remedy: Replace the condition with the intended one-hot test and run correction only for compatible codebooks.

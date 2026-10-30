@@ -1,0 +1,7 @@
+id: cellpose_normalized_pixel_wrap
+about: [entries/cellpose]
+severity: correctness
+source: bin/cellposeStaging.py:63-68
+what: Normalized auxiliary pixels are multiplied by 65536 and cast directly to uint16; pixels equal to 1 become 65536 and wrap to zero before clipping and scaling.
+consequence: Maximum-intensity pixels become minima, corrupting the image supplied to Cellpose and potentially changing segmentation.
+remedy: Clip to 65535 before casting, or multiply by 65535.

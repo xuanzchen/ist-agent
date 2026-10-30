@@ -1,0 +1,11 @@
+id: single_max_sigma_uses_min
+about: [entries/starfishRunner, params/decoding_blob]
+severity: blocking
+source: bin/starfishDriver.py:1123-1166
+what: A one-value max_sigma is replaced by min_sigma[0]; independently supplied sigma bounds can also leave minlen or maxlen unset in the dimension guard.
+consequence: The detector uses the wrong maximum or decoding crashes while reading a missing bound or uninitialized length.
+remedy: Use max_sigma[0] and initialize both lengths before validating each supplied bound independently.
+check:
+  kind: formula
+  holds: >-
+    'max_sigma' not in decoding_blob or len(decoding_blob['max_sigma']) != 1 or 'min_sigma' in decoding_blob and decoding_blob['min_sigma'] and decoding_blob['max_sigma'][0] == decoding_blob['min_sigma'][0]

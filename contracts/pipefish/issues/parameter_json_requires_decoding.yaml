@@ -1,0 +1,10 @@
+id: parameter_json_requires_decoding
+about: [entries/starfishRunner, data/parameter_json, params/decoding_blob, params/decoding_pixel]
+severity: blocking
+source: steps/inputParser.cwl:149-213
+what: The starfish schema is applied to data.decoding without checking whether the record exists.
+consequence: A parameter JSON without decoding crashes even when decoding_blob or decoding_pixel is supplied in the CWL job file.
+remedy: Guard absent record keys so workflow inputs can provide the decoding configuration.
+check:
+  kind: formula
+  holds: parameter_json_path == None or decoding_blob != None and decoding_pixel != None

@@ -1,10 +1,8 @@
 id: clip_min
-meaning: lower clipping percentile
+meaning: intensity percentile below which processed pixels are set to zero
 type: float
 default: 0
 unit: percentile
 set_in:
-- file: parameter_file
-  at: $.clip_min
-- file: inputs_file
-  at: $.clip_min
+  - {file: parameter_json, at: $.clip_min}
+  - {file: inputs_yml, at: $.clip_min}

@@ -1,0 +1,11 @@
+id: baysor_fov_renumbering
+about: [entries/baysorStaged, entries/qc, params/run_baysor, params/selected_fovs]
+severity: blocking
+source: steps/baysorStaged.cwl:53-75
+what: Baysor restaging names output directories from scatter-array positions instead of preserving source FOV identifiers.
+consequence: For selected or missing FOVs, QC looks for transcript FOV names that do not exist in the Baysor output and fails.
+remedy: Derive each output basename from the staged segmentation path or carry the FOV id through the scatter.
+check:
+  kind: formula
+  holds: >-
+    not run_baysor or selected_fovs == None or (len(selected_fovs) > 0 and selected_fovs[0] == 0 and selected_fovs[-1] == len(selected_fovs) - 1)

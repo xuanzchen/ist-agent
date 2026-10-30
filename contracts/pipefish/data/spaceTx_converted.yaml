@@ -1,0 +1,7 @@
+id: spaceTx_converted
+meaning: raw images and codebook converted to a Starfish SpaceTx experiment
+location: {managed: 2_tx_converted}
+format: SpaceTx experiment directory
+layout: experiment.json, codebook.json, view manifests, per-FOV tile manifests, TIFF tiles, and conversion log
+per: [fov]
+written_when: skip_formatting == false

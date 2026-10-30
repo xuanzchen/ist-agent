@@ -1,0 +1,7 @@
+id: cellprob_threshold
+meaning: Cellpose cutoff from -6 to 6; negative values enlarge masks and positive values shrink them
+type: float
+default: 0
+set_in:
+  - {file: parameter_json, at: $.cellprob_threshold}
+  - {file: inputs_yml, at: $.cellprob_threshold}

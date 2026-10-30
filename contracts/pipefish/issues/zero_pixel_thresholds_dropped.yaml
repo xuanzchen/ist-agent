@@ -1,0 +1,11 @@
+id: zero_pixel_thresholds_dropped
+about: [entries/starfishRunner, params/decoding_pixel, params/decoding_blob]
+severity: blocking
+source: bin/starfishDriver.py:41-50,1040-1043,1128-1132,1208-1219
+what: addKwarg drops numeric zero settings for pixel decoding and blob detection/decoding, including threshold, overlap, max_distance, min_intensity, anchor_round, and search_radius.
+consequence: Pixel decoding, including the PixelSpotDecoder used by non-composite rescaling, can lose required zero thresholds and fail. Blob runs can silently substitute defaults, alter decoding, or omit a required decoder argument.
+remedy: Add numeric values when they are not None rather than only when truthy.
+check:
+  kind: formula
+  holds: >-
+    (decoding_pixel == None or 0 not in [decoding_pixel['distance_threshold'], decoding_pixel['magnitude_threshold']]) and (decoding_blob == None or 'threshold' not in decoding_blob or decoding_blob['threshold'] != 0)

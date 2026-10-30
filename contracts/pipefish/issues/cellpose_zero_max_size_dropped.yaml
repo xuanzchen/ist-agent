@@ -1,0 +1,11 @@
+id: cellpose_zero_max_size_dropped
+about: [entries/cellpose, params/max_allowed_size]
+severity: correctness
+source: steps/cellpose.cwl:618-629
+what: The CWL merge treats a preferred max_allowed_size of zero as absent, selecting a truthy fallback or null.
+consequence: A requested zero cannot take precedence; without a truthy fallback it disables the filter instead of removing positive-area labels.
+remedy: Select the first non-null source so zero reaches cellposeStaging.py.
+check:
+  kind: formula
+  holds: max_allowed_size == None or max_allowed_size != 0
+  when: run_cellpose

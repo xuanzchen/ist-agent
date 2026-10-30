@@ -1,0 +1,7 @@
+id: rescale_false_cannot_override_true
+about: [entries/starfishRunner, params/rescale, data/parameter_json, data/inputs_yml]
+severity: correctness
+source: steps/starfishRunner.cwl:679-689
+what: The decoding-stage merge selects parameter_json rescale only when truthy, despite the top-level claim that parameter_json supersedes job YAML.
+consequence: A false parameter_json value cannot override true in the job YAML, so decoding performs unrequested iterative intensity rescaling.
+remedy: Select the first non-null rescale value so false is preserved.

@@ -1,0 +1,3 @@
+id: file_vars_sorter_choices
+statement: Pseudo-sorting file_vars items must be channel, offset_channel, round, offset_round, fov, offset_fov, or input_channel.
+applies_to: [entries/sorter, params/file_vars]

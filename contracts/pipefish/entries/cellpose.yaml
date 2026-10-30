@@ -1,21 +1,52 @@
 id: cellpose
 file: steps/cellpose.cwl
-kind: workflow
+kind: stage
+per: [fov]
 reads:
-- processed_experiment
-- spacetx_experiment
-- decoded_spots
-writes:
-- cellpose_masks
+  - processed_exp
+  - spaceTx_converted
+  - exp_loc
+  - decoded
+  - parameter_json
+  - pretrained_model
+reads_when:
+  processed_exp: skip_processing == false
+  spaceTx_converted: skip_processing and skip_formatting == false
+  exp_loc: skip_processing and skip_formatting
+  decoded: use_mrna
+  parameter_json: parameter_json_path
+  pretrained_model: pretrained_model_path
+writes: [cellpose_input, cellpose_output, cellpose_filtered]
 params:
-- run_cellpose
-- diameter
-- min_allowed_size
-- max_allowed_size
+  - run_cellpose
+  - skip_processing
+  - skip_formatting
+  - parameter_json_path
+  - dir_size
+  - selected_fovs
+  - use_mrna
+  - zplane_count
+  - aux_views
+  - pretrained_model_str
+  - pretrained_model_path
+  - diameter
+  - flow_threshold
+  - stitch_threshold
+  - cellprob_threshold
+  - border_buffer
+  - label_exp_size
+  - min_allowed_size
+  - max_allowed_size
 steps:
-- title: Cellpose masks
-  algorithm: 'Build an input image from the chosen aux views, optionally with an mRNA density channel
-    from decoded_spots, run Cellpose at the given diameter and thresholds, and filter labels by border
-    buffer, expansion and the allowed size range.
-
-    '
+  - title: Resolve Cellpose inputs
+    algorithm: Generate a temporary prefix and parse /opt/cellpose.json. Most settings prefer truthy parsed values, then workflow values; a custom model forces diameter 0, and one z-plane nulls stitch_threshold. Select all FOVs unless selected_fovs is set.
+  - title: Build Cellpose image stacks
+    algorithm: For each FOV, load each auxiliary view only from <view>-<fov>-c0-r0-z*.tiff, clip at the 99.9th percentile, scale to uint16, and arrange z, channel, y, x. Optionally add a smoothed mRNA-density channel; add an empty second channel only for one auxiliary channel and no mRNA channel.
+  - title: Segment with Cellpose
+    algorithm: Run the Cellpose CLI on *_image TIFFs using all channels, TIFF output, four-network averaging, the selected built-in or custom model, diameter and probability/flow thresholds. Set channel_axis from zplane_count and use z_axis 0 only for multi-plane images; disable stitching for one plane.
+  - title: Filter Cellpose labels
+    algorithm: Optionally clear labels within border_buffer of an edge, expand labels by label_exp_size without overlap, remove regions smaller than min_allowed_size or larger than max_allowed_size, relabel sequentially, and write one mask TIFF per FOV.
+log: "*"
+resources:
+  memory: 1000 MiB
+note: Runs only when run_cellpose is true. Uses hubmap/starfish-custom:latest for staging/filtering and hubmap/cellpose:latest for inference; CWL requests dir_size temporary MiB for preparation and four times dir_size for filtering. Cellpose stdout has an engine-assigned name.

@@ -1,0 +1,7 @@
+id: conditional_outputs_required
+about: [workflows/pipefish, entries/sorter, entries/spaceTxConversion, entries/processing, entries/cellpose, entries/segmentation, entries/baysorStaged, entries/qc]
+severity: blocking
+source: pipeline.cwl:589-618
+what: Workflow outputs are non-null Directory values even when their source steps are conditional and therefore produce null when skipped.
+consequence: Skipping sorting, conversion, processing, Cellpose, segmentation, Baysor, or QC leaves a required workflow output null.
+remedy: Declare every conditional workflow output as Directory? or remove outputs for stages that did not run.

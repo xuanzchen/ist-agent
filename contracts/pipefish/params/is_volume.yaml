@@ -1,9 +1,7 @@
 id: is_volume
-meaning: detect spots in 3-D instead of per plane
+meaning: whether filters and spot detection treat z-planes as one three-dimensional image
 type: bool
-default: null
+default: false
 set_in:
-- file: parameter_file
-  at: $.is_volume
-- file: inputs_file
-  at: $.is_volume
+  - {file: parameter_json, at: $.is_volume}
+  - {file: inputs_yml, at: $.is_volume}

@@ -1,0 +1,11 @@
+id: pixel_decoding_settings_required
+about: [entries/starfishRunner, params/decoding_blob, params/decoding_pixel]
+severity: blocking
+source: steps/starfishRunner.cwl:68-194, bin/starfishDriver.py:380-389,1004-1006
+what: If no decode_method reaches the driver, it selects pixel decoding; absent or empty settings provide neither required distance_threshold nor magnitude_threshold.
+consequence: Pixel decoding raises a missing-argument error instead of selecting automatic defaults.
+remedy: Supply a blob decode_method or both required pixel thresholds.
+check:
+  kind: formula
+  holds: >-
+    decoding_blob != None and 'decode_method' in decoding_blob or decoding_pixel != None and 'distance_threshold' in decoding_pixel and 'magnitude_threshold' in decoding_pixel

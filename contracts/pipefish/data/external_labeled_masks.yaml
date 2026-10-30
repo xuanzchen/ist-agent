@@ -1,7 +1,0 @@
-id: external_labeled_masks
-meaning: externally labeled cell masks
-location:
-  workflow_input: mask_labeled_files
-format: labeled mask image directory
-per:
-- fov

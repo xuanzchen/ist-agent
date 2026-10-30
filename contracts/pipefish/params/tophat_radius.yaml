@@ -1,9 +1,8 @@
 id: tophat_radius
-meaning: white top-hat radius
+meaning: white top-hat morphological-filter radius; null disables the filter
 type: int
 default: null
+unit: pixel
 set_in:
-- file: parameter_file
-  at: $.tophat_radius
-- file: inputs_file
-  at: $.tophat_radius
+  - {file: parameter_json, at: $.tophat_radius}
+  - {file: inputs_yml, at: $.tophat_radius}

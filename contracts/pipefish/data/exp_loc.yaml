@@ -1,0 +1,4 @@
+id: exp_loc
+meaning: processed or converted SpaceTx experiment supplied when earlier stages are skipped
+location: {workflow_input: exp_loc}
+format: SpaceTx experiment directory

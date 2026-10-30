@@ -1,0 +1,7 @@
+id: cellpose_output
+meaning: raw Cellpose label masks produced from the prepared image stacks
+location: {managed: 5B_cellpose_output}
+format: Cellpose TIFF output directory
+layout: mask TIFFs named from each fov_00000_image input
+per: [fov]
+written_when: run_cellpose

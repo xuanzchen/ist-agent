@@ -1,0 +1,7 @@
+id: segmentation_multiz_transcripts
+about: [entries/segmentation, params/binary_mask, params/zplane_count]
+severity: correctness
+source: bin/segmentationDriver.py:326-344
+what: Density cytoplasm segmentation overwrites the transcript table with its z subset on every loop iteration.
+consequence: After z0, every later slice sees no transcripts, so multi-z cytoplasm masks are based only on nuclei and not transcript density.
+remedy: Keep the full table and create a fresh per-z subset inside each iteration.

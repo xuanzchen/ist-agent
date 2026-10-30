@@ -1,0 +1,7 @@
+id: processed_exp
+meaning: filtered and registered SpaceTx experiment used for transcript decoding
+location: {managed: 3_Processed}
+format: SpaceTx experiment directory
+layout: experiment/codebook/view JSON, processed per-FOV TIFF tiles and manifests, and processing log
+per: [fov]
+written_when: skip_processing == false

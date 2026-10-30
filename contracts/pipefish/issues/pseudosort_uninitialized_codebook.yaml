@@ -1,0 +1,7 @@
+id: pseudosort_uninitialized_codebook
+about: [entries/sorter, data/codebook, params/channel_yml_path, params/cycle_yml_path]
+severity: correctness
+source: bin/pseudoSort.py:34-54
+what: Pseudo-round conversion allocates new_data with np.empty and writes only mapped on-bits, leaving every other codebook element uninitialized.
+consequence: The converted codebook can contain arbitrary nonzero values and decode transcripts to incorrect targets.
+remedy: Initialize new_data with np.zeros before assigning mapped bits.

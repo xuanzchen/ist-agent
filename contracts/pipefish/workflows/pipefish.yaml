@@ -1,0 +1,24 @@
+id: pipefish
+goal: Convert, process, decode, segment, and quality-control a spatial transcriptomics image experiment.
+steps:
+  - entry: read_schema
+  - entry: stage
+    when: parameter_json_path
+  - entry: sizer
+  - entry: sorter
+    when: channel_yml_path and skip_formatting == false
+  - entry: stagedSorted
+    when: channel_yml_path and skip_formatting == false
+  - entry: spaceTxConversion
+    when: skip_formatting == false
+  - entry: processing
+    when: skip_processing == false
+  - entry: starfishRunner
+  - entry: cellpose
+    when: run_cellpose
+  - entry: segmentation
+    when: skip_seg == false
+  - entry: baysorStaged
+    when: run_baysor
+  - entry: qc
+    when: skip_qc == false and skip_seg == false

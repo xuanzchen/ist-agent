@@ -1,0 +1,7 @@
+id: not_filtered_false_cannot_override_true
+about: [entries/starfishRunner, params/not_filtered_results]
+severity: correctness
+source: steps/starfishRunner.cwl:703-713
+what: The merge selects parameter_json only when truthy, so false falls through to the job YAML value.
+consequence: A false parameter_json value cannot override true in the job, and unfiltered decoded rows are retained.
+remedy: Select the first non-null value, preserving false.

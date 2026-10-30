@@ -1,0 +1,5 @@
+id: mask_roi_files
+meaning: Fiji ROI-set archives used to construct per-FOV segmentation masks
+location: {workflow_input: mask_roi_files}
+format: directory of Fiji RoiSet ZIP files
+per: [fov]

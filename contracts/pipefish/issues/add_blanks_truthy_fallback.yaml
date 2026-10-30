@@ -1,0 +1,8 @@
+id: add_blanks_truthy_fallback
+about: [entries/spaceTxConversion, params/add_blanks]
+severity: correctness
+source: pipeline.cwl:978-989
+what: >-
+  add_blanks uses truthy fallback: the job value is tried first, but false is treated as absent before parsed JSON.
+consequence: A false job value cannot override true in parameter_json; a true job value overrides false in parameter_json.
+remedy: Select the first non-null source so explicit false is preserved.

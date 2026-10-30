@@ -1,6 +1,0 @@
-id: outdir
-meaning: folder where the CWL runner places the workflow outputs (cwltool --outdir)
-type: dir
-set_in:
-  given: flag
-  name: --outdir

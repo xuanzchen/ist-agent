@@ -1,0 +1,5 @@
+id: data_org_file
+meaning: DAX acquisition table mapping channels and z positions to image files and frames
+location: {workflow_input: data_org_file}
+format: CSV
+layout: columns include bitNumber, channelName, imageRegExp, imageType, imagingRound, zPos, and frame

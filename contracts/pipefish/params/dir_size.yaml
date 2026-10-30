@@ -1,9 +1,5 @@
 id: dir_size
-meaning: experiment-directory size used to request decoding scratch space and estimate RAM
+meaning: measured size used to scale temporary and output disk requests
 type: int
 unit: MiB
-set_in:
-- file: inputs_file
-  at: $.dir_size
-  for: [entries/starfish_runner]
-- computed_by: entries/pipeline
+set_in: {computed_by: entries/sizer}

@@ -1,0 +1,10 @@
+id: anchor_lowpass_omitted
+about: [entries/processing, params/anchor_view, params/low_sigma]
+severity: correctness
+source: bin/imgProcessing.py:502-508
+what: Gaussian low-pass filtering is applied to the primary image but not to the anchor, unlike the surrounding processing filters.
+consequence: Blob detection with an anchor compares differently processed images and can change or miss detected spots.
+remedy: Apply the same low-pass filter to the anchor when anchor_view is set.
+check:
+  kind: formula
+  holds: anchor_view == None or low_sigma == None or low_sigma == 0

@@ -1,0 +1,6 @@
+id: decoded
+meaning: decoded transcript tables and optional blob-detection spot tables
+location: {managed: 4_Decoded}
+format: directory of CSV and NetCDF CDF tables
+layout: csv/fov_00000_decoded.csv, cdf/fov_00000_decoded.cdf, optional spots/, and runner logs; empty-result FOV tables are omitted
+per: [fov]

@@ -1,0 +1,7 @@
+id: processing_falsy_json_values
+about: [entries/processing, data/parameter_json]
+severity: correctness
+source: steps/processing.cwl:375-433,456-585
+what: Most processing settings other than clip bounds merge parsed values by truthiness; channels_per_reg instead prefers the workflow value, then a derived value, then its parsed value.
+consequence: For the truthiness-merged settings, false, zero, or an empty parsed value cannot override a truthy job value, so processing can use settings other than requested.
+remedy: Select the first non-null source for every merged processing setting.

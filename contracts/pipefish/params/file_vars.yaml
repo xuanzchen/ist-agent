@@ -1,0 +1,7 @@
+id: file_vars
+meaning: ordered variable names substituted into file_format
+type: str[]
+set_in:
+  - {computed_by: entries/stagedSorted}
+  - {file: parameter_json, at: $.file_vars}
+  - {file: inputs_yml, at: $.file_vars}

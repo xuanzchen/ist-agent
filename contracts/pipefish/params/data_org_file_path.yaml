@@ -1,0 +1,5 @@
+id: data_org_file_path
+meaning: acquisition metadata table required when an image filename selects DAX loading
+type: file
+default: null
+set_in: {file: inputs_yml, at: $.data_org_file.path}

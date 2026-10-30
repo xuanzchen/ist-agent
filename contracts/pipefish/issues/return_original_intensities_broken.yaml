@@ -1,0 +1,10 @@
+id: return_original_intensities_broken
+about: [entries/starfishRunner, params/decoding_blob]
+severity: blocking
+source: steps/starfishRunner.cwl:567-570, bin/starfishDriver.py:86-91,1085,1234
+what: When true, CWL emits return_original_intensities as a valueless flag, but argparse expects an optional value and addKwarg drops the resulting None. A parsed value would instead be added to decodeRunnerKwargs, whose function has no such argument.
+consequence: A true setting is silently ignored or causes decodeRunner to fail with an unexpected keyword argument.
+remedy: Route a correctly parsed Boolean into decoderKwargs if the selected decoder supports it, rather than decodeRunnerKwargs.
+check:
+  kind: formula
+  holds: "decoding_blob == None or 'decoder' not in decoding_blob or 'return_original_intensities' not in decoding_blob['decoder'] or decoding_blob['decoder']['return_original_intensities'] != True"

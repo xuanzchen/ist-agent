@@ -1,0 +1,10 @@
+id: registration_missing_inputs
+about: [entries/processing, params/register_aux_view, params/register_to_primary, params/channels_per_reg]
+severity: blocking
+source: bin/imgProcessing.py:94-132
+what: Round-wise registration divides channel indices by channels_per_reg, but the CLI passes None when that optional setting is omitted.
+consequence: Setting register_aux_view without register_to_primary and a positive channel ratio crashes processing.
+remedy: Default channels_per_reg to 1 or require a positive value for round-wise registration.
+check:
+  kind: formula
+  holds: register_to_primary or register_aux_view == None or (channels_per_reg != None and channels_per_reg >= 1)

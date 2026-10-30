@@ -1,0 +1,10 @@
+id: anchor_rescale_unclipped
+about: [entries/processing, params/anchor_view, params/rescale]
+severity: correctness
+source: bin/imgProcessing.py:557-577
+what: When rescale is true, processing clips the primary image to valid bounds but does not clip the anchor image.
+consequence: Anchor-based spot detection receives differently bounded primary and reference images and can produce incorrect spots.
+remedy: Apply the bounds-only clip to the anchor in the rescale branch.
+check:
+  kind: formula
+  holds: anchor_view == None or not rescale

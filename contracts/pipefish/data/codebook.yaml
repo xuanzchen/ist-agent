@@ -1,5 +1,5 @@
 id: codebook
-meaning: gene to barcode table
-location:
-  workflow_input: codebook_csv or codebook_json
-format: starfish codebook, CSV or JSON
+meaning: barcode targets supplied as a Starfish JSON codebook or flattened CSV
+location: {file: "{codebook_path}"}
+format: Starfish codebook JSON or CSV
+layout: JSON follows Starfish Codebook; in CSV the first column names targets, each round cell is a one-based channel, and 0 means no active channel

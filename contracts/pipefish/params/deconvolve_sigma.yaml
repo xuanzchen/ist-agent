@@ -1,9 +1,8 @@
 id: deconvolve_sigma
-meaning: point-spread-function sigma
+meaning: expected spot-size sigma for PSF deconvolution; null disables deconvolution
 type: int
 default: null
+unit: pixel
 set_in:
-- file: parameter_file
-  at: $.deconvolve_sigma
-- file: inputs_file
-  at: $.deconvolve_sigma
+  - {file: parameter_json, at: $.deconvolve_sigma}
+  - {file: inputs_yml, at: $.deconvolve_sigma}

@@ -1,0 +1,7 @@
+id: use_mrna_false_cannot_override_true
+about: [entries/cellpose, params/use_mrna]
+severity: operational
+source: steps/cellpose.cwl:218-229
+what: Parsed parameter_json and job use_mrna values are combined by logical OR.
+consequence: False in parameter_json cannot override true in the job, so Cellpose staging unexpectedly requires decoded CDF files.
+remedy: Select the first non-null source so explicit false is preserved.

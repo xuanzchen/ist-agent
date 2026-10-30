@@ -1,0 +1,7 @@
+id: cellpose_input
+meaning: uint16 auxiliary-view and optional mRNA-density image stacks prepared for Cellpose
+location: {managed: 5A_cellpose_input}
+format: TIFF image directory
+layout: one fov_00000_image.tiff per selected FOV; axes are z, channel, y, x with singleton axes squeezed
+per: [fov]
+written_when: run_cellpose

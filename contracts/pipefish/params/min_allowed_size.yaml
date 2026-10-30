@@ -1,10 +1,8 @@
 id: min_allowed_size
-meaning: smallest kept mask
+meaning: smallest label area retained by Cellpose post-filtering
 type: int
 default: null
-unit: px
+unit: pixels
 set_in:
-- file: parameter_file
-  at: $.min_allowed_size
-- file: inputs_file
-  at: $.min_allowed_size
+  - {file: parameter_json, at: $.min_allowed_size}
+  - {file: inputs_yml, at: $.min_allowed_size}

@@ -1,0 +1,7 @@
+id: background_view_shape_mismatch
+about: [entries/processing, params/background_view]
+severity: blocking
+source: bin/imgProcessing.py:238-248
+what: Background subtraction indexes background_view at every primary round and z-plane and subtracts its XY array directly.
+consequence: Too few background rounds or z-planes causes an index error; incompatible XY dimensions cause subtraction to fail.
+remedy: Ensure background_view covers every primary round and z-plane and has compatible XY dimensions.

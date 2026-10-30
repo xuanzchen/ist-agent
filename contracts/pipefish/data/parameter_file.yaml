@@ -1,5 +1,0 @@
-id: parameter_file
-meaning: optional JSON holding non-file workflow values
-location:
-  file: '{parameter_json}'
-format: JSON

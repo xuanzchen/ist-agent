@@ -1,8 +1,0 @@
-id: cellpose_masks
-meaning: filtered Cellpose masks
-location:
-  managed: cellpose/cellpose_filtered
-  published: '{outdir}/5C_cellpose_filtered'
-format: labeled mask images
-per:
-- fov

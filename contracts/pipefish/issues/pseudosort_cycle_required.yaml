@@ -1,0 +1,10 @@
+id: pseudosort_cycle_required
+about: [entries/sorter, params/channel_yml_path, params/cycle_yml_path]
+severity: blocking
+source: bin/pseudoSort.py:226-230
+what: Supplying channel_yml activates pseudo-sorting; the parent declares cycle_yml optional, but the sorter workflow and command require a File.
+consequence: A run with channel_yml but no cycle_yml fails CWL input validation or binding before pseudoSort.py runs.
+remedy: Require both mapping files together or make cycle mapping optional in the implementation.
+check:
+  kind: formula
+  holds: channel_yml_path == None or cycle_yml_path != None

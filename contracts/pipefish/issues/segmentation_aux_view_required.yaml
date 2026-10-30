@@ -1,0 +1,10 @@
+id: segmentation_aux_view_required
+about: [entries/segmentation, params/aux_name, params/aux_views, params/binary_mask]
+severity: blocking
+source: bin/segmentationDriver.py:788-816
+what: Every non-density segmentation mode calls get_image(aux_name); only density segmentation with nuclei_view avoids this lookup.
+consequence: A missing aux_name or a name absent from the experiment makes ROI, labeled-image, and basic-watershed segmentation fail.
+remedy: Supply an existing experiment view as aux_name, or use density segmentation with an existing nuclei_view.
+check:
+  kind: formula
+  holds: aux_name != None or (aux_views != None and len(aux_views) > 0) or (binary_mask != None and "nuclei_view" in binary_mask)

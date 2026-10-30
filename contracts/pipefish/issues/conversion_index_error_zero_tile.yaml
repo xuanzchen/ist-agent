@@ -1,0 +1,7 @@
+id: conversion_index_error_zero_tile
+about: [entries/spaceTxConversion, params/cache_read_order, params/round_count, params/channel_count, params/zplane_count]
+severity: correctness
+source: bin/spaceTxConverter.py:470-499
+what: Any IndexError while slicing an input image is caught and replaced by a fixed 2048-by-2048 all-zero tile.
+consequence: Wrong axis order or dimension counts silently create plausible empty image data instead of failing the run.
+remedy: Re-raise the indexing error with the file and configured dimensions; never substitute image content.

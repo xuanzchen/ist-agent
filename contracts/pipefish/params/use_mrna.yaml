@@ -1,0 +1,7 @@
+id: use_mrna
+meaning: whether decoded transcript density is added as a Cellpose input channel
+type: bool
+default: false
+set_in:
+  - {file: parameter_json, at: $.use_mrna}
+  - {file: inputs_yml, at: $.use_mrna}

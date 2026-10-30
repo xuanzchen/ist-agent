@@ -1,14 +1,10 @@
 id: baysor_requires_segmentation
-about:
-- params/run_baysor
-- params/skip_seg
-- entries/baysor
-- entries/segmentation
+about: [entries/baysorStaged, params/run_baysor, params/skip_seg]
 severity: blocking
-source: pipeline.cwl:1136-1209
-what: run_baysor true with skip_seg true still starts Baysor, but the skipped segmentation step supplies null where baysorStaged requires a Directory.
-consequence: Baysor cannot start because its required segmented input is absent.
-remedy: Keep skip_seg false whenever run_baysor is true.
+source: pipeline.cwl:1193-1209
+what: Baysor can be enabled while segmentation is skipped, but its staged workflow requires the segmentation Directory.
+consequence: The Baysor step receives null for a required input and the workflow cannot run.
+remedy: Do not combine run_baysor true with skip_seg true.
 check:
   kind: formula
   holds: not run_baysor or not skip_seg

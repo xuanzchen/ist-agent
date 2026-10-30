@@ -1,0 +1,5 @@
+id: cycle_yml
+meaning: mapping from true acquisition rounds to pseudocodebook rounds
+location: {workflow_input: cycle_yml}
+format: YAML
+layout: mapping whose keys are true rounds and values are pseudorounds

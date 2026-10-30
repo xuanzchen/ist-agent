@@ -1,0 +1,7 @@
+id: binary_mask
+meaning: mask source or built-in watershed/density segmentation settings
+type: record
+set_in:
+  - {file: parameter_json, at: $.binary_mask}
+  - {file: inputs_yml, at: $.binary_mask}
+note: Accepted records select Fiji ROI, labeled image, basic watershed, or density-based segmentation.

@@ -1,6 +1,7 @@
 id: segmented
-meaning: spots assigned to cells
-location:
-  managed: segmentation/segmented
-  published: '{outdir}/5_Segmented'
-format: per-FOV cell x gene tables plus masks
+meaning: cell masks, assigned transcripts, and cell-by-gene matrices from built-in segmentation
+location: {managed: 5_Segmented}
+format: directory of TIFF, CSV, NetCDF CDF, AnnData H5AD, and log files
+layout: per-fov directories contain mask.tiff, segmentation.csv, df_segmented.cdf, and exp_segmented.{csv,cdf,h5ad}; root has combined CSVs and a log
+per: [fov]
+written_when: skip_seg == false

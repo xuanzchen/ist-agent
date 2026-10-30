@@ -1,0 +1,7 @@
+id: input_parser_outputs_not_nullable
+about: [entries/stage, data/parameter_json]
+severity: blocking
+source: steps/inputParser.cwl:23-137
+what: inputParser declares every possible output as non-null although each stage schema returns only a subset and explicitly assigns null to omitted settings.
+consequence: CWL output validation can reject every parser invocation with optional or stage-irrelevant settings, including the example parameter JSON.
+remedy: Make parser outputs nullable or split the parser into tools whose declared outputs match each schema.

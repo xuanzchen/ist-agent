@@ -1,0 +1,6 @@
+id: channel_count
+meaning: number of primary image channels in every imaging round
+type: int
+set_in:
+  - {file: parameter_json, at: $.channel_count}
+  - {file: inputs_yml, at: $.channel_count}

@@ -1,0 +1,7 @@
+id: processing_scatter_input
+about: [entries/processing, params/scatter_into_n]
+severity: blocking
+source: pipeline.cwl:1068
+what: The parent workflow connects scatter_into_n to the processing step, but steps/processing.cwl declares no scatter_into_n input.
+consequence: A CWL engine may reject the workflow during static input-sink validation before any stage runs.
+remedy: Remove the processing-step connection or declare and use scatter_into_n in steps/processing.cwl.

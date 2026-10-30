@@ -1,9 +1,7 @@
 id: n_processes
-meaning: process count; absent uses CPU affinity, or one process if affinity is unavailable
+meaning: processing, CheckAll, and PixelSpotDecoder worker count; null uses each component's fallback
 type: int
 default: null
 set_in:
-- file: parameter_file
-  at: $.n_processes
-- file: inputs_file
-  at: $.n_processes
+  - {file: parameter_json, at: $.n_processes}
+  - {file: inputs_yml, at: $.n_processes}

@@ -1,7 +1,0 @@
-id: channel_yml
-meaning: describes a non-canonical acquisition layout; when set, pseudosort runs
-type: file
-default: null
-set_in:
-- file: inputs_file
-  at: $.channel_yml

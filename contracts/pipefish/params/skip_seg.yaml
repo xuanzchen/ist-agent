@@ -1,9 +1,7 @@
 id: skip_seg
-meaning: skip segmentation
+meaning: whether to bypass segmentation and its downstream quality-control path
 type: bool
 default: false
 set_in:
-- file: parameter_file
-  at: $.skip_seg
-- file: inputs_file
-  at: $.skip_seg
+  - {file: parameter_json, at: $.skip_seg}
+  - {file: inputs_yml, at: $.skip_seg}

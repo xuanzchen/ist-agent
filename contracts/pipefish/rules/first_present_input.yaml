@@ -1,6 +1,0 @@
-id: first_present_input
-statement: >
-  Where a step lists alternative inputs, it uses the first one that is present
-  (CWL pickValue first_non_null). A skipped step yields nothing, so the next step uses
-  the following alternative.
-applies_to: [entries/spacetx_conversion, entries/processing, entries/starfish_runner, entries/segmentation, entries/qc]

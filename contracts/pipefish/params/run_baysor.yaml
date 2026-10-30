@@ -1,9 +1,7 @@
 id: run_baysor
-meaning: run the Baysor step
+meaning: whether to run Baysor after the built-in segmentation stage
 type: bool
 default: false
 set_in:
-- file: parameter_file
-  at: $.run_baysor
-- file: inputs_file
-  at: $.run_baysor
+  - {file: parameter_json, at: $.run_baysor}
+  - {file: inputs_yml, at: $.run_baysor}

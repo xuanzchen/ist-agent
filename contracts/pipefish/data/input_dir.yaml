@@ -1,0 +1,4 @@
+id: input_dir
+meaning: SpaceTx experiment directory used when formatting is skipped
+location: {workflow_input: input_dir}
+format: SpaceTx experiment directory

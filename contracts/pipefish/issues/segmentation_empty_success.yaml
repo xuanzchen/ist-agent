@@ -1,0 +1,7 @@
+id: segmentation_empty_success
+about: [entries/starfishRunner, entries/segmentation, data/segmented]
+severity: correctness
+source: bin/segmentationDriver.py:738-774
+what: If decoding writes no per-FOV CDF files, segmentation logs a message and returns normally after creating its output root.
+consequence: The CWL step can succeed with an empty segmented directory, silently omitting masks and cell assignments for every FOV.
+remedy: Fail when no decoded tables exist, or emit explicit empty per-FOV segmentation products.

@@ -1,0 +1,4 @@
+id: inputs_yml
+meaning: CWL job YAML supplying run-specific pipeline inputs and file locations
+location: {file: "{inputs_yml}"}
+format: YAML

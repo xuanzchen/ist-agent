@@ -1,0 +1,5 @@
+id: parameter_json_path
+meaning: path to reusable experiment parameters; null means no JSON parser stage runs
+type: file
+default: null
+set_in: {file: inputs_yml, at: $.parameter_json.path}

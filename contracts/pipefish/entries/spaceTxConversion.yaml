@@ -1,0 +1,52 @@
+id: spaceTxConversion
+file: steps/spaceTxConversion.cwl
+kind: stage
+per: [fov]
+reads:
+  - tiffs
+  - pseudosorted_dir
+  - codebook
+  - parameter_json
+  - data_org_file
+  - locs_json
+reads_when:
+  tiffs: channel_yml_path == None and skip_formatting == false
+  pseudosorted_dir: channel_yml_path and skip_formatting == false
+  codebook: skip_formatting == false
+  parameter_json: parameter_json_path and channel_yml_path == None and skip_formatting == false
+  data_org_file: data_org_file_path and skip_formatting == false
+  locs_json: locs_json_path and skip_formatting == false
+writes: [spaceTx_converted]
+params:
+  - skip_formatting
+  - channel_yml_path
+  - parameter_json_path
+  - codebook_path
+  - data_org_file_path
+  - locs_json_path
+  - dir_size
+  - round_count
+  - zplane_count
+  - channel_count
+  - fov_count
+  - round_offset
+  - fov_offset
+  - channel_offset
+  - zplane_offset
+  - file_format
+  - file_vars
+  - cache_read_order
+  - aux_tilesets
+  - fov_positioning
+  - add_blanks
+steps:
+  - title: Resolve conversion settings
+    algorithm: Generate a random temporary prefix, parse /opt/spaceTxConversion.json when parameter_json is available, and use parsed values before workflow inputs. When pseudoround sorting ran, consume its staged directory, codebook, filename templates, counts, and zero offsets instead.
+  - title: Build the SpaceTx experiment
+    algorithm: For every FOV, round, channel, z-plane, and configured auxiliary view, format one source path, require exactly one match, slice in-file axes by cache order, cast pixels to uint16, and use Starfish write_experiment_json to write TIFF tiles and experiment/view manifests with supplied physical coordinates.
+  - title: Install the codebook
+    algorithm: Convert a flattened CSV codebook to one-hot Starfish JSON or copy the supplied Starfish codebook. If add_blanks is true, generate up to one blank per target while preserving a minimum Hamming distance of one or two, then replace the writer's placeholder codebook.json.
+log: 2_tx_converted/*_TXconversion.log
+resources:
+  memory: 1000 MB
+note: Runs only when formatting is enabled. The converter uses hubmap/starfish-custom:latest, requests dir_size MiB of temporary disk and 1000 MiB output disk, and writes all FOVs in one CWL command.

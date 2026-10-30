@@ -1,0 +1,7 @@
+id: register_background
+meaning: request to align background_view before subtraction; the current processing script does not apply it
+type: bool
+default: false
+set_in:
+  - {file: parameter_json, at: $.register_background}
+  - {file: inputs_yml, at: $.register_background}

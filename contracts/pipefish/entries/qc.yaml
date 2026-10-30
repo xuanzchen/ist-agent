@@ -1,20 +1,53 @@
 id: qc
 file: steps/qc.cwl
-kind: workflow
+kind: stage
+per: [fov]
 reads:
-- decoded_spots
-- baysor_results
-- segmented
-- codebook
-writes:
-- qc_metrics
+  - decoded
+  - segmented
+  - baysor
+  - pseudosorted_dir
+  - spaceTx_converted
+  - processed_exp
+  - exp_loc
+  - parameter_json
+  - locs_json
+reads_when:
+  segmented: run_baysor == false
+  baysor: run_baysor
+  pseudosorted_dir: channel_yml_path and skip_formatting == false
+  spaceTx_converted: channel_yml_path == None and skip_formatting == false
+  processed_exp: skip_formatting and skip_processing == false
+  exp_loc: skip_formatting and skip_processing
+  parameter_json: parameter_json_path
+  locs_json: locs_json_path
+writes: [qc_metrics]
 params:
-- skip_qc
-- skip_seg
-- find_ripley
-- save_pdf
-note: reads baysor_results when present, otherwise segmented
+  - skip_qc
+  - skip_seg
+  - run_baysor
+  - skip_formatting
+  - skip_processing
+  - channel_yml_path
+  - parameter_json_path
+  - locs_json_path
+  - selected_fovs
+  - fov_positioning
+  - decoding_blob
+  - decoding_pixel
+  - find_ripley
+  - save_pdf
 steps:
-- title: Decoding and segmentation QC
-  algorithm: Per-gene and per-FOV counts, real-to-blank barcode ratio, spots per cell and cell sizes;
-    optional Ripley's K and a PDF report.
+  - title: Resolve QC inputs
+    algorithm: Generate a temporary prefix and, when parameter_json is present, parse it with /opt/qc.json as the inputParser schema. Parsed selected_fovs and spot_threshold win only when truthy; find_ripley and save_pdf use the first non-null source. Locate codebook.json and derive image shape and spot settings.
+  - title: Load decoded and segmented results
+    algorithm: Load every decoded CDF that exists and its optional spots, segmentation CSV, and mask TIFF, then remove segmentation rows with missing targets. With no selection, process only loaded CDF keys; an explicit selection is indexed later. Use the SpaceTx codebook and supplied image shape.
+  - title: Calculate quality metrics
+    algorithm: Per FOV, calculate transcript and optional spot density, round/channel distributions, barcode abundance, blank-code false-positive rate, transcripts per cell, and fraction of spots decoded or inside masks. Optionally compute Ripley's K Monte Carlo clustering measures; combine distributions and counts across multiple FOVs.
+  - title: Save reports
+    algorithm: Write QC_results.yml and a timestamped execution log; when save_pdf is true, write per-FOV metric plots and a combined-FOV PDF.
+qc: [qc_metrics]
+log: 7_QC/*_QC_metrics.log
+resources:
+  memory: 1000 MiB
+note: Runs only when both skip_qc and skip_seg are false in hubmap/starfish-custom:latest. The only explicit RAM request is 1000 MiB for reading the schema; the metric process declares no CWL CPU or RAM request.

@@ -1,0 +1,7 @@
+id: add_blanks
+meaning: whether conversion randomly adds up to one blank per target, preserving a detected minimum Hamming distance of 1 or 2
+type: bool
+default: false
+set_in:
+  - {file: parameter_json, at: $.add_blanks}
+  - {file: inputs_yml, at: $.add_blanks}

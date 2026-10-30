@@ -1,0 +1,7 @@
+id: cellpose_missing_mrna_cdf
+about: [entries/starfishRunner, entries/cellpose, data/decoded, params/use_mrna]
+severity: blocking
+source: bin/starfishDriver.py:1022-1028, bin/cellposeStaging.py:73-74
+what: Decoding omits CDF output for an FOV with no transcripts, but use_mrna makes Cellpose staging open that FOV's CDF unconditionally.
+consequence: Cellpose staging fails when any selected FOV has no decoded transcripts.
+remedy: Disable use_mrna or make staging handle a missing CDF as an empty transcript-density channel.

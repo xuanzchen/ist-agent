@@ -1,0 +1,7 @@
+id: baysor
+meaning: Baysor-refined transcript-to-cell assignments and segmentation artifacts
+location: {managed: 6_Baysor}
+format: Baysor output directory
+layout: fov_00000/segmentation* files, with FOV directories numbered by scatter result order
+per: [fov]
+written_when: run_baysor

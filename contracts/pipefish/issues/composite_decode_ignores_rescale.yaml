@@ -1,0 +1,12 @@
+id: composite_decode_ignores_rescale
+about: [entries/starfishRunner, params/rescale, params/decoding_blob]
+severity: correctness
+source: bin/starfishDriver.py:897-952
+what: Composite postcodeDecode runs in a branch that bypasses the only rescale calculation, so a requested rescale is silently ignored.
+consequence: Decoding completes without the requested round/channel intensity equalization.
+remedy: Do not combine rescale with composite postcodeDecode unless the driver is changed to rescale the composite inputs.
+check:
+  kind: formula
+  holds: >-
+    decoding_blob == None or 'composite_decode' not in decoding_blob or not decoding_blob['composite_decode'] or 'decode_method' not in decoding_blob or decoding_blob['decode_method'] != 'postcodeDecode'
+  when: rescale

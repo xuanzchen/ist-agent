@@ -1,0 +1,8 @@
+id: round_offset
+meaning: index added to each zero-based round when formatting source filenames
+type: int
+default: 0
+set_in:
+  - {computed_by: entries/stagedSorted}
+  - {file: parameter_json, at: $.round_offset}
+  - {file: inputs_yml, at: $.round_offset}

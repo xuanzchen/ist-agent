@@ -1,0 +1,8 @@
+id: segmentation_zero_values_dropped
+about: [entries/segmentation, params/binary_mask]
+severity: correctness
+source: steps/segmentation.cwl:326-360, bin/segmentationDriver.py:850-853,904-919
+what: >-
+  Segmentation tests parsed settings by truthiness: a parameter_json watershed threshold of 0 does not select watershed, and the driver omits zero-valued watershed or density arguments.
+consequence: Valid zero settings can select no mask method, fail, or run segmentation without the requested argument.
+remedy: Distinguish null from zero in the CWL selection and add driver arguments whenever they are not None.

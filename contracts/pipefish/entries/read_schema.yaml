@@ -1,0 +1,10 @@
+id: read_schema
+file: pipeline.cwl
+kind: stage
+writes: [pipeline_schema]
+steps:
+  - title: Load pipeline parameter schema
+    algorithm: In hubmap/starfish-custom:latest, cat /opt/pipeline.json to the CWL-managed stdout file passed to stage.
+resources:
+  memory: 1000 MiB
+note: CWL also requests 1000 MiB each of temporary and output storage for this inline tool.

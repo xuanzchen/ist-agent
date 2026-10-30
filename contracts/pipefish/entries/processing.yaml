@@ -1,37 +1,51 @@
 id: processing
 file: steps/processing.cwl
-kind: workflow
-reads:
-- spacetx_experiment
-- external_experiment
-writes:
-- processed_experiment
+kind: stage
+per: [fov]
+reads: [spaceTx_converted, input_dir, parameter_json]
+reads_when:
+  spaceTx_converted: skip_processing == false and skip_formatting == false
+  input_dir: skip_processing == false and skip_formatting
+  parameter_json: parameter_json_path and skip_processing == false
+writes: [processed_exp]
 params:
-- skip_processing
-- n_processes
-- high_sigma
-- low_sigma
-- deconvolve_iter
-- deconvolve_sigma
-- rolling_radius
-- tophat_radius
-- clip_min
-- clip_max
-- level_method
-- register_aux_view
-- register_to_primary
-note: reads spacetx_experiment when present, otherwise external_experiment
+  - skip_processing
+  - skip_formatting
+  - parameter_json_path
+  - dir_size
+  - selected_fovs
+  - channel_count
+  - aux_tilesets
+  - clip_min
+  - clip_max
+  - level_method
+  - is_volume
+  - rescale
+  - register_aux_view
+  - register_to_primary
+  - channels_per_reg
+  - background_view
+  - register_background
+  - anchor_view
+  - high_sigma
+  - deconvolve_iter
+  - deconvolve_sigma
+  - low_sigma
+  - rolling_radius
+  - match_histogram
+  - tophat_radius
+  - n_processes
 steps:
-- title: Background removal and filtering
-  algorithm: 'Per FOV: subtract a supplied or estimated background (opening or rolling ball of rolling_radius);
-    optional Gaussian high-pass (high_sigma), Richardson-Lucy deconvolution (deconvolve_iter at deconvolve_sigma),
-    Gaussian low-pass (low_sigma), white top-hat (tophat_radius); optional histogram matching to the dimmest
-    image.
-
-    '
-- title: Round registration and clipping
-  algorithm: 'phase_cross_correlation with upsample_factor 100 gives a sub-pixel shift applied by an inverse
-    affine transform; register_to_primary aligns primary rounds to one aux image. Then ClipPercentileToZero
-    between clip_min and clip_max with level_method.
-
-    '
+  - title: Stage processing inputs
+    algorithm: Parse /opt/processing.json. Clip bounds prefer parsed non-null values; most settings prefer truthy parsed then workflow values. channels_per_reg instead prefers a workflow value, then a value derived from parsed channel and auxiliary settings, then its parsed value. Select FOVs and stage a writable copy.
+  - title: Remove image background
+    algorithm: For each selected FOV, subtract background_view channel-wise when supplied; otherwise estimate each primary and anchor background with a radius-100 morphological opening and subtract it in process-pool chunks.
+  - title: Filter and register images
+    algorithm: Optionally apply Gaussian high-pass, PSF deconvolution, Gaussian low-pass, white top-hat, rolling-ball subtraction, and histogram matching in that order. Then register primary rounds/channels either to one registration image or to matching auxiliary images using phase cross-correlation and affine shifts.
+  - title: Scale and save the experiment
+    algorithm: Unless rescale or zero clip bounds disable scaling, apply ClipPercentileToZero with clip_min, clip_max, is_volume, and level_method; anchors use 90 and 99.9. Save primary and auxiliary TIFF slices, update tile SHA-256 values, restrict view manifests to selected FOVs, and copy other JSON files.
+log: 3_processed/*_img_processing.log
+resources:
+  cpus: "{n_processes}"
+  memory: "max({n_processes} * 480, {dir_size} / 75) MiB"
+note: Runs only when skip_processing is false in hubmap/starfish-custom:latest. CWL requests dir_size MiB temporary disk and 1000 MiB output disk; absent n_processes uses the process CPU affinity, but CWL then makes no CPU or RAM request.

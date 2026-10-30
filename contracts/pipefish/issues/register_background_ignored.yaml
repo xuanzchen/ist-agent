@@ -1,0 +1,7 @@
+id: register_background_ignored
+about: [entries/processing, params/register_background]
+severity: correctness
+source: bin/imgProcessing.py:351-590
+what: imgProcessing.py accepts and documents register_background but never reads it in the processing algorithm.
+consequence: Setting the flag still subtracts background_view without the promised alignment, which can misregister the subtraction.
+remedy: Apply the registration transform before subtract_background, or remove the unsupported option.

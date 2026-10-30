@@ -1,0 +1,10 @@
+id: conversion_aux_tilesets_null
+about: [entries/spaceTxConversion, params/aux_tilesets]
+severity: blocking
+source: steps/spaceTxConversion.cwl:340-377,490-506
+what: The conversion command declares aux_tilesets as a non-null record, while the workflow passes null when no auxiliary configuration exists.
+consequence: Ordinary primary-only conversion can fail CWL input type validation before the converter runs.
+remedy: Make the command input nullable or pass an empty, schema-valid auxiliary record.
+check:
+  kind: formula
+  holds: skip_formatting or aux_tilesets != None

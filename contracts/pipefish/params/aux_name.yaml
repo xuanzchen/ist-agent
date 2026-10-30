@@ -1,0 +1,8 @@
+id: aux_name
+meaning: auxiliary image view used by non-density segmentation methods
+type: str
+default: null
+set_in:
+  - {file: parameter_json, at: $.aux_name}
+  - {file: inputs_yml, at: $.aux_name}
+note: Effective order is parameter_json aux_name, job aux_views[0], parameter_json aux_views[0], then job aux_name.

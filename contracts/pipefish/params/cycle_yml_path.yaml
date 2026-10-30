@@ -1,0 +1,5 @@
+id: cycle_yml_path
+meaning: path to true-round-to-pseudoround YAML required when sorting is enabled
+type: file
+default: null
+set_in: {file: inputs_yml, at: $.cycle_yml.path}

@@ -1,0 +1,25 @@
+id: stagedSorted
+file: steps/psortedDefaultParams.cwl
+kind: stage
+reads: [pseudosorted_dir, parameter_json]
+reads_when:
+  pseudosorted_dir: channel_yml_path and skip_formatting == false
+  parameter_json: parameter_json_path and channel_yml_path and skip_formatting == false
+params:
+  - channel_yml_path
+  - skip_formatting
+  - parameter_json_path
+  - round_count
+  - fov_count
+  - channel_count
+  - zplane_count
+  - cache_read_order
+  - aux_tilesets
+steps:
+  - title: Parse pseudoround defaults
+    algorithm: Read /opt/psortedDefaultParams.json and parse counts, cache orders, and auxiliary-view metadata from parameter_json; parsed JSON values take precedence over values supplied by the parent workflow.
+  - title: Derive converted-image settings
+    algorithm: Find pround_codebook.json in the staged directory, remove CH from primary and auxiliary cache orders, set all filename offsets to zero, and emit PseudoCycle/Stack filename templates plus one-to-one auxiliary channel transforms for conversion.
+resources:
+  memory: 1000 MB
+note: Runs only when channel_yml is present and formatting is enabled. Its ExpressionTool passes an existing codebook file and computed scalar settings; it creates no files or log. Internal schema reading uses hubmap/starfish-custom:latest.

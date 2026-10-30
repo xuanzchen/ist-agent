@@ -1,9 +1,7 @@
 id: rescale
-meaning: iteratively rescale intensities in ordinary per-FOV decoding; composite postcodeDecode ignores this flag
+meaning: skip processing-stage scaling and iteratively equalize round/channel intensities before decoding
 type: bool
 default: false
 set_in:
-- file: parameter_file
-  at: $.rescale
-- file: inputs_file
-  at: $.rescale
+  - {file: parameter_json, at: $.rescale}
+  - {file: inputs_yml, at: $.rescale}

@@ -1,0 +1,5 @@
+id: channel_yml
+meaning: per-true-round mapping from acquired channels to pseudocodebook channels
+location: {workflow_input: channel_yml}
+format: YAML
+layout: list of mappings; list index modulo pseudoround count selects a mapping

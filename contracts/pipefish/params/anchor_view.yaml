@@ -1,9 +1,7 @@
 id: anchor_view
-meaning: auxiliary view to use as the spot-detection reference image; null uses no anchor view
+meaning: auxiliary view filtered with primary images and reduced to a reference image for blob spot detection
 type: str
 default: null
 set_in:
-- file: parameter_file
-  at: $.anchor_view
-- file: inputs_file
-  at: $.anchor_view
+  - {file: parameter_json, at: $.anchor_view}
+  - {file: inputs_yml, at: $.anchor_view}

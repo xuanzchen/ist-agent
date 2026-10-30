@@ -1,9 +1,7 @@
 id: save_pdf
-meaning: write a PDF QC report
+meaning: whether QC saves metric plots as per-FOV and combined PDF reports
 type: bool
 default: true
 set_in:
-- file: parameter_file
-  at: $.save_pdf
-- file: inputs_file
-  at: $.save_pdf
+  - {file: parameter_json, at: $.save_pdf}
+  - {file: inputs_yml, at: $.save_pdf}

@@ -1,0 +1,7 @@
+id: match_histogram
+meaning: whether to match every round/channel histogram to the least-bright image
+type: bool
+default: false
+set_in:
+  - {file: parameter_json, at: $.match_histogram}
+  - {file: inputs_yml, at: $.match_histogram}

@@ -1,0 +1,4 @@
+id: parameter_json
+meaning: reusable experiment parameters parsed by pipeline stages
+location: {workflow_input: parameter_json}
+format: JSON

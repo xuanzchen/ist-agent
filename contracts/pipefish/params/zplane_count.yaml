@@ -1,8 +1,6 @@
 id: zplane_count
-meaning: number of z-planes in each image
+meaning: number of z-plane slices represented in each image stack
 type: int
 set_in:
-- file: parameter_file
-  at: $.zplane_count
-- file: inputs_file
-  at: $.zplane_count
+  - {file: parameter_json, at: $.zplane_count}
+  - {file: inputs_yml, at: $.zplane_count}

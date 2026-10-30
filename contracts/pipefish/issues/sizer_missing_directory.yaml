@@ -1,0 +1,7 @@
+id: sizer_missing_directory
+about: [entries/sizer, data/exp_loc, data/input_dir, data/tiffs]
+severity: blocking
+source: pipeline.cwl:664-673, steps/fileSizer.cwl:8-10
+what: If exp_loc, input_dir, and tiffs are all absent, the selector passes null to fileSizer's required Directory input example_dir.
+consequence: The run fails input validation before directory sizing.
+remedy: Supply at least one source directory or make sizing conditional with a valid fallback.

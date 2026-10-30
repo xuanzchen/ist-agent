@@ -1,0 +1,10 @@
+id: parameter_json_requires_aux_tilesets
+about: [entries/spaceTxConversion, entries/processing, data/parameter_json, params/aux_tilesets]
+severity: blocking
+source: steps/inputParser.cwl:149-213
+what: Conversion and processing record schemas are applied to data.aux_tilesets without checking whether that key exists.
+consequence: A parameter JSON without aux_tilesets crashes whenever formatting or processing runs, even for experiments with no auxiliary views.
+remedy: Treat an absent aux_tilesets record as null before enforcing its optional fields.
+check:
+  kind: formula
+  holds: parameter_json_path == None or aux_tilesets != None or (skip_formatting and skip_processing)

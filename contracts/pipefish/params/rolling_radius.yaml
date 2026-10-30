@@ -1,9 +1,8 @@
 id: rolling_radius
-meaning: rolling-ball background radius
+meaning: rolling-ball background-subtraction radius; null disables this second background filter
 type: int
 default: null
+unit: pixel
 set_in:
-- file: parameter_file
-  at: $.rolling_radius
-- file: inputs_file
-  at: $.rolling_radius
+  - {file: parameter_json, at: $.rolling_radius}
+  - {file: inputs_yml, at: $.rolling_radius}

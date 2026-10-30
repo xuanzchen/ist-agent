@@ -1,0 +1,11 @@
+id: cellpose_zero_border_buffer_dropped
+about: [entries/cellpose, params/border_buffer]
+severity: correctness
+source: steps/cellpose.cwl:582-593, bin/cellposeStaging.py:103-110
+what: The Cellpose CWL merge drops border_buffer 0 by truthiness, although filtering treats zero as non-null and calls clear_border.
+consequence: Requesting zero disables border clearing instead of removing labels that touch the image edge.
+remedy: Merge border_buffer by nullness so zero reaches the filtering command.
+check:
+  kind: formula
+  holds: border_buffer == None or border_buffer != 0
+  when: run_cellpose

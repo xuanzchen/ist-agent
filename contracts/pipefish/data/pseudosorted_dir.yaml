@@ -1,6 +1,6 @@
 id: pseudosorted_dir
-meaning: raw images in canonical round/channel layout
-location:
-  managed: sorter/pseudosorted_dir
-  published: '{outdir}/1_Pseudosort'
-format: directory of symlinked, renamed TIFFs
+meaning: reindexed image stacks and codebooks for pseudoround experiments
+location: {managed: 1_Pseudosort}
+format: image and JSON directory
+layout: PseudoCycle*/MMStack_Pos*_*ch*.ome.tif, pround_codebook.json, codebook.json, and a sorting log
+written_when: channel_yml_path and skip_formatting == false

@@ -1,8 +1,6 @@
 id: fov_count
-meaning: number of experiment FOVs; used to enumerate all FOVs and estimate per-job memory
+meaning: number of fields of view represented by the experiment
 type: int
 set_in:
-- file: parameter_file
-  at: $.fov_count
-- file: inputs_file
-  at: $.fov_count
+  - {file: parameter_json, at: $.fov_count}
+  - {file: inputs_yml, at: $.fov_count}

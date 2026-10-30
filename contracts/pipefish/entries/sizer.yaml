@@ -1,0 +1,11 @@
+id: sizer
+file: steps/fileSizer.cwl
+kind: stage
+reads: [exp_loc, input_dir, tiffs]
+params: [dir_size]
+steps:
+  - title: Select a directory to size
+    algorithm: Use exp_loc when present, otherwise input_dir, otherwise tiffs; pass that CWL Directory as example_dir to the nested workflow.
+  - title: Measure staged directory size
+    algorithm: Stage example_dir in hubmap/starfish-custom:latest, run du -s --block-size=1MiB, and parse the leading tab-separated field as an integer MiB count.
+note: The size is used by later CWL ResourceRequirements for temporary and output storage.

@@ -1,0 +1,10 @@
+id: cellpose_multidigit_z
+about: [entries/cellpose, params/run_cellpose, params/zplane_count]
+severity: blocking
+source: bin/cellposeStaging.py:43-58
+what: Staging reads only one character after `z` from each TIFF name to infer the maximum z index.
+consequence: With 11 or more planes, z10 is parsed as z1, the allocated stack is too short, and later plane assignment fails.
+remedy: Parse the complete integer between the z prefix and file extension.
+check:
+  kind: formula
+  holds: not run_cellpose or zplane_count <= 10

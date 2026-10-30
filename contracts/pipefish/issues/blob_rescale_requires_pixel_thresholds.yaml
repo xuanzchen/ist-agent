@@ -1,0 +1,12 @@
+id: blob_rescale_requires_pixel_thresholds
+about: [entries/starfishRunner, params/rescale, params/decoding_blob, params/decoding_pixel]
+severity: blocking
+source: bin/starfishDriver.py:243-252,326-328,950-952
+what: Non-composite rescaling always optimizes with PixelSpotDecoder, even when the requested final decoder is blob-based.
+consequence: Blob-only settings omit PixelSpotDecoder's required distance and magnitude thresholds, so rescaling fails before blob decoding.
+remedy: Supply both pixel thresholds when enabling rescale, or disable rescale for blob-only decoding.
+check:
+  kind: formula
+  holds: >-
+    decoding_pixel and decoding_pixel['distance_threshold'] != None and decoding_pixel['magnitude_threshold'] != None or decoding_blob['decode_method'] == 'postcodeDecode' and decoding_blob['composite_decode']
+  when: rescale

@@ -1,0 +1,27 @@
+id: stage
+file: steps/inputParser.cwl
+kind: stage
+reads: [parameter_json, pipeline_schema]
+reads_when:
+  parameter_json: parameter_json_path
+  pipeline_schema: parameter_json_path
+params:
+  - parameter_json_path
+  - run_baysor
+  - aux_views
+  - skip_formatting
+  - skip_processing
+  - register_aux_view
+  - fov_positioning
+  - run_cellpose
+  - add_blanks
+  - skip_seg
+  - skip_qc
+steps:
+  - title: Parse run-level controls
+    algorithm: Parse the parameter JSON and schema, emit null for absent top-level keys, and flatten nested record fields into underscore-delimited outputs.
+  - title: Validate nested records
+    algorithm: For alternative record layouts, select the variant with greatest key coverage; require unmarked fields and return null for absent optional fields.
+resources:
+  memory: 1000 MB
+note: The parent workflow starts this expression only when parameter_json is present; JavaScript runs in the CWL engine.

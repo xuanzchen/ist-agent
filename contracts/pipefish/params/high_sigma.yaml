@@ -1,9 +1,8 @@
 id: high_sigma
-meaning: Gaussian high-pass sigma; unset disables
+meaning: Gaussian high-pass sigma; null disables the high-pass filter
 type: int
 default: null
+unit: pixel
 set_in:
-- file: parameter_file
-  at: $.high_sigma
-- file: inputs_file
-  at: $.high_sigma
+  - {file: parameter_json, at: $.high_sigma}
+  - {file: inputs_yml, at: $.high_sigma}

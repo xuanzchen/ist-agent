@@ -1,0 +1,11 @@
+id: cellpose_zero_flow_ignored
+about: [entries/cellpose, params/flow_threshold]
+severity: correctness
+source: steps/cellpose.cwl:441-452
+what: The CWL merge tests flow_threshold by truthiness, so the documented valid value 0 is replaced by null and Cellpose's 0.4 default.
+consequence: A requested zero flow threshold silently runs with a different filtering threshold.
+remedy: Test each source against null rather than truthiness.
+check:
+  kind: formula
+  holds: flow_threshold == None or flow_threshold != 0
+  when: run_cellpose

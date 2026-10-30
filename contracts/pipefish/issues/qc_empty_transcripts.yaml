@@ -1,0 +1,7 @@
+id: qc_empty_transcripts
+about: [entries/qc, data/decoded]
+severity: blocking
+source: bin/qcDriver.py:486-505,1176-1200
+what: Round and channel distributions divide their tallies by totals without handling a valid decoded table containing zero transcripts.
+consequence: QC raises division by zero instead of reporting an empty decoded result.
+remedy: Return zero-valued distributions and counts when the transcript total is zero.

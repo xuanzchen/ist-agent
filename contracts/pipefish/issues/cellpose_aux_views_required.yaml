@@ -1,0 +1,10 @@
+id: cellpose_aux_views_required
+about: [entries/cellpose, params/run_cellpose, params/aux_views]
+severity: blocking
+source: bin/cellposeStaging.py:32-60
+what: Cellpose staging calls len() and iterates aux_views unconditionally, while run_cellpose can enable the stage without supplying that optional input.
+consequence: Enabling Cellpose without at least one auxiliary view raises TypeError before Cellpose starts.
+remedy: Require aux_views when run_cellpose is true or handle an absent list explicitly.
+check:
+  kind: formula
+  holds: not run_cellpose or aux_views != None

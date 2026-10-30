@@ -1,0 +1,16 @@
+id: baysorStaged
+file: steps/baysorStaged.cwl
+kind: stage
+per: [fov]
+reads: [segmented]
+writes: [baysor]
+params: [run_baysor]
+steps:
+  - title: Discover Baysor inputs
+    algorithm: Independently glob segmentation.csv and mask.tiff arrays under the staged segmentation directory; dot-product scatter pairs files only by array position, without matching or verifying FOVs.
+  - title: Refine cells with Baysor
+    algorithm: Scatter paired transcript CSV and mask prior files by FOV and run baysor run with x and y coordinate columns, target as the gene column, and Baysor's default scale.
+  - title: Restage per-FOV results
+    algorithm: Collect each scatter job's files matching segmentation* and place them in sequential fov_00000 directories under 6_Baysor.
+log: baysor_stdout.log
+note: Runs only when run_baysor is true. Discovery uses ubuntu:latest and each scatter uses the pinned vpetukhov/baysor image; no CPU, memory, GPU, time, or partition request is declared.

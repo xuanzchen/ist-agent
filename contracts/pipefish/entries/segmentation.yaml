@@ -1,23 +1,47 @@
 id: segmentation
 file: steps/segmentation.cwl
-kind: workflow
+kind: stage
+per: [fov]
 reads:
-- decoded_spots
-- processed_experiment
-- spacetx_experiment
-- external_experiment
-- cellpose_masks
-- external_roi_masks
-- external_labeled_masks
-writes:
-- segmented
+  - decoded
+  - processed_exp
+  - spaceTx_converted
+  - exp_loc
+  - parameter_json
+  - cellpose_filtered
+  - mask_roi_files
+  - mask_labeled_files
+reads_when:
+  processed_exp: skip_processing == false
+  spaceTx_converted: skip_processing and skip_formatting == false
+  exp_loc: skip_processing and skip_formatting
+  parameter_json: parameter_json_path
+  cellpose_filtered: run_cellpose
+  mask_roi_files: mask_roi_files_path
+  mask_labeled_files: mask_labeled_files_path
+writes: [segmented]
 params:
-- skip_seg
-note: image and mask inputs are each the first present of their alternatives
+  - skip_seg
+  - skip_processing
+  - skip_formatting
+  - parameter_json_path
+  - selected_fovs
+  - run_cellpose
+  - aux_views
+  - aux_name
+  - binary_mask
+  - mask_roi_files_path
+  - mask_roi_format
+  - mask_labeled_files_path
+  - mask_labeled_format
 steps:
-- title: Masks and spot-to-cell assignment
-  algorithm: 'Masks come from ImageJ ROI sets, labeled images, Cellpose labels, or an internal threshold-and-watershed
-    pipeline. starfish AssignTargets attaches each spot to a mask label; FOVs are combined in experiment
-    coordinates into per-cell expression tables.
-
-    '
+  - title: Resolve mask method
+    algorithm: Generate a temporary prefix, parse /opt/segmentation.json when parameter_json is present, prefer external ROI or labeled-image inputs, then parsed basic-watershed or density settings, and otherwise use the binary_mask workflow record. A Cellpose mask directory takes precedence at pipeline level.
+  - title: Construct one label mask per FOV
+    algorithm: Load Fiji ROI sets, external labeled TIFFs, or run threshold/white-top-hat watershed. Density mode locally thresholds nuclei, filters and watersheds objects, optionally derives cytoplasm from smoothed transcript density, removes border or overlapping objects, and expands labels.
+  - title: Assign transcripts and combine FOVs
+    algorithm: Assign decoded transcripts to mask labels, then write per-FOV mask TIFF, transcript CSV/CDF, cell-by-gene CSV/CDF and AnnData. Derive physical coordinates from SpaceTx manifests and combine per-FOV transcript and expression CSVs with globally offset cell IDs.
+log: 5_Segmented/*_starfish_segmenter.log
+resources:
+  memory: 1000 MiB
+note: Runs only when skip_seg is false in hubmap/starfish-custom:latest. The only explicit RAM request is 1000 MiB for reading the parameter schema; segmentation itself has no CWL CPU or RAM request.

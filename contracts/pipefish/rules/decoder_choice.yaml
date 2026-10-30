@@ -1,3 +1,0 @@
-id: decoder_choice
-statement: decode_method selects blob decoding; otherwise pixel decoding runs; per-FOV iterative rescaling needs pixel settings
-applies_to: [params/decoding_blob, params/decoding_pixel, params/decoding_config, params/rescale, entries/starfish_runner]

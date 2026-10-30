@@ -1,10 +1,8 @@
 id: clip_max
-meaning: upper clipping percentile
+meaning: intensity percentile mapped to one during final processing scale
 type: float
 default: 99.9
 unit: percentile
 set_in:
-- file: parameter_file
-  at: $.clip_max
-- file: inputs_file
-  at: $.clip_max
+  - {file: parameter_json, at: $.clip_max}
+  - {file: inputs_yml, at: $.clip_max}

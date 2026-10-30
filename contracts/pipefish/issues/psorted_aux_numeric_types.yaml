@@ -1,0 +1,11 @@
+id: psorted_aux_numeric_types
+about: [entries/stagedSorted, params/aux_tilesets]
+severity: blocking
+source: steps/psortedDefaultParams.cwl:84-88,176-190,237-242
+what: For auxiliary views the expression emits numeric slope and intercept arrays, but its outputs declare both arrays as string[].
+consequence: CWL output validation can reject pseudoround default generation when auxiliary views are present.
+remedy: Declare numeric array output types or stringify the emitted values consistently.
+check:
+  kind: formula
+  holds: >-
+    aux_tilesets == None or "aux_names" not in aux_tilesets or aux_tilesets["aux_names"] == None or len(aux_tilesets["aux_names"]) == 0

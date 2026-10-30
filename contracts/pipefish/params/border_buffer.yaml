@@ -1,0 +1,8 @@
+id: border_buffer
+meaning: edge distance within which labeled objects are removed; null keeps border objects
+type: int
+default: null
+unit: pixels
+set_in:
+  - {file: parameter_json, at: $.border_buffer}
+  - {file: inputs_yml, at: $.border_buffer}

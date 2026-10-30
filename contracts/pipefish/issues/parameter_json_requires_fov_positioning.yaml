@@ -1,0 +1,10 @@
+id: parameter_json_requires_fov_positioning
+about: [entries/stage, data/parameter_json, params/fov_positioning, params/parameter_json_path]
+severity: blocking
+source: steps/inputParser.cwl:149-213
+what: The parser unconditionally applies each record schema to data[key]; missing fov_positioning makes the top-level parser use `in` on undefined.
+consequence: Any parameter JSON without fov_positioning crashes before pipeline stages run, although the record is documented as optional.
+remedy: Guard absent record keys in inputParser or add an empty schema alternative.
+check:
+  kind: formula
+  holds: parameter_json_path == None or fov_positioning != None

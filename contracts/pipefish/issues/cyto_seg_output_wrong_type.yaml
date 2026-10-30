@@ -1,0 +1,10 @@
+id: cyto_seg_output_wrong_type
+about: [entries/stage, entries/segmentation, params/binary_mask]
+severity: blocking
+source: steps/inputParser.cwl:126-128
+what: inputParser declares binary_mask_cyto_seg as string, but the segmentation schema and density-based CWL record supply a Boolean.
+consequence: A density configuration such as the example's cyto_seg true fails parser output type validation before segmentation.
+remedy: Declare binary_mask_cyto_seg as boolean.
+check:
+  kind: formula
+  holds: "parameter_json_path == None or binary_mask == None or 'cyto_seg' not in binary_mask"

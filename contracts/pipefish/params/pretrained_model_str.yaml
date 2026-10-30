@@ -1,0 +1,8 @@
+id: pretrained_model_str
+meaning: Cellpose built-in model name; null leaves model selection to Cellpose
+type: str
+default: null
+choices: [cyto, nuclei, tissuenet, livecell, cyto2, general, CP, CPx, TN1, TN2, TN3, LC1, LC2, LC3, LC4]
+set_in:
+  - {file: parameter_json, at: $.pretrained_model_str}
+  - {file: inputs_yml, at: $.pretrained_model_str}

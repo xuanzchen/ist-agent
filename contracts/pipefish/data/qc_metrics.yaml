@@ -1,6 +1,6 @@
 id: qc_metrics
-meaning: decoding and segmentation QC
-location:
-  managed: qc/qc_metrics
-  published: '{outdir}/7_QC'
-format: metric tables and an optional PDF
+meaning: per-FOV and combined transcript, spot, barcode, cell, and spatial quality metrics
+location: {managed: 7_QC}
+format: YAML metrics with optional PDF reports and a text log
+layout: QC_results.yml, timestamped QC log, optional fov_00000_graph_output.pdf files, and optional combined_graph_output.pdf
+written_when: skip_qc == false and skip_seg == false

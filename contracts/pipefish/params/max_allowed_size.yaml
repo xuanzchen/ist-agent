@@ -1,10 +1,8 @@
 id: max_allowed_size
-meaning: largest kept mask
+meaning: largest label area retained by Cellpose post-filtering
 type: int
 default: null
-unit: px
+unit: pixels
 set_in:
-- file: parameter_file
-  at: $.max_allowed_size
-- file: inputs_file
-  at: $.max_allowed_size
+  - {file: parameter_json, at: $.max_allowed_size}
+  - {file: inputs_yml, at: $.max_allowed_size}

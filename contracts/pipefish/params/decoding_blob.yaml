@@ -1,7 +1,8 @@
 id: decoding_blob
-meaning: direct-job BlobDetector and decoder settings; decode_method selects blob decoding
+meaning: blob detector, spot decoder, and optional composite-image settings
 type: record
 default: null
 set_in:
-- file: inputs_file
-  at: $.decoding_blob
+  - {file: parameter_json, at: $.decoding}
+  - {file: inputs_yml, at: $.decoding_blob}
+note: Parameter JSON fields replace the job record only when decode_method is truthy; otherwise decoding_blob is used unchanged.

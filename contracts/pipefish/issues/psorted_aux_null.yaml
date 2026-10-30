@@ -1,0 +1,11 @@
+id: psorted_aux_null
+about: [entries/sorter, entries/stagedSorted, params/aux_tilesets]
+severity: blocking
+source: steps/sorter.cwl:276-305,361-378; bin/pseudoSort.py:235-236; steps/psortedDefaultParams.cwl:166-168,203-210
+what: The sorter requires an aux_tilesets record and iterates auxiliary arrays; the following defaults expression also reads and indexes nullable auxiliary arrays.
+consequence: A pseudoround run without auxiliary views fails in the sorter or, if that is fixed alone, in the defaults expression.
+remedy: Make the sorter record nullable and normalize absent auxiliary arrays to empty before either stage iterates or indexes them.
+check:
+  kind: formula
+  holds: >-
+    aux_tilesets != None and "aux_names" in aux_tilesets and aux_tilesets["aux_names"] != None and (not aux_tilesets["aux_names"] or "aux_cache_read_order" in aux_tilesets and aux_tilesets["aux_cache_read_order"] != None)

@@ -1,9 +1,7 @@
 id: skip_formatting
-meaning: skip pseudosort and SpaceTx conversion
+meaning: whether to bypass pseudoround sorting and SpaceTx conversion
 type: bool
 default: false
 set_in:
-- file: parameter_file
-  at: $.skip_formatting
-- file: inputs_file
-  at: $.skip_formatting
+  - {file: parameter_json, at: $.skip_formatting}
+  - {file: inputs_yml, at: $.skip_formatting}

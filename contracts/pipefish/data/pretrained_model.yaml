@@ -1,0 +1,4 @@
+id: pretrained_model
+meaning: optional custom Cellpose model; it and a built-in model name independently bind to --pretrained_model
+location: {workflow_input: pretrained_model_dir}
+format: Cellpose model file

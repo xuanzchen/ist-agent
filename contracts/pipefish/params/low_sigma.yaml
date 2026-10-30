@@ -1,9 +1,8 @@
 id: low_sigma
-meaning: Gaussian low-pass sigma; unset disables
+meaning: Gaussian low-pass sigma; null disables low-pass blurring
 type: int
 default: null
+unit: pixel
 set_in:
-- file: parameter_file
-  at: $.low_sigma
-- file: inputs_file
-  at: $.low_sigma
+  - {file: parameter_json, at: $.low_sigma}
+  - {file: inputs_yml, at: $.low_sigma}

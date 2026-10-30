@@ -1,0 +1,11 @@
+id: segmentation_selected_fovs_index
+about: [entries/segmentation, params/selected_fovs]
+severity: blocking
+source: bin/segmentationDriver.py:552-562
+what: While combining selected FOVs, the transcript path uses fovs[f] where f is the FOV number, treating an identifier as a list index.
+consequence: Nonzero or sparse selections read another FOV or raise IndexError after per-FOV segmentation has completed.
+remedy: Format the transcript path with f, matching the expression-matrix path.
+check:
+  kind: formula
+  holds: >-
+    selected_fovs == None or (len(selected_fovs) > 0 and selected_fovs[0] == 0 and selected_fovs[-1] == len(selected_fovs) - 1)

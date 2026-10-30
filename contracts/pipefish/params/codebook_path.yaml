@@ -1,0 +1,8 @@
+id: codebook_path
+meaning: path to the selected Starfish JSON or flattened CSV barcode codebook
+type: file
+set_in:
+  - {file: inputs_yml, at: $.codebook.json.path}
+  - {file: inputs_yml, at: $.codebook.csv.path}
+  - {file: inputs_yml, at: $.codebook_csv.path}
+  - {file: inputs_yml, at: $.codebook_json.path}

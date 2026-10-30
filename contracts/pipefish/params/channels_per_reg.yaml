@@ -1,0 +1,7 @@
+id: channels_per_reg
+meaning: primary channels sharing each registration-view channel; null calculates the channel-count ratio
+type: int
+default: null
+set_in:
+  - {computed_by: entries/processing}
+  - {file: parameter_json, at: $.channels_per_reg}

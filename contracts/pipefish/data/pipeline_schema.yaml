@@ -1,0 +1,5 @@
+id: pipeline_schema
+meaning: schema selecting run-level controls parsed from the parameter JSON
+location: {managed: read_schema/data}
+format: JSON
+layout: list of scalar keys and nested alternative record definitions; question marks mark optional record fields

@@ -1,0 +1,7 @@
+id: false_cannot_override_true
+about: [workflows/pipefish, entries/stage, entries/sorter, entries/spaceTxConversion, entries/processing, entries/cellpose, entries/segmentation, entries/baysorStaged, entries/qc, params/skip_formatting, params/skip_processing, params/run_cellpose, params/skip_seg, params/run_baysor, params/skip_qc]
+severity: operational
+source: pipeline.cwl:707-716,990-1017,1119-1235
+what: Stage-control Booleans, including skip_seg and skip_qc, combine parameter_json and job values by logical OR.
+consequence: A false parameter_json value cannot override a true job value, so conversion and later stages can unexpectedly run or be skipped.
+remedy: Select the first non-null source, preserving false, for every merged stage-control Boolean.

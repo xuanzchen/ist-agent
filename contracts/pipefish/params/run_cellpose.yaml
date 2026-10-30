@@ -1,9 +1,7 @@
 id: run_cellpose
-meaning: run the Cellpose step
+meaning: whether to prepare images and run Cellpose before segmentation
 type: bool
 default: false
 set_in:
-- file: parameter_file
-  at: $.run_cellpose
-- file: inputs_file
-  at: $.run_cellpose
+  - {file: parameter_json, at: $.run_cellpose}
+  - {file: inputs_yml, at: $.run_cellpose}

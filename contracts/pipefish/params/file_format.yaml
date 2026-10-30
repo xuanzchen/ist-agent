@@ -1,0 +1,7 @@
+id: file_format
+meaning: Python format string used to locate primary image files
+type: str
+set_in:
+  - {computed_by: entries/stagedSorted}
+  - {file: parameter_json, at: $.file_format}
+  - {file: inputs_yml, at: $.file_format}

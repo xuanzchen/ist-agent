@@ -1,0 +1,7 @@
+id: cache_read_order
+meaning: order of non-XY axes stored inside each primary image file
+type: str[]
+set_in:
+  - {computed_by: entries/stagedSorted}
+  - {file: parameter_json, at: $.cache_read_order}
+  - {file: inputs_yml, at: $.cache_read_order}

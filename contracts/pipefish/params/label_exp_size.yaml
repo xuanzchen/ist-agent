@@ -1,0 +1,8 @@
+id: label_exp_size
+meaning: distance by which labels expand without crossing neighboring labels
+type: int
+default: null
+unit: pixels
+set_in:
+  - {file: parameter_json, at: $.label_exp_size}
+  - {file: inputs_yml, at: $.label_exp_size}

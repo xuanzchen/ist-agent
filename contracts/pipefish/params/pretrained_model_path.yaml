@@ -1,0 +1,5 @@
+id: pretrained_model_path
+meaning: path to a manually trained Cellpose model; when set, diameter is forced to zero
+type: file
+default: null
+set_in: {file: inputs_yml, at: $.pretrained_model_dir.path}

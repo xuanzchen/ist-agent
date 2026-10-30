@@ -1,0 +1,7 @@
+id: aux_channel_count_type_mismatch
+about: [workflows/pipefish, entries/sorter, entries/spaceTxConversion, params/aux_tilesets]
+severity: blocking
+source: pipeline.cwl:151-153, steps/sorter.cwl:109-111,297-300, steps/spaceTxConversion.cwl:125-127,364-367
+what: The pipeline accepts aux_channel_count as float[], but the sorter and conversion command records require int[].
+consequence: A fractional count passes the pipeline input type but cannot bind to either consuming tool's declared integer array.
+remedy: Declare channel counts as int[] at the pipeline boundary and reject fractional values there.

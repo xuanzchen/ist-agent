@@ -1,0 +1,10 @@
+id: decode_scatter_too_many_parts
+about: [entries/starfishRunner, params/scatter_into_n, params/selected_fovs, params/fov_count]
+severity: blocking
+source: steps/starfishRunner.cwl:240-265
+what: scatter_generator preallocates scatter_into_n slots but fills only one per nonempty chunk, leaving null slots when requested chunks exceed FOVs.
+consequence: Null scatter items are sent to steps that require integer arrays and decoding fails.
+remedy: Require 1 through the selected FOV count, or emit only populated chunks.
+check:
+  kind: formula
+  holds: scatter_into_n == None or (scatter_into_n >= 1 and ((selected_fovs != None and scatter_into_n <= len(selected_fovs)) or (selected_fovs == None and scatter_into_n <= fov_count)))

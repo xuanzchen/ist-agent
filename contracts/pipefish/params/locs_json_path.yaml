@@ -1,0 +1,7 @@
+id: locs_json_path
+meaning: optional JSON path supplying physical FOV locations instead of inline positioning
+type: file
+default: null
+set_in:
+  - {file: inputs_yml, at: $.fov_positioning.locs.path}
+  - {file: inputs_yml, at: $.locs_json.path}

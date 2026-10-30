@@ -1,0 +1,7 @@
+id: cellpose_missing_auxiliary_tiffs
+about: [entries/cellpose, params/aux_views]
+severity: correctness
+source: bin/cellposeStaging.py:17-22,56-68
+what: Staging does not verify that every configured auxiliary view has matching channel-0, round-0 TIFFs; a missing view leaves its channel all zero and scaling divides by zero.
+consequence: A misspelled or absent view can silently supply invalid zero-valued data to Cellpose instead of stopping the run.
+remedy: Require at least one matching TIFF for every configured view and reject zero-range channels before scaling.

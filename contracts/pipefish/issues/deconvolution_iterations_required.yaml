@@ -1,0 +1,8 @@
+id: deconvolution_iterations_required
+about: [entries/processing, params/deconvolve_sigma, params/deconvolve_iter]
+severity: blocking
+source: bin/imgProcessing.py:492-500
+what: Setting deconvolve_sigma constructs DeconvolvePSF with deconvolve_iter, but the CLI passes None when iterations are omitted despite the function's default.
+consequence: Deconvolution receives None; the external Starfish filter may fail before processing the first FOV.
+remedy: Use 15 when deconvolve_iter is absent, or require it whenever deconvolve_sigma is set.
+check: {kind: formula, holds: "deconvolve_sigma == None or deconvolve_sigma == 0 or deconvolve_iter != None"}

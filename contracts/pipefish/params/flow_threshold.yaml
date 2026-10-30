@@ -1,0 +1,7 @@
+id: flow_threshold
+meaning: Cellpose flow-error threshold from 0 upward; increasing it filters lower-confidence masks
+type: float
+default: 0.4
+set_in:
+  - {file: parameter_json, at: $.flow_threshold}
+  - {file: inputs_yml, at: $.flow_threshold}

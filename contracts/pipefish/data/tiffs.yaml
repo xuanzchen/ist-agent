@@ -1,0 +1,6 @@
+id: tiffs
+meaning: directory of consistently named raw TIFF images or DAX movies and matching INF metadata
+location: {workflow_input: tiffs}
+format: TIFF images or DAX movies with matching INF files
+layout: primary and auxiliary image paths are formatted from file_format and aux_tilesets
+note: DAX input also requires data_org_file to map acquisition metadata and frames.

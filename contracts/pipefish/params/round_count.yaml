@@ -1,0 +1,6 @@
+id: round_count
+meaning: number of imaging rounds represented by the experiment
+type: int
+set_in:
+  - {file: parameter_json, at: $.round_count}
+  - {file: inputs_yml, at: $.round_count}

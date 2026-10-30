@@ -1,0 +1,10 @@
+id: register_to_primary_requires_view
+about: [entries/processing, params/register_aux_view, params/register_to_primary]
+severity: blocking
+source: bin/imgProcessing.py:535-545
+what: register_to_primary immediately fetches register_aux_view, although the workflow allows the Boolean to be true with no view name.
+consequence: Processing cannot locate the registration image and fails before alignment.
+remedy: Require register_aux_view whenever register_to_primary is true.
+check:
+  kind: formula
+  holds: not register_to_primary or register_aux_view != None

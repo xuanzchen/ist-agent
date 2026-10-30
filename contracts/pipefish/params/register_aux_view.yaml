@@ -1,9 +1,7 @@
 id: register_aux_view
-meaning: auxiliary view used as registration reference
+meaning: auxiliary image view whose first round is used for registration
 type: str
 default: null
 set_in:
-- file: parameter_file
-  at: $.register_aux_view
-- file: inputs_file
-  at: $.register_aux_view
+  - {file: parameter_json, at: $.register_aux_view}
+  - {file: inputs_yml, at: $.register_aux_view}

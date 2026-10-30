@@ -1,0 +1,5 @@
+id: locs_json
+meaning: physical origins, image shapes, and voxel sizes used to locate every field of view
+location: {workflow_input: locs_json}
+format: JSON
+layout: x_locs, y_locs, z_locs comma-separated by FOV; x/y/z_shape and x/y/z_voxel scalars

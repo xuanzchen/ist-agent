@@ -1,0 +1,7 @@
+id: aux_tilesets
+meaning: names, file templates, axis orders, channel counts and transforms, and single-round flags for auxiliary image views
+type: record
+default: null
+set_in:
+  - {file: parameter_json, at: $.aux_tilesets}
+  - {file: inputs_yml, at: $.aux_tilesets}

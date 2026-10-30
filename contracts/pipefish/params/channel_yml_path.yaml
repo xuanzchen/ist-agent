@@ -1,0 +1,5 @@
+id: channel_yml_path
+meaning: path to true-channel-to-pseudochannel YAML; null disables pseudoround sorting
+type: file
+default: null
+set_in: {file: inputs_yml, at: $.channel_yml.path}

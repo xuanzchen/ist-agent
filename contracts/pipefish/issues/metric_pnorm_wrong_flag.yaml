@@ -1,0 +1,10 @@
+id: metric_pnorm_wrong_flag
+about: [entries/starfishRunner, params/decoding_blob]
+severity: blocking
+source: steps/starfishRunner.cwl:551-554
+what: MetricDistance pnorm is emitted as `--int`, but starfishDriver defines only `--pnorm` for this value.
+consequence: Supplying decoder pnorm makes argparse reject the generated command before decoding starts.
+remedy: Bind the field as --pnorm and add the parsed pnorm to MetricDistance decodeKwargs rather than only pixelRunnerKwargs.
+check:
+  kind: formula
+  holds: "decoding_blob == None or 'decoder' not in decoding_blob or 'pnorm' not in decoding_blob['decoder'] or decoding_blob['decoder']['pnorm'] == None"

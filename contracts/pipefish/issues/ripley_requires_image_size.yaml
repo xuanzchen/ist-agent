@@ -1,0 +1,10 @@
+id: ripley_requires_image_size
+about: [entries/qc, params/find_ripley, params/fov_positioning, params/locs_json_path]
+severity: blocking
+source: bin/qcDriver.py:1575-1585
+what: QC leaves image size as [0,0,0] when no inline or JSON locations are supplied, but Ripley analysis uses those dimensions as its area and z range.
+consequence: Enabling Ripley without positioning data yields empty metrics or invalid zero-area calculations.
+remedy: Require an image-size source when find_ripley is true.
+check:
+  kind: formula
+  holds: not find_ripley or fov_positioning != None or locs_json_path != None

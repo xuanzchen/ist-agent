@@ -1,0 +1,3 @@
+id: file_vars_conversion_choices
+statement: Conversion file_vars items must be channel, offset_channel, round, offset_round, fov, offset_fov, zplane, or offset_zplane.
+applies_to: [entries/spaceTxConversion, params/file_vars]

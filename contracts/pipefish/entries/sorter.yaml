@@ -1,18 +1,45 @@
 id: sorter
 file: steps/sorter.cwl
-kind: workflow
+kind: stage
+per: [fov]
 reads:
-- raw_tiffs
-writes:
-- pseudosorted_dir
+  - tiffs
+  - codebook
+  - channel_yml
+  - cycle_yml
+  - parameter_json
+reads_when:
+  tiffs: channel_yml_path and skip_formatting == false
+  codebook: channel_yml_path and skip_formatting == false
+  channel_yml: channel_yml_path and skip_formatting == false
+  cycle_yml: channel_yml_path and skip_formatting == false
+  parameter_json: parameter_json_path and channel_yml_path and skip_formatting == false
+writes: [pseudosorted_dir]
 params:
-- channel_yml
-- cycle_yml
-- skip_formatting
+  - parameter_json_path
+  - channel_yml_path
+  - cycle_yml_path
+  - codebook_path
+  - skip_formatting
+  - dir_size
+  - round_count
+  - fov_count
+  - file_format
+  - file_vars
+  - cache_read_order
+  - round_offset
+  - fov_offset
+  - channel_offset
+  - channel_slope
+  - aux_tilesets
 steps:
-- title: Relabel a non-canonical TIFF layout into round/channel order
-  algorithm: 'Read the channel and cycle yml descriptions and build a directory of symlinks that presents
-    the data in the canonical round/channel naming. No pixel is changed. Round, channel, z-plane and FOV
-    counts, offsets and file formats are then derived from it.
-
-    '
+  - title: Stage sorter settings
+    algorithm: Read /opt/sorter.json and, when parameter_json is present, parse its required formatting keys; JSON values take the first-non-null position over workflow inputs. Generate a random 10-character temporary prefix.
+  - title: Reindex image rounds and channels
+    algorithm: Load YAML true-to-pseudo cycle and channel maps. For every true round, channel, FOV, and primary or auxiliary view, format the source path, slice configured non-XY axes, squeeze it, cast to uint16, and write PseudoCycle{round}/MMStack_Pos{fov}_{aux}ch{channel}.ome.tif.
+  - title: Convert the codebook
+    algorithm: Open a Starfish JSON codebook or convert the flattened CSV to a one-hot Codebook, remap pseudo rounds/channels back to true acquisition indices, and write pround_codebook.json plus the converted codebook.json.
+log: 1_pseudosort/*_psorting.log
+resources:
+  memory: 1000 MB
+note: Runs only when channel_yml is present and skip_formatting is false. CWL requests temporary and output space of 1.2 times dir_size for the sorter command.

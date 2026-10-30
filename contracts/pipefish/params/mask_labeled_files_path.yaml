@@ -1,0 +1,5 @@
+id: mask_labeled_files_path
+meaning: directory containing one external labeled mask image per field of view
+type: dir
+default: null
+set_in: {file: inputs_yml, at: $.mask_labeled_files.path}

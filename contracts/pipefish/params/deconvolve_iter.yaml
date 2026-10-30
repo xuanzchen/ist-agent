@@ -1,9 +1,7 @@
 id: deconvolve_iter
-meaning: Richardson-Lucy iterations
+meaning: PSF deconvolution iteration count used when deconvolve_sigma enables deconvolution
 type: int
 default: null
 set_in:
-- file: parameter_file
-  at: $.deconvolve_iter
-- file: inputs_file
-  at: $.deconvolve_iter
+  - {file: parameter_json, at: $.deconvolve_iter}
+  - {file: inputs_yml, at: $.deconvolve_iter}

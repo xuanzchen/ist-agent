@@ -1,6 +1,0 @@
-id: baysor_results
-meaning: transcript-aware re-segmentation
-location:
-  managed: baysorStaged/baysor
-  published: '{outdir}/6_Baysor'
-format: Baysor output directory

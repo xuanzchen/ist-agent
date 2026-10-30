@@ -1,0 +1,7 @@
+id: qc_less_clustered_comparison
+about: [entries/qc, params/find_ripley]
+severity: correctness
+source: bin/qcDriver.py:288-302,384-417
+what: The less-clustered Ripley fraction counts botend < calculated K, reversing the intended calculated K < lower Monte Carlo bound test.
+consequence: QC misreports each plane's fraction of radius samples below the lower bound and the average of those plane fractions.
+remedy: Compare calculated K to the lower bound in the correct direction.

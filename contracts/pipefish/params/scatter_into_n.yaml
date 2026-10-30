@@ -1,9 +1,7 @@
 id: scatter_into_n
-meaning: requested decoding chunks; null runs one job, and zero also makes one chunk for a nonempty FOV list
+meaning: maximum decoding batches formed from selected FOVs; null runs all selected FOVs in one batch
 type: int
 default: null
 set_in:
-- file: parameter_file
-  at: $.scatter_into_n
-- file: inputs_file
-  at: $.scatter_into_n
+  - {file: parameter_json, at: $.scatter_into_n}
+  - {file: inputs_yml, at: $.scatter_into_n}

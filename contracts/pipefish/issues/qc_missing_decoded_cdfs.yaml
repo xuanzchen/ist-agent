@@ -1,0 +1,7 @@
+id: qc_missing_decoded_cdfs
+about: [entries/qc, entries/starfishRunner, data/decoded, data/qc_metrics, params/selected_fovs]
+severity: blocking
+source: bin/starfishDriver.py:1022-1028, bin/qcDriver.py:1249-1263,1517-1521,1587-1608, steps/qc.cwl:340-344
+what: Decoding omits the CDF for an empty-result FOV. QC silently omits such FOVs when no selection is given, but an explicit selection containing one indexes a missing table and fails. If every FOV is empty, QC does not call run and creates no output directory.
+consequence: QC can exclude valid empty-result FOVs, fail on an explicit selection, or fail its required CWL output glob when every FOV is empty.
+remedy: Preserve empty per-FOV decoded tables, or make QC represent missing empty results and always create its required output directory.

@@ -1,0 +1,7 @@
+id: sizer_undeclared_inputs
+about: [entries/sizer, workflows/pipefish]
+severity: blocking
+source: pipeline.cwl:658-675, steps/fileSizer.cwl:8-10
+what: The parent connects exp_loc, input_dir, and tiffs to fileSizer.cwl, which declares only example_dir as an input.
+consequence: A CWL engine may reject these nonexistent input sinks during static workflow validation.
+remedy: Remove the three undeclared connections and retain the expression that supplies example_dir.

@@ -1,9 +1,7 @@
 id: diameter
-meaning: Cellpose expected cell diameter
+meaning: expected cell diameter passed to Cellpose; a custom model forces zero
 type: float
 default: null
 set_in:
-- file: parameter_file
-  at: $.diameter
-- file: inputs_file
-  at: $.diameter
+  - {file: parameter_json, at: $.diameter}
+  - {file: inputs_yml, at: $.diameter}

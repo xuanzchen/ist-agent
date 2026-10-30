@@ -1,7 +1,8 @@
 id: decoding_pixel
-meaning: direct-job pixel settings for pixel decoding and iterative rescaling in the ordinary per-FOV branch
+meaning: PixelSpotDecoder distance, magnitude, area, p-norm, and normalization settings
 type: record
 default: null
 set_in:
-- file: inputs_file
-  at: $.decoding_pixel
+  - {file: parameter_json, at: $.decoding}
+  - {file: inputs_yml, at: $.decoding_pixel}
+note: Parameter JSON fields replace the job record only when distance_threshold is truthy; otherwise decoding_pixel is used unchanged.

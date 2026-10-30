@@ -1,0 +1,7 @@
+id: cellpose_zplane_stitch_source_mismatch
+about: [entries/cellpose, params/zplane_count, params/stitch_threshold]
+severity: correctness
+source: steps/cellpose.cwl:379-413,453-464
+what: Axis selection prefers parsed zplane_count, but stitch suppression tests both parsed JSON and job values for one plane.
+consequence: A job value of 1 disables stitching even when parameter_json selects multi-plane axes.
+remedy: Derive axis selection and stitch suppression from the same effective zplane_count.

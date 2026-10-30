@@ -1,0 +1,7 @@
+id: cellpose_filtered
+meaning: filtered and relabeled Cellpose masks ready for transcript assignment
+location: {managed: 5C_cellpose_filtered}
+format: TIFF label-image directory
+layout: fov_00000_masks.tiff; zero is background and positive integers are cell labels
+per: [fov]
+written_when: run_cellpose

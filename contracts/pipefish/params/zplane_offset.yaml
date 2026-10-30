@@ -1,0 +1,7 @@
+id: zplane_offset
+meaning: offset added only for an offset_zplane file_vars item; zplane uses the unchanged zero-based index
+type: int
+default: 0
+set_in:
+  - {computed_by: entries/stagedSorted}
+  - {file: parameter_json, at: $.zplane_offset}

@@ -1,0 +1,7 @@
+id: aux_view_precedence_mismatch
+about: [entries/cellpose, entries/segmentation, params/aux_views, params/aux_name]
+severity: correctness
+source: steps/cellpose.cwl:242-251, pipeline.cwl:1152-1163
+what: Cellpose prefers parameter_json aux_views, while segmentation chooses job aux_views[0] before parameter_json aux_views[0].
+consequence: When both sources conflict, Cellpose and later segmentation can operate on different auxiliary views.
+remedy: Use one non-null precedence order for auxiliary-view selection in both stages.

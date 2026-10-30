@@ -1,0 +1,8 @@
+id: channel_offset
+meaning: index added to each zero-based channel when formatting source filenames
+type: int
+default: 0
+set_in:
+  - {computed_by: entries/stagedSorted}
+  - {file: parameter_json, at: $.channel_offset}
+  - {file: inputs_yml, at: $.channel_offset}

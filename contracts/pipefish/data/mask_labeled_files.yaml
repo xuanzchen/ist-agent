@@ -1,0 +1,6 @@
+id: mask_labeled_files
+meaning: external labeled images used directly as per-FOV segmentation masks
+location: {workflow_input: mask_labeled_files}
+format: directory of labeled images
+layout: zero is background and positive integers are object labels
+per: [fov]

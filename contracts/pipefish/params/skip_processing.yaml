@@ -1,9 +1,7 @@
 id: skip_processing
-meaning: skip filtering and registration
+meaning: whether to bypass image processing and decode an existing experiment
 type: bool
 default: false
 set_in:
-- file: parameter_file
-  at: $.skip_processing
-- file: inputs_file
-  at: $.skip_processing
+  - {file: parameter_json, at: $.skip_processing}
+  - {file: inputs_yml, at: $.skip_processing}

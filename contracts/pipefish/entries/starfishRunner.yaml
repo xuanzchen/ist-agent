@@ -1,0 +1,42 @@
+id: starfishRunner
+file: steps/starfishRunner.cwl
+kind: stage
+per: [fov]
+reads: [processed_exp, spaceTx_converted, exp_loc, parameter_json]
+reads_when:
+  processed_exp: skip_processing == false
+  spaceTx_converted: skip_processing and skip_formatting == false
+  exp_loc: skip_processing and skip_formatting
+  parameter_json: parameter_json_path
+writes: [decoded]
+params:
+  - skip_processing
+  - skip_formatting
+  - parameter_json_path
+  - dir_size
+  - selected_fovs
+  - fov_count
+  - level_method
+  - use_ref_img
+  - anchor_view
+  - is_volume
+  - rescale
+  - not_filtered_results
+  - n_processes
+  - scatter_into_n
+  - decoding_blob
+  - decoding_pixel
+steps:
+  - title: Stage and scatter the experiment
+    algorithm: Parse parameter_json with /opt/starfishRunner.json as the inputParser schema. use_ref_img and is_volume use the first non-null source, but most other merges select parsed values only when truthy. List all FOV indices unless selected_fovs is set, split into ceil-sized batches, and stage each batch in a writable experiment directory.
+  - title: Prepare images and references
+    algorithm: Load each selected primary view. Optionally iteratively estimate round/channel intensity scale factors from converged FOVs and rescale; use a primary max projection or anchor-view max projection as the spot-finding reference. PoSTcode composite mode instead places FOVs by physical coordinates.
+  - title: Detect and decode transcripts
+    algorithm: With decoding_blob.decode_method, detect blobs and decode them by PerRoundMaxChannel, MetricDistance, SimpleLookupDecoder, CheckAll, or postcodeDecode. Without it, use decoding_pixel distance, magnitude, area, norm, and worker settings; magnitude thresholds below one are converted to uint16 scale.
+  - title: Filter, save, and pool results
+    algorithm: When PASSES_THRESHOLDS exists and not_filtered_results is false, retain passing rows and remove target "nan"; SimpleLookupDecoder has no such coordinate, so neither filter runs. For nonempty results write per-FOV CSV and CDF files; blob mode also saves spots. Pool scattered outputs into 4_Decoded.
+log: 4_Decoded/*_starfish_runner.log
+resources:
+  cpus: "{n_processes}"
+  memory: "4-10 * {dir_size} / {fov_count} MiB per scatter"
+note: Always runs in hubmap/starfish-custom:latest. CWL requests dir_size MiB temporary disk and 1000 MiB output disk. A missing n_processes leaves CPU requests unset; CheckAll then uses CPU affinity, while PixelSpotDecoder defaults to one worker.

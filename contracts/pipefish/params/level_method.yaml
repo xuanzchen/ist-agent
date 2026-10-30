@@ -1,9 +1,8 @@
 id: level_method
-meaning: starfish Levels rescaling after clipping
+meaning: scope and saturation behavior used when clip-and-scaling image intensities
 type: str
 default: SCALE_BY_IMAGE
+choices: [SCALE_BY_CHUNK, SCALE_BY_IMAGE, SCALE_SATURATED_BY_CHUNK, SCALE_SATURATED_BY_IMAGE]
 set_in:
-- file: parameter_file
-  at: $.level_method
-- file: inputs_file
-  at: $.level_method
+  - {file: parameter_json, at: $.level_method}
+  - {file: inputs_yml, at: $.level_method}

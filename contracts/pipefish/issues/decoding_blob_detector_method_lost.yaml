@@ -1,0 +1,7 @@
+id: decoding_blob_detector_method_lost
+about: [entries/starfishRunner, params/decoding_blob, data/parameter_json]
+severity: correctness
+source: input_schemas/starfishRunner.json:12-29, steps/starfishRunner.cwl:728-774
+what: detector_method is accepted by decoding_blob but absent from the parameter-JSON schema and from the record reconstructed when parsed decode_method is truthy.
+consequence: A JSON detector_method is ignored; when JSON supplies decode_method, it also replaces a job decoding_blob record and loses that record's detector_method, so blob detection uses its default method.
+remedy: Parse detector_method and include it in the reconstructed decoding_blob record.

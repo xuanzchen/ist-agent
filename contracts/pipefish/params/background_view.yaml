@@ -1,0 +1,7 @@
+id: background_view
+meaning: auxiliary view subtracted from primary and anchor images; null estimates background morphologically
+type: str
+default: null
+set_in:
+  - {file: parameter_json, at: $.background_view}
+  - {file: inputs_yml, at: $.background_view}

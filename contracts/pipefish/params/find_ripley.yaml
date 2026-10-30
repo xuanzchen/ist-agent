@@ -1,9 +1,7 @@
 id: find_ripley
-meaning: compute Ripley's K in QC
+meaning: whether QC estimates Ripley's K spatial clustering with Monte Carlo envelopes
 type: bool
 default: false
 set_in:
-- file: parameter_file
-  at: $.find_ripley
-- file: inputs_file
-  at: $.find_ripley
+  - {file: parameter_json, at: $.find_ripley}
+  - {file: inputs_yml, at: $.find_ripley}

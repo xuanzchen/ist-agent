@@ -1,0 +1,7 @@
+id: stitch_threshold
+meaning: overlap threshold from 0 to 1 for joining masks across adjacent z slices; ignored for one z plane
+type: float
+default: null
+set_in:
+  - {file: parameter_json, at: $.stitch_threshold}
+  - {file: inputs_yml, at: $.stitch_threshold}

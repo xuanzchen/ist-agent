@@ -1,0 +1,5 @@
+id: mask_roi_format
+meaning: Python format pattern selecting a Fiji ROI-set filename from an FOV index
+type: str
+default: null
+set_in: {file: inputs_yml, at: $.mask_roi_formats}
