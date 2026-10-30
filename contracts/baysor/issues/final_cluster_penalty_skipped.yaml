@@ -1,9 +1,0 @@
-id: final_cluster_penalty_skipped
-about: [entries/segment_cells, data/molecule_clustering, data/segmented_bmm_state]
-severity: correctness
-source: src/processing/bmm_algorithm/bmm_algorithm.cpp:399-409
-what: >-
-  Component IDs are one-based, but the molecule-cluster mismatch guard uses c_adj < cluster_per_cell.size(), so
-  the final cell component never receives the mismatch penalty.
-consequence: Molecules can be assigned asymmetrically and the final cell can violate the intended cluster prior.
-remedy: Treat cluster-prior results cautiously until the bound includes the final component.

@@ -1,7 +1,7 @@
 id: gene_composition_neighborhood
-meaning: spatial neighbors per run-mode NCV; 0 derives max(genes/10, minimum cell molecules, 3)
+meaning: spatial neighbor count for NCVs; any nonpositive value derives max(gene count / 10, minimum cell molecules, 3)
 type: int
 default: 0
 set_in:
-  - {file: config, at: $.plotting.gene_composition_neighborhood}
-  - {file: config, at: $.plotting.gene_composition_neigborhood}
+  - {file: baysor_config, at: "$.plotting.gene_composition_neighborhood"}
+  - {file: baysor_config, at: "$.plotting.gene_composition_neigborhood"}

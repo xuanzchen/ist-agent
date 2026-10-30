@@ -1,0 +1,5 @@
+id: preview_output
+meaning: HTML path created by the preview command
+type: file
+default: preview.html
+set_in: {given: flag, name: "-o,--output"}

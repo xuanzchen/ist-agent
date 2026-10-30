@@ -1,7 +1,0 @@
-id: initialized_bmm_state
-meaning: initialized spatial-gene mixture state consumed by iterative cell segmentation
-location: {object: bm_data}
-format: C++ BmmData object
-layout: >-
-  Molecule positions, zero-based genes, confidences, weighted adjacency, initial component parameters and
-  assignments, optional prior and molecule-cluster labels and metadata, shape prior, and fixed noise and MRF constants.

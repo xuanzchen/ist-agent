@@ -1,0 +1,20 @@
+id: build_neighborhood_vectors
+file: src/processing/data_processing/neighborhood_composition.cpp
+kind: stage
+per: [dataset]
+reads: [molecule_data]
+writes: [neighborhood_vectors]
+params:
+  - k_neighbors
+  - min_molecules_per_cell
+  - resolved_threads
+steps:
+  - title: Resolve the neighborhood size
+    algorithm: For a nonpositive k_neighbors, use max(integer gene count / 10, min_molecules_per_cell, 3); then clamp the effective neighbor count to at least three and at most the retained molecule count.
+  - title: Count local gene composition
+    algorithm: Query exact Euclidean K-nearest neighbors, including the query molecule, with a k-d tree in bounded blocks. Weight genes by inverse distance floored at the median closest nonzero distance, normalize each column to unit sum, and retain values above 1e-5 in a sparse gene-by-molecule matrix.
+  - title: Log-transform NCVs
+    algorithm: Replace every stored value x with log(10000*x + 1e-5), producing one neighborhood-composition vector per retained molecule for segmentation-free output and color embedding.
+resources:
+  cpus: "{resolved_threads}"
+note: This segfree stage logs to the command console and uses the shared thread pool; it has no file log or independent environment setup.

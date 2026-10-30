@@ -1,0 +1,7 @@
+id: cell_scale
+meaning: approximate cell radius; positive is used directly, while nonpositive requires enabled prior estimation to resolve it
+type: float
+default: -1.0
+set_in:
+  - {given: flag, name: "-s,--scale"}
+  - {file: baysor_config, at: "$.segmentation.scale"}

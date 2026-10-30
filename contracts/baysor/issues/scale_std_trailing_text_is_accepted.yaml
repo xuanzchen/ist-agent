@@ -1,0 +1,10 @@
+id: scale_std_trailing_text_is_accepted
+about:
+  - entries/configure_and_record_options
+  - entries/initialize_segmentation
+  - params/cell_scale_std
+severity: correctness
+source: src/utils/options.cpp:61-70, src/processing/data_processing/initialization.cpp:268-275
+what: scale_std parsing uses std::stod without checking how much text it consumed, so numeric prefixes such as 3junk and 25junk% are accepted as 3 and 25%.
+consequence: A mistyped value silently supplies a different shape-prior standard deviation and can change the segmentation instead of stopping the run.
+remedy: Supply scale_std as only a numeric literal or a numeric literal followed immediately by %, with no trailing text.

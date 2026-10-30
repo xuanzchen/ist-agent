@@ -1,0 +1,8 @@
+id: parquet_segmented_molecules
+meaning: retained molecules with final cell assignment and segmentation diagnostics
+location: {file: "{run_output_dir}/molecules.parquet"}
+format: Parquet
+layout: cell and gene strings; x/y and optional z, confidence, optional cluster, ncv_color and assignment_confidence; boolean is_noise
+per: [dataset]
+written_when: command_mode == run and output_style == parquet
+note: Unlike legacy CSV, this table does not preserve source transcript IDs.

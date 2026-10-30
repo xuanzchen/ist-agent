@@ -1,7 +1,0 @@
-id: prior_scale_needs_three_cells
-about: [entries/load_prior_segmentation, entries/baysor_run, params/scale, params/estimate_scale_from_prior, params/min_molecules_per_cell]
-severity: blocking
-source: src/data_loading/prior_segmentation.cpp:353-387
-what: Assignment-based scale estimation requires at least three prior cells, each retaining min_molecules_per_cell molecules.
-consequence: A column prior throws immediately; image and boundary paths warn and return no scale, after which run aborts unless a positive scale was supplied.
-remedy: Verify at least three sufficiently large prior cells survive filtering, or supply a positive scale explicitly.

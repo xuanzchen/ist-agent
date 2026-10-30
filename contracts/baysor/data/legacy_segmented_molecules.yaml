@@ -1,0 +1,7 @@
+id: legacy_segmented_molecules
+meaning: retained molecules with final cell assignment and segmentation diagnostics
+location: {file: "{run_output_dir}/segmentation.csv"}
+format: CSV
+layout: optional transcript_id; cell is cell_<one-based ID> or 0 for noise; gene, x, y, optional z and diagnostics; is_noise is true/false with transcript_id, otherwise 1/0
+per: [dataset]
+written_when: command_mode == run and output_style == legacy

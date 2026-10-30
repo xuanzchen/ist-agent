@@ -1,7 +1,0 @@
-id: cell_statistics
-meaning: in-memory final-cell statistics supplied directly to report generation and output writers
-location: {object: cell_stats_mat and cell_stat_col_names}
-format: Eigen matrix and C++ column-name vector
-layout: >-
-  Rows are final cells; columns are centroid x/y and optional z, optional cluster, molecule count, density,
-  elongation, area, mean confidence, optional mean assignment confidence, maximum cluster fraction, and lifespan.

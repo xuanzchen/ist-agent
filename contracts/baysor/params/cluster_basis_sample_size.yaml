@@ -1,7 +1,7 @@
 id: cluster_basis_sample_size
-meaning: maximum confidence-filtered spatial anchors used to learn graph-clustering NCV vectors
+meaning: maximum anchor molecules used to build the graph-clustering NCV basis
 type: int
 default: 100000
 set_in:
-  - {given: flag, name: --cluster-basis-sample-size}
-  - {file: config, at: $.segmentation.cluster_basis_sample_size}
+  - {given: flag, name: "--cluster-basis-sample-size"}
+  - {file: baysor_config, at: "$.segmentation.cluster_basis_sample_size"}

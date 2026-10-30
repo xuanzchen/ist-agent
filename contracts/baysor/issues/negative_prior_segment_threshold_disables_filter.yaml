@@ -1,0 +1,14 @@
+id: negative_prior_segment_threshold_disables_filter
+about:
+  - entries/load_prior_segmentation
+  - params/min_molecules_per_segment
+severity: correctness
+source: src/utils/options.cpp:120-123
+what: Only zero requests the derived prior threshold; negative values pass through and make label filtering return immediately.
+consequence: A negative threshold silently retains every prior segment instead of selecting a default or rejecting the setting.
+remedy: Use zero for the derived default or a positive explicit minimum.
+check:
+  kind: at_least
+  param: min_molecules_per_segment
+  min: 0
+  when: prior_type != none

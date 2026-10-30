@@ -1,7 +1,0 @@
-id: tol
-meaning: stop after 20 changed-assignment fractions stay below this value; 0 disables early stopping
-type: float
-default: 0.0
-set_in:
-  - {given: flag, name: --tol}
-  - {file: config, at: $.segmentation.tol}

@@ -1,8 +1,8 @@
 id: z_max
-meaning: inclusive highest z coordinate retained when z is used
+meaning: inclusive upper z-coordinate bound retained when three-dimensional input is used
 type: float
 default: .inf
 set_in:
-  - {given: flag, name: --z-max}
-  - {file: config, at: $.data.z_max}
-  - {file: config, at: $.molecules.z_max}
+  - {given: flag, name: "--z-max"}
+  - {file: baysor_config, at: "$.data.z_max"}
+  - {file: baysor_config, at: "$.molecules.z_max"}

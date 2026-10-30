@@ -1,10 +1,7 @@
 id: molecule_clustering
-meaning: optional coarse molecule-type labels and clustering diagnostics used as a cell-type prior
-location: {object: clustering_result}
-format: C++ ClusteringResult object
-layout: >-
-  One-based label per molecule; MRF additionally stores cluster-by-gene profiles, soft probabilities, maximum
-  probability-change and changed-fraction traces; graph methods store partition move fractions and an NCV basis
-  plus projected molecule vectors.
-written_when: cluster_method != none
-note: MRF with an effective target of one is also skipped; graph methods still return one-label output.
+meaning: optional molecule cell-type labels and clustering convergence diagnostics
+location: {object: optional ClusteringResult clustering_result and vector mol_clusters}
+format: C++ object and vectors
+layout: one-based hard label per molecule, optional soft probabilities and expression profiles, convergence traces, and optional NCV projection
+per: [dataset]
+note: Present for Louvain or Leiden, or for MRF only when resolved n_clusters exceeds one. Graph methods also expose ncv_projected_model.

@@ -1,8 +1,0 @@
-id: scale_std
-meaning: absolute radius variation or percentage of scale; a prior estimate replaces it when scale is inferred
-type: str
-default: "25%"
-set_in:
-  - {computed_by: entries/load_prior_segmentation}
-  - {given: flag, name: --scale-std}
-  - {file: config, at: $.segmentation.scale_std}

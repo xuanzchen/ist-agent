@@ -1,0 +1,16 @@
+id: prior_type_needs_source
+about:
+  - entries/baysor_run
+  - params/prior_type
+  - params/prior_column_name
+  - params/prior_path
+severity: blocking
+source: src/utils/options.cpp:112-119
+what: A column prior requires a nonempty column_name, while image and boundary priors require a nonempty path.
+consequence: Selecting a prior type without its matching source makes run throw during option validation.
+remedy: Set prior_column_name for column, prior_path for image or boundary, or pass the prior as the second positional argument.
+check:
+  kind: formula
+  holds: >-
+    (prior_type != "column" or prior_column_name != None) and
+    (prior_type not in ["image", "boundary"] or prior_path != None)

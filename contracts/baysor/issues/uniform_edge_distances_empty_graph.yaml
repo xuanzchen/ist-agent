@@ -1,0 +1,10 @@
+id: uniform_edge_distances_empty_graph
+about:
+  - entries/build_molecule_graph
+  - entries/segment_molecules
+  - data/molecule_adjacency_graph
+severity: correctness
+source: src/processing/data_processing/triangulation.cpp:62-108
+what: When all edge log-distances have zero MAD, the strict cutoff equals the median and rejects every equal-length edge.
+consequence: A uniform-distance input can produce an empty segmentation graph, leaving molecules without adjacent cell candidates and derailing segmentation.
+remedy: Check for repeated or uniformly spaced coordinates; do not trust a segmentation whose graph was emptied by this cutoff.

@@ -1,0 +1,26 @@
+id: estimate_cell_boundaries
+file: src/processing/data_processing/boundary_estimation.cpp
+kind: stage
+per: [dataset]
+reads:
+  - molecule_data
+  - segmentation_state
+writes: [cell_boundaries]
+params:
+  - run_output_dir
+  - output_style
+  - polygon_format
+  - plot
+  - max_z_slices
+  - resolved_threads
+steps:
+  - title: Trace joined cell outlines
+    algorithm: For each positive cell assignment, Delaunay-triangulate its x/y molecules, iteratively remove exposed triangles containing other-cell molecules, and order the remaining border edges into a polygon. One- and two-molecule cells receive small four-vertex outlines.
+  - title: Guarantee one polygon per assigned cell
+    algorithm: If free-form tracing yields fewer than three vertices, use the cell molecule bounding box padded by the larger of 1e-6 and 1% of the global mean nearest-neighbor distance.
+  - title: Build optional z-layer outlines
+    algorithm: For 3D data, retain the joined 2D polygons and also estimate each z layer. If distinct z values exceed max_z_slices, clip at tail quantiles and divide the retained range into max_z_slices equal-width bins before tracing.
+log: "{run_output_dir}/*.log"
+resources:
+  cpus: "{resolved_threads}"
+note: Runs when Parquet output, legacy polygons, or plotting needs boundaries. It uses the run process and logger with no separate environment setup.

@@ -1,0 +1,14 @@
+id: count_matrix_format_typo_falls_back_to_loom
+about:
+  - entries/write_results
+  - params/count_matrix_format
+severity: correctness
+source: src/cli/main.cpp:504-517
+what: Legacy output tests only for the literal tsv; every other count_matrix_format value silently takes the Loom branch.
+consequence: A misspelling is accepted and produces a Loom file instead of the requested matrix format.
+remedy: Use exactly loom or tsv for legacy output.
+check:
+  kind: allowed_values
+  param: count_matrix_format
+  allowed: [loom, tsv]
+  when: output_style == legacy

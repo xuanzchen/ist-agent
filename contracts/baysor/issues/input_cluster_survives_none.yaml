@@ -1,7 +1,0 @@
-id: input_cluster_survives_none
-about: [entries/load_molecules, entries/cluster_molecules, entries/initialize_segmentation, entries/segment_cells, params/cluster_method, data/molecule_table]
-severity: correctness
-source: src/data_loading/data.cpp:1204-1214, src/processing/data_processing/initialization.cpp:335-339, src/cli/main.cpp:256-259
-what: A molecule-table column named cluster is copied into segmentation and is replaced only when newly computed clustering is nonempty.
-consequence: cluster_method none, or MRF configured not to run, still applies the input cluster prior and emits cluster-derived results instead of disabling clustering.
-remedy: Remove or rename an input cluster column when clustering is disabled, or change initialization to clear it unless explicitly requested.

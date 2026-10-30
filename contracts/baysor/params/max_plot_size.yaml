@@ -1,6 +1,6 @@
 id: max_plot_size
-meaning: maximum pixel count on the longer side of report molecule rasters; values below one use 3000
+meaning: maximum longer side of HTML molecule images in pixels; values below one are silently replaced with 3000
 type: int
 default: 3000
 unit: pixels
-set_in: {file: config, at: $.plotting.max_plot_size}
+set_in: {file: baysor_config, at: "$.plotting.max_plot_size"}

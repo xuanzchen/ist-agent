@@ -1,0 +1,6 @@
+id: molecule_adjacency_graph
+meaning: weighted spatial adjacency used by molecule clustering and Bayesian segmentation
+location: {object: AdjList adj_list}
+format: C++ compressed sparse row graph
+layout: zero-based molecule neighbors with symmetric edge weights and row pointers
+per: [dataset]

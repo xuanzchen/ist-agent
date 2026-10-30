@@ -1,0 +1,11 @@
+id: preview_report_partial_write_returns_success
+about:
+  - entries/baysor_preview
+  - entries/write_preview_report
+  - params/preview_output
+  - data/preview_report
+severity: correctness
+source: src/cli/main.cpp:633-642
+what: After opening preview_output, the command does not check stream state after writing or closing and always reports success.
+consequence: Disk-full or later I/O failures can leave a partial HTML report while the command exits successfully.
+remedy: Verify preview_output is complete and readable after the command; do not rely on exit status alone.

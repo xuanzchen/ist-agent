@@ -1,9 +1,0 @@
-id: small_dataset_polygons_empty
-about: [entries/write_cell_polygons, data/cell_polygons, data/segmentation_polygons_2d, data/segmentation_polygons_3d, data/cell_boundaries, data/cell_boundaries_3d]
-severity: correctness
-source: src/processing/data_processing/boundary_estimation.cpp:363-373,465-475
-what: >-
-  Polygon construction returns an empty collection whenever the whole dataset or a z layer has fewer than three
-  molecules, even if assigned cells are present; per-cell one- and two-point fallbacks are then never reached.
-consequence: Requested polygon outputs can omit assigned cells globally or on sparse z layers.
-remedy: Verify polygon cell coverage; do not rely on polygons for datasets or z layers containing under three molecules.

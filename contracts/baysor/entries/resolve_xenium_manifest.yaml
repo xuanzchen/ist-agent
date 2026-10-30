@@ -1,0 +1,14 @@
+id: resolve_xenium_manifest
+file: src/utils/xenium.cpp
+kind: stage
+reads: [coordinates_input]
+writes: [resolved_molecule_table]
+params: [command_mode, molecule_table_path]
+steps:
+  - title: Detect a Xenium manifest
+    algorithm: Return a non-.xenium coordinates path unchanged; otherwise open the manifest and take its parent directory as the Xenium dataset directory.
+  - title: Select the transcript table
+    algorithm: Probe transcripts.parquet beside the manifest first, then transcripts.csv.gz, fail if neither exists, and pass the selected path to the subcommand.
+resources:
+  cpus: 1
+note: No independent log or environment setup. The csv.gz fallback is selected here, but load_molecules rejects the final .gz suffix.

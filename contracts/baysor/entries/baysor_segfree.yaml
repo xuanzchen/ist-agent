@@ -2,35 +2,59 @@ id: baysor_segfree
 file: src/cli/main.cpp
 kind: command
 run: >-
-  baysor segfree --config {config} --min-molecules-per-cell {min_molecules_per_cell}
-  --k-neighbors {k_neighbors} --threads {threads} --output {segfree_ncvs} {molecule_table}
-reads: [config]
-writes: [segfree_ncvs]
-params: [min_molecules_per_cell, k_neighbors, threads]
+  baysor segfree -c {baysor_config} -x {x_column} -y {y_column} -z {z_column}
+  -g {gene_column} --qv-column {qv_column} -m {min_molecules_per_cell}
+  --min-qv {min_qv} --x-min {x_min} --x-max {x_max} --y-min {y_min}
+  --y-max {y_max} --z-min {z_min} --z-max {z_max} --force-2d={force_2d}
+  -k {k_neighbors}
+  -o {segfree_output} -t {worker_threads} {coordinates_input}
+per: [dataset]
+reads:
+  - coordinates_input
+  - baysor_config
+writes: [segfree_ncv_loom]
+reads_when:
+  baysor_config: config_file
+params:
+  - command_mode
+  - config_file
+  - x_column
+  - y_column
+  - z_column
+  - gene_column
+  - qv_column
+  - force_2d
+  - min_molecules_per_gene
+  - exclude_genes
+  - min_molecules_per_cell
+  - confidence_nn_id
+  - min_qv
+  - x_min
+  - x_max
+  - y_min
+  - y_max
+  - z_min
+  - z_max
+  - k_neighbors
+  - segfree_output
+  - worker_threads
+  - omp_num_threads
+  - resolved_threads
 steps:
-  - title: Resolve configuration and molecules
-    algorithm: >-
-      Load the optional TOML before CLI parsing so explicit flags override it, resolve a Xenium manifest to its
-      transcripts Parquet table, choose explicit threads or OMP_NUM_THREADS or physical cores, require a positive
-      min_molecules_per_cell, then load molecules with configured column, coordinate, quality, and gene filters.
-  - title: Compute neighborhood compositions
-    algorithm: >-
-      Use a positive k_neighbors or derive max(retained_genes/10, min_molecules_per_cell, 3). For each retained
-      molecule, find its nearest molecules with a k-d tree, sum genes with inverse-distance weights floored at the
-      median nearest nonzero distance, normalize to fractions, and transform stored values as log(v*10000+1e-5).
+  - title: Configure segmentation-free analysis
+    algorithm: Pre-scan -c/--config, load its TOML values, let explicit segfree flags override them, choose the worker count from --threads, OMP_NUM_THREADS, or physical cores, and resolve a Xenium manifest to its adjacent transcript table.
+  - title: Load and filter molecules
+    algorithm: Read CSV or Parquet coordinates, require configured x, y, and gene columns, optionally retain z, filter non-finite and out-of-range rows and low quality values, remove excluded or undersized genes, and encode retained gene names.
+  - title: Compute neighborhood vectors
+    algorithm: Use k_neighbors, or derive max(integer gene count divided by 10, min_molecules_per_cell, 3), for exact nearest-neighbor queries including self. Weight genes by inverse distance with a data-derived floor, normalize each sparse gene-by-molecule column, and replace each stored value x with log(10000*x + 1e-5).
   - title: Estimate confidence and colors
+    algorithm: Fit the spatially regularized two-component molecule-spacing model and store each molecule's signal probability. Random-index neighborhood composition into 20-dimensional gene vectors, then use a UMAP-derived three-dimensional embedding to encode one color per molecule.
+  - title: Write the NCV Loom file
     algorithm: >-
-      Fit a spatially smoothed two-Normal noise model to each molecule's configured-rank neighbor distance and use
-      lower-mean posterior probability as confidence. Random-index the neighborhood matrix into 20 dimensions,
-      fit seeded three-axis UMAP on up to 20000 confident anchors, interpolate all molecules, and encode hex colors.
-  - title: Write neighborhood vectors
-    algorithm: >-
-      Write one Loom 3.0 file with a dense float32 gene-by-molecule dataset, sorted gene names, molecule names
-      V1..VN, sequential CellID, NCV colors, and confidence. Materialize zero-filled blocks from the sparse matrix;
-      only its stored nonzeros are log-transformed. Shuffle chunks and compress at deflate 3.
-qc: [segfree_ncvs]
+      Transpose the sparse matrix for the writer and create or truncate segfree_output as Loom 3.0.
+      The matrix is gene by molecule, row names are genes, column names are V1 through VN, and
+      column attributes include ncv_color and confidence.
+qc: [segfree_ncv_loom]
 resources:
-  cpus: "{threads}"
-note: >-
-  The config is optional, and the output defaults to ncvs.loom when -o is omitted. Progress and failures go only
-  to stdout/stderr; no file log or environment setup command is created. The output parent directory must exist.
+  cpus: "{resolved_threads}"
+note: Progress and errors go only to the console; segfree creates no file log and performs no shell environment setup. It does not use cell scale, prior segmentation, or cell assignments.

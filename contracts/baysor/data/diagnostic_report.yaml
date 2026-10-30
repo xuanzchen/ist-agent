@@ -1,9 +1,8 @@
 id: diagnostic_report
-meaning: browser report of run summary, convergence, confidence, NCV, and cell-statistic diagnostics
-location: {file: "{output_dir}/diagnostic_report.html"}
+meaning: HTML summary of run convergence, confidence, prior use, NCV structure, and cell metrics
+location: {file: "{run_output_dir}/diagnostic_report.html"}
 format: HTML
-layout: >-
-  Summary counts and prior/scale settings; embedded Vega-Lite specifications for convergence, confidence, cell
-  size, area, density, and elongation; optional base64 PNG NCV and cluster manifolds.
+layout: summary counts and Vega-Lite chart data/specifications; NCV and cluster PNG rasters appear only when the NCV report is nonempty and dimensionally valid
+per: [dataset]
 written_when: plot
-note: Opening interactive charts requires browser access to Vega libraries on cdn.jsdelivr.net.
+note: Viewing interactive charts requires network access to Vega scripts hosted by jsDelivr.

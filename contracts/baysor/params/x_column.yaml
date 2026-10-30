@@ -1,8 +1,8 @@
 id: x_column
-meaning: molecule-table column read as the x coordinate
+meaning: input column containing the first spatial coordinate
 type: str
 default: x
 set_in:
-  - {given: flag, name: --x-column}
-  - {file: config, at: $.data.x}
-  - {file: config, at: $.molecules.x}
+  - {given: flag, name: "-x,--x-column"}
+  - {file: baysor_config, at: "$.data.x"}
+  - {file: baysor_config, at: "$.molecules.x"}

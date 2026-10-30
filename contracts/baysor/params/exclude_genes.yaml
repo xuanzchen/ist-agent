@@ -1,8 +1,8 @@
 id: exclude_genes
-meaning: comma-separated gene names or * and ? patterns whose molecules are discarded
+meaning: comma-separated gene names or shell-style wildcard patterns to discard
 type: str
 default: ""
 set_in:
-  - {given: flag, name: --exclude-genes}
-  - {file: config, at: $.data.exclude_genes}
-  - {file: config, at: $.molecules.exclude_genes}
+  - {given: flag, name: "--exclude-genes"}
+  - {file: baysor_config, at: "$.data.exclude_genes"}
+  - {file: baysor_config, at: "$.molecules.exclude_genes"}

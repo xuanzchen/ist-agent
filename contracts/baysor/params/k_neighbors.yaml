@@ -1,5 +1,5 @@
 id: k_neighbors
-meaning: NCV nearest-point count including self; derive if nonpositive, raise below 3, then cap at molecule count
+meaning: neighbors per segmentation-free NCV; nonpositive derives from gene count and minimum cell molecules
 type: int
 default: 0
-set_in: {given: flag, name: --k-neighbors}
+set_in: {given: flag, name: "-k,--k-neighbors"}

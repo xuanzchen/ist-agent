@@ -1,8 +1,8 @@
 id: prior_type
-meaning: case-insensitive prior mode; positional syntax infers a mode from :name or the file extension
+meaning: prior form; positional :NAME selects column, csv/parquet/pq selects boundary, and other nonempty paths select image
 type: str
 default: none
+choices: [none, column, image, boundary]
 set_in:
   - {given: argument, name: prior_segmentation}
-  - {file: config, at: $.prior.type}
-note: Config accepts none, column, image, or boundary in any letter case; positional :name means column and CSV/Parquet means boundary.
+  - {file: baysor_config, at: "$.prior.type"}

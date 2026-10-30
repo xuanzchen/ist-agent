@@ -1,8 +1,0 @@
-id: cell_polygons
-meaning: joined x/y cell outlines and optional per-z-layer outlines used for polygon files and run plots
-location: {object: "poly_joined and poly_stack"}
-format: C++ PolygonCollection and PolygonStack objects
-layout: >-
-  Cell name maps to a 2-by-vertex coordinate matrix. The stack starts with layer 2d and, for 3D input, continues
-  with exact z-value names or interval names for binned layers.
-note: Computed only for Parquet output, enabled legacy polygons, or plot reports.

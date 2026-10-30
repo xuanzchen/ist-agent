@@ -1,0 +1,11 @@
+id: segmentation_free_analysis
+goal: compute one log-transformed neighborhood composition vector and confidence value per molecule
+launch: [baysor_segfree]
+steps:
+  - entry: configure_and_record_options
+  - entry: resolve_xenium_manifest
+  - entry: load_molecules
+  - entry: build_neighborhood_vectors
+  - entry: estimate_confidence
+  - entry: embed_neighborhood_colors
+  - entry: write_results

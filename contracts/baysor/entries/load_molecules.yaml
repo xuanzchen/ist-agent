@@ -1,45 +1,38 @@
 id: load_molecules
 file: src/data_loading/data.cpp
 kind: stage
-reads: [molecule_table]
+reads: [resolved_molecule_table, run_options]
 writes: [molecule_data]
 params:
+  - resolved_threads
   - x_column
   - y_column
   - z_column
   - gene_column
   - qv_column
-  - min_qv
   - force_2d
   - min_molecules_per_gene
   - exclude_genes
+  - min_qv
   - x_min
   - x_max
   - y_min
   - y_max
   - z_min
   - z_max
-  - min_molecules_per_cell
   - prior_type
   - prior_column_name
-  - prior_unassigned_label
+  - unassigned_prior_label
   - min_molecules_per_segment
-  - threads
 steps:
-  - title: Read molecule columns
-    algorithm: >-
-      Detect CSV or Parquet from the resolved molecule-table extension; require the configured x, y, and gene
-      columns, read varying z unless force_2d, use optional qv only for row filtering, and retain optional
-      transcript_id, confidence, cluster, nuclei_probs, and the selected prior-label column. Parquet is scanned
-      in batches and two passes.
-  - title: Filter and encode molecules
-    algorithm: >-
-      Drop non-finite coordinates, molecules outside inclusive x/y/z bounds, and qv below min_qv when that
-      column exists and min_qv is nonnegative. Sort retained gene names into 1-based IDs, drop genes below
-      min_molecules_per_gene or matching comma-separated * and ? patterns, and collapse missing or constant z
-      to 2D. Encode a selected prior column and map its unassigned value to zero. Parquet applies the segment-size
-      filter after gene filtering; CSV applies it before low-count and excluded genes are removed, so later
-      removals can leave smaller positive segments.
+  - title: Read selected columns
+    algorithm: Read CSV into an Arrow table, or scan Parquet in batches and two passes; require configured x, y, and gene columns, use varying z unless forced to 2D, and preserve supported optional metadata columns.
+  - title: Filter molecule rows
+    algorithm: Drop non-finite coordinates, rows outside inclusive x/y/z bounds, and rows below min_qv when the configured quality column exists and min_qv is nonnegative.
+  - title: Filter and encode genes
+    algorithm: Remove genes below min_molecules_per_gene or matching comma-separated * and ? globs, sort retained names, and encode them as one-based integer IDs.
+  - title: Fuse a column prior
+    algorithm: When prior_type is column, read the configured label column in the same scan, map the unassigned label to zero, and discard labels with fewer than min_molecules_per_segment molecules.
 resources:
-  cpus: "{threads}"
-note: Runs inside the selected Baysor command; it has no stage-specific environment setup or file log.
+  cpus: "{resolved_threads}"
+note: Parquet is streamed in 65,536-row batches; CSV is loaded as a whole. This stage has no independent log or environment setup.

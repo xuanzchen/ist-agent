@@ -1,0 +1,11 @@
+id: recorded_run_options
+meaning: RunOptions fields and reconstructed command invocation recorded for reproducibility
+location:
+  file:
+    - "{run_output_dir}/segmentation_params.dump.toml"
+    - "{run_output_dir}/run_params.toml"
+format: TOML
+layout: CLI invocation comment followed by threads and molecules, prior, segmentation, and plotting tables
+per: [dataset]
+written_when: command_mode == run
+note: The legacy style writes segmentation_params.dump.toml; parquet writes run_params.toml. threads is requested, not resolved; floating-point fields use default stream precision.

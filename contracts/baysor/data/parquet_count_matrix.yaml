@@ -1,0 +1,7 @@
+id: parquet_count_matrix
+meaning: gene-by-cell molecule counts in a 10x-compatible sparse matrix
+location: {file: "{run_output_dir}/feature_matrix.h5"}
+format: 10x-style HDF5
+layout: /matrix CSC arrays encode int32 gene-by-cell counts; barcodes are cells and feature id/name are genes
+per: [dataset]
+written_when: command_mode == run and output_style == parquet

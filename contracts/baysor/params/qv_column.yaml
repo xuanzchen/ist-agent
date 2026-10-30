@@ -1,8 +1,8 @@
 id: qv_column
-meaning: optional molecule-table quality column used when min_qv is nonnegative
+meaning: optional input quality-score column used by the minimum-quality filter
 type: str
 default: qv
 set_in:
-  - {given: flag, name: --qv-column}
-  - {file: config, at: $.data.qv}
-  - {file: config, at: $.molecules.qv}
+  - {given: flag, name: "--qv-column"}
+  - {file: baysor_config, at: "$.data.qv"}
+  - {file: baysor_config, at: "$.molecules.qv"}

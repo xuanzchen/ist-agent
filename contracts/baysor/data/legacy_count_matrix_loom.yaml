@@ -1,0 +1,7 @@
+id: legacy_count_matrix_loom
+meaning: gene-by-cell molecule counts in Loom format
+location: {file: "{run_output_dir}/segmentation_counts.loom"}
+format: Loom 3.0 HDF5
+layout: float32 /matrix axes gene by cell; row Name genes; column Name cells and one-based CellID
+per: [dataset]
+written_when: command_mode == run and output_style == legacy and count_matrix_format != tsv

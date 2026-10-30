@@ -1,8 +1,8 @@
 id: force_2d
-meaning: ignore z even when the configured z column is present
+meaning: ignore the z column and process all molecules in two dimensions
 type: bool
 default: false
 set_in:
-  - {given: flag, name: --force-2d}
-  - {file: config, at: $.data.force_2d}
-  - {file: config, at: $.molecules.force_2d}
+  - {given: flag, name: "--force-2d"}
+  - {file: baysor_config, at: "$.data.force_2d"}
+  - {file: baysor_config, at: "$.molecules.force_2d"}

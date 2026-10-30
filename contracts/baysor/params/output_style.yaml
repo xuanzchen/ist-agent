@@ -1,6 +1,6 @@
 id: output_style
-meaning: choose legacy CSV/JSON/Loom names or Parquet/10x-style names for the run bundle
+meaning: layout and file formats of the cell-segmentation output bundle
 type: str
 default: legacy
 choices: [legacy, parquet]
-set_in: {given: flag, name: --output-style}
+set_in: {given: flag, name: "--output-style"}

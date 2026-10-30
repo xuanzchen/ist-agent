@@ -1,0 +1,11 @@
+id: single_molecule_boundary_self_intersects
+about:
+  - entries/estimate_cell_boundaries
+  - data/cell_boundaries
+  - data/legacy_cell_boundaries
+  - data/parquet_cell_boundaries
+severity: correctness
+source: src/processing/data_processing/boundary_estimation.cpp:382-395,465-469
+what: A one-molecule cell is ordered east, west, north, south; closing these four vertices makes a self-intersecting ring that bypasses the bounding-box fallback.
+consequence: GeoJSON or GeoParquet consumers can reject or misinterpret the cell polygon.
+remedy: Treat one-molecule polygons as potentially invalid, or repair and validate polygon rings before downstream spatial use.

@@ -1,0 +1,7 @@
+id: segfree_neighborhood_colors
+meaning: per-molecule display colors embedded from the already-built segmentation-free neighborhood vectors
+location: {object: std::vector<std::string> gene_colors}
+format: C++ string vector
+layout: one #RRGGBB color per retained molecule
+per: [dataset]
+written_when: command_mode == segfree

@@ -1,0 +1,35 @@
+id: embed_neighborhood_colors
+file: src/reporting/color_utils.cpp
+kind: stage
+per: [dataset]
+reads:
+  - molecule_data
+  - neighborhood_vectors
+  - ncv_projected_model
+reads_when:
+  neighborhood_vectors: command_mode == segfree
+  ncv_projected_model: command_mode == run and cluster_method != mrf and cluster_method != none
+writes:
+  - neighborhood_colors
+  - segfree_neighborhood_colors
+params:
+  - command_mode
+  - gene_composition_neighborhood
+  - cluster_graph_k
+  - cluster_method
+  - plot
+  - skip_ncv_color
+  - resolved_threads
+  - run_output_dir
+steps:
+  - title: Build streaming neighborhood colors
+    algorithm: For run and preview, select up to 100,000 spatially distributed molecules through an adaptive 0.95-to-0.50 confidence ladder, form and log-transform each anchor's configured neighborhood composition, and random-index genes into 20 dimensions. Reuse a matching graph-clustering projection when available.
+  - title: Color segmentation-free vectors
+    algorithm: For segfree, random-index the prebuilt sparse neighborhood vectors into 20 dimensions, use confidence only to select up to 20,000 anchors on the adaptive ladder, fit an unweighted three-dimensional UMAP to those anchor vectors, and inverse-distance interpolate their embedding to every molecule.
+  - title: Embed and encode streaming colors
+    algorithm: For run and preview, fit three-dimensional UMAP to at most 20,000 confidence-selected anchors with seed 42 and cluster_graph_k neighbors, reduce anchor vectors to at most 10 PCA dimensions, and inverse-distance interpolate to all molecules. Trim tails at 0.0125, map CIELAB to sRGB hex, and use gray with at most one anchor; plotted runs also retain a two-dimensional anchor UMAP.
+qc: [neighborhood_colors]
+log: "{run_output_dir}/*.log"
+resources:
+  cpus: "{resolved_threads}"
+note: Run and preview use streaming spatial neighborhoods; segfree embeds its prebuilt vectors. Preview and segfree log only to the console.

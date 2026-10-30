@@ -1,8 +1,0 @@
-id: segmentation_counts
-meaning: legacy Loom gene-by-cell molecule counts for the final segmentation
-location: {file: "{output_dir}/segmentation_counts.loom"}
-format: Loom 3.0 HDF5
-layout: >-
-  Float32 genes-by-cells /matrix, LOOM_SPEC_VERSION 3.0.0, gene and cell Name attributes, and sequential
-  floating-point CellID values.
-written_when: output_style == legacy and count_matrix_format == loom

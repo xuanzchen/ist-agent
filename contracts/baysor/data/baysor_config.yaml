@@ -1,0 +1,7 @@
+id: baysor_config
+meaning: optional Baysor settings loaded before explicit command-line options
+location: {file: "{baysor_config}"}
+format: TOML
+layout: top-level threads plus optional molecules/data, prior, segmentation, and plotting tables
+per: [dataset]
+note: The shipped example lists defaults; unknown keys are ignored and [data] overrides [molecules].

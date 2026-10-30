@@ -1,8 +1,7 @@
 id: segmentation_plot
-meaning: browser visualization of final assignments and optional NCV and molecule-cluster colors
-location: {file: "{output_dir}/segmentation_plot.html"}
+meaning: HTML molecule maps colored by cell assignment and available NCV and cluster labels
+location: {file: "{run_output_dir}/segmentation_plot.html"}
 format: HTML
-layout: >-
-  Clickable base64 PNG x/y molecule rasters with polygon outlines: final cell assignment always, NCV colors when
-  computed, and molecule-cluster labels when clustering produced them.
+layout: embedded PNG maps capped to max_plot_size on the longer side, with cell polygon overlays; click-to-open shows that same capped encoded raster
+per: [dataset]
 written_when: plot

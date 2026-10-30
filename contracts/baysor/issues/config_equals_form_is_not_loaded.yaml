@@ -1,0 +1,9 @@
+id: config_equals_form_is_not_loaded
+about:
+  - entries/configure_and_record_options
+  - params/config_file
+severity: blocking
+source: src/cli/main.cpp:720-740
+what: The pre-scan loads a config only when --config is a standalone token, while the bundled parser also accepts --config=PATH.
+consequence: The equals form parses but its file is never loaded; required defaults remain unset and the command can fail or run with wrong settings.
+remedy: "Always pass the config as two arguments: --config PATH or -c PATH."

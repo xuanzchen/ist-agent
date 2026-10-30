@@ -1,0 +1,8 @@
+id: unassigned_prior_label
+meaning: prior-column value mapped to no cell assignment
+type: str
+default: "0"
+set_in:
+  - {given: flag, name: "--unassigned-prior-label"}
+  - {file: baysor_config, at: "$.prior.unassigned_label"}
+  - {file: baysor_config, at: "$.segmentation.unassigned_prior_label"}

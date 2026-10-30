@@ -1,0 +1,11 @@
+id: legacy_cell_boundaries
+meaning: joined cell polygons and optional per-z-layer polygons
+location:
+  file:
+    - "{run_output_dir}/segmentation_polygons_2d.json"
+    - "{run_output_dir}/segmentation_polygons_3d.json"
+format: GeoJSON and layered JSON
+layout: selected FeatureCollection or GeometryCollection schema with closed x/y Polygon rings keyed by cell; 3D JSON is keyed by z layer
+per: [dataset]
+written_when: command_mode == run and output_style == legacy and polygon_format != none
+note: The 2D file is omitted when the joined collection is empty. The 3D file needs a non-2D layer entry, whose collection may be empty.

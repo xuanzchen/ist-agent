@@ -1,0 +1,11 @@
+id: csv_constant_z_ignores_z_crop
+about:
+  - entries/load_molecules
+  - params/z_min
+  - params/z_max
+  - params/force_2d
+severity: correctness
+source: src/data_loading/data.cpp:1185-1199
+what: For non-Parquet input, a constant z column is cleared before row filtering decides whether z bounds apply.
+consequence: CSV molecules are retained even when their constant z value lies outside z_min/z_max; Parquet applies the same crop before dropping constant z.
+remedy: Crop constant-z CSV input before Baysor, use Parquet, or use x/y bounds only.

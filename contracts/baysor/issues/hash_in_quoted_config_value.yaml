@@ -1,7 +1,0 @@
-id: hash_in_quoted_config_value
-about: [data/config, params/exclude_genes, params/prior_path, params/prior_column_name]
-severity: correctness
-source: src/utils/options.cpp:164-194
-what: The nominal TOML parser removes text from the first # before recognizing quotes, so # inside a quoted string is treated as a comment.
-consequence: Gene patterns, column names, labels, or paths containing # are truncated or retain unmatched quotes and then fail or select the wrong data.
-remedy: Avoid # in string values, or use CLI arguments for such values until the parser handles TOML quoting before comments.

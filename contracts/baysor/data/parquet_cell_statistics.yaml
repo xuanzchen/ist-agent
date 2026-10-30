@@ -1,0 +1,7 @@
+id: parquet_cell_statistics
+meaning: per-cell geometry, molecule-count, confidence, cluster, and stability statistics
+location: {file: "{run_output_dir}/cells.parquet"}
+format: Parquet
+layout: UTF-8 cell followed by float64 fields matching legacy cell statistics
+per: [dataset]
+written_when: command_mode == run and output_style == parquet

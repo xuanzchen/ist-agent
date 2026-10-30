@@ -1,0 +1,12 @@
+id: segmentation_tolerance_is_fraction
+about:
+  - entries/segment_molecules
+  - params/segmentation_tolerance
+severity: correctness
+source: src/processing/bmm_algorithm/bmm_algorithm.cpp:1016-1039
+what: Tolerance is compared directly with a changed-molecule fraction but is not constrained to the documented fraction range.
+consequence: If at least 20 iterations run, a value above one forces stopping at iteration 20; a nonpositive value disables tolerance checks.
+remedy: Use a nonpositive value to disable early stopping or a positive value no greater than one.
+check:
+  kind: formula
+  holds: segmentation_iters < 20 or segmentation_tolerance <= 1

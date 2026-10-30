@@ -1,8 +1,0 @@
-id: nonpositive_iters
-about: [entries/baysor_run, entries/segment_cells, params/iters]
-severity: correctness
-source: src/processing/bmm_algorithm/bmm_algorithm.cpp:931-946
-what: A nonpositive iters value is accepted; the main assignment loop executes zero times and the command still writes results.
-consequence: Initialization and a final refit are published as if they were a completed segmentation, without iterative cell assignment.
-remedy: Use at least one iteration; retain the default or a substantially larger value for actual analysis.
-check: {kind: at_least, param: iters, min: 1}

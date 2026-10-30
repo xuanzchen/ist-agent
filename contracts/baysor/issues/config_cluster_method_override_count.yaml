@@ -1,9 +1,0 @@
-id: config_cluster_method_override_count
-about: [entries/baysor_run, data/config, params/cluster_method, params/n_clusters]
-severity: correctness
-source: src/utils/options.cpp:316-348, src/cli/main.cpp:764-795,979-985
-what: >-
-  Config loading replaces a nonpositive n_clusters with the config method's default before CLI parsing. A later
-  --cluster-method override does not recompute that already-positive count.
-consequence: The overridden method can run with the previous method's default cluster count and change segmentation priors.
-remedy: When overriding a configured cluster method, also pass --n-clusters 0 or the intended positive count.

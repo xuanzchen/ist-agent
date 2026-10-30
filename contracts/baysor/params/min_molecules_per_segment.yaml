@@ -1,8 +1,8 @@
 id: min_molecules_per_segment
-meaning: discard smaller prior segments; 0 derives max(cell minimum/4, 2), while a negative value disables filtering
+meaning: discard prior segments represented by fewer molecules; zero derives max(minimum cell molecules / 4, 2)
 type: int
 default: 0
 set_in:
-  - {file: config, at: $.prior.min_molecules_per_segment}
-  - {file: config, at: $.data.min_molecules_per_segment}
-  - {file: config, at: $.molecules.min_molecules_per_segment}
+  - {file: baysor_config, at: "$.prior.min_molecules_per_segment"}
+  - {file: baysor_config, at: "$.data.min_molecules_per_segment"}
+  - {file: baysor_config, at: "$.molecules.min_molecules_per_segment"}

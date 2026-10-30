@@ -1,7 +1,0 @@
-id: unknown_config_keys_ignored
-about: [data/config, entries/baysor_run, entries/baysor_preview, entries/baysor_segfree]
-severity: correctness
-source: src/utils/options.cpp:271-388
-what: The config loader reads only hard-coded section/key names and never checks for unconsumed keys or sections.
-consequence: Misspelled settings are silently ignored and defaults are used, so a run can succeed with parameters different from those the operator intended.
-remedy: Compare keys with the shipped template and inspect the effective parameter dump; reject unknown keys before production runs.

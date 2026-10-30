@@ -1,9 +1,0 @@
-id: tiff_window_truncation
-about: [entries/load_prior_segmentation, data/prior_source, data/prior_scale_metrics, params/estimate_scale_from_prior]
-severity: correctness
-source: src/data_loading/prior_segmentation.cpp:541-578,683-695,824-848
-what: >-
-  TIFF processing reads only the tight rectangle spanned by in-bounds molecule pixels. Component areas and
-  multilabel detection are limited to that window even when an image component continues outside it.
-consequence: Truncated areas can bias image-derived scale, and labels outside the window cannot affect mask typing.
-remedy: Crop masks deliberately around the molecules and verify components do not cross the molecule-spanned window.

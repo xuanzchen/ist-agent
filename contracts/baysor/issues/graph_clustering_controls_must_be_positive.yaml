@@ -1,0 +1,17 @@
+id: graph_clustering_controls_must_be_positive
+about:
+  - entries/cluster_molecules
+  - params/cluster_graph_k
+  - params/cluster_n_dims
+  - params/cluster_basis_sample_size
+  - params/cluster_resolution
+severity: correctness
+source: src/processing/bmm_algorithm/molecule_clustering_louvain.cpp:790-818
+what: Louvain and Leiden pass graph size, dimensions, basis size, and resolution onward without validating positive values.
+consequence: Nonpositive basis or dimension values can fail allocation/decomposition; nonpositive k makes an empty graph and resolution is silently clamped.
+remedy: For Louvain or Leiden, set all four controls to positive values.
+check:
+  kind: formula
+  holds: >-
+    cluster_method not in ["louvain", "leiden"] or (cluster_graph_k >= 1 and cluster_n_dims >= 1 and
+    cluster_basis_sample_size >= 1 and cluster_resolution > 0)

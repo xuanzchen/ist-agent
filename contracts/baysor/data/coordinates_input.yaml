@@ -1,0 +1,6 @@
+id: coordinates_input
+meaning: required positional path to a molecule table or Xenium experiment manifest
+location: {object: "run_coordinates, prev_coordinates, or sf_coordinates"}
+format: path string
+note: The selected path is passed through resolve_xenium_manifest before the table is loaded.
+per: [dataset]

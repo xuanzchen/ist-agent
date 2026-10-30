@@ -1,7 +1,7 @@
 id: prior_segmentation_confidence
-meaning: strength from 0 to 1 of prior support in confidence fitting and final segmentation
+meaning: confidence whose square floors signal probability and which weights BMM prior penalties; 1 makes segments indivisible
 type: float
 default: 0.2
 set_in:
-  - {given: flag, name: --prior-segmentation-confidence}
-  - {file: config, at: $.segmentation.prior_segmentation_confidence}
+  - {given: flag, name: "--prior-segmentation-confidence"}
+  - {file: baysor_config, at: "$.segmentation.prior_segmentation_confidence"}

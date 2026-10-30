@@ -1,38 +1,26 @@
 id: load_prior_segmentation
 file: src/data_loading/prior_segmentation.cpp
 kind: stage
-reads: [molecule_data, prior_source]
+per: [dataset]
+reads: [molecule_data, run_options, prior_segmentation_file]
 reads_when:
-  prior_source: prior_type != column and prior_type != none
-writes: [molecule_data, prior_scale_metrics]
+  prior_segmentation_file: prior_path
+writes: [molecule_data, run_options]
 params:
   - prior_type
   - prior_path
   - prior_column_name
-  - prior_unassigned_label
-  - min_molecules_per_segment
   - estimate_scale_from_prior
+  - min_molecules_per_segment
   - min_molecules_per_cell
-  - threads
+  - resolved_threads
 steps:
-  - title: Map the prior to molecules
-    algorithm: >-
-      For a column prior, use labels already encoded during molecule loading. For a boundary CSV or Parquet,
-      group vertex_x/vertex_y by label_id or cell_id and assign each molecule inside a polygon, preferring the
-      smallest bounding box when polygons overlap. For a TIFF mask, round x/y to one-based pixels, preserve
-      multiple integer labels, or 4-connect components of a binary foreground mask.
-  - title: Remove undersized prior segments
-    algorithm: >-
-      Count molecules per positive prior label and replace labels having fewer than min_molecules_per_segment
-      molecules with zero. Boundary polygons wholly outside the molecule x/y bounds are discarded first;
-      image component areas are retained only for segments passing the molecule threshold.
-  - title: Estimate cell scale from the prior
-    algorithm: >-
-      When enabled, use the median half-nearest-center distance and normalized MAD for column or boundary
-      labels that contain at least min_molecules_per_cell molecules. For image masks use median sqrt(area/pi)
-      and normalized MAD. Boundary and image estimation failures are warnings; column estimation failures
-      propagate.
-qc: [prior_scale_metrics]
+  - title: Interpret the prior
+    algorithm: Reuse labels already encoded from a molecule column, read boundary vertices grouped by label_id or cell_id and discard polygons outside molecule bounds, or open a single-channel 8-, 16-, or 32-bit TIFF window covering in-bounds rounded molecule coordinates.
+  - title: Assign and filter molecules
+    algorithm: For boundaries, use a spatial grid and point-in-polygon tests, choosing the containing polygon with the smallest bounding box. For TIFF, preserve values only when the selected window has multiple distinct nonzero values; otherwise treat its sole nonzero value as binary and four-connect the foreground. Map background to zero and zero segments below min_molecules_per_segment.
+  - title: Estimate cell scale
+    algorithm: When requested, use half each retained segment center's nearest-center distance or, for TIFF masks, sqrt(pixel area divided by pi); return the median radius and normalized MAD. Apply positive estimates to scale and scale variation. Boundary and image estimation failures warn; column failures propagate.
 resources:
-  cpus: "{threads}"
-note: The run launcher invokes this stage only when a prior is selected; its messages precede file-log setup.
+  cpus: "{resolved_threads}"
+note: Run invokes this stage only when a prior exists. It runs before the file logger is installed, so messages go only to the console; it has no independent environment setup.

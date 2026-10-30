@@ -1,0 +1,4 @@
+id: resolved_threads
+meaning: positive thread-pool size selected from request, OMP_NUM_THREADS, or physical cores
+type: int
+set_in: {computed_by: entries/configure_and_record_options}

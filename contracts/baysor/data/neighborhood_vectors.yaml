@@ -1,0 +1,6 @@
+id: neighborhood_vectors
+meaning: log-transformed local gene-composition vector for every retained molecule
+location: {object: Eigen::SparseMatrix<float> neighb_cm}
+format: C++ sparse float matrix
+layout: retained genes by retained molecules; before log transformation, each column has inverse-distance-weighted sums over up to K neighbors, normalized to unit sum and pruned at 1e-5
+per: [dataset]

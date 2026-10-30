@@ -1,0 +1,12 @@
+id: min_molecules_per_cell_must_be_positive
+about:
+  - params/min_molecules_per_cell
+  - entries/baysor_run
+  - entries/baysor_preview
+  - entries/baysor_segfree
+severity: blocking
+source: src/utils/options.cpp:102-105
+what: Every analysis command rejects min_molecules_per_cell values at or below zero, although the code default is zero.
+consequence: An invocation that does not set a positive value exits before loading its molecule table.
+remedy: Set -m/--min-molecules-per-cell or molecules.min_molecules_per_cell to a dataset-appropriate positive integer.
+check: {kind: at_least, param: min_molecules_per_cell, min: 1}

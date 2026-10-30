@@ -1,8 +1,8 @@
 id: y_column
-meaning: molecule-table column read as the y coordinate
+meaning: input column containing the second spatial coordinate
 type: str
 default: y
 set_in:
-  - {given: flag, name: --y-column}
-  - {file: config, at: $.data.y}
-  - {file: config, at: $.molecules.y}
+  - {given: flag, name: "-y,--y-column"}
+  - {file: baysor_config, at: "$.data.y"}
+  - {file: baysor_config, at: "$.molecules.y"}

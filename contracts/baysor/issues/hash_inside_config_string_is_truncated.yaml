@@ -1,0 +1,9 @@
+id: hash_inside_config_string_is_truncated
+about:
+  - entries/configure_and_record_options
+  - data/baysor_config
+severity: correctness
+source: src/utils/options.cpp:164-194
+what: The custom TOML reader removes text from the first # before recognizing quoted strings.
+consequence: A legitimate # inside a quoted column name, label, path, scale string, or gene pattern is truncated and may silently select the wrong behavior.
+remedy: Supply such strings with CLI arguments where available; otherwise avoid # because this reader cannot represent it literally.

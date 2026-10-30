@@ -1,0 +1,9 @@
+id: unknown_config_keys_are_silent
+about:
+  - entries/configure_and_record_options
+  - data/baysor_config
+severity: correctness
+source: src/utils/options.cpp:271-388
+what: Config loading queries a fixed key list but never reports unconsumed sections or keys.
+consequence: A typo or misplaced key is silently ignored and the run uses its default, potentially changing filters or segmentation without notice.
+remedy: Start from the shipped template, compare spelling and sections exactly, and inspect the resolved option dump after run.

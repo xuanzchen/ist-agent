@@ -1,8 +1,8 @@
 id: z_column
-meaning: optional molecule-table column read as z; varying values make the analysis 3D
+meaning: optional input column containing the third spatial coordinate
 type: str
 default: z
 set_in:
-  - {given: flag, name: --z-column}
-  - {file: config, at: $.data.z}
-  - {file: config, at: $.molecules.z}
+  - {given: flag, name: "-z,--z-column"}
+  - {file: baysor_config, at: "$.data.z"}
+  - {file: baysor_config, at: "$.molecules.z"}

@@ -2,74 +2,123 @@ id: baysor_run
 file: src/cli/main.cpp
 kind: command
 run: >-
-  baysor run --config {config} --min-molecules-per-cell {min_molecules_per_cell}
-  --scale {scale} --output {output_dir} {molecule_table}
-reads: [config, prior_source]
-reads_when:
-  prior_source: prior_type != column and prior_type != none
+  baysor run -c {baysor_config} -x {x_column} -y {y_column} -z {z_column}
+  -g {gene_column} --qv-column {qv_column} -m {min_molecules_per_cell}
+  -s {cell_scale} --scale-std {cell_scale_std} --cluster-method {cluster_method}
+  --n-clusters {n_clusters} --cluster-resolution {cluster_resolution}
+  --cluster-graph-k {cluster_graph_k} --cluster-n-dims {cluster_n_dims}
+  --cluster-basis-sample-size {cluster_basis_sample_size}
+  --prior-segmentation-confidence {prior_segmentation_confidence}
+  --min-molecules-per-gene {min_molecules_per_gene} --exclude-genes "{exclude_genes}"
+  --min-qv {min_qv} --x-min {x_min} --x-max {x_max} --y-min {y_min}
+  --y-max {y_max} --z-min {z_min} --z-max {z_max} --nuclei-genes "{nuclei_genes}"
+  --cyto-genes "{cyto_genes}" --force-2d={force_2d} -o {run_output_dir}
+  --output-style {output_style} --polygon-format {polygon_format}
+  --count-matrix-format {count_matrix_format} --plot={plot}
+  --skip-ncv-color={skip_ncv_color}
+  --iters {segmentation_iters} --tol {segmentation_tolerance}
+  --n-cells-init {n_cells_init} --unassigned-prior-label {unassigned_prior_label}
+  -t {worker_threads} {coordinates_input} {prior_segmentation}
+per: [dataset]
+reads:
+  - coordinates_input
+  - baysor_config
+  - prior_segmentation_file
 writes:
-  - segmentation_molecules
-  - molecules_parquet
-  - segmentation_cell_stats
-  - cells_parquet
-  - segmentation_polygons_2d
-  - segmentation_polygons_3d
-  - cell_boundaries
-  - cell_boundaries_3d
-  - segmentation_counts
-  - segmentation_counts_tsv
-  - feature_matrix_h5
-  - segmentation_params_dump
-  - run_params
+  - legacy_segmented_molecules
+  - parquet_segmented_molecules
+  - legacy_cell_statistics
+  - parquet_cell_statistics
+  - run_cell_statistics
+  - legacy_cell_boundaries
+  - parquet_cell_boundaries
+  - legacy_count_matrix_loom
+  - legacy_count_matrix_tsv
+  - parquet_count_matrix
+  - recorded_run_options
   - diagnostic_report
   - segmentation_plot
+reads_when:
+  baysor_config: config_file
+  prior_segmentation_file: prior_path and prior_type != none and prior_type != column
 params:
+  - command_mode
+  - config_file
+  - x_column
+  - y_column
+  - z_column
+  - gene_column
+  - qv_column
+  - force_2d
+  - min_molecules_per_gene
+  - exclude_genes
   - min_molecules_per_cell
-  - scale
+  - confidence_nn_id
+  - min_qv
+  - x_min
+  - x_max
+  - y_min
+  - y_max
+  - z_min
+  - z_max
   - prior_type
+  - prior_segmentation
   - prior_path
   - prior_column_name
+  - unassigned_prior_label
+  - min_molecules_per_segment
   - estimate_scale_from_prior
+  - cell_scale
+  - cell_scale_std
   - cluster_method
   - n_clusters
+  - cluster_resolution
+  - cluster_graph_k
+  - cluster_n_dims
+  - cluster_basis_sample_size
+  - prior_segmentation_confidence
+  - segmentation_iters
+  - segmentation_tolerance
+  - n_cells_init
   - nuclei_genes
   - cyto_genes
-  - output_dir
+  - gene_composition_neighborhood
+  - min_pixels_per_cell
+  - max_plot_size
+  - max_z_slices
+  - ncv_method
+  - run_output_dir
   - output_style
   - polygon_format
   - count_matrix_format
   - plot
   - skip_ncv_color
-  - threads
+  - worker_threads
+  - omp_num_threads
+  - resolved_threads
 steps:
-  - title: Resolve configuration and inputs
-    algorithm: >-
-      Load TOML values before CLI parsing, then let explicit flags override them. Resolve a Xenium manifest to
-      its transcripts table, configure the thread pool, load and filter molecules, apply an optional column,
-      boundary, or image prior, infer its scale when enabled, and stop unless the resulting scale is positive.
-  - title: Build segmentation priors
-    algorithm: >-
-      Estimate per-molecule signal confidence and reuse its spatial edges for the filtered molecule graph.
-      Optionally cluster molecules with MRF/ICA or with Louvain or Leiden on neighborhood-composition vectors;
-      skip clustering for none and when MRF has at most one cluster.
-  - title: Segment cells
-    algorithm: >-
-      Infer an initial cell count from molecule count, expected cell size, and retained prior labels when not
-      supplied. Initialize a two- or three-dimensional Bayesian mixture, run at most the configured iterations
-      with optional convergence stopping, and derive final labels, assignment stability, cell statistics, counts,
-      and polygons.
-  - title: Write the selected bundle
-    algorithm: >-
-      Create output_dir and write either legacy CSV/JSON/Loom or Parquet/GeoParquet/10x-HDF5 assignments,
-      statistics, polygons, counts, and an effective-parameter TOML dump. Compute NCV colors unless skipped; when
-      plot is true, also write diagnostic_report.html and segmentation_plot.html.
-qc: [segmentation_cell_stats, cells_parquet, diagnostic_report]
+  - title: Configure the run
+    algorithm: Pre-scan -c/--config, load its TOML values, let explicit run flags override them, parse output and clustering choices, select the worker count from --threads, OMP_NUM_THREADS, or physical cores, and resolve a Xenium manifest to its transcript table.
+  - title: Load molecules and optional prior
+    algorithm: Read and filter the CSV or Parquet molecule table, encode retained genes, load a column, TIFF, CSV, or Parquet prior when configured, discard undersized prior segments, infer scale from the prior when requested, and infer an initial cell count when it remains nonpositive.
+  - title: Estimate confidence and construct the graph
+    algorithm: Fit the spatially regularized two-component molecule-spacing model, store signal probabilities, reuse its Delaunay edges to build the filtered molecule adjacency graph, create run_output_dir, derive style-specific paths, and replace the console logger with console plus a truncated file log.
+  - title: Cluster and segment molecules
+    algorithm: Optionally fit the MRF, Louvain, or Leiden molecule-cluster prior; initialize a two- or three-dimensional Bayesian mixture from spatial seeds, cell-scale and prior settings; then sample and refine assignments until the iteration limit or configured tolerance criterion.
+  - title: Build neighborhood colors and cell summaries
+    algorithm: Unless skipped, embed local gene composition as per-molecule colors, retaining extra NCV diagnostics when plotting. Compute final cell centroids, molecule counts, confidence, convex-hull geometry, density, elongation, cluster purity, assignment stability, and component lifespan.
+  - title: Write the selected output bundle
+    algorithm: Write style-specific molecule and cell tables, a Loom/TSV or 10x HDF5 count matrix, and the resolved TOML option dump. Estimate and write joined and optional z-layer polygons when required; with --plot, also write diagnostic and segmentation HTML reports.
+qc:
+  - legacy_segmented_molecules
+  - parquet_segmented_molecules
+  - legacy_cell_statistics
+  - parquet_cell_statistics
+  - diagnostic_report
+  - segmentation_plot
 log:
-  - "{output_dir}/segmentation_log.log"
-  - "{output_dir}/run.log"
+  - "{run_output_dir}/segmentation_log.log"
+  - "{run_output_dir}/run.log"
 resources:
-  cpus: "{threads}"
-note: >-
-  Legacy style writes segmentation_log.log; parquet style writes run.log, both truncated after confidence and
-  graph construction. The canonical run uses explicit scale; a usable prior can replace it. No environment setup
-  commands run.
+  cpus: "{resolved_threads}"
+note: The logger is installed after confidence and graph construction, so earlier messages are console-only. The process performs no shell environment setup; only one style-specific log and output bundle is written.

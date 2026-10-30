@@ -1,0 +1,25 @@
+id: segment_molecules
+file: src/processing/bmm_algorithm/bmm_algorithm.cpp
+kind: stage
+per: [dataset]
+reads: [segmentation_state]
+writes: [segmentation_state]
+params:
+  - segmentation_iters
+  - segmentation_tolerance
+  - min_molecules_per_cell
+  - prior_segmentation_confidence
+  - resolved_threads
+  - run_output_dir
+steps:
+  - title: Warm-start component parameters
+    algorithm: Group current assignments, estimate each component's spatial Gaussian and smoothed gene profile, cell-level molecule-cluster mode and prior probability, and combine the spatial and composition background densities.
+  - title: Iterate stochastic assignments
+    algorithm: For each molecule, score only graph-adjacent cells from confidence, spatial and gene likelihoods, an adjacency MRF, optional molecule-cluster penalty, prior-segment penalties, and noise; sample a new assignment, split disconnected pieces every third iteration and when the iteration equals segmentation_iters, drop components with fewer than two molecules, and maximize again.
+  - title: Stop and refine assignments
+    algorithm: Stop when segmentation_tolerance is positive and the changed fraction stays below it for 20 iterations; otherwise run segmentation_iters. Set history depth to max(1, floor(segmentation_iters/10)) and vote over up to that many newest recorded assignments, even after early stopping. Maximize the vote, drop empty components, enforce confidence-one prior segments, then maximize again.
+qc: [segmentation_state]
+log: "{run_output_dir}/*.log"
+resources:
+  cpus: "{resolved_threads}"
+note: min_molecules_per_cell controls diagnostics, not removal. Iterations drop cells below two molecules; final refinement keeps singletons.

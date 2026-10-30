@@ -1,5 +1,5 @@
 id: skip_ncv_color
-meaning: omit NCV colors and report embedding, including report NCV and cluster manifold panels
+meaning: skip neighborhood-composition color embedding during cell segmentation
 type: bool
 default: false
-set_in: {given: flag, name: --skip-ncv-color}
+set_in: {given: flag, name: "--skip-ncv-color"}

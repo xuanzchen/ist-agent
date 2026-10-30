@@ -1,0 +1,9 @@
+id: config_parser_is_not_general_toml
+about:
+  - entries/configure_and_record_options
+  - data/baysor_config
+severity: correctness
+source: src/utils/options.cpp:142-194
+what: The custom reader accepts only line-oriented [section] and key=value syntax; it strips outer quotes without decoding TOML escapes or multiline strings.
+consequence: A valid general TOML file can have values ignored or misread, selecting different options from those written.
+remedy: Start from the shipped flat template and avoid multiline strings, escaped strings, arrays, inline tables, and other general TOML constructs.

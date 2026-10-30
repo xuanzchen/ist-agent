@@ -1,0 +1,6 @@
+id: prior_segmentation_file
+meaning: file-based prior used to assign molecules to existing segments
+location: {file: "{prior_segmentation_file}"}
+format: single-channel TIFF mask, CSV boundary table, or Parquet boundary table
+layout: TIFF x selects the column and y the row after rounding one-based coordinates; background is zero. TIFF must be single-sample 8-, 16-, or 32-bit. Boundary rows contain vertex_x, vertex_y, and label_id or cell_id
+per: [dataset]

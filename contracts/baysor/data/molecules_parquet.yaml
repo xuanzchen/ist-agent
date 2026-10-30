@@ -1,8 +1,0 @@
-id: molecules_parquet
-meaning: parquet final cell or noise assignment and annotations for every retained molecule
-location: {file: "{output_dir}/molecules.parquet"}
-format: Apache Parquet
-layout: >-
-  Typed columns cell, gene, x, y, optional z, confidence, cluster, ncv_color, assignment_confidence, and final
-  boolean is_noise; rows follow retained input order and omit source transcript_id.
-written_when: output_style == parquet

@@ -1,7 +1,0 @@
-id: segmentation_adjacency
-meaning: confidence-filtered spatial graph consumed by molecule clustering and mixture initialization
-location: {object: adj_list}
-format: C++ AdjList object
-layout: >-
-  CSR neighbors and distance-derived weights after long confidence-stage edges are removed; built from the raw
-  confidence adjacency and moved into BmmData only after optional molecule clustering.

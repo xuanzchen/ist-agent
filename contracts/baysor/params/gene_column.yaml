@@ -1,8 +1,8 @@
 id: gene_column
-meaning: molecule-table column whose values identify genes
+meaning: input column containing the molecule gene name or identifier
 type: str
 default: gene
 set_in:
-  - {given: flag, name: --gene-column}
-  - {file: config, at: $.data.gene}
-  - {file: config, at: $.molecules.gene}
+  - {given: flag, name: "-g,--gene-column"}
+  - {file: baysor_config, at: "$.data.gene"}
+  - {file: baysor_config, at: "$.molecules.gene"}

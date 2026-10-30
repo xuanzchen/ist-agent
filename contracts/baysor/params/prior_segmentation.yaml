@@ -1,0 +1,5 @@
+id: prior_segmentation
+meaning: optional second run positional selecting a prior file, or a molecule-table column when prefixed with a colon
+type: str
+default: null
+set_in: {given: argument, name: prior_segmentation}

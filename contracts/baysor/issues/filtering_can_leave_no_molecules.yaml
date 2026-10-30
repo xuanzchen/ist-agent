@@ -1,0 +1,11 @@
+id: filtering_can_leave_no_molecules
+about:
+  - entries/load_molecules
+  - entries/baysor_run
+  - entries/baysor_preview
+  - entries/baysor_segfree
+severity: blocking
+source: src/data_loading/data.cpp:1235-1265
+what: Row, quality, gene-count, and gene-pattern filters can remove all molecules, but loading does not reject an empty result.
+consequence: Commands proceed into neighbor, initialization, reporting, or HDF5 code that assumes observations and fail late or leave partial outputs.
+remedy: Validate that the chosen crop and filters retain molecules and genes before launching a full command.

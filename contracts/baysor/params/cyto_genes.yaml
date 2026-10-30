@@ -1,7 +1,7 @@
 id: cyto_genes
-meaning: comma-separated cytoplasm-specific genes; any nonempty value stops run because compartment segmentation is unimplemented
+meaning: comma-separated cytoplasm-specific genes; a nonempty value currently makes run fail
 type: str
 default: ""
 set_in:
-  - {given: flag, name: --cyto-genes}
-  - {file: config, at: $.segmentation.cyto_genes}
+  - {given: flag, name: "--cyto-genes"}
+  - {file: baysor_config, at: "$.segmentation.cyto_genes"}

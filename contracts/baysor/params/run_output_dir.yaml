@@ -1,0 +1,5 @@
+id: run_output_dir
+meaning: directory receiving cell-segmentation outputs
+type: dir
+default: segmentation
+set_in: {given: flag, name: "-o,--output"}

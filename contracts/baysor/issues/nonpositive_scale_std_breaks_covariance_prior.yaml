@@ -1,0 +1,9 @@
+id: nonpositive_scale_std_breaks_covariance_prior
+about:
+  - entries/initialize_segmentation
+  - params/cell_scale_std
+severity: correctness
+source: src/data_loading/prior_segmentation.cpp:353-405,918-986, src/processing/distributions/mv_normal.cpp:153-163
+what: Numeric or percent scale_std is accepted without a positivity check and is used as a divisor in covariance-prior adjustment.
+consequence: Zero causes division by zero and NaN arithmetic; a negative value can make the square-root argument invalid and corrupt segmentation.
+remedy: Ensure the resolved scale_std is positive; if prior estimation returns zero, disable it and provide positive scale and scale_std values.

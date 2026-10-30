@@ -1,0 +1,4 @@
+id: molecule_table_path
+meaning: direct molecule-table path or adjacent Xenium transcript table selected for loading
+type: file
+set_in: {computed_by: entries/resolve_xenium_manifest}

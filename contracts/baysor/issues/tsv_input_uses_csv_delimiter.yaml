@@ -1,0 +1,9 @@
+id: tsv_input_uses_csv_delimiter
+about:
+  - entries/load_molecules
+  - data/coordinates_input
+severity: blocking
+source: src/data_loading/data.cpp:59-69,83-93
+what: The extension dispatcher accepts .tsv but sends it to Arrow CSV defaults without changing the delimiter from comma to tab.
+consequence: A normal tab-separated table is read as the wrong schema and required x, y, and gene columns are not found.
+remedy: Convert the table to comma-separated CSV or Parquet before running.

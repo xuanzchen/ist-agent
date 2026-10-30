@@ -1,8 +1,9 @@
 id: cluster_molecules
 file: src/processing/bmm_algorithm/molecule_clustering_louvain.cpp
 kind: stage
-reads: [molecule_data, segmentation_adjacency]
-writes: [molecule_clustering]
+per: [dataset]
+reads: [molecule_data, molecule_adjacency_graph]
+writes: [molecule_clustering, ncv_projected_model]
 params:
   - cluster_method
   - n_clusters
@@ -11,29 +12,17 @@ params:
   - cluster_n_dims
   - cluster_basis_sample_size
   - gene_composition_neighborhood
-  - output_dir
-  - output_style
-  - threads
+  - resolved_threads
+  - run_output_dir
 steps:
-  - title: Select the clustering backend
-    algorithm: >-
-      Skip clustering for method none and for MRF with at most one target cluster. Otherwise dispatch to the
-      ICA-initialized categorical MRF, Louvain, or Leiden backend; labels are one-based and become a coarse
-      cell-type compatibility prior for segmentation.
-  - title: Fit MRF molecule types
-    algorithm: >-
-      For mrf, form confidence-filtered spatial gene co-occurrence, initialize n_clusters expression profiles
-      by FastICA (hash-perturbed gene frequencies on failure), then alternate confidence-weighted expression
-      updates with adjacency-MRF assignment updates until the most recent 21 maximum changes are below 0.01.
-  - title: Partition an NCV graph
-    algorithm: >-
-      For louvain or leiden, learn random-indexed NCVs on at most cluster_basis_sample_size spatial anchors,
-      build a confidence-weighted cosine kNN graph, try 13 resolutions around cluster_resolution, merge
-      microcommunities toward n_clusters, and transfer anchor labels to all molecules by weighted kNN.
+  - title: Fit the MRF molecule clusters
+    algorithm: For method mrf and more than one target cluster, initialize expression profiles by FastICA of confidence-filtered gene spatial co-occurrence, falling back to deterministic hash perturbations, then alternate confidence-weighted categorical and adjacency-MRF updates until 21 consecutive update differences stay below 0.01 or the automatic iteration limit.
+  - title: Build the graph-clustering NCVs
+    algorithm: For Louvain or Leiden, fit a projected neighborhood-composition model on at most cluster_basis_sample_size anchors using gene_composition_neighborhood and cluster_n_dims, L2-normalize vectors, and build a cluster_graph_k cosine-similarity graph weighted by endpoint confidence.
+  - title: Partition and transfer graph labels
+    algorithm: Try 13 resolutions from max(1e-4, cluster_resolution) times 2^-6 through 2^6. Seek clamp(4*n_clusters, max(n_clusters+4,12), 200) microclusters; fall back to a partition reaching n_clusters, then the partition with most clusters. Merge centroids to n_clusters and transfer labels by weighted nearest-anchor voting.
 qc: [molecule_clustering]
-log:
-  - "{output_dir}/segmentation_log.log"
-  - "{output_dir}/run.log"
+log: "{run_output_dir}/*.log"
 resources:
-  cpus: "{threads}"
-note: Runs only inside baysor run. The two log names correspond to legacy and parquet output; no stage-specific environment setup runs.
+  cpus: "{resolved_threads}"
+note: No output is produced for method none, or for mrf with at most one cluster. The stage uses the CLI process environment.

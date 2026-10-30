@@ -1,0 +1,9 @@
+id: output_directory_is_shell_interpolated
+about:
+  - entries/baysor_run
+  - params/run_output_dir
+severity: operational
+source: src/cli/main.cpp:167-180, docs/installation.md:17-23
+what: run passes output through an unescaped, POSIX-specific `mkdir -p` shell command. Metacharacters alter the command, and shipped native Windows builds may not create a missing directory.
+consequence: Setup can fail, create the wrong directory, or execute command substitutions before output files are opened.
+remedy: Pre-create the output directory and avoid shell metacharacters; replace the shell call with a portable filesystem API.

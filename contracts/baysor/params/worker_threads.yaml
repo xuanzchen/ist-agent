@@ -1,0 +1,7 @@
+id: worker_threads
+meaning: requested worker count; any nonpositive value defers to a positive leading OMP_NUM_THREADS integer, then physical cores
+type: int
+default: 0
+set_in:
+  - {given: flag, name: "-t,--threads"}
+  - {file: baysor_config, at: "$.threads"}

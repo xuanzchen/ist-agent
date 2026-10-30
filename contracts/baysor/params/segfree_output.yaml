@@ -1,5 +1,5 @@
 id: segfree_output
-meaning: Loom file receiving segmentation-free neighborhood vectors, colors, and confidence
+meaning: Loom file receiving segmentation-free neighborhood vectors and molecule attributes
 type: file
 default: ncvs.loom
-set_in: {given: flag, name: --output}
+set_in: {given: flag, name: "-o,--output"}

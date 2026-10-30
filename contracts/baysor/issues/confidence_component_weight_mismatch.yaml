@@ -1,9 +1,0 @@
-id: confidence_component_weight_mismatch
-about: [entries/estimate_confidence, data/confidence_details, data/molecule_data]
-severity: correctness
-source: src/processing/data_processing/noise_estimation.cpp:208-221
-what: >-
-  When fitted component means cross, the code swaps means and standard deviations but not posterior columns or
-  their mixture weights; the final lower-mean/high-mean posterior calculation can therefore use old weights.
-consequence: Molecule signal confidences and all confidence-weighted downstream results can be incorrect.
-remedy: Inspect the fit when components cross; fix the implementation to swap posterior columns or mixture weights.

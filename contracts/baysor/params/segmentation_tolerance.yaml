@@ -1,0 +1,7 @@
+id: segmentation_tolerance
+meaning: changed-assignment fraction for early stopping; zero always runs all iterations
+type: float
+default: 0.0
+set_in:
+  - {given: flag, name: "--tol"}
+  - {file: baysor_config, at: "$.segmentation.tol"}

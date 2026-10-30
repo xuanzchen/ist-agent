@@ -1,0 +1,12 @@
+id: automatic_n_cells_init_can_be_zero
+about:
+  - entries/baysor_run
+  - entries/initialize_segmentation
+  - params/n_cells_init
+  - params/min_molecules_per_cell
+  - data/molecule_data
+severity: blocking
+source: src/utils/options.cpp:76-77,95-97, src/cli/main.cpp:96-139, src/processing/data_processing/initialization.cpp:43-46,157-161
+what: With automatic n_cells_init, fewer retained molecules than max(min_molecules_per_cell, 3) yields zero initial cells, while center selection requires more than one.
+consequence: The run aborts during center selection with "n must be > 1" after loading, confidence estimation, and clustering.
+remedy: Retain at least max(min_molecules_per_cell, 3) molecules, or retain at least two and set n_cells_init to at least two.

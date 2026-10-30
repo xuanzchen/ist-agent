@@ -1,0 +1,11 @@
+id: parquet_cell_boundaries
+meaning: joined cell polygons and optional per-z-layer polygons
+location:
+  file:
+    - "{run_output_dir}/cell_boundaries.parquet"
+    - "{run_output_dir}/cell_boundaries_3d.parquet"
+format: GeoParquet
+layout: cell, optional layer, n_vertices, and WKB geometry; metadata declares an unprojected Polygon primary column
+per: [dataset]
+written_when: command_mode == run and output_style == parquet
+note: The 2D file is omitted without polygons of at least three vertices. The 3D file also requires at least one valid per-layer polygon.

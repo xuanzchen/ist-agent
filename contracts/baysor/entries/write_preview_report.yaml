@@ -1,0 +1,26 @@
+id: write_preview_report
+file: src/reporting/preview_report.cpp
+kind: stage
+per: [dataset]
+reads:
+  - molecule_data
+  - neighborhood_colors
+  - confidence_diagnostics
+  - gene_structure_embedding
+writes: [preview_report]
+params:
+  - preview_output
+  - max_plot_size
+  - confidence_nn_id
+  - resolved_threads
+steps:
+  - title: Render molecule maps
+    algorithm: Rasterize all x/y molecule positions at their NCV hex colors and on a blue-orange confidence scale; cap each image's longer side at max_plot_size (silently use the 3000-pixel default when it is below 1), deterministically resolve pixel collisions by molecule order, and encode both rasters as embedded PNG data URIs.
+  - title: Assemble diagnostics
+    algorithm: Build Vega-Lite specifications for the nearest-neighbor distance mixture and genes representing at least 1% of molecules, add the gene co-occurrence UMAP, and calculate percentages with confidence below 0.01 and expected background probability.
+  - title: Write the self-contained report
+    algorithm: Place rasters, statistics, and chart specifications into HTML, then create or truncate preview_output. The document embeds its PNGs and data but loads Vega, Vega-Lite, and vega-embed from jsDelivr when viewed.
+qc: [preview_report]
+resources:
+  cpus: "{resolved_threads}"
+note: PNG encoding and raster rendering use the shared thread pool. This stage logs only to the preview command's console and has no independent environment setup.

@@ -1,0 +1,6 @@
+id: segmentation_state
+meaning: mutable Bayesian cell components, molecule assignments, and segmentation diagnostics
+location: {object: BmmData<2> or BmmData<3> bm_data}
+format: C++ templated struct
+layout: molecule positions, zero-based genes, confidence, graph, cell components, one-based assignments with zero noise, assignment history, stability, and component-count traces
+per: [dataset]

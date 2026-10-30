@@ -1,0 +1,9 @@
+id: legacy_csv_does_not_escape_fields
+about:
+  - entries/baysor_run
+  - data/legacy_segmented_molecules
+severity: correctness
+source: src/reporting/output.cpp:606-624
+what: The legacy writer inserts gene names and other string fields directly between commas without CSV quoting or escaping.
+consequence: A retained gene containing a comma, quote, carriage return, or newline corrupts segmentation.csv column or row structure.
+remedy: Use Parquet output for arbitrary names, or ensure retained gene names contain no CSV delimiters, quotes, or line breaks.

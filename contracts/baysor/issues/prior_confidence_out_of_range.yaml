@@ -1,0 +1,14 @@
+id: prior_confidence_out_of_range
+about:
+  - entries/estimate_confidence
+  - entries/segment_molecules
+  - params/prior_segmentation_confidence
+severity: correctness
+source: src/processing/data_processing/noise_estimation.cpp:289-298
+what: Prior confidence is squared into a probability floor without validating the advertised zero-to-one range.
+consequence: With a prior, magnitudes above one produce floors above one and invalid posterior probabilities; negative values are also misleading.
+remedy: Keep prior_segmentation_confidence between zero and one inclusive.
+check:
+  kind: formula
+  holds: prior_segmentation_confidence >= 0 and prior_segmentation_confidence <= 1
+  when: prior_type != none

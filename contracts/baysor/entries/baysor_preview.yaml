@@ -1,30 +1,30 @@
 id: baysor_preview
 file: src/cli/main.cpp
 kind: command
-run: >-
-  baysor preview --config {config} --min-molecules-per-cell {min_molecules_per_cell}
-  --output {preview_report} {molecule_table}
-reads: [config]
+run: baysor preview -c {config_file} -m {min_molecules_per_cell} -o {preview_output} -t {worker_threads} {coordinates_input}
+per: [dataset]
+reads:
+  - coordinates_input
+  - baysor_config
 writes: [preview_report]
-params: [min_molecules_per_cell, threads]
+reads_when:
+  baysor_config: config_file
+params:
+  - command_mode
+  - config_file
+  - min_molecules_per_cell
+  - preview_output
+  - worker_threads
+  - omp_num_threads
+  - resolved_threads
 steps:
-  - title: Resolve input and runtime
-    algorithm: >-
-      Load the optional TOML before parsing flags so explicit flags override it, resolve a Xenium manifest to its
-      transcripts table when needed, require positive min_molecules_per_cell, select explicit threads or
-      OMP_NUM_THREADS or physical cores, and load and filter the molecule table.
-  - title: Estimate preview diagnostics
-    algorithm: >-
-      Fit molecule signal confidence from nearest-neighbor spacing and spatial smoothing. A zero
-      confidence_nn_id becomes max(min_molecules_per_cell/2+1,5); a negative value instead becomes
-      max(retained_genes/10,10). Compute local-composition colors and a confidence-filtered two-dimensional gene
-      co-occurrence embedding.
-  - title: Publish the preview
-    algorithm: >-
-      Generate one HTML report containing local-composition and confidence molecule rasters, noise-fit and gene
-      frequency charts, noise summary percentages, and the gene-structure embedding; fail if the selected output
-      file cannot be opened.
+  - title: Parse preview settings
+    algorithm: Pre-scan -c/--config, load its TOML values as option defaults, parse the preview CLI so explicit flags override them, require one coordinates input, and require a positive min_molecules_per_cell.
+  - title: Configure execution
+    algorithm: Set the shared worker pool from --threads or the config; zero uses the first positive OMP_NUM_THREADS value and otherwise the physical-core count. Resolve a Xenium manifest to its adjacent transcript table when needed.
+  - title: Run the preview pipeline
+    algorithm: Load and filter molecules, estimate spacing-based confidence, compute local-composition colors and a gene co-occurrence embedding, then create or truncate preview_output with the HTML report. Return failure on input, analysis, or report-open errors.
 qc: [preview_report]
 resources:
-  cpus: "{threads}"
-note: The canonical run shows a config, but -c is optional. Messages go only to stdout/stderr; the command creates no file log and runs no environment setup commands.
+  cpus: "{resolved_threads}"
+note: Progress and errors go to the console; no file log or shell environment setup is created. The report needs jsDelivr access when viewed for Vega charts.

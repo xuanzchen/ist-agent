@@ -1,0 +1,7 @@
+id: segmentation_iters
+meaning: maximum number of Bayesian segmentation iterations
+type: int
+default: 500
+set_in:
+  - {given: flag, name: "--iters"}
+  - {file: baysor_config, at: "$.segmentation.iters"}

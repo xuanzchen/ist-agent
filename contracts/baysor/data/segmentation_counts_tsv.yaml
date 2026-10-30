@@ -1,6 +1,0 @@
-id: segmentation_counts_tsv
-meaning: legacy dense tab-separated gene-by-cell molecule counts for the final segmentation
-location: {file: "{output_dir}/segmentation_counts.tsv"}
-format: TSV
-layout: Header gene then final cell names; one retained gene per row with a dense count for each cell.
-written_when: output_style == legacy and count_matrix_format == tsv

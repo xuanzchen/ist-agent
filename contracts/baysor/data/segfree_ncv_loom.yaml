@@ -1,0 +1,8 @@
+id: segfree_ncv_loom
+meaning: per-molecule neighborhood composition, display color, and signal confidence
+location: {file: "{segfree_ncv_loom}"}
+format: Loom 3.0 HDF5
+layout: float32 /matrix axes retained gene by retained molecule; row Name genes; column Name V1 through VN, CellID, ncv_color, and confidence
+per: [dataset]
+written_when: command_mode == segfree
+note: Columns are overlapping molecule neighborhoods, not segmented cells.

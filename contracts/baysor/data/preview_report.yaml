@@ -1,8 +1,7 @@
 id: preview_report
-meaning: browser report of molecule confidence, local composition, gene frequencies, and gene structure
+meaning: browser report of molecule composition, confidence, noise fit, gene frequency, and gene structure
 location: {file: "{preview_report}"}
 format: HTML
-layout: >-
-  Self-contained base64 PNG molecule rasters, noise summary percentages, and embedded Vega-Lite specifications
-  for neighbor-distance mixture fit, confidence-split gene frequencies, and the gene co-occurrence embedding.
-note: The HTML file is self-contained except that interactive charts load Vega, Vega-Lite, and vega-embed from cdn.jsdelivr.net when opened.
+layout: embedded NCV and confidence PNGs, Vega-Lite chart data/specifications, and minimal and expected noise percentages
+per: [dataset]
+note: Viewing interactive charts requires network access to Vega scripts hosted by jsDelivr.

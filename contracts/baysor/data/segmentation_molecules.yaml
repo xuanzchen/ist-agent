@@ -1,9 +1,0 @@
-id: segmentation_molecules
-meaning: legacy final cell or noise assignment and annotations for every retained molecule
-location: {file: "{output_dir}/segmentation.csv"}
-format: CSV
-layout: >-
-  Rows follow retained input order. Columns are optional transcript_id, cell, gene, x, y, optional z,
-  confidence, cluster, ncv_color, assignment_confidence, and final is_noise. is_noise is true/false when
-  transcript_id is present, but numeric 1/0 when transcript_id is absent.
-written_when: output_style == legacy

@@ -1,8 +1,0 @@
-id: prior_unassigned_label
-meaning: column-prior value interpreted as unassigned; empty prior-label values are also always unassigned
-type: str
-default: "0"
-set_in:
-  - {given: flag, name: --unassigned-prior-label}
-  - {file: config, at: $.prior.unassigned_label}
-  - {file: config, at: $.segmentation.unassigned_prior_label}

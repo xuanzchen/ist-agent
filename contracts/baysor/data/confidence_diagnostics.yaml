@@ -1,0 +1,7 @@
+id: confidence_diagnostics
+meaning: molecule-spacing noise-model fit used by run and preview diagnostics
+location: {object: "ConfidenceEstimationDetails conf_details (run), or separate edge_lengths, noise_result, nn_id, and adj_list (preview)"}
+format: C++ objects
+layout: neighbor distances, two posterior columns, signal/noise means and standard deviations, convergence differences, neighbor index, and reusable adjacency
+per: [dataset]
+written_when: command_mode != segfree

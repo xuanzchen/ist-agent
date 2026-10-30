@@ -1,0 +1,70 @@
+id: configure_and_record_options
+file: src/utils/options.cpp
+kind: stage
+per: [dataset]
+reads: [baysor_config]
+writes:
+  - run_options
+  - recorded_run_options
+reads_when:
+  baysor_config: config_file
+params:
+  - command_mode
+  - config_file
+  - worker_threads
+  - omp_num_threads
+  - resolved_threads
+  - x_column
+  - y_column
+  - z_column
+  - gene_column
+  - qv_column
+  - force_2d
+  - min_molecules_per_gene
+  - exclude_genes
+  - min_molecules_per_cell
+  - confidence_nn_id
+  - min_qv
+  - x_min
+  - x_max
+  - y_min
+  - y_max
+  - z_min
+  - z_max
+  - prior_type
+  - prior_path
+  - prior_column_name
+  - unassigned_prior_label
+  - min_molecules_per_segment
+  - estimate_scale_from_prior
+  - cell_scale
+  - cell_scale_std
+  - cluster_method
+  - n_clusters
+  - cluster_resolution
+  - cluster_graph_k
+  - cluster_n_dims
+  - cluster_basis_sample_size
+  - prior_segmentation_confidence
+  - segmentation_iters
+  - segmentation_tolerance
+  - n_cells_init
+  - nuclei_genes
+  - cyto_genes
+  - gene_composition_neighborhood
+  - min_pixels_per_cell
+  - max_plot_size
+  - max_z_slices
+  - ncv_method
+  - run_output_dir
+  - output_style
+steps:
+  - title: Load and overlay options
+    algorithm: Parse the optional flat TOML into RunOptions defaults; apply [data] after [molecules], [prior] after legacy keys, and the corrected neighborhood key after its misspelling. CLI bindings then override these values.
+  - title: Resolve and validate derived settings
+    algorithm: Require a positive minimum molecules per cell; derive zero-valued confidence-neighbor and prior-segment thresholds, cluster count, plotting neighborhood, and worker count, and validate prior, plotting, and method choices.
+  - title: Record resolved run settings
+    algorithm: In run mode, after molecule, cell, boundary, and count outputs, serialize requested threads, resolved RunOptions sections, and the reconstructed CLI invocation to the selected style's TOML parameter dump.
+resources:
+  cpus: 1
+note: Loading and resolution precede analysis; the run-only serialization call occurs after result writing.

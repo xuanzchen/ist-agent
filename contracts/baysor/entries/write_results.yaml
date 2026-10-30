@@ -1,0 +1,42 @@
+id: write_results
+file: src/reporting/output.cpp
+kind: stage
+per: [dataset]
+reads:
+  - molecule_data
+  - segmentation_state
+  - cell_boundaries
+  - neighborhood_vectors
+  - segfree_neighborhood_colors
+reads_when:
+  segmentation_state: command_mode == run
+  cell_boundaries: command_mode == run
+  neighborhood_vectors: command_mode == segfree
+  segfree_neighborhood_colors: command_mode == segfree
+writes:
+  - legacy_count_matrix_loom
+  - legacy_count_matrix_tsv
+  - parquet_count_matrix
+  - legacy_cell_boundaries
+  - parquet_cell_boundaries
+  - segfree_ncv_loom
+params:
+  - command_mode
+  - run_output_dir
+  - output_style
+  - count_matrix_format
+  - polygon_format
+  - segfree_output
+steps:
+  - title: Write run boundaries and counts
+    algorithm: After molecule and cell tables, serialize joined and optional per-z polygons as the selected legacy GeoJSON schema, or as WKB GeoParquet. Count each zero-based gene in every final cell and write a legacy Loom or dense TSV gene-by-cell matrix, or a Parquet-style 10x sparse HDF5 matrix.
+  - title: Write the segmentation-free Loom
+    algorithm: In segfree mode, transpose the molecule-neighborhood matrix for the writer, name molecules V1 through VN, attach ncv_color and confidence column attributes, and create or truncate a Loom 3.0 gene-by-molecule matrix.
+qc:
+  - legacy_cell_boundaries
+  - parquet_cell_boundaries
+  - segfree_ncv_loom
+log: "{run_output_dir}/*.log"
+resources:
+  cpus: 1
+note: Run reaches this stage after table writing and boundary estimation, then writes its selected boundary and count formats. Segfree writes only segfree_output and creates no file log.

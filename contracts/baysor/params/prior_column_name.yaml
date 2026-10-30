@@ -1,7 +1,7 @@
 id: prior_column_name
-meaning: molecule-table label column used for a column prior, without the leading colon
+meaning: molecule-table prior-label column; positional syntax requires :NAME because bare NAME is treated as an image path
 type: str
-default: ""
+default: null
 set_in:
   - {given: argument, name: prior_segmentation}
-  - {file: config, at: $.prior.column_name}
+  - {file: baysor_config, at: "$.prior.column_name"}

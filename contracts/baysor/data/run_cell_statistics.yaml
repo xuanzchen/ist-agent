@@ -1,0 +1,8 @@
+id: run_cell_statistics
+meaning: in-memory per-cell statistics and column names supplied to the diagnostic report
+location: {object: Eigen::MatrixXd cell_stats_mat and vector cell_stat_col_names}
+format: C++ matrix and string vector
+layout: rows are final cells; columns include area, density and elongation plus centroid, count, confidence and available diagnostics
+per: [dataset]
+written_when: command_mode == run
+note: Built in the run command scope while cell-statistics outputs are written, then passed directly to report generation.

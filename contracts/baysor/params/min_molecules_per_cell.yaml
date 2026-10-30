@@ -1,8 +1,8 @@
 id: min_molecules_per_cell
-meaning: expected minimum real-cell size; must be positive and drives several automatic defaults
+meaning: positive reference count used for automatic settings, shape-prior strength, scale estimation, and diagnostics
 type: int
 default: 0
 set_in:
-  - {given: flag, name: --min-molecules-per-cell}
-  - {file: config, at: $.data.min_molecules_per_cell}
-  - {file: config, at: $.molecules.min_molecules_per_cell}
+  - {given: flag, name: "-m,--min-molecules-per-cell"}
+  - {file: baysor_config, at: "$.data.min_molecules_per_cell"}
+  - {file: baysor_config, at: "$.molecules.min_molecules_per_cell"}

@@ -1,0 +1,45 @@
+id: write_run_reports
+file: src/reporting/run_report.cpp
+kind: stage
+per: [dataset]
+reads:
+  - molecule_data
+  - confidence_diagnostics
+  - segmentation_state
+  - molecule_clustering
+  - neighborhood_colors
+  - cell_boundaries
+  - run_cell_statistics
+writes:
+  - diagnostic_report
+  - segmentation_plot
+reads_when:
+  molecule_clustering: cluster_method != none
+  neighborhood_colors: skip_ncv_color == false
+params:
+  - plot
+  - run_output_dir
+  - max_plot_size
+  - cluster_method
+  - skip_ncv_color
+  - confidence_nn_id
+  - prior_type
+  - prior_path
+  - prior_column_name
+  - cell_scale
+  - cell_scale_std
+  - resolved_threads
+steps:
+  - title: Assemble run diagnostics
+    algorithm: Summarize molecule, gene, cell, noise and prior counts; build Vega-Lite histograms for spacing, confidence, cell size, area, density and elongation; add segmentation and available clustering convergence traces plus sampled NCV and cluster UMAP rasters.
+  - title: Render segmentation maps
+    algorithm: Rasterize x/y molecules by final assignment, optional NCV color and optional molecule cluster, overlay cell polygons, replace max_plot_size below one with 3000, cap each image's longer side at the resolved size, and PNG-encode each map into the HTML document.
+  - title: Write HTML reports
+    algorithm: Create or truncate diagnostic_report.html and segmentation_plot.html in run_output_dir. The diagnostic report embeds data and PNGs but loads Vega libraries from jsDelivr; the segmentation plot is self-contained.
+qc:
+  - diagnostic_report
+  - segmentation_plot
+log: "{run_output_dir}/*.log"
+resources:
+  cpus: "{resolved_threads}"
+note: Runs only with --plot. Failure to open either report path emits a warning but does not make the command fail; there is no separate environment setup.

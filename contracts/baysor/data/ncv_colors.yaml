@@ -1,7 +1,0 @@
-id: ncv_colors
-meaning: one local gene-composition color for each retained molecule
-location: {object: ncv_color or gene_colors}
-format: C++ string vector
-layout: Molecule-order uppercase hex sRGB strings such as #4F9BD5; fallback is #808080.
-written_when: skip_ncv_color == false
-note: baysor segfree always produces this object; skip_ncv_color is a run-only flag.

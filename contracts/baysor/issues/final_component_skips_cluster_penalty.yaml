@@ -1,0 +1,10 @@
+id: final_component_skips_cluster_penalty
+about:
+  - entries/segment_molecules
+  - data/segmentation_state
+  - data/molecule_clustering
+severity: correctness
+source: src/processing/bmm_algorithm/bmm_algorithm.cpp:400-409
+what: The mismatch test compares a one-based component ID with c_adj < cluster_per_cell.size(), so the final component never receives the molecule-cluster mismatch penalty.
+consequence: With molecule clustering enabled, assignment scores are biased toward the final component when its cluster differs from the molecule's cluster.
+remedy: Treat segmentation using molecule clusters as affected until the bound check includes the final component.

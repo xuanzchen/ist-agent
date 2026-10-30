@@ -1,0 +1,9 @@
+id: recorded_toml_rounds_floats
+about:
+  - entries/configure_and_record_options
+  - data/recorded_run_options
+severity: minor
+source: src/utils/options.cpp:395-459
+what: The parameter dump writes floating-point fields with the stream's default precision instead of a round-trip-safe precision.
+consequence: Crop bounds, minimum QV, scale, clustering resolution, prior confidence, and tolerance can be rounded, so the dump may not exactly reproduce the run.
+remedy: Retain the original config and exact CLI values; do not rely on the recorded TOML for exact floating-point reproduction.

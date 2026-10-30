@@ -1,0 +1,12 @@
+id: config_cluster_override_keeps_old_default
+about:
+  - entries/configure_and_record_options
+  - entries/baysor_run
+  - params/config_file
+  - params/cluster_method
+  - params/n_clusters
+severity: correctness
+source: src/utils/options.cpp:346-347, src/cli/main.cpp:720-739,764-795,978-985
+what: Loading any config resolves nonpositive n_clusters for its current method before CLI parsing; a later --cluster-method override keeps that positive count.
+consequence: Overriding a configured/default MRF method with Louvain or Leiden can use 4 clusters instead of the graph-method default 10.
+remedy: When overriding --cluster-method on a config-backed run, also pass the intended --n-clusters value.

@@ -1,0 +1,9 @@
+id: legacy_tsv_does_not_escape_gene_names
+about:
+  - entries/write_results
+  - data/legacy_count_matrix_tsv
+severity: correctness
+source: src/reporting/output.cpp:755-770
+what: The legacy count writer inserts gene names directly into the first TSV field without escaping tabs or line breaks.
+consequence: A retained gene containing a tab, carriage return, or newline corrupts the matrix row or column structure.
+remedy: Use Parquet output for arbitrary names, or ensure retained gene names contain no tabs or line breaks.

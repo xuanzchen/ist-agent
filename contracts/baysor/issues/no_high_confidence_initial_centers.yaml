@@ -1,0 +1,10 @@
+id: no_high_confidence_initial_centers
+about:
+  - entries/initialize_segmentation
+  - entries/segment_molecules
+  - data/segmentation_state
+severity: blocking
+source: src/processing/data_processing/initialization.cpp:50-69,157-168; src/processing/bmm_algorithm/bmm_algorithm.cpp:369-397
+what: If no molecule has confidence at least 0.25, center selection creates zero components but initializes every molecule with assignment 1.
+consequence: This inconsistent state can make the E-step index nonexistent component 1 and crash segmentation.
+remedy: Inspect confidence in a preview and adjust filtering or input quality so at least one retained molecule reaches 0.25 before running segmentation.

@@ -1,0 +1,6 @@
+id: run_options
+meaning: resolved in-memory options used by the selected Baysor command
+location: {object: RunOptions opts}
+format: C++ nested struct
+layout: molecule-input, prior-input, segmentation, and plotting option structs plus worker-thread request
+per: [dataset]

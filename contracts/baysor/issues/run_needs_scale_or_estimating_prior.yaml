@@ -1,0 +1,14 @@
+id: run_needs_scale_or_estimating_prior
+about:
+  - entries/baysor_run
+  - params/cell_scale
+  - params/prior_type
+  - params/estimate_scale_from_prior
+severity: blocking
+source: src/cli/main.cpp:84-94,142-145
+what: A nonpositive scale works only when a supplied prior is configured to estimate and successfully returns a positive scale.
+consequence: No prior, disabled prior-scale estimation, or an unusable prior leaves scale nonpositive and run exits before segmentation.
+remedy: Set a positive cell_scale, or supply a usable prior and leave estimate_scale_from_prior enabled.
+check:
+  kind: formula
+  holds: cell_scale > 0 or (prior_type and estimate_scale_from_prior)

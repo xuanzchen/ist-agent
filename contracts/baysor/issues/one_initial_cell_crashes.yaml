@@ -1,8 +1,12 @@
 id: one_initial_cell_crashes
-about: [entries/initialize_segmentation, entries/baysor_run, params/n_cells_init, params/min_molecules_per_cell]
+about:
+  - entries/initialize_segmentation
+  - params/n_cells_init
 severity: blocking
-source: src/cli/main.cpp:73-75,95-128, src/processing/data_processing/initialization.cpp:37-69
-what: Initial-center selection throws when its requested count enters as 0 or 1; a request above 1 that is later clamped to one high-confidence molecule returns that center.
-consequence: Small or heavily filtered datasets, and an explicit n_cells_init of 1, abort during initialization.
-remedy: Retain enough molecules and choose at least two initial cells; do not set n_cells_init to 1.
-check: {kind: formula, holds: 'n_cells_init != 1'}
+source: src/processing/data_processing/initialization.cpp:35-46
+what: Explicit n_cells_init=1 reaches center selection, which requires n greater than one and throws.
+consequence: A seemingly valid one-cell initialization aborts the run before segmentation.
+remedy: Use automatic initialization with a nonpositive value, or request at least two initial cells.
+check:
+  kind: formula
+  holds: n_cells_init <= 0 or n_cells_init >= 2

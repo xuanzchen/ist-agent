@@ -1,0 +1,17 @@
+id: crop_bounds_must_be_ordered
+about:
+  - entries/load_molecules
+  - params/x_min
+  - params/x_max
+  - params/y_min
+  - params/y_max
+  - params/z_min
+  - params/z_max
+severity: blocking
+source: src/data_loading/data.cpp:606-625,1185-1199,1238-1245
+what: Every row is tested against x/y bounds, so an inverted x or y pair rejects all rows. Z bounds apply only when z is retained; absent z, force_2d, and constant-z tables bypass them.
+consequence: An applicable inverted pair empties molecule data and causes downstream initialization or output to fail instead of diagnosing the crop.
+remedy: Order x/y bounds, and order z bounds when loading a varying z column without force_2d.
+check:
+  kind: formula
+  holds: x_min <= x_max and y_min <= y_max

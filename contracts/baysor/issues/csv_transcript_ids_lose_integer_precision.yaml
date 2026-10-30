@@ -1,0 +1,10 @@
+id: csv_transcript_ids_lose_integer_precision
+about:
+  - entries/load_molecules
+  - data/coordinates_input
+  - data/legacy_segmented_molecules
+severity: correctness
+source: src/data_loading/data.cpp:1223-1228
+what: Non-Parquet transcript_id values are converted to double and then rounded into uint64.
+consequence: Integer IDs above the exact double range can change silently, breaking row identity and Xenium Ranger handoff in legacy output.
+remedy: Use Parquet for large integer transcript IDs, or verify IDs are exactly representable and compare input with segmentation.csv.

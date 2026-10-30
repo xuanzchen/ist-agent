@@ -1,6 +1,0 @@
-id: prior_scale_metrics
-meaning: cell-radius and radius-variation estimates derived from a prior segmentation
-location: {object: "load_prior_segmentation return pair (scale, scale_std)"}
-format: C++ pair of doubles
-layout: median radius followed by normalized median absolute deviation; -1 values mean no estimate
-written_when: prior_type != none

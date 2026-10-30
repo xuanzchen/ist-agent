@@ -1,0 +1,18 @@
+id: segment_cells
+goal: assign molecules to cells and write segmentation, cell, boundary, count, parameter, and optional report outputs
+launch: [baysor_run]
+steps:
+  - entry: configure_and_record_options
+  - entry: resolve_xenium_manifest
+  - entry: load_molecules
+  - entry: load_prior_segmentation
+  - entry: estimate_confidence
+  - entry: build_molecule_graph
+  - entry: cluster_molecules
+  - entry: initialize_segmentation
+  - entry: segment_molecules
+  - entry: embed_neighborhood_colors
+  - entry: estimate_cell_boundaries
+  - entry: write_results
+  - entry: write_run_reports
+note: This is the superset order; conditional work follows configuration. baysor_run's table-writing step precedes boundary estimation; boundaries and counts precede its option dump and optional reports.

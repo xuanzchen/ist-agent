@@ -1,7 +1,7 @@
 id: cluster_resolution
-meaning: Louvain or Leiden search center; configured values below 1e-4 are clamped to 1e-4
+meaning: over-clustering resolution for Louvain or Leiden molecule clustering
 type: float
 default: 1.0
 set_in:
-  - {given: flag, name: --cluster-resolution}
-  - {file: config, at: $.segmentation.cluster_resolution}
+  - {given: flag, name: "--cluster-resolution"}
+  - {file: baysor_config, at: "$.segmentation.cluster_resolution"}

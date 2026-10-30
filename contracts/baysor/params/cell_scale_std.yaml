@@ -1,0 +1,7 @@
+id: cell_scale_std
+meaning: cell-radius standard deviation as an absolute number or percentage of cell scale
+type: str
+default: "25%"
+set_in:
+  - {given: flag, name: "--scale-std"}
+  - {file: baysor_config, at: "$.segmentation.scale_std"}

@@ -1,0 +1,11 @@
+id: run_report_write_failure_returns_success
+about:
+  - entries/baysor_run
+  - entries/write_run_reports
+  - data/diagnostic_report
+  - data/segmentation_plot
+severity: correctness
+source: src/cli/main.cpp:523-573
+what: Failure to open either HTML report emits only a warning, and stream state is never checked after insertion or close; run still returns success after open or mid-write failures.
+consequence: With plot enabled, the command can report success while a promised QC report is absent, truncated, or partial.
+remedy: Check both HTML files after every plotted run and treat warnings, missing files, or incomplete files as output failure.

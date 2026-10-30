@@ -1,0 +1,10 @@
+id: segmentation_iters_must_be_positive
+about:
+  - entries/segment_molecules
+  - params/segmentation_iters
+severity: correctness
+source: src/processing/bmm_algorithm/bmm_algorithm.cpp:923-937
+what: The iteration count is used as a vector reserve size and loop limit without validation.
+consequence: Zero skips the sampling loop and writes initialization/refinement results; a negative value can become a huge allocation and fail.
+remedy: Set segmentation_iters to at least one; use tolerance for early stopping.
+check: {kind: at_least, param: segmentation_iters, min: 1}

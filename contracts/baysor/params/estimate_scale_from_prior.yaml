@@ -1,7 +1,7 @@
 id: estimate_scale_from_prior
-meaning: estimate radius and variation from the prior unless a positive scale was supplied
+meaning: replace cell scale and variation with estimates from retained prior segments
 type: bool
 default: true
 set_in:
-  - {file: config, at: $.prior.estimate_scale_from_prior}
-  - {file: config, at: $.segmentation.estimate_scale_from_centers}
+  - {file: baysor_config, at: "$.prior.estimate_scale_from_prior"}
+  - {file: baysor_config, at: "$.segmentation.estimate_scale_from_centers"}

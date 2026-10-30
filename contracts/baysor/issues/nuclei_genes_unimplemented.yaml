@@ -1,8 +1,0 @@
-id: nuclei_genes_unimplemented
-about: [entries/baysor_run, params/nuclei_genes]
-severity: blocking
-source: src/cli/main.cpp:188-192
-what: Any nonempty nuclei_genes value selects compartment segmentation, which this implementation immediately rejects as unimplemented.
-consequence: Run exits after confidence estimation, graph construction, and output-directory creation but before segmentation outputs.
-remedy: Leave nuclei_genes empty.
-check: {kind: allowed_values, param: nuclei_genes, allowed: [""]}

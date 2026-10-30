@@ -1,0 +1,9 @@
+id: recorded_toml_strings_are_not_escaped
+about:
+  - entries/configure_and_record_options
+  - data/recorded_run_options
+severity: minor
+source: src/utils/options.cpp:395-459
+what: The option dump wraps string values in quotes but does not escape embedded quotes, backslashes, newlines, or the reconstructed command.
+consequence: Valid CLI values can make the recorded .toml syntactically invalid or misrepresent the command, undermining reproducibility.
+remedy: Keep the original config and exact shell command; do not rely on the dump alone when string settings contain TOML metacharacters.

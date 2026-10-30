@@ -1,0 +1,5 @@
+id: config_file
+meaning: optional TOML file loaded before explicit command-line settings
+type: file
+default: null
+set_in: {given: flag, name: "-c,--config"}

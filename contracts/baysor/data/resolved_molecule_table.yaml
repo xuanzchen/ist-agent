@@ -1,0 +1,7 @@
+id: resolved_molecule_table
+meaning: molecule table path selected directly or resolved from a Xenium manifest
+location: {file: "{molecule_table_path}"}
+format: CSV (also .tsv, still read with comma delimiter) or Parquet (.parquet or .pq) table
+layout: one molecule per row; configured x, y, and gene columns are required and z and metadata columns are optional
+per: [dataset]
+note: Xenium resolution prefers adjacent transcripts.parquet; its csv.gz fallback is not accepted by the loader's extension check.

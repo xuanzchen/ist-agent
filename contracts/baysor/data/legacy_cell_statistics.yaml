@@ -1,0 +1,7 @@
+id: legacy_cell_statistics
+meaning: per-cell geometry, molecule-count, confidence, cluster, and stability statistics
+location: {file: "{run_output_dir}/segmentation_cell_stats.csv"}
+format: CSV
+layout: cell; x/y and optional z and cluster; n_transcripts, density, elongation, area, avg_confidence, and optional assignment, cluster-purity and lifespan fields
+per: [dataset]
+written_when: command_mode == run and output_style == legacy

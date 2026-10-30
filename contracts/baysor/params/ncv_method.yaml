@@ -1,6 +1,6 @@
 id: ncv_method
-meaning: compatibility NCV method name preserved in the dump; all choices use random indexing in this implementation
+meaning: compatibility NCV method value; all accepted choices currently use random indexing
 type: str
 default: ri
 choices: [ri, dense, sparse]
-set_in: {file: config, at: $.plotting.ncv_method}
+set_in: {file: baysor_config, at: "$.plotting.ncv_method"}

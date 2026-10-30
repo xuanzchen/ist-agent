@@ -1,0 +1,13 @@
+id: compartment_gene_options_unimplemented
+about:
+  - entries/baysor_run
+  - params/nuclei_genes
+  - params/cyto_genes
+severity: blocking
+source: src/cli/main.cpp:188-192
+what: The CLI accepts nuclei_genes and cyto_genes, but run explicitly exits when either string is nonempty.
+consequence: Any requested compartment-specific segmentation fails after data loading, graph construction, and output-directory setup.
+remedy: Leave both settings empty; this C++ implementation does not support compartment segmentation.
+check:
+  kind: formula
+  holds: not nuclei_genes and not cyto_genes

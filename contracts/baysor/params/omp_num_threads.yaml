@@ -1,0 +1,5 @@
+id: omp_num_threads
+meaning: positive leading integer used when worker_threads is nonpositive; invalid or nonpositive values defer to physical cores
+type: str
+default: null
+set_in: {given: variable, name: OMP_NUM_THREADS}

@@ -1,8 +1,7 @@
 id: cell_boundaries
-meaning: GeoParquet joined x/y polygon for every assigned cell
-location: {file: "{output_dir}/cell_boundaries.parquet"}
-format: GeoParquet
-layout: >-
-  One row per cell with UTF-8 cell, int32 n_vertices excluding closure, and binary WKB Polygon geometry.
-  GeoParquet metadata names geometry as the primary column, declares Polygon/WKB, and supplies no CRS.
-written_when: output_style == parquet
+meaning: joined two-dimensional cell polygons and optional polygons by z layer
+location: {object: PolygonCollection poly_joined and PolygonStack poly_stack}
+format: C++ maps of Eigen matrices
+layout: cell name to ordered x/y vertices; stack layers contain one polygon collection each
+per: [dataset]
+note: Boundaries are needed for Parquet output, enabled legacy polygons, or segmentation plots.

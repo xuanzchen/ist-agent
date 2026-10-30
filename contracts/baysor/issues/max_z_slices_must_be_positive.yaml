@@ -1,0 +1,11 @@
+id: max_z_slices_must_be_positive
+about:
+  - entries/baysor_run
+  - entries/baysor_preview
+  - params/max_z_slices
+severity: blocking
+source: src/utils/options.cpp:126-138
+what: Plotting-option validation requires max_z_slices of at least one for run and preview, even for 2D data and previews without polygons.
+consequence: A nonpositive config value aborts these commands before their analysis despite being irrelevant to some invocations.
+remedy: Keep max_z_slices at least one.
+check: {kind: at_least, param: max_z_slices, min: 1}

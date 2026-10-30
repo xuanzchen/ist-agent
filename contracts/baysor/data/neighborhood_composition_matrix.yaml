@@ -1,7 +1,0 @@
-id: neighborhood_composition_matrix
-meaning: log-transformed local gene-composition vectors for retained molecules
-location: {object: neighb_cm and mol_vecs}
-format: Eigen sparse and dense float matrices
-layout: >-
-  Sparse gene-by-molecule inverse-distance-weighted neighborhood fractions transformed as
-  log(fraction*10000+1e-5), plus random-indexed projected vectors arranged as dimensions by molecules.

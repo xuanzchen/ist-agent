@@ -1,0 +1,12 @@
+id: zero_cell_loom_fails_after_partial_outputs
+about:
+  - entries/baysor_run
+  - entries/write_results
+  - data/legacy_count_matrix_loom
+  - data/legacy_segmented_molecules
+  - data/legacy_cell_statistics
+severity: operational
+source: src/reporting/output.cpp:327-370
+what: The Loom writer creates chunk dimensions from n_cells and n_genes without handling either dimension being zero.
+consequence: A segmentation ending with no cells can fail at the count matrix after earlier molecule and cell tables were already written, leaving a partial bundle.
+remedy: Verify the run found cells and that the Loom matrix exists; adjust scale/filtering or choose parameters that retain cells before rerunning cleanly.

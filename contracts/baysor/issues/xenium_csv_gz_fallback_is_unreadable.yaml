@@ -1,0 +1,10 @@
+id: xenium_csv_gz_fallback_is_unreadable
+about:
+  - entries/resolve_xenium_manifest
+  - entries/load_molecules
+  - data/coordinates_input
+severity: blocking
+source: src/utils/xenium.cpp:46-53
+what: Manifest resolution falls back to transcripts.csv.gz when Parquet is absent, but table loading dispatches only csv, tsv, parquet, or pq extensions.
+consequence: A valid Xenium directory containing only the advertised compressed CSV resolves to a .gz path and then fails as an unsupported format.
+remedy: Provide transcripts.parquet beside the manifest, or decompress and invoke Baysor on an uncompressed CSV directly.

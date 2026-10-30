@@ -1,0 +1,14 @@
+id: build_molecule_graph
+file: src/processing/data_processing/triangulation.cpp
+kind: stage
+per: [dataset]
+reads: [molecule_data, confidence_diagnostics]
+writes: [molecule_adjacency_graph]
+params:
+  - resolved_threads
+steps:
+  - title: Build the filtered segmentation graph
+    algorithm: Use automatic Delaunay edges in 2D or 5-nearest-neighbor edges in 3D, reusing confidence-stage edges unless duplicate coordinates require fresh jitter. On log10 edge distances, compute the median and normalized MAD and retain only log_distance < median + 2*MAD. Weight each retained edge by the 30th-percentile length divided by the larger of its length and that percentile.
+resources:
+  cpus: "{resolved_threads}"
+note: Runs before output-directory and file-logger setup, so its progress is console-only.

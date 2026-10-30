@@ -1,21 +1,15 @@
 id: estimate_gene_structure
 file: src/reporting/gene_structure.cpp
 kind: stage
-reads: [molecule_data, confidence_details]
+per: [dataset]
+reads: [molecule_data, confidence_diagnostics]
 writes: [gene_structure_embedding]
-params: [threads]
+params: [resolved_threads]
 steps:
-  - title: Measure gene spatial co-occurrence
-    algorithm: >-
-      Keep molecules with confidence at least 0.95, sum their weighted adjacency edges by ordered gene pair,
-      and normalize each gene-pair weight by the square root of both genes' total incident weights to form a
-      dense gene-by-gene spatial-correlation matrix.
-  - title: Embed genes for preview
-    algorithm: >-
-      Clamp positive correlations between one fifth of their 0.1% quantile and the 99% all-entry quantile,
-      convert similarity to distance, and run seeded two-dimensional precomputed-distance UMAP for 5000 epochs
-      with k=max(min(15,n_genes/2),2). Attach gene names and log molecule counts as marker sizes.
-qc: [gene_structure_embedding]
+  - title: Measure gene co-occurrence
+    algorithm: Keep molecules with confidence at least 0.95, sum adjacency weights for each directed gene pair, and divide by max(sqrt(the product of the two genes' total incident weights), 0.1).
+  - title: Embed genes for display
+    algorithm: Clamp below at the 0.1% positive quantile divided by five and above at max(the 99% overall quantile, 1e-10), using 0 and 1 when there are no positive values. Convert to distance and run seeded 2D precomputed-distance UMAP for 5,000 epochs; request 2-15 neighbors, then cap at n_genes-1, and attach names and log counts.
 resources:
-  cpus: "{threads}"
-note: Runs only in preview, logs progress to the console, uses fixed seed 42, and has no stage-specific environment setup.
+  cpus: "{resolved_threads}"
+note: This preview-only stage uses seed 42, writes no file or quality metric, logs through the command's console logger, and has no independent environment setup.

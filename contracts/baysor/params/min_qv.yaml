@@ -1,8 +1,8 @@
 id: min_qv
-meaning: discard molecules below this quality value; a negative value disables quality filtering
+meaning: drop molecules below this quality score; a negative value disables the filter
 type: float
 default: -1.0
 set_in:
-  - {given: flag, name: --min-qv}
-  - {file: config, at: $.data.min_qv}
-  - {file: config, at: $.molecules.min_qv}
+  - {given: flag, name: "--min-qv"}
+  - {file: baysor_config, at: "$.data.min_qv"}
+  - {file: baysor_config, at: "$.molecules.min_qv"}

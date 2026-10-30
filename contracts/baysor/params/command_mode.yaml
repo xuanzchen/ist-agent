@@ -1,0 +1,5 @@
+id: command_mode
+meaning: Baysor subcommand whose stage-specific branch runs
+type: str
+choices: [run, preview, segfree]
+set_in: {given: argument, name: subcommand}

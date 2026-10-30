@@ -1,7 +1,0 @@
-id: shell_interpreted_output_dir
-about: [entries/baysor_run, params/output_dir]
-severity: operational
-source: src/cli/main.cpp:167-180
-what: run creates output_dir by concatenating it into a system shell command inside double quotes rather than using a filesystem API.
-consequence: Dollar signs, command substitutions, backticks, quotes, or backslashes can be interpreted by the shell, create the wrong directory, execute text, or make later file opens fail.
-remedy: Restrict output_dir to literal shell-safe paths, or replace the system call with std::filesystem::create_directories.

@@ -1,7 +1,0 @@
-id: iters
-meaning: maximum segmentation assignment and refitting iterations
-type: int
-default: 500
-set_in:
-  - {given: flag, name: --iters}
-  - {file: config, at: $.segmentation.iters}

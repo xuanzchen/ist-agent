@@ -1,7 +1,7 @@
 id: prior_path
-meaning: boundary-table or TIFF-mask path when a file-backed prior is selected
+meaning: image-mask or boundary-table path used by a file-based prior
 type: file
-default: ""
+default: null
 set_in:
   - {given: argument, name: prior_segmentation}
-  - {file: config, at: $.prior.path}
+  - {file: baysor_config, at: "$.prior.path"}

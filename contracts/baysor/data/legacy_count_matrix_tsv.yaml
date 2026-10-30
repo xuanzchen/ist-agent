@@ -1,0 +1,7 @@
+id: legacy_count_matrix_tsv
+meaning: dense gene-by-cell molecule counts
+location: {file: "{run_output_dir}/segmentation_counts.tsv"}
+format: TSV
+layout: one row per gene; first column gene followed by one column per cell
+per: [dataset]
+written_when: command_mode == run and output_style == legacy and count_matrix_format == tsv

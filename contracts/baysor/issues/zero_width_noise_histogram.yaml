@@ -1,0 +1,11 @@
+id: zero_width_noise_histogram
+about:
+  - entries/write_preview_report
+  - entries/write_run_reports
+  - data/preview_report
+  - data/diagnostic_report
+severity: correctness
+source: src/reporting/preview_report.cpp:431-459
+what: The spacing histogram divides by n_in_range times bin_width without handling zero when nonempty edge lengths are all equal or zero.
+consequence: Preview and run diagnostic reports can contain null or invalid observed densities in the spacing chart.
+remedy: Inspect the spacing chart for affected data with repeated coordinates or equal neighbor distances; do not use invalid observed densities.

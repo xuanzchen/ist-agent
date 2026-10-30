@@ -1,8 +1,8 @@
 id: y_min
-meaning: inclusive lowest y coordinate retained during molecule loading
+meaning: inclusive lower y-coordinate bound retained during loading
 type: float
 default: -.inf
 set_in:
-  - {given: flag, name: --y-min}
-  - {file: config, at: $.data.y_min}
-  - {file: config, at: $.molecules.y_min}
+  - {given: flag, name: "--y-min"}
+  - {file: baysor_config, at: "$.data.y_min"}
+  - {file: baysor_config, at: "$.molecules.y_min"}

@@ -1,8 +1,8 @@
 id: cluster_method
-meaning: choose no molecule-type prior, categorical spatial MRF, or Louvain/Leiden NCV graph partitioning
+meaning: molecule clustering method used to construct the cell-type prior
 type: str
 default: mrf
-choices: [mrf, ica_mrf, ica-mrf, ica, louvain, leiden, none]
+choices: [mrf, louvain, leiden, none, ica_mrf, ica-mrf, ica, ""]
 set_in:
-  - {given: flag, name: --cluster-method}
-  - {file: config, at: $.segmentation.cluster_method}
+  - {given: flag, name: "--cluster-method"}
+  - {file: baysor_config, at: "$.segmentation.cluster_method"}

@@ -1,8 +1,0 @@
-id: segmentation_polygons_2d
-meaning: legacy joined x/y polygon for every assigned cell
-location: {file: "{output_dir}/segmentation_polygons_2d.json"}
-format: GeoJSON
-layout: >-
-  FeatureCollection by default; optional GeometryCollection uses string cell names, while its legacy variant uses
-  integer IDs parsed from cell_<n>. Each cell has one Polygon with a closed outer coordinate ring in data units.
-written_when: output_style == legacy and polygon_format != none

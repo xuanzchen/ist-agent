@@ -1,7 +1,7 @@
 id: molecule_data
-meaning: filtered molecules and encoded genes used by all downstream computations
-location: {object: "data (MoleculeData)"}
-format: C++ in-memory object
-layout: >-
-  Struct-of-arrays x, y, optional z; 1-based gene IDs with sorted names; optional confidence, cluster,
-  prior_segmentation, nuclei_probs, and source transcript IDs. Every vector follows retained input-row order.
+meaning: filtered molecules and encoded genes used by downstream analysis
+location: {object: MoleculeData data}
+format: C++ struct of arrays
+layout: aligned x/y, optional z, one-based gene IDs and names, optional source transcript ID, prior labels, cluster, nuclei probability, and confidence
+per: [dataset]
+note: estimate_confidence mutates the confidence vector in this object; its values are signal posterior probabilities.

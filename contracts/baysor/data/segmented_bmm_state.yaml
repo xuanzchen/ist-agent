@@ -1,8 +1,0 @@
-id: segmented_bmm_state
-meaning: final cell assignments, fitted cell components, stability diagnostics, and segmentation traces
-location: {object: bm_data}
-format: C++ BmmData object
-layout: >-
-  One-based cell or zero-noise assignment per retained molecule; final spatial and gene parameters, cell and
-  molecule cluster labels, assignment-confidence fractions, recent delta-encoded assignment history, and cell
-  count traces.

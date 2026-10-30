@@ -1,0 +1,7 @@
+id: ncv_projected_model
+meaning: optional graph-clustering NCV basis and molecule projection reused for color embedding
+location: {object: "ClusteringResult::ncv_projected_model"}
+format: C++ NcvProjectedModel
+layout: basis molecule IDs, spatial neighbor count, distance floor, gene projection, basis vectors, and optional vectors for all molecules
+per: [dataset]
+written_when: cluster_method != mrf and cluster_method != none

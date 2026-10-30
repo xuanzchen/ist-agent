@@ -1,9 +1,0 @@
-id: csv_prior_segment_filter_order
-about: [entries/load_molecules, params/min_molecules_per_segment, params/min_molecules_per_gene, params/exclude_genes]
-severity: correctness
-source: src/data_loading/data.cpp:1277-1295, src/data_loading/prior_segmentation.cpp:333-334
-what: >-
-  For CSV input, prior labels are size-filtered before low-count and excluded genes are removed; those later row
-  removals can leave positive prior segments below min_molecules_per_segment. Parquet uses a different order.
-consequence: CSV and Parquet versions of the same data can retain different undersized prior segments.
-remedy: Pre-filter the CSV or verify prior segment sizes after all gene filters before running.

@@ -1,0 +1,7 @@
+id: neighborhood_colors
+meaning: per-molecule NCV display colors and optional anchor-embedding diagnostics
+location: {object: "gene_colors or ncv_color; optional NcvReportEmbedding ncv_report"}
+format: C++ vectors and struct
+layout: one #RRGGBB color per molecule; plotted runs also hold sampled molecule IDs, 2D UMAP coordinates, confidence threshold, and anchor count
+per: [dataset]
+written_when: command_mode != segfree and skip_ncv_color == false
