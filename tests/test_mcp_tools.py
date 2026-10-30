@@ -241,6 +241,15 @@ class Tools(unittest.TestCase):
         report = check_run(self.c, 'all', self.settings(), given={'tag': 't'})
         self.assertIn('entries/make', self.wheres(report, 'warn'))
 
+    def test_double_star_matches_any_depth(self):
+        self.c['data']['seed']['location'] = {'file': '{out_dir}/**/seed.txt'}
+        self.assertNotIn('data/seed', self.wheres(check_run(self.c, 'all', self.settings(), given={'tag': 't'})))
+        (self.out / 'a/b').mkdir(parents=True)
+        (self.out / 'seed.txt').rename(self.out / 'a/b/seed.txt')
+        self.assertNotIn('data/seed', self.wheres(check_run(self.c, 'all', self.settings(), given={'tag': 't'})))
+        (self.out / 'a/b/seed.txt').unlink()
+        self.assertIn('data/seed', self.wheres(check_run(self.c, 'all', self.settings(), given={'tag': 't'})))
+
     def test_workflow_input_checked_from_job_file(self):
         self.c['data']['seed']['location'] = {'workflow_input': 'seed_dir'}
         files = self.settings(seed_dir={'class': 'Directory', 'path': str(self.tmp / 'nowhere')})

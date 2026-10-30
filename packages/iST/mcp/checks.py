@@ -396,7 +396,7 @@ def check_input(c, did, values, entry, repeats, base) -> tuple[str, list[dict]]:
             if base is not None and not Path(path).is_absolute():
                 path = str(base / path)
             total += 1
-            if not glob.glob(glob_of(path)):
+            if not glob.glob(glob_of(path), recursive=True):
                 missing.append(path)
     if missing:
         return f'{total - len(missing)}/{total} present', [problem(
@@ -500,7 +500,7 @@ def check_plan(c, target, files, rules, given, base, busy=({}, {})) -> tuple[lis
         for _, path, _ in expected_files(c, eid, values, repeats, base):
             if path:
                 total += 1
-                present += bool(glob.glob(glob_of(path)))
+                present += bool(glob.glob(glob_of(path), recursive=True))
         if present:
             found.append(problem(WARN, f'entries/{eid}', f'{present} of {total} outputs already exist; this run would '
                                                          f'overwrite or reuse them'))

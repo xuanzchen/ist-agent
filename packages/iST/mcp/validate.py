@@ -473,7 +473,7 @@ def compare_outputs(c: dict, values: Values, instance: dict, entries=None, base:
                 patterns.append((did, path))
                 folders.add(str(Path(path).parent))
     for did, path in patterns:
-        if '*' not in str(Path(path).parent) and is_dir(str(Path(path).parent)) and not glob.glob(path):
+        if '*' not in str(Path(path).parent) and is_dir(str(Path(path).parent)) and not glob.glob(path, recursive=True):
             findings.append(f'predicted but absent: data/{did} {path}')
     unexplained = {}
     for folder in sorted(folders):

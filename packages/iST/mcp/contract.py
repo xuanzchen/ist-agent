@@ -534,7 +534,7 @@ def list_repeat(c: dict, name: str, values: Values, cwd: Path | None = None) -> 
             raise Unsupported(f'cannot list {name}: unresolved {missing}')
         if cwd is not None and not Path(pattern).is_absolute():
             pattern = str(cwd / pattern)
-        paths = sorted(glob.glob(pattern))
+        paths = sorted(glob.glob(pattern, recursive=True))
         how = spec.get('names', 'basename')
         return [p if how == 'path' else Path(p).stem if how == 'stem' else Path(p).name for p in paths]
     if isinstance(spec, dict) and 'command' in spec:

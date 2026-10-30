@@ -289,12 +289,12 @@ def logs_of(c, eid, values, base: Path) -> list[str]:
             continue
         if not Path(path).is_absolute():
             path = str(base / path)
-        found += glob.glob(glob_of(path))
+        found += glob.glob(glob_of(path), recursive=True)
     return sorted(found, key=lambda p: os.path.getmtime(p), reverse=True)[:3]
 
 
 def file_state(path: str, created: float) -> str:
-    hits = glob.glob(glob_of(path))
+    hits = glob.glob(glob_of(path), recursive=True)
     if not hits:
         return 'missing'
     return 'older_than_run' if max(os.path.getmtime(h) for h in hits) < created else 'written_by_this_run'
