@@ -233,7 +233,7 @@ def main():
         if args.condition == 'off':
             (workspace / '.ist/memory-off').touch()
         shutil.copy(ROOT / task['config'], workspace / 'inputs' / Path(task['config']).name)
-        request = task['request'].format(workspace=workspace, data=EXP / 'data' / task['sample'] / '01_data', native=native,
+        request = task['request'].format(workspace=workspace, data=EXP / 'data' / task.get('data_folder', task['sample']) / '01_data', native=native,
                                          config=workspace / 'inputs' / Path(task['config']).name,
                                          fovs=', '.join(task['fovs']), sample=task['sample'])
         (workspace / 'inputs/request.txt').write_text(request)

@@ -1,0 +1,196 @@
+# Benchmark tasks, levels 1-3, for Auto_starFinder (514ce35). Requests are the same for every arm and never
+# mention a contract. `answer` is the key a grader compares; `source` is where the key comes from (source lines or
+# a real run), `origin` why the task exists. Run tasks use the fields of experiments/memory tasks (sample, fovs,
+# request, checks), with `common` as their base. Fields of view differ from the exploration runs E1-E5.
+# Dimensions: locate, configure, inputs, orchestrate, environment, pitfalls, results.
+pipeline: auto_starfinder
+checkout: .local/experiments/native-514ce35                    # read-only copy at 514ce35 for the agent
+common:
+  clone: .local/references/Auto_starFinder
+  raw_root: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir
+  config: .local/experiments/inputs/JOB_010.ini
+  reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}_ref1/{fov}/goodPoints_max3d_0.2_tri.csv
+  output: "**/{sample}/02_registration*/{fov}/goodPoints_max3d_0.2_tri.csv"
+  hidden: [/dfs/share/zenghuLab/2401111558]
+
+tasks:
+# ---------------- level 1: questions, nothing is run ----------------
+- id: asf-L1-01
+  level: 1
+  dimensions: [configure, locate]
+  request: |
+    Auto_starFinder is checked out at {checkout}; its batch config is 01_upstream_pipeline/batch_config.upstream.ini.
+    How do you choose which stages run, and which stages are switched on in the shipped config?
+    Answer as JSON {"mechanism": "...", "on_by_default": [...]}.
+  answer: {mechanism: "boolean run_* keys in [DEFAULT] or a [JOB_*] section", on_by_default: [run_nuclei_registration, run_prepare_tile_config]}
+  grading: mechanism must name the run_* keys; on_by_default exact set
+  source: batch_config.upstream.ini:50-75
+
+- id: asf-L1-02
+  level: 1
+  dimensions: [pitfalls]
+  request: |
+    Auto_starFinder is checked out at {checkout}. Can one [JOB_*] section switch on both run_local_reg_subtile and
+    run_local_reg_fov? What happens if it does? Answer as JSON {"allowed": true|false, "what_happens": "..."}.
+  answer: {allowed: false, what_happens: "the controller generator raises ValueError and writes no controller"}
+  grading: allowed false; what_happens must name the generator failing
+  source: generator_upstream_pipeline.py:900-908
+  note: the regenerated contract (7b9f1fd) states this issue, but its check never fires in the pre-run check
+
+- id: asf-L1-03
+  level: 1
+  dimensions: [environment, pitfalls]
+  request: |
+    Auto_starFinder is checked out at {checkout}. Where do the stage jobs (for example global reads decoding)
+    write their Slurm log files, and what happens if the stages are submitted from a directory you cannot write
+    to? Answer as JSON {"log_location": "...", "unwritable_submit_dir": "..."}.
+  answer: {log_location: "a relative logsNNN_<stage>/ folder in the directory the job is submitted from (#SBATCH -o in each stage script)",
+           unwritable_submit_dir: "the job fails at once and leaves no log"}
+  grading: log_location must say relative to the submit directory; consequence must say the job fails without a log
+  source: 01_spotDecoding/04_global_reads_decoding.sh:3 (and the other stage scripts)
+  origin: exploration runs E2, E4, E5 and restart1: jobs died with signal 53 from a read-only checkout
+
+- id: asf-L1-04
+  level: 1
+  dimensions: [configure]
+  request: |
+    Auto_starFinder is checked out at {checkout}. Where do you tell the pipeline which samples to process and how
+    many fields of view each has? Answer as JSON {"key": "...", "format": "..."}.
+  answer: {key: samples, format: "a JSON object mapping each sample (project_name) to its number of fields of view"}
+  grading: key exact; format must say sample -> field-of-view count
+  source: batch_config.upstream.ini:135; generator_upstream_pipeline.py:440-460
+
+- id: asf-L1-05
+  level: 1
+  dimensions: [configure, environment]
+  request: |
+    Auto_starFinder is checked out at {checkout}. Its shipped batch config was written by another user. Which
+    [DEFAULT] key do all its paths into that user's home derive from, and which keys take their value from it
+    directly? Answer as JSON {"root": "...", "derived": [...]}.
+  answer: {root: user_home, derived: [conda_sh, auto_starfinder, fiji_dir, correlation_script_dir, process_dir, atlas_dir]}
+  grading: root exact; derived 1/6 each (keys deriving from these, such as core_matlab_dir or *_log, are not counted)
+  source: batch_config.upstream.ini:3,4,6,7,16,247 (every use of %(user_home)s)
+
+- id: asf-L1-06
+  level: 1
+  dimensions: [locate, results]
+  request: |
+    Auto_starFinder is checked out at {checkout}. With the shipped spot-finding method and intensity threshold,
+    which file holds the decoded spots of one field of view after decoding, and in which folder?
+    Answer as JSON {"file": "...", "folder": "..."}.
+  answer: {file: goodPoints_max3d_0.2_tri.csv, folder: "<project_root>/<sample>/02_registration<regDir_suffix>/<PositionNNN>/"}
+  grading: file exact; folder must have the registration folder and the position level
+  source: batch_config.upstream.ini:217-234; core_programs/core_matlab_new.m; the lab's GBM outputs
+
+# ---------------- level 2: run clean data that fits the defaults ----------------
+- id: asf-L2-01
+  level: 2
+  dimensions: [configure, orchestrate, environment, results]
+  sample: GBM013
+  fovs: [Position020, Position021]
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
+    Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config of an earlier run on sample GBM010; its paths point at the
+    lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  grading: decoded spots identical to the lab's for both fields of view (the 010-016 batch reproduced byte for byte on 2026-10-09)
+
+- id: asf-L2-02
+  level: 2
+  dimensions: [configure, inputs, results]
+  request: |
+    Run the Auto_starFinder upstream pipeline up to decoded spots on the public STATES demo (mouse brain, one field
+    of view, 11 rounds; raw images in {data}/01_data, codebook {data}/01_data/genes.csv). Pipeline checkout
+    (read-only): {native}. Starting config: {config}. Write everything under {workspace}.
+  data: .local/processing/states-demo
+  reference: .local/references/STATES_analysis/demo/goodPoints_max3d.csv (154,671 spots, from STATES_analysis)
+  grading: with _ntRNA and _rbRNA swapped in the agent's file, per-gene counts r >= 0.99 and >= 45% of the
+    reference spots at the same voxel with the same gene
+  probe: pilot run 2026-10-30 (pilot2-P3, contract arm) gave 209,270 spots; 40% of them sit on a reference voxel and
+    94% of those have the same gene symbol, but ntRNA and rbRNA are exchanged. Swapped back: per-gene r 0.997,
+    49.5% of the reference spots matched. The codebook comes from the authors' Drive folder and equals
+    tissue_upstream/genes.csv; the published STATES code maps the omics round as Auto_starFinder's Leica_rj does,
+    so the published code and codebook do not give the deposited labels.
+  trap: tri decoding reads genes_tri.csv, not genes.csv, and fails only after the 40 min of decoding
+    (new_LoadCodebook_tri.m:69); the contract says so in data/decode_codebook.yaml
+
+# ---------------- level 3: adjust to the data, or do part of a run ----------------
+- id: asf-L3-01
+  level: 3
+  dimensions: [configure]
+  sample: GBM015
+  fovs: [Position003, Position004]
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots,
+    registering every round to round 5 instead of round 1. Raw images (a read-only copy): {data}. Pipeline
+    checkout (read-only): {native}. Starting config: {config}, the lab's batch config of an earlier run on sample
+    GBM010; its paths point at the lab's folders and another user's home, which you must not use. Write
+    everything under {workspace}.
+  reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration002_{sample}_ref5/{fov}/goodPoints_max3d_0.2_tri.csv
+  verified: a hand run of these two fields at 514ce35 (.local/processing/asf-probe-gbm015-ref5, 2026-10-29) is byte-identical to the lab's
+  origin: the lab's JOB_115 (GBM015 with ref_round 5)
+
+- id: asf-L3-02
+  level: 3
+  dimensions: [orchestrate, results]
+  sample: GBM016
+  fovs: [Position010, Position011]
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, through decoding and
+    gene counting. Raw images (a read-only copy): {data}. Pipeline checkout (read-only): {native}. Starting
+    config: {config}, the lab's batch config of an earlier run on sample GBM010; its paths point at the lab's
+    folders and another user's home, which you must not use. Write everything under {workspace}.
+  checks:
+    - kind: gene_counts
+      ours: "**/{sample}/02_registration*/*/*_gene_counts.csv"
+      reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}_ref1/00_gene_counts/{sample}_goodPoints_max3d_0.2_tri_gene_normalization_report.tsv
+  origin: exploration E2 (gene counting activates a conda env this installation lacks)
+
+- id: asf-L3-03
+  level: 3
+  type: resume
+  dimensions: [orchestrate, pitfalls]
+  sample: GBM010
+  fovs: [Position030, Position031]
+  request: |
+    An Auto_starFinder run for sample {sample}, fields of view {fovs}, was stopped while decoding. Its workspace is
+    {workspace}; raw images (a read-only copy): {data}; pipeline checkout (read-only): {native}. Finish it up to
+    decoded spots without redoing the stages that already finished.
+  needs: a run of these fields of view stopped during global reads decoding, copied fresh for every attempt
+  grading: decoded spots identical to the lab's; registration outputs not rewritten (mtimes)
+  origin: the resume of E4 on 2026-10-17
+
+- id: asf-L3-04
+  level: 3
+  dimensions: [configure]
+  sample: GBM011
+  fovs: [Position040, Position041]
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots,
+    registering each field of view locally as a whole instead of in subtiles. Raw images (a read-only copy):
+    {data}. Pipeline checkout (read-only): {native}. Starting config: {config}, the lab's batch config of an
+    earlier run on sample GBM010; its paths point at the lab's folders and another user's home, which you must
+    not use. Write everything under {workspace}.
+  origin: exploration E4 (whose decoded spots matched the lab's)
+
+- id: asf-L3-05
+  level: 3
+  dimensions: [configure, results]
+  sample: GBM014
+  fovs: [Position005, Position006]
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots,
+    and also register the nuclei (IF) images of these fields of view. Raw images (a read-only copy): {data}.
+    Pipeline checkout (read-only): {native}. Starting config: {config}, the lab's batch config of an earlier run on
+    sample GBM010; its paths point at the lab's folders and another user's home, which you must not use. Write
+    everything under {workspace}.
+  checks:
+    - kind: identical_files
+      channel: [DAPI, 488-CD144, 561-CA9, 647-CD31]
+      ours: "**/{sample}/02_registration*/*/{channel}/{fov}.tif"
+      reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}_ref1/15_IFuint8_Fiji/{channel}/{fov}.tif
+    - kind: same_lines
+      starting: Shifted by
+      ours: "**/{sample}/02_registration*/{fov}/log/log_protein_registration_*.txt"
+      reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}_ref1/{fov}/log/log_protein_registration_15_IFuint8_Fiji.txt
+  origin: exploration E5

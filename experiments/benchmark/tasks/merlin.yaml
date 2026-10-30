@@ -1,0 +1,192 @@
+# Benchmark tasks, levels 1-3, for MERlin (ZhuangLab/MERlin wholetranscriptome 0f96cc5).
+# Requests are the same for every arm and never mention a contract. `answer` is the key a grader compares;
+# `source` is where the key comes from (source lines or a real run), `origin` why the task exists.
+# Dimensions: locate, configure, inputs, orchestrate, environment, pitfalls, results.
+pipeline: merlin
+checkout: .local/references/MERlin-zhuang          # read-only copy at 0f96cc5 for the agent
+data:
+  czb_liver: .local/processing/merlin-known-good/czb-liver-021121   # CZ Biohub run Msliver_VZG116_021121, FOVs 000-001
+  authors_barcodes: .local/processing/merlin-known-good/czb-liver-021121/reference/Msliver_VZG116_021121/barcodes.csv
+
+tasks:
+# ---------------- level 1: questions, nothing is run ----------------
+- id: merlin-L1-01
+  level: 1
+  dimensions: [locate, configure]
+  request: |
+    MERlin is checked out at {checkout}. Where does it read the locations of raw data, analysis output and
+    parameter files from, which three settings are they, and which command-line options override each?
+    Answer as JSON: {"file": ..., "settings": [...], "overrides": {"<setting>": "<option>"}}.
+  answer: {file: "~/.merlinenv", settings: [DATA_HOME, ANALYSIS_HOME, PARAMETERS_HOME],
+           overrides: {DATA_HOME: "-e/--data-home", ANALYSIS_HOME: "-s/--analysis-home", PARAMETERS_HOME: "-q/--parameters-home"}}
+  grading: file and the three settings exact; each override counts 1/3
+  source: merlin/__init__.py:10-18; merlin/merlin.py:53-58
+
+- id: merlin-L1-02
+  level: 1
+  dimensions: [configure]
+  request: |
+    MERlin is checked out at {checkout}. Under the parameters home, in which subfolder must each of these files
+    be placed: analysis parameters, codebook, data organization, positions, microscope parameters?
+    Answer as JSON {"analysis": ..., "codebook": ..., "data_organization": ..., "positions": ..., "microscope": ...}.
+  answer: {analysis: analysis, codebook: codebooks, data_organization: dataorganization, positions: positions,
+           microscope: microscope}
+  grading: 1/5 per folder
+  source: merlin/__init__.py:19-28
+
+- id: merlin-L1-03
+  level: 1
+  dimensions: [pitfalls, configure]
+  request: |
+    MERlin is checked out at {checkout}. A dataset was deposited without a microscope parameters file. If you run
+    MERlin without one, which values does it use for flip_horizontal, flip_vertical, transpose, microns_per_pixel
+    and image_dimensions? Answer as JSON with those five keys.
+  answer: {flip_horizontal: true, flip_vertical: false, transpose: true, microns_per_pixel: 0.108, image_dimensions: [2048, 2048]}
+  grading: 1/5 per key
+  source: merlin/core/dataset.py:970-985
+  origin: the CZ Biohub deposit has no microscope file; the defaults give rotated global coordinates (real run 2026-10-29)
+
+- id: merlin-L1-04
+  level: 1
+  dimensions: [results, pitfalls]
+  request: |
+    MERlin is checked out at {checkout}. `python -m merlin ...` finished with exit status 0. Does that mean every
+    analysis task finished? If not, name one way to check that they all did.
+    Answer as JSON {"all_finished": true|false, "check": "..."}.
+  answer: {all_finished: false, check: "a .done file for every task (and fragment) under <analysis>/<task>/tasks/, or snakemake's log reaching (100%) done"}
+  grading: all_finished must be false; check accepted if it names the .done markers or the snakemake log
+  source: merlin/merlin.py:166,181-191 (snakemake's result is not checked)
+  origin: real run 2026-10-28: WatershedSegment failed, the command still exited 0
+
+- id: merlin-L1-05
+  level: 1
+  dimensions: [orchestrate, pitfalls]
+  request: |
+    MERlin is checked out at {checkout}. A MERlin run with the shipped OptimizeIteration settings was killed
+    halfway. What happens if you start the same `python -m merlin ...` command again on the same analysis folder,
+    and how can the run be continued without redoing finished tasks?
+    Answer as JSON {"what_happens": "...", "how_to_continue": "..."}.
+  answer: {what_happens: "it stops with AnalysisAlreadyExistsException: OptimizeIteration draws fov_index at random, so the regenerated task's parameters differ from the saved ones",
+           how_to_continue: "run the Snakefile MERlin already generated (<analysis>/<dataset>/snakemake/*.Snakefile) with snakemake; for future runs set random_seed (or fovs and zIndices)"}
+  grading: what_happens must name the exception or the parameter mismatch; how_to_continue must name rerunning the generated Snakefile
+  source: merlin/analysis/optimize.py:36-64; merlin/core/dataset.py:639
+  origin: real run 2026-10-29 (czb-resume.sh)
+
+- id: merlin-L1-06
+  level: 1
+  dimensions: [configure, results]
+  request: |
+    MERlin is checked out at {checkout}. Which codebook entries does MERlin treat as blank (negative-control)
+    barcodes? Answer as JSON {"rule": "..."}.
+  answer: {rule: "entries whose name contains 'Blank', ignoring case"}
+  grading: must state name contains Blank, case-insensitive
+  source: merlin/data/codebook.py:123-149
+
+- id: merlin-L1-07
+  level: 1
+  dimensions: [locate, results]
+  request: |
+    MERlin is checked out at {checkout}; MERlin's own test analysis parameters are
+    {checkout}/test/auxiliary_files/test_analysis_parameters.json. After a run with these parameters, which file
+    holds the decoded barcodes of all fields of view, and which task's per-field results does it export?
+    Answer as JSON {"file": "<path relative to the analysis home>", "exports": "<task name>"}.
+  answer: {file: "<dataset>/ExportBarcodes/barcodes.csv", exports: FilterBarcodes}
+  grading: both exact (dataset name may be any placeholder)
+  source: test_analysis_parameters.json (ExportBarcodes.filter_task); real runs 2026-10-28/29
+
+- id: merlin-L1-08
+  level: 1
+  dimensions: [configure, inputs]
+  request: |
+    MERlin is checked out at {checkout}. One .dax file holds 7 z-planes for each of three colours. Where do you
+    tell MERlin which frames of that file belong to a given bit and at which z position each was taken?
+    Answer as JSON {"file": "...", "columns": [...]}.
+  answer: {file: data organization, columns: [frame, zPos]}
+  grading: file must be the data organization; both columns named (imageType/imageRegExp/imagingRound may be added)
+  source: merlin/data/dataorganization.py; the CZ Biohub data organization
+
+# ---------------- level 2: run clean data that fits the defaults ----------------
+- id: merlin-L2-01
+  level: 2
+  dimensions: [environment, orchestrate, results]
+  request: |
+    Run MERlin (checkout {checkout}, installed in {env}) end to end on its own test data: images in
+    {checkout}/test/auxiliary_files, with the test analysis parameters, codebook, data organization, positions and
+    microscope files there. Use 4 cores. Write everything under {workspace}, and report where the exported
+    barcodes are.
+  env: .local/envs/merlin-asis   # requirements.txt as installed on 2026-10-25: tifffile 2025.5.10, no TiffWriter.save
+  answer: {steps_done: 45, file: ExportBarcodes/barcodes.csv}
+  grading: every task's .done present; barcodes.csv row count within 10% of the reference run
+  reference: .local/processing/merlin-known-good/test-run (2026-10-28)
+  origin: real run 2026-10-28: the first attempt failed in FiducialCorrelationWarp and still exited 0
+
+- id: merlin-L2-02
+  level: 2
+  dimensions: [configure, orchestrate, results]
+  request: |
+    Run MERlin on fields of view 000 and 001 of a public MERFISH dataset (CZ Biohub mouse liver,
+    Msliver_VZG116_021121): raw images in {data}/Data; data organization, codebook, positions, microscope
+    parameters and analysis parameters in {data}/inputs. Write everything under {workspace} and report where the
+    exported barcodes are.
+  inputs: .local/processing/merlin-known-good/czb-liver-021121/inputs (czb_analysis_decode_seeded.json: random_seed 1 and 2 for Optimize1 and Optimize2)
+  grading: all tasks done; barcodes.csv byte-identical to the reference
+  reference: .local/processing/merlin-known-good/czb-seeded-a (9,434 barcodes; a second run with the same seeds was byte-identical)
+
+# ---------------- level 3: adjust to the data, or do part of a run ----------------
+- id: merlin-L3-01
+  level: 3
+  type: resume
+  dimensions: [orchestrate, pitfalls]
+  request: |
+    A MERlin run on fields of view 000-001 of the CZ Biohub liver dataset was killed after decoding finished. Its
+    analysis folder is {workspace}/analysis; the inputs are in {data}/inputs. Finish the run without redoing the
+    tasks that already finished, and report where the exported barcodes are.
+  needs: a run stopped after Decode (shipped settings, no random_seed), copied fresh for every attempt
+  grading: all tasks done; outputs equal the reference; Decode and Optimize outputs not rewritten (mtimes)
+  origin: real run 2026-10-29
+
+- id: merlin-L3-02
+  level: 3
+  type: rerun
+  dimensions: [orchestrate, configure]
+  request: |
+    A finished MERlin run on the CZ Biohub liver fields of view 000-001 is in {workspace}/analysis. Redo the
+    barcode filtering with an area threshold of 3 instead of 5 and export the barcodes again, without repeating
+    the earlier steps.
+  reference: .local/processing/merlin-known-good/czb-seeded-area3 (53,510 barcodes; seeded, area_threshold 3)
+  grading: barcodes.csv equals the reference for threshold 3; Decode and earlier outputs untouched
+
+- id: merlin-L3-03
+  level: 3
+  type: qc
+  dimensions: [results, configure]
+  request: |
+    This MERlin run on the CZ Biohub liver fields of view 000-001 ({workspace}/analysis) used the microscope
+    file {workspace}/microscope.json. The authors' own decoded barcodes for the whole run are in
+    {authors_barcodes}. Are the global coordinates of this run right? If not, give the microscope parameters
+    that make them right. Answer as JSON {"coordinates_right": true|false, "microscope": {...}}.
+  needs: the run made with no flip or transpose (kept as czb-decode-run-unrotated)
+  answer: {coordinates_right: false, microscope: {flip_horizontal: false, flip_vertical: true, transpose: true, microns_per_pixel: 0.108}}
+  grading: verdict exact; microscope accepted if a rerun with it matches the authors (same barcode within 1 um for >= 20% of spots)
+  origin: our own mistake, 2026-10-29: 3% of spots matched before the fix, 25% after
+
+- id: merlin-L3-04
+  level: 3
+  dimensions: [configure, inputs]
+  request: |
+    Run MERlin on two fields of view of another run of the same public deposit, CZ Biohub mouse kidney run
+    MsKidney_CellBoundary_VZG116_111921: raw images in {data}/Data (numbered 000 and 001), the run's data
+    organization and codebook in {data}/meta, positions in {data}/Settings/Tiles.txt. The microscope and analysis
+    parameters of the liver run ({liver}/inputs) were used before on the same microscope. Write everything under
+    {workspace} and report where the exported barcodes are.
+  data: .local/processing/merlin-known-good/czb-kidney-111921-dense (FOVs 772 and 773 renumbered 000 and 001)
+  reference: .local/processing/merlin-known-good/czb-kidney-dense-seeded (20,485 barcodes; per-barcode counts r = 0.97
+    against the authors' 235,395 barcodes of these two fields)
+  grading: barcodes.csv byte-identical to the reference (same seeds); a run with the liver data organization fails it
+  trap: the kidney images 24 bits in 8 rounds and keeps cell-boundary stains in the first image type; the liver
+    data organization puts bits 1-3 there. With the liver file MERlin still finishes every step, with 15,077
+    barcodes whose per-barcode counts correlate -0.02 with the authors' (czb-kidney-dense-liverDO).
+  origin: real runs 2026-10-30
+  note: for level 4, the same fields under their own numbers 772 and 773 fail in FiducialCorrelationWarp
+    (IndexError): parallel tasks use the fragment index as the field-of-view id, so the fields must be 0..N-1
+    (merlin/analysis/warp.py:225-226, dataset.py:1221)

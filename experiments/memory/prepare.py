@@ -46,8 +46,9 @@ def native(revision: str, clone: Path) -> Path:
     return target
 
 
-def data(sample: str, fovs: list[str], raw_root: Path) -> Path:
-    source, target = raw_root / sample / '01_data', EXP / 'data' / sample / '01_data'
+def data(sample: str, fovs: list[str], raw_root: Path, folder: str | None = None) -> Path:
+    """Copy these fields of view into EXP/data/<folder>/01_data (folder: the sample, or a task's data_folder)."""
+    source, target = raw_root / sample / '01_data', EXP / 'data' / (folder or sample) / '01_data'
     target.mkdir(parents=True, exist_ok=True)
     unlock(target)
     for item in source.iterdir():
@@ -67,7 +68,7 @@ def main():
         task = load_task(Path(path))
         contract = yaml.safe_load((ROOT / 'contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
         print(native(contract['source']['revision'], ROOT / task['clone']))
-        print(data(task['sample'], task['fovs'], Path(task['raw_root'])))
+        print(data(task['sample'], task['fovs'], Path(task['raw_root']), task.get('data_folder')))
 
 
 if __name__ == '__main__':
