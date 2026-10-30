@@ -85,18 +85,21 @@ class MemoryExperiment(unittest.TestCase):
         (ws / 'S1/02_registration001/00_gene_counts/S1_gene_counts.csv').write_text('gene_symbol,gene_counts\nA,2\n')
         self.assertFalse(run_task.further_checks(ws, task)[0]['ok'])          # a skipped field of view shows
 
-    def test_sandbox_keeps_the_conda_installation_read_only(self):
+    def test_sandbox_hides_the_home_but_shows_conda_read_only(self):
         import run_task
-        tmp = Path(tempfile.mkdtemp())
-        saved = run_task.CONDA
-        run_task.CONDA = tmp / 'anaconda3'
-        run_task.CONDA.mkdir()
+        home = Path(tempfile.mkdtemp())
+        for name in ('anaconda3', '01_project', '.codex/sessions'):
+            (home / name).mkdir(parents=True)
+        saved = os.environ['HOME']
+        os.environ['HOME'] = str(home)
         try:
-            args = run_task.sandbox(tmp / 'ws', tmp / 'native', 'off', None, [])
+            args = run_task.sandbox(home / 'ws', home / 'native', 'off', None, [])
         finally:
-            run_task.CONDA = saved
-        conda = str(tmp / 'anaconda3')
-        self.assertIn(['--ro-bind', conda, conda], [args[i:i + 3] for i in range(len(args) - 2)])
+            os.environ['HOME'] = saved
+        triples = [args[i:i + 3] for i in range(len(args) - 2)]
+        conda = str(home / 'anaconda3')
+        self.assertLess(triples.index(['--tmpfs', str(home), '--tmpfs']), triples.index(['--ro-bind', conda, conda]))
+        self.assertFalse([a for a in args if a.startswith(str(home / '01_project')) or a.startswith(str(home / '.codex'))])
 
     def test_proxy_address_comes_from_the_site_settings(self):
         import run_task

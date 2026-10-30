@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import csv
 import filecmp
+import getpass
 import json
 import os
 import shutil
@@ -27,11 +28,17 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from supervise import submissions      # noqa: E402
+
 EXP = ROOT / '.local/experiments'
 RUNS = EXP / 'runs'
 BWRAP = '/gpfs/share/home/2300012257/codex/tools/bwrap/bwrap'     # not installed on every compute node
 MEMORY = ROOT / 'memory'
-CONDA = Path.home() / 'anaconda3'
+# What a session sees of the home folder; the rest (other projects, results, assistants' histories) is hidden.
+HOME_SHOWN = ['.bashrc', '.bash_profile', '.profile', '.cargo', '.gitconfig', '.conda/environments.txt', 'anaconda3',
+              '11_softwares', '.codex/auth.json', '.codex/config.toml']
+LOCAL_SHOWN = {'envs', 'network', 'agent-site.json'}
 FAILED = {'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'PREEMPTED', 'BOOT_FAIL', 'DEADLINE'}
 COLUMNS = ['run', 'task', 'condition', 'success', 'fovs_matching', 'failed_submissions', 'failed_jobs',
            'failed_cpu_hours', 'cpu_hours', 'usd', 'wakes', 'minutes', 'memory_hits', 'experience_recorded']
@@ -47,14 +54,21 @@ def load_task(path: Path) -> dict:
 
 
 def sandbox(workspace: Path, native: Path, condition: str, memory: Path | None, hidden: list[str]) -> list[str]:
-    args = [BWRAP, '--dev-bind', '/', '/', '--ro-bind', str(ROOT), str(ROOT), '--tmpfs', '/tmp']
-    if CONDA.is_dir():                     # the user's conda installation can be used, not changed
-        args += ['--ro-bind', str(CONDA), str(CONDA)]
-    for path in [ROOT / '.local/generation', ROOT / '.local/processing', ROOT / '.local/updates', EXP, Path.home() / '.claude',
+    """The session's view: the home folder holds only HOME_SHOWN, read-only; the repository is
+    read-only, without its history (the tasks and answers are committed), experiments/ and every
+    part of .local but LOCAL_SHOWN and Magenta's checkout; the task's `hidden` paths are empty."""
+    home, local = Path.home(), ROOT / '.local'
+    args = [BWRAP, '--dev-bind', '/', '/', '--tmpfs', str(home), '--tmpfs', '/tmp']
+    for name in HOME_SHOWN:                # start-up files, software, the model's login; conda can be used, not changed
+        if (home / name).exists():
+            args += ['--ro-bind', str(home / name), str(home / name)]
+    args += ['--ro-bind', str(ROOT), str(ROOT)]
+    for path in [ROOT / '.git', ROOT / 'experiments', *(p for p in sorted(local.iterdir()) if p.name not in LOCAL_SHOWN),
                  *map(Path, hidden)]:
-        if path.exists():
+        if path.is_dir():
             args += ['--tmpfs', str(path)]
-    args += ['--bind', str(workspace), str(workspace), '--ro-bind', str(EXP / 'data'), str(EXP / 'data'),
+    args += ['--ro-bind', str(local / 'references/Magenta'), str(local / 'references/Magenta'),
+             '--bind', str(workspace), str(workspace), '--ro-bind', str(EXP / 'data'), str(EXP / 'data'),
              '--ro-bind', str(native), str(native)]
     if condition == 'off':
         args += ['--tmpfs', str(MEMORY)]
@@ -72,15 +86,17 @@ def experience(memory: Path | None, pipeline: str) -> int:
     return len((yaml.safe_load(path.read_text()) or {}).get('experience') or [])
 
 
-def sacct(job_ids: list[str]) -> list[dict]:
-    if not job_ids:
-        return []
-    out = subprocess.run(['sacct', '-n', '-P', '-X', '-j', ','.join(job_ids), '--format', 'JobID,State,CPUTimeRAW'],
-                         capture_output=True, text=True).stdout
-    rows = []
+def sacct(workspace: Path, job_ids: set[str], since: float) -> list[dict]:
+    """Every allocation (array tasks one by one) of the given jobs and of any job of this user that
+    ran from inside the workspace since the run started, a submission the record missed."""
+    start = time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(since - 60))
+    out = subprocess.run(['sacct', '-n', '-P', '-X', '-u', getpass.getuser(), '-S', start, '-E', 'now',
+                          '--format', 'JobID,State,CPUTimeRAW,WorkDir'], capture_output=True, text=True).stdout
+    rows, inside = [], str(workspace)
     for line in out.splitlines():
-        job, state, cpu = (line.split('|') + ['', '', ''])[:3]
-        rows.append({'job': job, 'state': state.split()[0] if state else '', 'cpu_seconds': int(cpu or 0)})
+        job, state, cpu, workdir = (line.split('|', 3) + ['', '', '', ''])[:4]
+        if job.split('_')[0] in job_ids or workdir == inside or workdir.startswith(inside + '/'):
+            rows.append({'job': job, 'state': state.split()[0] if state else '', 'cpu_seconds': int(cpu or 0)})
     return rows
 
 
@@ -152,9 +168,9 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
                         'identical': bool(ours) and reference.is_file() and filecmp.cmp(ours[0], reference, shallow=False)})
     checks = further_checks(workspace, task)
     runs = [json.loads(p.read_text()) for p in sorted((workspace / '.ist/runs').glob('*/run.json'))]
-    failed_submissions = sum(1 for r in runs for c in r.get('commands', []) if c.get('returncode') not in (0, None)
-                             or ('returncode' in c and c['returncode'] is None))
-    jobs = sacct(sorted({str(j) for r in runs for j in r.get('job_ids', [])}))
+    calls = submissions(workspace)
+    jobs = sacct(workspace, {s['job'] for s in calls if s['job']} | {str(j) for r in runs for j in r.get('job_ids', [])},
+                 started)
     usd, tokens, memory_hits = 0.0, 0, set()
     for events in (workspace / '.ist/sessions').glob('processing-*/events.jsonl'):
         for line in events.read_text().splitlines():
@@ -175,7 +191,7 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
         'success': all(m['identical'] for m in matches) and all(c['ok'] for c in checks),
         'fovs_matching': sum(m['identical'] for m in matches), 'matches': matches, 'checks': checks,
         'runs_started': sum(1 for r in runs if r.get('submitted')),
-        'failed_submissions': failed_submissions,
+        'submissions': len(calls), 'failed_submissions': sum(1 for s in calls if s['status'] != 0),
         'failed_jobs': sum(1 for j in jobs if j['state'] in FAILED),
         'failed_cpu_hours': round(sum(j['cpu_seconds'] for j in jobs if j['state'] in FAILED) / 3600, 2),
         'cpu_hours': round(sum(j['cpu_seconds'] for j in jobs) / 3600, 2),
