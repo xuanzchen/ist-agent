@@ -1,0 +1,19 @@
+#!/bin/bash
+# sbatch for a supervised workspace: submits with the scheduler's sbatch, output and exit status
+# unchanged, and appends one line per call to $IST_JOB_RECORD (time, job id or -, exit status,
+# submitting job or -, folder). The supervisor puts it first on PATH as <workspace>/.ist/bin/sbatch;
+# submitted jobs inherit PATH, so the jobs they submit in turn (a controller's stages) are recorded too.
+self=$(readlink -f "${BASH_SOURCE[0]}")
+real=
+while IFS= read -r candidate; do
+  [[ $(readlink -f "$candidate") == "$self" ]] || { real=$candidate; break; }
+done < <(type -ap sbatch)
+[[ -n $real ]] || { printf '%s\n' 'sbatch: no scheduler sbatch on PATH' >&2; exit 127; }
+[[ -n ${IST_JOB_RECORD:-} ]] || exec "$real" "$@"
+out=$("$real" "$@")
+status=$?
+[[ -z $out ]] || printf '%s\n' "$out"
+job=$(sed -nE 's/^(Submitted batch job )?([0-9]+)(;[^[:space:]]*)?[[:space:]]*$/\2/p' <<< "$out" | head -n 1)
+{ flock 9; printf '%s\t%s\t%s\t%s\t%s\n' "$(date +%s)" "${job:--}" "$status" "${SLURM_JOB_ID:--}" "$PWD" >&9; } \
+  2>/dev/null 9>>"$IST_JOB_RECORD"
+exit "$status"

@@ -9,6 +9,8 @@ recorded leaves the queue, when nothing is running (after 10 min, then 20, ... u
 the agent chooses to wait), and every 2 h while jobs run. A call that brings no reply (the model
 could not be reached) is tried again after 1, 5 and 15 min. Polling the queue costs no model
 tokens. Stops when the agent's reply begins with DONE.
+Every sbatch call in the session, and in the jobs it submits, goes through scripts/sbatch-record,
+which lists it in .ist/jobs.tsv; those jobs count as the workspace's whatever tool submitted them.
 IST_SUPERVISE_PREFIX wraps every call (a sandbox or network wrapper), e.g. "bwrap --ro-bind ...".
 Run it inside a Slurm job: it waits for hours.
 """
@@ -37,6 +39,30 @@ RESUME = ("You were interrupted: the process that follows your runs stopped and 
           "finished, failed or still be running. Go on from what exists; do not start again what is done or still "
           "running. " + CONTINUE.removeprefix('Continue the task. '))
 SESSION = '.ist/session-processing.json'          # written by scripts/ist once the role has a session
+JOBS = '.ist/jobs.tsv'                            # written by scripts/sbatch-record
+
+
+def submissions(workspace: Path) -> list[dict]:
+    """The sbatch calls recorded in the workspace: time, job id (None if refused), exit status,
+    the job it was called from (None outside a job) and its folder."""
+    path = Path(workspace) / JOBS
+    rows = []
+    for line in path.read_text().splitlines() if path.is_file() else []:
+        fields = line.split('\t')
+        if len(fields) == 5 and fields[0].isdigit():
+            rows.append({'time': int(fields[0]), 'job': None if fields[1] == '-' else fields[1],
+                         'status': int(fields[2]) if fields[2].lstrip('-').isdigit() else None,
+                         'parent': None if fields[3] == '-' else fields[3], 'folder': fields[4]})
+    return rows
+
+
+def recording(workspace: Path) -> dict:
+    """The environment that sends every sbatch call through scripts/sbatch-record."""
+    folder = workspace / '.ist/bin'
+    folder.mkdir(parents=True, exist_ok=True)
+    if not (folder / 'sbatch').is_symlink():
+        (folder / 'sbatch').symlink_to(INSTALL / 'scripts/sbatch-record')
+    return {'PATH': f"{folder}{os.pathsep}{os.environ.get('PATH', '')}", 'IST_JOB_RECORD': str(workspace / JOBS)}
 
 
 class Supervisor:
@@ -52,9 +78,9 @@ class Supervisor:
             out.write(f"{time.strftime('%F %T')} {text}\n")
 
     def active(self) -> set[str]:
-        """Jobs of this workspace still queued or running: the ids its runs recorded, and jobs
-        submitted from inside it (a controller's stage jobs, whose ids no run records)."""
-        recorded = set()
+        """Jobs of this workspace still queued or running: the ids its runs and its sbatch calls
+        recorded, and jobs submitted from inside it (one the record missed)."""
+        recorded = {s['job'] for s in submissions(self.workspace) if s['job']}
         for path in (self.workspace / '.ist/runs').glob('*/run.json'):
             try:
                 recorded |= {str(j) for j in json.loads(path.read_text()).get('job_ids') or []}
@@ -93,7 +119,8 @@ class Supervisor:
         self.note(f'wake: {why}')
         started = time.time()
         prefix = shlex.split(os.environ.get('IST_SUPERVISE_PREFIX', ''))
-        env = {k: v for k, v in os.environ.items() if k != 'IST_FRESH_SESSION'}     # resume the same session
+        env = {**{k: v for k, v in os.environ.items() if k != 'IST_FRESH_SESSION'},  # resume the same session
+               **recording(self.workspace)}
         with (self.workspace / '.ist/supervise-session.log').open('a') as out:
             subprocess.run(prefix + [IST, 'processing', prompt], cwd=self.workspace, env=env, stdout=out,
                            stderr=subprocess.STDOUT)

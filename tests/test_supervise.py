@@ -82,6 +82,50 @@ class Supervise(unittest.TestCase):
         self.assertIn('wake: jobs 222 left the queue', log)
         self.assertNotIn('nothing running', log)
 
+    def test_sbatch_record_passes_output_through_and_records_each_call(self):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / 'bin').mkdir()
+        (tmp / 'bin/sbatch').symlink_to(ROOT / 'scripts/sbatch-record')
+        (tmp / 'scheduler').mkdir()
+        (tmp / 'scheduler/sbatch').write_text('#!/bin/bash\n[[ $1 == bad ]] && { echo "error: no partition" >&2; exit 1; }\n'
+                                              '[[ $1 == --parsable ]] && echo "4243;cluster" || echo "Submitted batch job 4242"\n')
+        (tmp / 'scheduler/sbatch').chmod(0o755)
+        (tmp / '.ist').mkdir()
+        env = {**os.environ, 'PATH': f"{tmp / 'bin'}:{tmp / 'scheduler'}:{os.environ['PATH']}",
+               'IST_JOB_RECORD': str(tmp / '.ist/jobs.tsv'), 'SLURM_JOB_ID': '77'}
+        runs = [subprocess.run(['sbatch', *args], env=env, cwd=tmp, capture_output=True, text=True)
+                for args in (['x.sh'], ['--parsable', 'x.sh'], ['bad'])]
+        self.assertEqual([r.stdout for r in runs], ['Submitted batch job 4242\n', '4243;cluster\n', ''])
+        self.assertEqual([r.returncode for r in runs], [0, 0, 1])
+        self.assertIn('no partition', runs[2].stderr)
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        from supervise import submissions
+        self.assertEqual([(s['job'], s['status'], s['parent'], s['folder']) for s in submissions(tmp)],
+                         [('4242', 0, '77', str(tmp)), ('4243', 0, '77', str(tmp)), (None, 1, '77', str(tmp))])
+
+    def test_jobs_submitted_with_plain_sbatch_wake_the_agent(self):
+        tmp = Path(tempfile.mkdtemp())
+        workspace = tmp / 'ws'
+        workspace.mkdir()
+        (tmp / 'scheduler').mkdir()
+        (tmp / 'scheduler/sbatch').write_text('#!/bin/bash\necho "Submitted batch job 333"\n')
+        (tmp / 'scheduler/sbatch').chmod(0o755)
+        ist = FAKE_IST.replace("(ws / '.ist/runs/r1').mkdir(parents=True)\n    "
+                               "(ws / '.ist/runs/r1/run.json').write_text(json.dumps({'job_ids': ['111']}))",
+                               "import subprocess; subprocess.run(['sbatch', 'stage.sh'], check=True)")
+        squeue = FAKE_SQUEUE.replace("print('111')", "print('333')")
+        for name, body in (('ist', ist), ('squeue', squeue)):
+            (tmp / name).write_text(f'#!{sys.executable}\n' + body)
+            (tmp / name).chmod(0o755)
+        (tmp / 'request.txt').write_text('Run the thing.')
+        env = {**os.environ, 'IST_SUPERVISE_IST': str(tmp / 'ist'), 'IST_SQUEUE': str(tmp / 'squeue'),
+               'PATH': f"{tmp / 'scheduler'}:{os.environ['PATH']}"}
+        subprocess.run([sys.executable, str(ROOT / 'scripts/supervise.py'), str(workspace), '--request',
+                        str(tmp / 'request.txt'), '--poll', '0.05', '--hours', '0.01'], env=env, timeout=60)
+        log = (workspace / '.ist/supervise.log').read_text()
+        self.assertIn('wake: jobs 333 left the queue', log)
+        self.assertEqual((workspace / '.ist/jobs.tsv').read_text().split('\t')[1], '333')
+
     def supervise(self, ist: str, prepare=None) -> tuple[Path, str]:
         tmp = Path(tempfile.mkdtemp())
         workspace = tmp / 'ws'
