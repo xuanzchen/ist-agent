@@ -1,0 +1,4 @@
+id: tile_positions_file
+meaning: optional tile-position CSV used to add tile origins to local blob coordinates
+type: file
+set_in: {file: in_situ_script, at: "$.d.csv_file_contain_tile_position"}

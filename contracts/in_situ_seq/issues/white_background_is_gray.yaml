@@ -1,0 +1,9 @@
+id: white_background_is_gray
+about:
+  - entries/seqplotting
+  - params/white_plot_background
+severity: minor
+source: lib/plotonblank.m:4-7
+what: The option named I_want_to_plot_on_white_backgound creates hidden reversed-y axes colored [0.4, 0.4, 0.4].
+consequence: The requested blank view has a dark-gray field rather than a white background.
+remedy: Expect the gray reversed-y view, provide a background image instead, or change the axes color to white.

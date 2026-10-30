@@ -1,0 +1,18 @@
+id: windows_paths_on_linux
+about:
+  - entries/decoding
+  - entries/seqplotting
+  - params/image_folder
+  - params/blob_input_file
+  - params/taglist_file
+  - params/plot_background_file
+severity: blocking
+source: InSituSequencing.m:21-53
+what: The supplied paths use backslashes, which are filename characters rather than directory separators on Linux.
+consequence: In this Linux run, decoding cannot find the shipped blob and tag-list files; plotting and tiling paths are also invalid.
+remedy: Replace the supplied paths with Linux paths using forward slashes, preferably absolute paths.
+check:
+  kind: formula
+  holds: >-
+    (not run_tiling or "\\" not in image_folder) and (not run_decoding or "\\" not in blob_input_file) and
+    (not (run_decoding or run_global_plotting) or taglist_file == None or "\\" not in taglist_file)

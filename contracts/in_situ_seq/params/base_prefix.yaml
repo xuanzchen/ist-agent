@@ -1,4 +1,0 @@
-id: base_prefix
-meaning: Text before the hybridization number in source image names and tile directories
-type: str
-set_in: {file: in_situ_parameters, at: "$.t.filename_base_prefix"}

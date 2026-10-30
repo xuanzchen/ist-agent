@@ -1,4 +1,4 @@
 id: abnormal_sequencing
-meaning: Whether sequencing_order removes skipped rounds and reorders expected barcode positions
+meaning: whether sequencing_order reorders expected codes and omits positions marked zero
 type: bool
-set_in: {file: in_situ_parameters, at: "$.d.abnormal_sequencing_YN"}
+set_in: {file: in_situ_script, at: "$.d.abnormal_sequencing_YN"}

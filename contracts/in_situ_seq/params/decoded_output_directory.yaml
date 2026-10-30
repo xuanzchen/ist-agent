@@ -1,0 +1,4 @@
+id: decoded_output_directory
+meaning: directory receiving decoding and thresholding tables and the optional MAT snapshot
+type: dir
+set_in: {file: in_situ_script, at: "$.d.output_directory"}

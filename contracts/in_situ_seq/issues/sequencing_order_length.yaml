@@ -1,0 +1,14 @@
+id: sequencing_order_length
+about:
+  - entries/decoding
+  - params/abnormal_sequencing
+  - params/sequencing_order
+  - params/hybridization_count
+severity: blocking
+source: lib/decoding.m:24-35
+what: In abnormal mode, zero positions from sequencing_order delete elements from a 1:hybridization_count vector.
+consequence: A longer order with a zero beyond hybridization_count indexes past readorder; the supplied '12340' would fail if abnormal mode were enabled with four hybs.
+remedy: Give exactly one sequencing_order character per measured hybridization.
+check:
+  kind: formula
+  holds: not abnormal_sequencing or len(sequencing_order) == hybridization_count

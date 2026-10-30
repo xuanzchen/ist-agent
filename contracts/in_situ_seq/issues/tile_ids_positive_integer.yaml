@@ -1,0 +1,11 @@
+id: tile_ids_positive_integer
+about:
+  - entries/decoding
+  - data/blob_measurements
+severity: correctness
+source: lib/decoding.m:74-80
+what: Decoding iterates integer tile IDs from one through the maximum and selects rows only by exact equality.
+consequence: >-
+  Rows with zero, negative, or noninteger tile IDs are silently omitted when processable rows remain; a file with no
+  processable reads eventually aborts.
+remedy: Validate that every blob-measurement tile ID is a positive integer before decoding.

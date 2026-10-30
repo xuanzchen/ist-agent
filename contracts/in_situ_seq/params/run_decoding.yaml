@@ -1,4 +1,4 @@
 id: run_decoding
-meaning: Whether the launcher decodes blob measurements into spatial barcode calls
+meaning: whether the launcher calls base decoding after the optional tiling stage
 type: bool
-set_in: {file: in_situ_parameters, at: "$.run_Decode_YN"}
+set_in: {file: in_situ_script, at: "$.run_Decode_YN"}

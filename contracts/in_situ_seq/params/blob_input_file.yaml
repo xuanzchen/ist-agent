@@ -1,0 +1,4 @@
+id: blob_input_file
+meaning: CellProfiler measurement CSV to decode
+type: file
+set_in: {file: in_situ_script, at: "$.d.input_file"}

@@ -1,0 +1,4 @@
+id: run_global_plotting
+meaning: whether the launcher creates the global transcript-map figure after prior selected stages
+type: bool
+set_in: {file: in_situ_script, at: "$.run_Plotting_Global_YN"}

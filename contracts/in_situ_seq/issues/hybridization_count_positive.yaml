@@ -1,0 +1,13 @@
+id: hybridization_count_positive
+about:
+  - entries/decoding
+  - params/hybridization_count
+severity: blocking
+source: lib/decoding.m:54-64
+what: hybridization_count is used as a divisor and array dimension without a positive-value check.
+consequence: Zero or a negative value fails while sizing decoded blob arrays.
+remedy: Set hybridization_count to at least one.
+check:
+  kind: at_least
+  param: hybridization_count
+  min: 1

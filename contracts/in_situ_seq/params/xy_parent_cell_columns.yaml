@@ -1,0 +1,4 @@
+id: xy_parent_cell_columns
+meaning: one-based X, Y, and parent-cell columns; X and Y are required and zero omits parent cell
+type: int[3]
+set_in: {file: in_situ_script, at: "$.d.XYPosition_ParentCell_column_number"}

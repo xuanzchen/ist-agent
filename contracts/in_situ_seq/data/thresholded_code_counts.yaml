@@ -1,6 +1,0 @@
-id: thresholded_code_counts
-meaning: Barcode and gene counts after both configured thresholds
-location:
-  file: "{decoding_output_dir}/QT_{quality_threshold}_{general_stain_threshold}_code_n_count.csv"
-format: CSV
-layout: Columns Code, Count, GeneName; expected codes precede unexpected codes after count sorting.

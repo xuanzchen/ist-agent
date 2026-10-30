@@ -1,0 +1,5 @@
+id: decoding_figures
+meaning: interactive pre-threshold gene, code, and quality-distribution plots
+location: {object: MATLAB figure windows created by decoding}
+format: MATLAB figure objects
+layout: gene and code count bars with tables plus a stacked quality-threshold sweep with table

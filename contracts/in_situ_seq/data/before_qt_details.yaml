@@ -1,0 +1,5 @@
+id: before_qt_details
+meaning: one pre-threshold row per decoded read that passed initial positivity and optional checks
+location: {file: "{decoded_output_directory}/beforeQT_details.csv"}
+format: CSV
+layout: columns Read, Gene, PosX, PosY, ParentCell, Tile, MinAnchor, MinQuality, MinAlign

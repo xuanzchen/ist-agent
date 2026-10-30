@@ -1,3 +1,4 @@
 id: taglist_file
-meaning: Expected tags as a CSV path or old-style MATLAB cell list; an empty character path means no expected barcodes
-set_in: {file: in_situ_parameters, at: "$.d.taglist"}
+meaning: empty, headerless code/name/symbol CSV path, or old cell list with space-separated code/name text and optional symbols
+set_in: {file: in_situ_script, at: "$.d.taglist"}
+note: Empty yields no expected targets. In an old cell list, column one is code and name text; optional column two supplies symbols.

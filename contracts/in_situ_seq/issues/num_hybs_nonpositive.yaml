@@ -1,8 +1,0 @@
-id: num_hybs_nonpositive
-about: [entries/decoding, params/num_hybs]
-severity: blocking
-source: lib/decoding.m:25,54,60-66,79
-what: num_hybs is used as a divisor and array dimension without validation.
-consequence: Zero causes division by zero and invalid blob counts; a negative value creates invalid array dimensions.
-remedy: Set num_hybs to a positive integer.
-check: {kind: at_least, param: num_hybs, min: 1}

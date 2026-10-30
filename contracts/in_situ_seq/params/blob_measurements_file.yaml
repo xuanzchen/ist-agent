@@ -1,4 +1,0 @@
-id: blob_measurements_file
-meaning: CellProfiler CSV supplying one measurement row per blob and hybridization
-type: file
-set_in: {file: in_situ_parameters, at: "$.d.input_file"}

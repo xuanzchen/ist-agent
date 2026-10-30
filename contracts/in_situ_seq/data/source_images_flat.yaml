@@ -1,0 +1,6 @@
+id: source_images_flat
+meaning: base-by-channel microscopy images stored together in the configured image folder
+location:
+  file: "{image_folder}/{image_base_prefix}*{image_channel_prefix}*{image_suffix}"
+format: microscopy image files readable by MATLAB imread and imfinfo
+layout: one 2-D image for each base_start..base_end and channel_start..channel_end pair

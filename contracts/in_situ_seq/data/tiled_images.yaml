@@ -1,8 +1,6 @@
 id: tiled_images
-meaning: Zero-padded non-overlapping image tiles for downstream image analysis
+meaning: zero-padded non-overlapping image tiles for all configured bases and channels
 location:
-  file: "{image_folder}/Tiled_{base_prefix}{hybridization}{channel_prefix}{channel}*/tile{tile}.tif"
-format: TIFF image
-layout: tile_size by tile_size pixels; tile numbers run row-major from the upper left.
-per: [hybridization, channel, tile]
-note: The directory suffix is text before the first dot in image_suffix; tileimage writes a Windows path separator.
+  file: "{image_folder}/Tiled_{image_base_prefix}*{image_channel_prefix}*/tile*.tif"
+format: TIFF
+layout: tile_size by tile_size pixels; tile numbers are one-based row-major from the upper left

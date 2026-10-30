@@ -1,0 +1,11 @@
+id: tile_coordinate_errors_fall_back_local
+about:
+  - entries/decoding
+  - params/tile_positions_file
+  - data/tile_positions_csv
+  - data/before_qt_details
+severity: correctness
+source: lib/decoding.m:115-124
+what: Any error while adding configured tile origins is caught and replaced with unmodified local blob coordinates.
+consequence: Missing tile IDs, duplicate rows, or shape errors can silently produce overlapping per-tile coordinates labeled as global positions.
+remedy: Validate one unique origin for every decoded tile and remove the broad catch or report when fallback occurs.

@@ -1,0 +1,15 @@
+id: tiling_index_ranges
+about:
+  - entries/seqtiling
+  - params/base_start
+  - params/base_end
+  - params/channel_start
+  - params/channel_end
+severity: blocking
+source: lib/seqtiling.m:8-16
+what: Base and channel values become MATLAB dimensions and indices, but the count check admits zero starts and zero-length ranges.
+consequence: A zero start causes invalid indexing; an end immediately below its start leaves no image and later uses an undefined filename list.
+remedy: Use one-based starts and inclusive ends no smaller than their starts.
+check:
+  kind: formula
+  holds: base_start >= 1 and base_end >= base_start and channel_start >= 1 and channel_end >= channel_start

@@ -1,0 +1,11 @@
+id: dapi_index_uses_absolute_channel
+about:
+  - entries/seqtiling
+  - params/channel_start
+  - params/channel_labels
+  - data/tile_positions_csv
+severity: correctness
+source: lib/seqtiling.m:75-80
+what: DAPI replacement reads a CSV column indexed by the absolute channel number, although the table contains only relative selected-channel columns.
+consequence: With channel_start other than 1 and one recognized DAPI label, tiling either indexes past the table or copies the wrong image path.
+remedy: Start channels at 1 when using DAPI metadata, or fix the right-hand index to use cNuclei rather than channels(cNuclei).

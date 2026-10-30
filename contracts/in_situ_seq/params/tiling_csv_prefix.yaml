@@ -1,4 +1,0 @@
-id: tiling_csv_prefix
-meaning: Path prefix for the tiled image manifest; the stage appends .csv
-type: str
-set_in: {file: in_situ_parameters, at: "$.t.CSV_filename_prefix"}

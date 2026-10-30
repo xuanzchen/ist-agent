@@ -1,0 +1,6 @@
+id: qt_code_counts
+meaning: retained read counts for each barcode and assigned gene after both thresholds
+location:
+  file: "{decoded_output_directory}/QT_{quality_threshold}_{general_stain_threshold}_code_n_count.csv"
+format: CSV
+layout: columns Code, Count, GeneName; one row per retained unique barcode

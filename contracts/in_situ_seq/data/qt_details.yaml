@@ -1,0 +1,6 @@
+id: qt_details
+meaning: decoded reads strictly above both quality and general-stain thresholds
+location:
+  file: "{decoded_output_directory}/QT_{quality_threshold}_{general_stain_threshold}_details.csv"
+format: CSV
+layout: columns Read, Gene, PosX, PosY, ParentCell, Tile, MinAnchor, MinQuality, MinAlign

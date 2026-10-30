@@ -1,41 +1,38 @@
 id: seqplotting
 file: lib/seqplotting.m
 kind: stage
-reads: [beforeqt_details, thresholded_details, barcode_taglist, plot_background_image]
+reads: [before_qt_details, qt_details, barcode_taglist, plot_background_image]
 reads_when:
-  beforeqt_details: plot_uses_beforeqt
-  thresholded_details: plot_uses_beforeqt == false
+  before_qt_details: use_before_qt_plot_data
+  qt_details: use_before_qt_plot_data == false
   barcode_taglist: taglist_file
-  plot_background_image: plot_white_background == false
-writes: [spatial_read_plot]
+  plot_background_image: white_plot_background == false
+writes: [global_transcript_figure]
 params:
-  - decoding_output_dir
+  - decoded_output_directory
   - taglist_file
   - quality_threshold
   - general_stain_threshold
-  - background_image_file
+  - plot_background_file
   - plot_scale
-  - plot_white_background
+  - white_plot_background
   - exclude_nnnn
   - plot_reads_before_qt
   - plot_reference_stain
-  - plot_uses_beforeqt
+  - use_before_qt_plot_data
 steps:
-  - title: Choose plotting reads
+  - title: Select and load decoded positions
     algorithm: >-
-      Read beforeQT details when pre-threshold reads or reference stain is requested;
-      otherwise read the threshold-specific details. Extract gene labels and the first two
-      numeric columns as X/Y positions.
+      Use pre-threshold details when plot_reads_before_qt or plot_reference_stain is true; otherwise use the details
+      file named by both thresholds. Load gene names and the first two numeric position columns.
   - title: Prepare labels and symbols
     algorithm: >-
-      Restrict tag-list genes to detected names, remove duplicate names while retaining
-      original legend order, use supplied third-column symbols or a built-in symbol cycle,
-      and optionally add NNNN with symbol ch.
-  - title: Draw spatial calls
+      Restrict tag-list genes to detected names, remove duplicate names while preserving legend order, use supplied
+      symbols or a built-in 64-symbol sequence, and optionally add NNNN.
+  - title: Plot the global transcript map
     algorithm: >-
-      Plot on a gray blank coordinate plane when requested; otherwise display the background
-      image and transform coordinates by plot_scale. Plot either all blobs as points for the
-      reference view or each detected gene with its symbol, then reorder and filter the legend.
+      Plot on blank reversed-y axes or read a background image and transform coordinates by plot_scale. Draw either
+      all blobs as points for the reference-stain view or one symbol series per transcript and reorder the legend.
 note: >-
-  The result is an in-memory MATLAB figure, not a separate QC artifact. The source declares no
-  save path, file log, resource request, or stage-specific environment setup.
+  The result is an unsaved MATLAB figure. The source defines no log path, scheduler resources, or stage-specific
+  environment.

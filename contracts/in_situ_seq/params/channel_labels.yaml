@@ -1,0 +1,7 @@
+id: channel_labels
+meaning: labels for image columns; exactly one case-insensitive DAPI or anchor alias activates special path handling
+type: str[]
+set_in: {file: in_situ_script, at: "$.t.channel_order"}
+note: >-
+  Anchor aliases are general_stain, general_blob, anchor_stain, anchor_blob, their space-separated forms, anchor, and
+  general; it becomes Spec_blob and adds General_blob from base_start. DAPI aliases are nuclei, dapi, and hoechst.

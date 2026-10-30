@@ -1,0 +1,4 @@
+id: plot_background_file
+meaning: image shown behind global transcript coordinates when a white background is not requested
+type: file
+set_in: {file: in_situ_script, at: "$.p.background_image"}

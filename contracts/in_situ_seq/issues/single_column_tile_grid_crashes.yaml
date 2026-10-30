@@ -1,0 +1,12 @@
+id: single_column_tile_grid_crashes
+about:
+  - entries/seqtiling
+  - data/source_images_flat
+  - data/source_images_subfolders
+severity: blocking
+source: lib/imfiles_in_grid.m:18-66
+what: The multi-tile test squares the horizontal tile count, and row initialization assumes at least two tile rows.
+consequence: >-
+  A one-column multi-tile grid takes the one-tile branch; a one-row multi-tile grid expands the order to two rows.
+  Either case then fails while reshaping filenames to the requested grid.
+remedy: Avoid either one-dimensional multi-tile grid, or test ntiles(1)*ntiles(2) and handle ntiles(2) == 1 separately.

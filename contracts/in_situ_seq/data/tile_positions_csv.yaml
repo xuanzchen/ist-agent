@@ -1,0 +1,10 @@
+id: tile_positions_csv
+meaning: tile origins and tiled image paths used to convert local blob coordinates to global coordinates
+location: {file: "{tile_csv_prefix}.csv"}
+format: CSV
+layout: >-
+  columns Metadata_position, Tile_xPos, Tile_yPos, Hyb_step, then Image_PathName_* and Image_FileName_* pairs;
+  positions are zero-based pixels and one row is written per tile and base
+note: >-
+  Its path is tile_csv_prefix plus .csv when written and tile_positions_file when read. The supplied script makes
+  both Tiled_NatMeth.csv.

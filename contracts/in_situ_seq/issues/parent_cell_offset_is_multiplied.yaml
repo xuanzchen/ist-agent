@@ -1,0 +1,10 @@
+id: parent_cell_offset_is_multiplied
+about:
+  - entries/decoding
+  - params/xy_parent_cell_columns
+  - data/before_qt_details
+severity: correctness
+source: lib/decoding.m:126-131
+what: Global parent-cell IDs are calculated as local_id + local_id*startcell instead of local_id + startcell.
+consequence: IDs after the first tile are misnumbered and can collide across tiles, corrupting parent-cell associations in decoded details.
+remedy: Correct the assignment to add startcell once to each positive local cell ID.

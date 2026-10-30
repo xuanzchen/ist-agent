@@ -1,0 +1,5 @@
+id: in_situ_script
+meaning: edited MATLAB script that configures one experiment and selects pipeline stages
+location: {file: "{in_situ_script}"}
+format: MATLAB script
+layout: scalar, cell-array, and numeric-vector assignments in t, d, q, and p structs plus run_*_YN stage switches

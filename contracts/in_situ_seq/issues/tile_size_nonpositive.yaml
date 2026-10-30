@@ -1,8 +1,0 @@
-id: tile_size_nonpositive
-about: [entries/seqtiling, params/tile_size]
-severity: blocking
-source: lib/seqtiling.m:129-135, lib/tileimage.m:8-12
-what: tile_size is used as a divisor, array extent, and colon step without a positive-value check.
-consequence: Zero or negative tile_size produces infinite or invalid grid sizes and tiling aborts.
-remedy: Set tile_size to a positive integer.
-check: {kind: at_least, param: tile_size, min: 1}

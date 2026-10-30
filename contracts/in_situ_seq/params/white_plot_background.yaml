@@ -1,0 +1,4 @@
+id: white_plot_background
+meaning: whether the global map uses hidden reversed-y axes with a dark-gray field instead of reading an image
+type: bool
+set_in: {file: in_situ_script, at: "$.p.I_want_to_plot_on_white_backgound"}

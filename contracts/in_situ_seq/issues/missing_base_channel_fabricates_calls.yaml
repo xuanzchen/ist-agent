@@ -1,7 +1,0 @@
-id: missing_base_channel_fabricates_calls
-about: [entries/decoding, params/intensity_columns, data/blob_measurements]
-severity: correctness
-source: InSituSequencing.m:33-35, lib/decodinginput.m:21-22,32-34, lib/decoding.m:95-100,148-151
-what: Although zero is documented for any missing intensity field, every missing A/C/G/T channel is filled with 1e-6 and still participates in the maximum used for base calling.
-consequence: A missing nucleotide channel can win over zero or smaller measured values, creating a high-quality call for a channel that was never measured.
-remedy: Supply all four base-intensity columns, or mask missing channels out of the maximum instead of filling them with positive signal.

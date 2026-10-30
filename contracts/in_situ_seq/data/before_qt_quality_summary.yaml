@@ -1,0 +1,5 @@
+id: before_qt_quality_summary
+meaning: read-category counts across a fixed sweep of minimum quality thresholds
+location: {file: "{decoded_output_directory}/beforeQT_qualitybar.csv"}
+format: CSV
+layout: columns threshold, expected, unexpected, homomer, belowQT at 21 thresholds from 0 to 1

@@ -1,0 +1,14 @@
+id: plot_scale_must_be_positive
+about:
+  - entries/seqplotting
+  - params/plot_scale
+  - params/white_plot_background
+severity: correctness
+source: lib/correctcoord.m:7
+what: Background-coordinate conversion divides by plot_scale and then multiplies by it.
+consequence: A zero scale produces nonfinite coordinates and an empty or misleading overlay; a negative scale reverses coordinates.
+remedy: Use a strictly positive background-image scale.
+check:
+  kind: formula
+  holds: plot_scale > 0
+  when: white_plot_background == false

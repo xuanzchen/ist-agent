@@ -1,6 +1,0 @@
-id: thresholded_details
-meaning: Decoded reads retained by the configured quality and general-stain thresholds
-location:
-  file: "{decoding_output_dir}/QT_{quality_threshold}_{general_stain_threshold}_details.csv"
-format: CSV
-layout: Columns Read, Gene, PosX, PosY, ParentCell, Tile, MinAnchor, MinQuality, MinAlign.

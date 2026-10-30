@@ -1,4 +1,4 @@
 id: require_alignment
-meaning: Whether decoding filters reads by their minimum alignment score
+meaning: whether decoding drops reads whose minimum alignment score is not above alignment_minimum
 type: bool
-set_in: {file: in_situ_parameters, at: "$.d.check_alignment_YN"}
+set_in: {file: in_situ_script, at: "$.d.check_alignment_YN"}

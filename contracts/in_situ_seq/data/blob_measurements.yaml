@@ -1,8 +1,8 @@
 id: blob_measurements
-meaning: CellProfiler blob identifiers, channel intensities, positions, and optional parent cells
-location: {file: "{blob_measurements_file}"}
+meaning: CellProfiler blob measurements across tiles and sequencing hybridizations
+location: {file: "./{blob_input_file}"}
 format: CSV
 layout: >-
-  Header plus numeric rows; columns 1-3 are image, blob, and tile ids, while intensity_columns
-  and position_parent_columns identify signal, X/Y, and optional parent-cell columns.
-note: This input is the exact path held in blob_measurements_file; decoding performs no wildcard expansion.
+  header plus numeric rows; first three columns are image, blob, and tile IDs, while configured columns provide
+  general stain, alignment, A/C/G/T intensities, X/Y position, and optional parent cell
+note: Its run-specific path is the d.input_file value represented by blob_input_file.

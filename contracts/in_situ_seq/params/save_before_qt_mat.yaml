@@ -1,0 +1,6 @@
+id: save_before_qt_mat
+meaning: whether decoding saves its intermediate pre-filter arrays in beforeQT.mat
+type: bool
+default: false
+set_in: {file: in_situ_script, at: "$.d.savemat"}
+note: The supplied top-level script does not assign d.savemat; decoding catches the missing field and writes no MAT file.

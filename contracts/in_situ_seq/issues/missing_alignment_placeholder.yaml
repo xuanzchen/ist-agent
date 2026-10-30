@@ -1,0 +1,13 @@
+id: missing_alignment_placeholder
+about:
+  - entries/decoding
+  - params/general_alignment_acgt_columns
+  - params/require_alignment
+  - params/alignment_minimum
+severity: correctness
+source: lib/decodinginput.m:21-34
+what: A zero alignment-column setting synthesizes alignment values of 1e-6 for every measurement.
+consequence: >-
+  Enabling require_alignment tests the placeholder rather than measured alignment; with alignment_minimum at least
+  1e-6, every read fails the strict threshold and decoding aborts.
+remedy: Disable require_alignment when the alignment column is zero, or configure a real alignment column.

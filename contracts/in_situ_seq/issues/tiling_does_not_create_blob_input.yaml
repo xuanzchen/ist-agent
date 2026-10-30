@@ -1,7 +1,0 @@
-id: tiling_does_not_create_blob_input
-about: [workflows/in_situ_sequencing_workflow, entries/seqtiling, entries/decoding, data/blob_measurements]
-severity: operational
-source: InSituSequencing.m:68-75, lib/seqtiling.m:89-93, lib/decoding.m:49-53
-what: The launcher calls decoding directly after tiling, but tiling writes only tiles and a manifest; it never creates the CellProfiler blob-measurement CSV that decoding opens.
-consequence: "Enabling tiling and decoding together is not an end-to-end path: decoding fails or uses an older blob CSV unless external blob detection has already run."
-remedy: Run blob detection on the new tiles before decoding, then restart with tiling disabled and blob_measurements_file set to that result.

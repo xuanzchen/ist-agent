@@ -1,0 +1,6 @@
+id: before_qt_mat
+meaning: optional snapshot of decoded arrays before quality thresholding
+location: {file: "{decoded_output_directory}/beforeQT.mat"}
+format: MATLAB MAT-file
+layout: variables toinclude, readsNum, originalChannel, propsReads, hybMinProps, and propsPerBase
+written_when: save_before_qt_mat

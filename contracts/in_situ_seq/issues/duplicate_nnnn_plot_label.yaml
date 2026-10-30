@@ -1,9 +1,0 @@
-id: duplicate_nnnn_plot_label
-about: [entries/seqplotting, params/exclude_nnnn, data/barcode_taglist]
-severity: blocking
-source: lib/seqplotting.m:38-58,76-81, lib/update_legend.m:44-48
-what: >-
-  When exclusion is false and the supplied tag list already selects detected NNNN, seqplotting
-  appends a second NNNN label and plots that name twice.
-consequence: update_legend can abort when it assigns multiple matching plot handles to one handle element.
-remedy: Enable NNNN exclusion when NNNN is explicit in the tag list, or remove the explicit NNNN row before plotting.

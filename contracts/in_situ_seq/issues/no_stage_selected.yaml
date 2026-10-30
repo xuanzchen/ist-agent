@@ -1,0 +1,15 @@
+id: no_stage_selected
+about:
+  - entries/in_situ_sequencing
+  - params/run_tiling
+  - params/run_decoding
+  - params/run_thresholding
+  - params/run_global_plotting
+severity: blocking
+source: InSituSequencing.m:63-65
+what: Setting all four run switches false raises an error before any stage runs.
+consequence: The planned run does no work and exits with an error.
+remedy: Enable at least one stage.
+check:
+  kind: formula
+  holds: run_tiling or run_decoding or run_thresholding or run_global_plotting

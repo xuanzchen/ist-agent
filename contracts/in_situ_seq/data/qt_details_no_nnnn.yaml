@@ -1,0 +1,6 @@
+id: qt_details_no_nnnn
+meaning: thresholded per-read details with reads assigned NNNN removed
+location: {file: "{decoded_output_directory}/QT_{quality_threshold}_details_noNNNN.csv"}
+format: CSV
+layout: columns Read, Gene, PosX, PosY, ParentCell, Tile, MinAnchor, MinQuality, MinAlign
+note: The filename does not encode general_stain_threshold although that threshold is applied.

@@ -1,4 +1,4 @@
 id: plot_reference_stain
-meaning: Whether to plot every pre-threshold blob as an unlabeled reference point set
+meaning: whether plotting uses pre-threshold details and draws every blob as an unlabeled reference point
 type: bool
-set_in: {file: in_situ_parameters, at: "$.p.plot_ref_general_stain"}
+set_in: {file: in_situ_script, at: "$.p.plot_ref_general_stain"}

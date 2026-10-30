@@ -1,0 +1,4 @@
+id: tile_csv_prefix
+meaning: path prefix for the tile-position CSV; the function appends .csv
+type: str
+set_in: {file: in_situ_script, at: "$.t.CSV_filename_prefix"}

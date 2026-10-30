@@ -1,0 +1,14 @@
+id: missing_intensity_channels_are_positive
+about:
+  - entries/decoding
+  - data/blob_measurements
+  - params/general_alignment_acgt_columns
+severity: correctness
+source: lib/decodinginput.m:21-34
+what: >-
+  Every zero general-stain, alignment, or A/C/G/T column selector is represented by 1e-6 rather than as missing.
+consequence: >-
+  A missing base channel still competes in maximum-intensity base calling and can bias calls; a missing general-stain
+  channel passes the decoder's positive-anchor inclusion test.
+remedy: >-
+  Supply measured general-stain and all four A/C/G/T columns used for decoding; do not use zero for those selectors.

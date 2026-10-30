@@ -1,4 +1,0 @@
-id: decoding_output_dir
-meaning: Directory receiving decoding and thresholding files
-type: dir
-set_in: {file: in_situ_parameters, at: "$.d.output_directory"}

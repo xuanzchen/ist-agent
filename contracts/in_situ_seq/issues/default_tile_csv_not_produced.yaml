@@ -1,0 +1,12 @@
+id: default_tile_csv_not_produced
+about:
+  - entries/decoding
+  - params/run_tiling
+  - params/run_decoding
+  - params/tile_positions_file
+  - data/tile_positions_csv
+severity: blocking
+source: InSituSequencing.m:13-39
+what: The supplied run disables tiling but enables decoding with tile_positions_file set to Tiled_NatMeth.csv.
+consequence: With no prior output supplied, decoding tries to open a tile-position CSV that this run never creates and fails before loading blobs.
+remedy: Supply the matching prior CSV, enable tiling when its source images exist, or empty tile_positions_file to use local coordinates intentionally.

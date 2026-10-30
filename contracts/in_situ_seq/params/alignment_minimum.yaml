@@ -1,0 +1,4 @@
+id: alignment_minimum
+meaning: strict lower bound on every retained read's minimum alignment score when alignment checking is enabled
+type: float
+set_in: {file: in_situ_script, at: "$.d.alignment_min_threshold"}

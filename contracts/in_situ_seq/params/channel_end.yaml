@@ -1,4 +1,4 @@
 id: channel_end
-meaning: Last image-channel number included in tiling
+meaning: last one-based image-channel number to tile, inclusive
 type: int
-set_in: {file: in_situ_parameters, at: "$.t.channel_end"}
+set_in: {file: in_situ_script, at: "$.t.channel_end"}

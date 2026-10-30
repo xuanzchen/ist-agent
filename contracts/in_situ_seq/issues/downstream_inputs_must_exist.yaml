@@ -1,0 +1,15 @@
+id: downstream_inputs_must_exist
+about:
+  - entries/in_situ_sequencing
+  - entries/qthreshold
+  - entries/seqplotting
+  - params/run_decoding
+  - params/run_thresholding
+  - params/run_global_plotting
+  - params/plot_reads_before_qt
+  - params/plot_reference_stain
+severity: blocking
+source: InSituSequencing.m:68-78
+what: Stage switches dispatch independently; the launcher does not verify that a disabled producer's required CSV already exists.
+consequence: Thresholding or plotting fails on file import unless its selected pre-threshold or thresholded details file was produced earlier.
+remedy: Enable the needed upstream stage or verify the exact expected details CSV exists before using a restart-style switch combination.

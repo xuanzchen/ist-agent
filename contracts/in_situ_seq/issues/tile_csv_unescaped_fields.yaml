@@ -1,0 +1,14 @@
+id: tile_csv_unescaped_fields
+about:
+  - entries/seqtiling
+  - params/channel_labels
+  - params/image_folder
+  - params/image_base_prefix
+  - params/image_channel_prefix
+  - params/image_suffix
+  - data/tile_positions_csv
+severity: correctness
+source: lib/seqtiling.m:85-92
+what: CSV headers and path fields are written with raw comma delimiters and no quoting or escaping.
+consequence: A comma or newline in a channel label or generated image path produces malformed tile-position metadata.
+remedy: Keep labels and generated paths free of commas and newlines, or use a CSV writer that quotes fields.

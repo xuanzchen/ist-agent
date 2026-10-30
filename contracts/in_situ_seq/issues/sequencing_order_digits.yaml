@@ -1,0 +1,17 @@
+id: sequencing_order_digits
+about:
+  - entries/decoding
+  - params/abnormal_sequencing
+  - params/sequencing_order
+severity: blocking
+source: lib/decoding.m:26-35
+what: Abnormal sequencing parses each character as a one-based barcode position and needs at least one nonzero position.
+consequence: >-
+  Nondigits or positions beyond the barcode fail indexing. An all-zero order empties every expected barcode and read;
+  duplicate-barcode rejection then fails for a multi-gene tag list, while other lists can fail later.
+remedy: Use decimal digits, retain at least one nonzero position, and keep each nonzero digit within the tag-list barcode length.
+check:
+  kind: pattern
+  param: sequencing_order
+  pattern: "[0-9]*[1-9][0-9]*"
+  when: abnormal_sequencing

@@ -1,8 +1,13 @@
 id: xy_columns_must_be_adjacent
-about: [entries/decoding, params/position_parent_columns, data/blob_measurements]
+about:
+  - entries/decoding
+  - params/xy_parent_cell_columns
+  - data/blob_measurements
 severity: blocking
-source: lib/decodinginput.m:23-28,35-43; lib/decoding.m:115-123
-what: The loader selects X through Y with a colon and assigns that range to exactly two output columns; it does not select the two configured columns separately.
-consequence: An increasing nonadjacent range has too many columns and aborts assignment. A reversed range deletes X/Y; column 12 then regrows zero X/Y columns, so decoding may continue with incorrect coordinates.
-remedy: Configure Y as X+1, or change the loader to index the two configured columns explicitly.
-check: {kind: formula, holds: "position_parent_columns[1] == position_parent_columns[0] + 1"}
+source: lib/decodinginput.m:26-42
+what: X and Y must be positive, adjacent, ascending columns because the loader copies the inclusive X:Y range into exactly two columns.
+consequence: Zero, reversed, or nonadjacent X/Y settings fail assignment; a negative parent-cell column also causes invalid indexing.
+remedy: Set [X,Y,Parent] with Y equal to X+1 and Parent either zero or a positive column.
+check:
+  kind: formula
+  holds: xy_parent_cell_columns[0] >= 1 and xy_parent_cell_columns[1] == xy_parent_cell_columns[0] + 1 and xy_parent_cell_columns[2] >= 0

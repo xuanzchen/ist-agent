@@ -1,0 +1,10 @@
+id: tile_writer_uses_windows_separator
+about:
+  - entries/seqtiling
+  - data/tiled_images
+  - data/tile_positions_csv
+severity: correctness
+source: lib/tileimage.m:15-22
+what: Tile filenames are built with a literal backslash instead of fullfile or filesep.
+consequence: On Linux, tiles are written under names containing a backslash outside the created directory, while the CSV points inside that empty directory.
+remedy: Build tile paths with fullfile(outdir, filename) before running tiling on Linux.

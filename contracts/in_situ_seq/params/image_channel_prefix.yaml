@@ -1,0 +1,4 @@
+id: image_channel_prefix
+meaning: text between the sequencing-base number and channel number in source image names
+type: str
+set_in: {file: in_situ_script, at: "$.t.filename_channel_prefix"}

@@ -1,4 +1,0 @@
-id: channel_prefix
-meaning: Text between hybridization and channel numbers in image names and tile directories
-type: str
-set_in: {file: in_situ_parameters, at: "$.t.filename_channel_prefix"}

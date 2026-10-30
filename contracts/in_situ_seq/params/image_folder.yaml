@@ -1,4 +1,4 @@
 id: image_folder
-meaning: Directory containing source images and receiving per-base/channel tile directories
+meaning: folder containing source images and receiving Tiled_* image directories
 type: dir
-set_in: {file: in_situ_parameters, at: "$.t.folder_image"}
+set_in: {file: in_situ_script, at: "$.t.folder_image"}

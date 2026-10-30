@@ -1,4 +1,4 @@
 id: image_suffix
-meaning: Source image filename suffix, including its extension separator
+meaning: filename extension or suffix appended after each source image's channel number
 type: str
-set_in: {file: in_situ_parameters, at: "$.t.filename_suffix"}
+set_in: {file: in_situ_script, at: "$.t.filename_suffix"}

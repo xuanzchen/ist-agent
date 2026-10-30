@@ -1,7 +1,0 @@
-id: dapi_nonfirst_channel_range
-about: [entries/seqtiling, params/channel_start, params/channel_order, data/tiled_image_manifest]
-severity: correctness
-source: lib/seqtiling.m:75-81
-what: When exactly one channel_order label case-insensitively matches nuclei, dapi, or hoechst, the target column is relative to channel_order but the source offset uses the absolute channel number.
-consequence: In that case, when channel_start is not one, DAPI paths are copied from the wrong column or indexing exceeds the manifest width.
-remedy: Use cNuclei for both manifest offsets, or require channel_start=1 when exactly one nuclei label is recognized.

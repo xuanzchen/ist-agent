@@ -1,7 +1,0 @@
-id: stale_tiles_after_rerun
-about: [entries/seqtiling, data/tiled_images]
-severity: operational
-source: lib/tileimage.m:14-23
-what: Rerunning tiling creates or reuses each output directory and overwrites current tile numbers, but never removes older higher-numbered TIFFs.
-consequence: Retiling a smaller image or with larger tile_size leaves stale tiles beside current output, which can be mistaken for valid tiles by later discovery or inspection.
-remedy: Remove each stage-owned tile directory before writing it, or delete files not listed in the newly written manifest.

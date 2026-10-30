@@ -1,7 +1,0 @@
-id: no_nnnn_output_threshold_collision
-about: [entries/qthreshold, data/thresholded_details_no_nnnn, params/quality_threshold, params/general_stain_threshold]
-severity: correctness
-source: lib/qthreshold.m:20-26,49-52,74-80
-what: The no-NNNN table is filtered by both thresholds, but its filename includes only quality_threshold while all other threshold outputs include both values.
-consequence: Runs with the same quality threshold and different stain thresholds overwrite one another's no-NNNN table, leaving a file whose threshold provenance is ambiguous.
-remedy: Include general_stain_threshold in this filename, matching outprefix used for the other thresholded outputs.

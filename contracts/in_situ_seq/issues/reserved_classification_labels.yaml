@@ -1,0 +1,15 @@
+id: reserved_classification_labels
+about:
+  - entries/decoding
+  - entries/qthreshold
+  - data/barcode_taglist
+  - data/qt_details_no_nnnn
+  - data/before_qt_gene_counts
+  - data/qt_gene_counts
+severity: correctness
+source: lib/qthreshold.m:31-78
+what: NNNN and Homomer are reserved names used to classify unexpected reads and unexpected homopolymers.
+consequence: >-
+  A real NNNN target is classified as unexpected and removed from the no-NNNN details output. A real Homomer target
+  is merged with the unexpected-homopolymer class in gene counts.
+remedy: Do not use NNNN or Homomer as target gene names in the tag list.

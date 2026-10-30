@@ -1,0 +1,6 @@
+id: global_transcript_figure
+meaning: interactive global map of detected transcripts or all reference-stain blobs
+location: {object: MATLAB figure created by seqplotting}
+format: MATLAB figure object
+layout: blank or image background with one point series per gene, or a single all-blobs series, and legend
+note: The function does not save the figure to disk.

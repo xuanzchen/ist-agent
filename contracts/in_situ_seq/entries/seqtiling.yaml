@@ -1,40 +1,37 @@
 id: seqtiling
 file: lib/seqtiling.m
 kind: stage
-reads: [sequencing_images_flat, sequencing_images_subfolder]
+reads: [source_images_flat, source_images_subfolders]
 reads_when:
-  sequencing_images_flat: images_in_subfolders == false
-  sequencing_images_subfolder: images_in_subfolders
-writes: [tiled_images, tiled_image_manifest]
+  source_images_flat: images_in_subfolders == false
+  source_images_subfolders: images_in_subfolders
+writes: [tiled_images, tile_positions_csv]
 params:
   - image_folder
-  - base_prefix
+  - image_base_prefix
   - images_in_subfolders
-  - channel_prefix
+  - image_channel_prefix
   - image_suffix
   - base_start
   - base_end
   - channel_start
   - channel_end
   - tile_size
-  - channel_order
-  - tiling_csv_prefix
+  - channel_labels
+  - tile_csv_prefix
 steps:
-  - title: Validate the image series
+  - title: Validate and size the image stack
     algorithm: >-
-      Apply the function's uint8 count check to the configured base and channel ranges and
-      require one channel_order label per channel. Read every image header, take the maximum width and
-      height, and compute a ceil(maximum/tile_size) common grid and per-image zero padding.
-  - title: Pad and tile every image
+      Require positive integer base and channel counts and one channel label per channel. Read every image header,
+      find the largest width and height, and derive a common tile grid and right/bottom zero padding.
+  - title: Pad and tile images
     algorithm: >-
-      Read each base/channel image, zero-pad its right and lower edges to the common grid,
-      split it into non-overlapping tile_size-square regions, and write numbered TIFF tiles
-      in a directory specific to that base and channel.
-  - title: Write the tile manifest
+      Read every base-channel image, zero-pad it to the common grid, and write non-overlapping tile_size-square
+      TIFF tiles in a Tiled_* directory. Tile numbers run row-major from the upper left.
+  - title: Write tile metadata
     algorithm: >-
-      Emit tile id, zero-based X/Y tile origins, hybridization, and path/name pairs for each
-      channel. If exactly one anchor label is recognized, add General_blob from the first
-      base; if exactly one nuclei label is recognized, reuse its first-base path for all bases.
+      Write one CSV row per tile and base with zero-based tile origins, hybridization step, and channel image paths
+      and names. Reuse the first-base DAPI path and add a first-base general-stain path when labels identify them.
 note: >-
-  Called inside the launcher MATLAB process; progress is console-only. The source declares no
-  separate QC artifact, file log, resource request, or stage-specific environment setup.
+  Progress goes only to the MATLAB command window; the source defines no log path, scheduler resources, or
+  stage-specific environment.

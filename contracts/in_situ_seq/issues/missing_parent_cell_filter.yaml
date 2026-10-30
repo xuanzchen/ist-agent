@@ -1,0 +1,13 @@
+id: missing_parent_cell_filter
+about:
+  - entries/decoding
+  - params/xy_parent_cell_columns
+  - params/require_parent_cell
+severity: blocking
+source: lib/decodinginput.m:39-42
+what: A zero parent-cell column synthesizes parent identifiers of zero for every measurement.
+consequence: Enabling require_parent_cell then removes every read and decoding aborts with no reads available.
+remedy: Disable require_parent_cell when the parent-cell column is zero, or configure a real parent-cell column.
+check:
+  kind: formula
+  holds: not require_parent_cell or xy_parent_cell_columns[2] != 0

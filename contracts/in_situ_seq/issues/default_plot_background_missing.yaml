@@ -1,0 +1,13 @@
+id: default_plot_background_missing
+about:
+  - entries/in_situ_sequencing
+  - entries/seqplotting
+  - data/plot_background_image
+  - params/plot_background_file
+  - params/white_plot_background
+  - params/run_global_plotting
+severity: blocking
+source: InSituSequencing.m:16-55
+what: The supplied script enables plotting, disables the blank background, and names an image under the ignored ExportedTIFF directory.
+consequence: A pristine checkout has no such image, so seqplotting fails when imread tries to open the configured background.
+remedy: Download or provide the configured background image, or enable white_plot_background before running plotting.

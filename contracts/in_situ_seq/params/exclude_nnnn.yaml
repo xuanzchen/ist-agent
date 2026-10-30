@@ -1,4 +1,4 @@
 id: exclude_nnnn
-meaning: Whether to suppress automatic addition of detected NNNN; an explicit NNNN tag-list gene remains selected
+meaning: whether plotting refrains from appending an extra NNNN series; tag-list NNNN and reference view are unaffected
 type: bool
-set_in: {file: in_situ_parameters, at: "$.p.exclude_NNNN_YN"}
+set_in: {file: in_situ_script, at: "$.p.exclude_NNNN_YN"}

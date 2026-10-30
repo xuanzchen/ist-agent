@@ -1,19 +1,23 @@
 id: in_situ_sequencing
 file: InSituSequencing.m
 kind: script
-run: matlab -r "addpath('lib'); InSituSequencing"
-reads: [in_situ_parameters]
-params: [run_tiling, run_decoding, run_thresholding, run_plotting_global]
+run: >-
+  matlab -nodisplay -nosplash -nodesktop -r "addpath('lib'); InSituSequencing; exit"
+reads: [in_situ_script]
+params:
+  - run_tiling
+  - run_decoding
+  - run_thresholding
+  - run_global_plotting
 steps:
-  - title: Initialize the configured run
+  - title: Initialize and validate the run
     algorithm: >-
-      Clear the MATLAB workspace and command window, close existing figures, execute the user-edited
-      t, d, q, and p struct assignments, and stop with an error when all four stage switches are false.
-  - title: Dispatch enabled stages
+      Clear the MATLAB session, evaluate the edited t, d, q, and p settings, and require at least one of the four
+      run switches to be true.
+  - title: Dispatch selected stages
     algorithm: >-
-      In fixed order, conditionally call seqtiling(t), decoding(d),
-      qthreshold(d.output_directory, q), and
-      seqplotting(d.output_directory, d.taglist, q, p), then clear the workspace.
+      In fixed order, call tiling, decoding, thresholding, and global plotting when their respective run switches
+      are true, passing each stage its settings struct and the decoding output directory where required.
 note: >-
-  Stage entries own all data and QC outputs. The launcher writes no direct artifact and declares
-  no conditional input, file log, resource request, or environment setup beyond addpath in its run line.
+  The launcher itself writes no files or QC values. Progress is only in the MATLAB command window; the source
+  declares no log path, scheduler resources, or shell environment setup beyond adding lib in the run command.

@@ -1,4 +1,0 @@
-id: run_plotting_global
-meaning: Whether the launcher creates the global spatial read plot
-type: bool
-set_in: {file: in_situ_parameters, at: "$.run_Plotting_Global_YN"}

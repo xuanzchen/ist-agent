@@ -1,4 +1,0 @@
-id: plot_white_background
-meaning: Whether to draw calls on blank axes instead of loading the configured background image
-type: bool
-set_in: {file: in_situ_parameters, at: "$.p.I_want_to_plot_on_white_backgound"}

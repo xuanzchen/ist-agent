@@ -1,4 +1,4 @@
 id: base_end
-meaning: Last hybridization number included in tiling
+meaning: last one-based sequencing-base number to tile, inclusive
 type: int
-set_in: {file: in_situ_parameters, at: "$.t.base_end"}
+set_in: {file: in_situ_script, at: "$.t.base_end"}

@@ -1,4 +1,4 @@
 id: channel_start
-meaning: First image-channel number included in tiling
+meaning: first one-based image-channel number to tile
 type: int
-set_in: {file: in_situ_parameters, at: "$.t.channel_start"}
+set_in: {file: in_situ_script, at: "$.t.channel_start"}

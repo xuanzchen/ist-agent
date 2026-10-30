@@ -1,4 +1,4 @@
 id: run_tiling
-meaning: Whether the launcher runs image tiling before the other selected stages
+meaning: whether the launcher calls image tiling before any selected downstream stage
 type: bool
-set_in: {file: in_situ_parameters, at: "$.run_Tiling_YN"}
+set_in: {file: in_situ_script, at: "$.run_Tiling_YN"}

@@ -1,0 +1,17 @@
+id: malformed_old_style_taglist
+about:
+  - entries/decoding
+  - entries/seqplotting
+  - data/barcode_taglist
+  - params/taglist_file
+severity: correctness
+source: lib/formattaglist.m:6-23
+what: >-
+  Formatting errors in an old-style cell tag list are caught and replaced with an empty mapping; the isRandSym
+  output can remain unset when the outer conversion fails.
+consequence: >-
+  Decoding can silently lose all expected targets and label reads NNNN; plotting the malformed list can fail while
+  selecting symbol columns.
+remedy: >-
+  Before running, verify each old-style row splits into barcode and gene fields and that any supplied symbol column
+  has one valid entry per row.

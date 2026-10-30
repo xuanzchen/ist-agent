@@ -1,4 +1,4 @@
 id: plot_reads_before_qt
-meaning: Whether the spatial plot uses pre-threshold details instead of thresholded details
+meaning: whether the global map reads beforeQT_details.csv instead of the thresholded details file
 type: bool
-set_in: {file: in_situ_parameters, at: "$.p.plot_reads_beforeQT_YN"}
+set_in: {file: in_situ_script, at: "$.p.plot_reads_beforeQT_YN"}

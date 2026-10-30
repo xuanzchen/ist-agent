@@ -1,0 +1,10 @@
+id: global_plot_is_not_saved
+about:
+  - entries/seqplotting
+  - params/run_global_plotting
+  - data/global_transcript_figure
+severity: operational
+source: lib/seqplotting.m:61-84
+what: Global plotting creates and populates a figure but never saves or exports it.
+consequence: A batch run can report plotting complete yet deliver no plot file; the result disappears when MATLAB exits.
+remedy: Run interactively and save the figure before exit, or add savefig/exportgraphics/imwrite output handling.

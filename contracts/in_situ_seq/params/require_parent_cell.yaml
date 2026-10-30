@@ -1,4 +1,4 @@
 id: require_parent_cell
-meaning: Whether decoding discards reads without a positive parent-cell id
+meaning: whether decoding drops reads whose parent-cell identifier is zero
 type: bool
-set_in: {file: in_situ_parameters, at: "$.d.check_parent_cell_YN"}
+set_in: {file: in_situ_script, at: "$.d.check_parent_cell_YN"}

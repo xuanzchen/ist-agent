@@ -1,5 +1,0 @@
-id: save_beforeqt_mat
-meaning: Whether decoding saves intermediate arrays in beforeQT.mat
-type: bool
-default: false
-set_in: {file: in_situ_parameters, at: "$.d.savemat"}

@@ -1,0 +1,10 @@
+id: blob_hybridization_layout
+about:
+  - entries/decoding
+  - params/hybridization_count
+  - data/blob_measurements
+severity: correctness
+source: lib/decoding.m:77-107
+what: The decoder sorts only by blob ID, then reshapes rows, assuming each blob in each tile has exactly nHybs rows already ordered by hybridization.
+consequence: Uneven per-blob rows can crash despite global divisibility; a different within-blob row order silently permutes called barcode bases.
+remedy: Before decoding, verify each tile/blob has exactly hybridization_count rows in the intended hybridization order.

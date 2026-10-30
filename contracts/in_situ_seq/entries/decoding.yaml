@@ -1,59 +1,50 @@
 id: decoding
 file: lib/decoding.m
 kind: stage
-reads: [blob_measurements, barcode_taglist, decoding_tile_positions]
+reads: [blob_measurements, barcode_taglist, tile_positions_csv]
 reads_when:
   barcode_taglist: taglist_file
-  decoding_tile_positions: tile_position_file
+  tile_positions_csv: tile_positions_file
 writes:
-  - beforeqt_details
-  - beforeqt_code_counts
-  - beforeqt_gene_counts
-  - beforeqt_quality_counts
-  - beforeqt_mat
-  - beforeqt_qc_figures
+  - before_qt_mat
+  - before_qt_code_counts
+  - before_qt_gene_counts
+  - before_qt_quality_summary
+  - before_qt_details
+  - decoding_figures
 params:
-  - blob_measurements_file
-  - intensity_columns
-  - position_parent_columns
-  - num_hybs
+  - blob_input_file
+  - general_alignment_acgt_columns
+  - xy_parent_cell_columns
+  - hybridization_count
   - taglist_file
-  - tile_position_file
-  - decoding_output_dir
+  - tile_positions_file
+  - decoded_output_directory
   - require_parent_cell
   - require_alignment
-  - alignment_min_threshold
+  - alignment_minimum
   - abnormal_sequencing
   - sequencing_order
-  - save_beforeqt_mat
+  - save_before_qt_mat
 steps:
-  - title: Prepare expected barcodes
+  - title: Load codes, tile positions, and blob measurements
     algorithm: >-
-      Import code and gene columns from the tag list, optionally remove positions marked 0
-      and reorder codes according to sequencing_order, reject a code assigned to multiple
-      genes, and convert A/C/G/T codes to decimal sequences of digits 1 through 4.
-  - title: Normalize blob measurements
+      Parse the optional code-to-gene tag list, reject barcodes assigned to multiple genes, optionally reorder code
+      positions, read tile origins, and remap configured CellProfiler columns into a 12-column measurement matrix.
+  - title: Base-call and score reads
     algorithm: >-
-      Import the CellProfiler CSV, retain its first three identifiers, map configured general
-      stain, alignment, A/C/G/T, X/Y, and parent-cell columns into 12 fields, substitute 1e-6
-      for missing signal fields and zero for a missing parent-cell field. Require only that
-      the total row count is divisible by num_hybs; per-blob round completeness is not checked.
-  - title: Call and locate reads
+      Group rows by tile and blob across hybridizations, call A/C/G/T by maximum channel intensity, and compute each
+      read's minimum max-to-sum quality, anchor intensity, and alignment score plus parent cell. Add a unique matching
+      tile origin to coordinates when possible; otherwise retain tile-local coordinates.
+  - title: Apply initial inclusion checks
     algorithm: >-
-      Within each tile, order rows by blob object, choose the maximum A/C/G/T channel per
-      hybridization, calculate max/sum quality, and collect minimum anchor and alignment.
-      Add manifest tile origins to local X/Y when available and multiply local parent-cell ids
-      by one plus the cumulative number of cells in prior tiles.
-  - title: Filter and annotate pre-threshold reads
+      Keep reads with minimum quality and anchor intensity above zero, optionally requiring a parent cell and an
+      alignment score above alignment_minimum. Abort when no read remains.
+  - title: Classify and report pre-threshold reads
     algorithm: >-
-      Keep reads whose minimum quality and anchor are positive, additionally requiring a
-      parent cell or alignment above alignment_min_threshold when enabled, and stop if no
-      reads remain. Convert calls to barcodes, map expected codes to genes, label other codes
-      NNNN, and identify unexpected A/C/G/T homomers.
-  - title: Report pre-threshold decoding
-    algorithm: >-
-      Write per-read details, code and gene counts, and quality-threshold counts from 0 to 1
-      in 0.05 increments. Create count and quality figures and optionally save intermediate
-      arrays to beforeQT.mat.
-qc: [beforeqt_code_counts, beforeqt_gene_counts, beforeqt_quality_counts, beforeqt_qc_figures]
-note: Called inside the launcher MATLAB process; progress goes to the MATLAB console and no file log, resource request, or stage-specific environment setup is declared.
+      Map called codes to genes or NNNN, flag unexpected homopolymers, plot gene/code counts and a 21-point quality
+      sweep, and write per-code, per-gene, quality-sweep, and per-read CSV files plus the optional MAT snapshot.
+qc: [before_qt_quality_summary, before_qt_details]
+note: >-
+  Counts and progress go only to the MATLAB command window. Figures remain open MATLAB objects; the source defines
+  no log path, scheduler resources, or stage-specific environment.

@@ -1,0 +1,4 @@
+id: image_base_prefix
+meaning: text before the one-based sequencing-base number in every source image name
+type: str
+set_in: {file: in_situ_script, at: "$.t.filename_base_prefix"}

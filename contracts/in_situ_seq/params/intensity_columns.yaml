@@ -1,4 +1,0 @@
-id: intensity_columns
-meaning: One-based columns for general stain, alignment, A, C, G, and T; zero marks a missing field
-type: int[6]
-set_in: {file: in_situ_parameters, at: "$.d.General_Alignment_ACGT_column_number"}

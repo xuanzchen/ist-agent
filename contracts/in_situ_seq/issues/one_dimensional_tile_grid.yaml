@@ -1,7 +1,0 @@
-id: one_dimensional_tile_grid
-about: [entries/seqtiling, data/tiled_images, data/tiled_image_manifest]
-severity: blocking
-source: lib/imfiles_in_grid.m:16-18,36-45,59-66
-what: Grid handling tests ntiles(1) squared instead of ntiles(1) times ntiles(2), and the multi-tile branch always creates a second row.
-consequence: Images yielding a 1-by-N or N-by-1 grid with N greater than one reach a reshape with the wrong number of filenames and tiling aborts.
-remedy: Test the product of both grid dimensions and generate ordering without adding a nonexistent second row.

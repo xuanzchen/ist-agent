@@ -1,7 +1,0 @@
-id: tag_barcode_lengths_unchecked
-about: [entries/decoding, data/barcode_taglist, params/num_hybs, params/abnormal_sequencing, params/sequencing_order]
-severity: correctness
-source: lib/barcode2num.m:19-25,30-41, lib/decoding.m:24-41,137-177
-what: Barcode conversion assumes the first tag's length for every tag, and decoding never compares tag lengths with the number of retained sequencing rounds.
-consequence: With abnormal sequencing off, tags shorter than the first abort conversion, longer tags are truncated, and a common length unlike num_hybs prevents matches. With it on, longer barcodes work if they cover every selected sequencing_order position.
-remedy: With abnormal sequencing off, require every barcode to be num_hybs bases of A/C/G/T. With it on, require every barcode to cover each nonzero sequencing_order index and use A/C/G/T at those selected positions; unselected extra positions are permitted.

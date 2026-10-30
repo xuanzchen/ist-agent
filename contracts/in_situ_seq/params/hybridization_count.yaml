@@ -1,0 +1,4 @@
+id: hybridization_count
+meaning: measurement rows expected per blob and number of base-call positions before optional omission
+type: int
+set_in: {file: in_situ_script, at: "$.d.num_hybs"}

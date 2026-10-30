@@ -1,0 +1,11 @@
+id: no_nnnn_output_name_collision
+about:
+  - entries/qthreshold
+  - params/quality_threshold
+  - params/general_stain_threshold
+  - data/qt_details_no_nnnn
+severity: correctness
+source: lib/qthreshold.m:49-75
+what: Most threshold outputs encode both thresholds, but the no-NNNN details filename omits general_stain_threshold.
+consequence: Runs with the same quality threshold and different general-stain thresholds overwrite one another and the surviving filename is ambiguous.
+remedy: Include both thresholds in the no-NNNN filename or use a separate output directory for every threshold pair.

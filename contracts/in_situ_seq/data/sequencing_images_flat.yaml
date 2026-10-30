@@ -1,7 +1,0 @@
-id: sequencing_images_flat
-meaning: Sequencing microscopy images stored together in one image folder
-location:
-  file: "{image_folder}/{base_prefix}{hybridization}{channel_prefix}{channel}{image_suffix}"
-format: image readable by MATLAB imread and imfinfo
-layout: One 2-D image for each configured hybridization and channel.
-per: [hybridization, channel]

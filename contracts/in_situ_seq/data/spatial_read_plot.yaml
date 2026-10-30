@@ -1,5 +1,0 @@
-id: spatial_read_plot
-meaning: Interactive spatial plot of decoded gene calls or all reference blobs
-location: {object: MATLAB figure created by seqplotting}
-format: MATLAB figure object
-layout: Background image or blank reversed-Y axes with X/Y points and a reordered gene legend.

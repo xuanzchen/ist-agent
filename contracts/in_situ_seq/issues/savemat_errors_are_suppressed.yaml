@@ -1,0 +1,10 @@
+id: savemat_errors_are_suppressed
+about:
+  - entries/decoding
+  - params/save_before_qt_mat
+  - data/before_qt_mat
+severity: operational
+source: lib/decoding.m:153-160
+what: The optional MAT save is inside a try block with no catch or warning, so every field-access or save error is discarded.
+consequence: save_before_qt_mat can be requested yet beforeQT.mat can be absent while decoding continues and appears successful.
+remedy: Check for beforeQT.mat after the stage, or change the code to catch only a missing option and report save failures.

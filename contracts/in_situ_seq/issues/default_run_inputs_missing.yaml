@@ -1,7 +1,0 @@
-id: default_run_inputs_missing
-about: [entries/in_situ_sequencing, data/blob_measurements, data/barcode_taglist, data/decoding_tile_positions, data/plot_background_image]
-severity: blocking
-source: InSituSequencing.m:13-16,21,33,38-39,53
-what: The shipped settings enable decoding, thresholding, and plotting, but reference a tile manifest and background image absent from the repository and use Windows separators in every example path.
-consequence: A fresh checkout fails while opening an enabled stage's input; on non-Windows systems even the bundled blob and tag files are not found under these path strings.
-remedy: Replace the example paths with existing OS-native paths, create or supply the tile manifest and background image, or disable stages whose inputs are unavailable.

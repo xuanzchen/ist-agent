@@ -1,7 +1,0 @@
-id: mat_save_failure_suppressed
-about: [entries/decoding, params/save_beforeqt_mat, data/beforeqt_mat]
-severity: operational
-source: lib/decoding.m:153-160
-what: The optional MAT save is inside a catch-all try with no catch body, so every save error is silently ignored.
-consequence: A run with save_beforeqt_mat enabled can finish without beforeQT.mat and without reporting permission, disk, path, or serialization failures.
-remedy: Treat an absent savemat field as false explicitly, but allow errors from an enabled save to stop the run or emit a clear warning.

@@ -1,8 +1,10 @@
 id: barcode_taglist
-meaning: File-form expected nucleotide barcodes mapped to gene names and optional plotting symbols
-location: {file: "./{taglist_file}"}
+meaning: expected barcode-to-gene mapping and optional plotting symbol for each target
+location: {file: "././{taglist_file}"}
 format: headerless CSV
-layout: Columns code, gene name, and optional MATLAB plot symbol; decoding uses the first two.
+layout: >-
+  At least two fields per row: barcode, gene name, and optional MATLAB plot symbol in field three. Every row must
+  have the same comma-delimited width; parsing splits every comma, without quoted-comma support.
 note: >-
-  This file input applies only when taglist_file is a nonempty character path. A non-character
-  value is an in-memory tag list passed to formattaglist; path strings are used without wildcard expansion.
+  Its run-specific path is the d.taglist value represented by taglist_file. Empty and old-style cell-list values are
+  also supported.

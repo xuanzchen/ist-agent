@@ -1,0 +1,14 @@
+id: channel_label_count
+about:
+  - entries/seqtiling
+  - params/channel_labels
+  - params/channel_start
+  - params/channel_end
+severity: blocking
+source: lib/seqtiling.m:96-104
+what: Tiling raises an error unless channel_labels has exactly one element for every selected channel.
+consequence: The stage stops before reading or writing images.
+remedy: Provide channel_end - channel_start + 1 labels in selected-channel order.
+check:
+  kind: formula
+  holds: len(channel_labels) == channel_end - channel_start + 1

@@ -1,0 +1,5 @@
+id: threshold_figures
+meaning: interactive gene and barcode count plots for reads retained by thresholding
+location: {object: MATLAB figure windows created by qthreshold}
+format: MATLAB figure objects
+layout: one gene-count and one barcode-count bar plot, each with an embedded count table

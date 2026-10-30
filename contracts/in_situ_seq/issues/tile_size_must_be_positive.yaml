@@ -1,0 +1,13 @@
+id: tile_size_must_be_positive
+about:
+  - entries/seqtiling
+  - params/tile_size
+severity: blocking
+source: lib/tileimage.m:8-20
+what: tile_size is used as a divisor, loop extent, and MATLAB index without validation.
+consequence: Zero or a negative value causes invalid tile counts, dimensions, or indexing before useful output is produced.
+remedy: Set tile_size to a positive integer number of pixels.
+check:
+  kind: at_least
+  param: tile_size
+  min: 1

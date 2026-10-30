@@ -1,0 +1,4 @@
+id: use_before_qt_plot_data
+meaning: whether plotting selects pre-threshold details, computed as plot_reads_before_qt or plot_reference_stain
+type: bool
+set_in: {computed_by: entries/seqplotting}

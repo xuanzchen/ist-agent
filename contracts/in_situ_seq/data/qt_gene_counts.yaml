@@ -1,0 +1,6 @@
+id: qt_gene_counts
+meaning: retained read counts aggregated by gene, NNNN, and unexpected homopolymer class
+location:
+  file: "{decoded_output_directory}/QT_{quality_threshold}_{general_stain_threshold}_gene_n_count.csv"
+format: CSV
+layout: columns GeneName, Count

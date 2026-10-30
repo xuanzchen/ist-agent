@@ -1,4 +1,0 @@
-id: num_hybs
-meaning: Number of hybridization rows required per decoded blob
-type: int
-set_in: {file: in_situ_parameters, at: "$.d.num_hybs"}

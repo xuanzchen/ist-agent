@@ -1,0 +1,16 @@
+id: taglist_barcode_shape
+about:
+  - entries/decoding
+  - params/taglist_file
+  - data/barcode_taglist
+severity: correctness
+source: lib/decoding.m:25-41
+what: >-
+  Barcode parsing assumes equal nonempty uppercase A/C/G/T strings. Normal mode compares them with
+  hybridization_count-base calls; abnormal mode indexes them with every nonzero sequencing_order digit.
+consequence: >-
+  Bad shapes or symbols can fail; in normal mode a common length different from hybridization_count silently labels
+  calls NNNN, while an abnormal out-of-range position fails or can leave no callable code.
+remedy: >-
+  Require equal nonzero uppercase A/C/G/T barcodes; in normal mode require hybridization_count bases, and in abnormal
+  mode keep every nonzero sequencing_order digit within the barcode length.

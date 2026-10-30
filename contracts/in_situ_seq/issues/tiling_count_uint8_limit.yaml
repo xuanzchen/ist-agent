@@ -1,10 +1,15 @@
 id: tiling_count_uint8_limit
-about: [entries/seqtiling, params/base_start, params/base_end, params/channel_start, params/channel_end]
+about:
+  - entries/seqtiling
+  - params/base_start
+  - params/base_end
+  - params/channel_start
+  - params/channel_end
 severity: blocking
-source: lib/seqtiling.m:8-11,96-104
-what: The inclusive base and channel counts are compared with their uint8 conversions, so a count above 255 fails validation.
-consequence: An otherwise positive integer range containing more than 255 bases or channels aborts before tiling.
-remedy: Keep each inclusive range at 255 entries or fewer, or replace the uint8-based validation.
+source: lib/seqtiling.m:96-103
+what: The integer-count check compares base and channel range lengths with their uint8 conversions.
+consequence: Otherwise valid ranges containing more than 255 bases or channels are rejected before image processing.
+remedy: Limit each inclusive range to 255 values, or replace the uint8 comparison with an integer test.
 check:
   kind: formula
   holds: base_end - base_start + 1 <= 255 and channel_end - channel_start + 1 <= 255

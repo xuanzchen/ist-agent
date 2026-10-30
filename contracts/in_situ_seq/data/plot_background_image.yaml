@@ -1,6 +1,6 @@
 id: plot_background_image
-meaning: Reference image displayed behind decoded spatial read calls
-location: {file: "./././{background_image_file}"}
-format: image readable by MATLAB imread
-layout: Two-dimensional image displayed with automatic intensity scaling.
-note: For the relative script path, ./././ names the same background_image_file passed to imread; no wildcard is used.
+meaning: microscopy image used as the backdrop for the global transcript map
+location: {file: "{plot_background_file}"}
+format: microscopy image readable by MATLAB imread
+layout: array returned by imread is passed to imshow before transcript coordinates are overlaid
+note: Its run-specific path is the p.background_image value represented by plot_background_file.
