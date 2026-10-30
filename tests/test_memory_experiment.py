@@ -55,7 +55,7 @@ class MemoryExperiment(unittest.TestCase):
             subprocess.run(['chmod', '-R', 'u+w', str(target)])
             subprocess.run(['rm', '-rf', str(target)])
 
-    def test_further_checks_compare_with_the_lab(self):
+    def test_checks_compare_with_the_lab(self):
         import run_task
         tmp = Path(tempfile.mkdtemp())
         lab, ws = tmp / 'lab', tmp / 'ws'
@@ -78,12 +78,12 @@ class MemoryExperiment(unittest.TestCase):
              'reference': str(lab / 'reg/{channel}/{fov}.tif')},
             {'kind': 'same_lines', 'starting': 'Shifted by', 'ours': '**/{sample}/02_registration*/{fov}/log/*.txt',
              'reference': str(lab / 'reg/{fov}/log/shift.txt')}]}
-        results = {c['check']: c['ok'] for c in run_task.further_checks(ws, task)}
+        results = {c['check']: c['ok'] for c in run_task.grade(task, ws)['checks']}
         self.assertEqual(results, {'gene counts': True, 'identical files DAPI Position001': True,
                                    'identical files DAPI Position002': False, 'same lines Position001': True,
                                    'same lines Position002': False})
         (ws / 'S1/02_registration001/00_gene_counts/S1_gene_counts.csv').write_text('gene_symbol,gene_counts\nA,2\n')
-        self.assertFalse(run_task.further_checks(ws, task)[0]['ok'])          # a skipped field of view shows
+        self.assertFalse(run_task.grade(task, ws)['checks'][0]['ok'])          # a skipped field of view shows
 
     def test_sandbox_hides_the_home_but_shows_conda_read_only(self):
         import run_task

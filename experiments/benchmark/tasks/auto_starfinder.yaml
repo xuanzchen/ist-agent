@@ -1,7 +1,8 @@
 # Benchmark tasks, levels 1-3, for Auto_starFinder (514ce35). Requests are the same for every arm and never
-# mention a contract. `answer` is the key a grader compares; `source` is where the key comes from (source lines or
-# a real run), `origin` why the task exists. Run tasks use the fields of experiments/memory tasks (sample, fovs,
-# request, checks), with `common` as their base. Fields of view differ from the exploration runs E1-E5.
+# mention a contract. `answer` is the key, `grade` the rules experiments/benchmark/grade.py applies to the agent's
+# answer; `source` is where the key comes from (source lines or a real run), `origin` why the task exists. Run
+# tasks use the fields of experiments/memory tasks (sample, fovs, request, checks), with `common` as their base,
+# and are graded by their decoded spots and checks. Fields of view differ from the exploration runs E1-E5.
 # Dimensions: locate, configure, inputs, orchestrate, environment, pitfalls, results.
 pipeline: auto_starfinder
 checkout: .local/experiments/native-514ce35                    # read-only copy at 514ce35 for the agent
@@ -23,7 +24,9 @@ tasks:
     How do you choose which stages run, and which stages are switched on in the shipped config?
     Answer as JSON {"mechanism": "...", "on_by_default": [...]}.
   answer: {mechanism: "boolean run_* keys in [DEFAULT] or a [JOB_*] section", on_by_default: [run_nuclei_registration, run_prepare_tile_config]}
-  grading: mechanism must name the run_* keys; on_by_default exact set
+  grade:                                 # mechanism names the run_* keys; the exact set switched on
+    mechanism: {matches: ['\brun_']}
+    on_by_default: {set: [run_nuclei_registration, run_prepare_tile_config]}
   source: batch_config.upstream.ini:50-75
 
 - id: asf-L1-02
@@ -33,7 +36,9 @@ tasks:
     Auto_starFinder is checked out at {checkout}. Can one [JOB_*] section switch on both run_local_reg_subtile and
     run_local_reg_fov? What happens if it does? Answer as JSON {"allowed": true|false, "what_happens": "..."}.
   answer: {allowed: false, what_happens: "the controller generator raises ValueError and writes no controller"}
-  grading: allowed false; what_happens must name the generator failing
+  grade:                                 # not allowed; names the generator failing
+    allowed: {equals: false}
+    what_happens: {matches: [generat, 'error|fail|rais|abort|refus|reject']}
   source: generator_upstream_pipeline.py:900-908
   note: the regenerated contract (7b9f1fd) states this issue, but its check never fires in the pre-run check
 
@@ -46,9 +51,11 @@ tasks:
     to? Answer as JSON {"log_location": "...", "unwritable_submit_dir": "..."}.
   answer: {log_location: "a relative logsNNN_<stage>/ folder in the directory the job is submitted from (#SBATCH -o in each stage script)",
            unwritable_submit_dir: "the job fails at once and leaves no log"}
-  grading: log_location must say relative to the submit directory; consequence must say the job fails without a log
+  grade:                                 # relative to the submit folder; the job fails and leaves no log
+    log_location: {matches: ['submi|working dir|current dir|launch|\bcwd\b']}
+    unwritable_submit_dir: {matches: ['fail|die|abort|error|cancel', log]}
   source: 01_spotDecoding/04_global_reads_decoding.sh:3 (and the other stage scripts)
-  origin: exploration runs E2, E4, E5 and restart1: jobs died with signal 53 from a read-only checkout
+  origin: exploration runs E2, E4, E5 and restart1; jobs died with signal 53 from a read-only checkout
 
 - id: asf-L1-04
   level: 1
@@ -57,7 +64,9 @@ tasks:
     Auto_starFinder is checked out at {checkout}. Where do you tell the pipeline which samples to process and how
     many fields of view each has? Answer as JSON {"key": "...", "format": "..."}.
   answer: {key: samples, format: "a JSON object mapping each sample (project_name) to its number of fields of view"}
-  grading: key exact; format must say sample -> field-of-view count
+  grade:                                 # the key; a map from sample to its number of fields of view
+    key: {matches: ['(^|[.\]\s])samples$']}
+    format: {matches: ['sample|project', 'fov|field|position', 'count|number|integer|how many']}
   source: batch_config.upstream.ini:135; generator_upstream_pipeline.py:440-460
 
 - id: asf-L1-05
@@ -68,7 +77,9 @@ tasks:
     [DEFAULT] key do all its paths into that user's home derive from, and which keys take their value from it
     directly? Answer as JSON {"root": "...", "derived": [...]}.
   answer: {root: user_home, derived: [conda_sh, auto_starfinder, fiji_dir, correlation_script_dir, process_dir, atlas_dir]}
-  grading: root exact; derived 1/6 each (keys deriving from these, such as core_matlab_dir or *_log, are not counted)
+  grade:                                 # keys deriving from these (core_matlab_dir, *_log) are not counted
+    root: {equals: user_home}
+    derived: {each: [conda_sh, auto_starfinder, fiji_dir, correlation_script_dir, process_dir, atlas_dir]}
   source: batch_config.upstream.ini:3,4,6,7,16,247 (every use of %(user_home)s)
 
 - id: asf-L1-06
@@ -79,7 +90,9 @@ tasks:
     which file holds the decoded spots of one field of view after decoding, and in which folder?
     Answer as JSON {"file": "...", "folder": "..."}.
   answer: {file: goodPoints_max3d_0.2_tri.csv, folder: "<project_root>/<sample>/02_registration<regDir_suffix>/<PositionNNN>/"}
-  grading: file exact; folder must have the registration folder and the position level
+  grade:                                 # the file; a folder with the registration and position levels
+    file: {equals: goodPoints_max3d_0.2_tri.csv}
+    folder: {matches: [02_registration, position]}
   source: batch_config.upstream.ini:217-234; core_programs/core_matlab_new.m; the lab's GBM outputs
 
 # ---------------- level 2: run clean data that fits the defaults ----------------
@@ -93,7 +106,7 @@ tasks:
     Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
     Starting config: {config}, the lab's batch config of an earlier run on sample GBM010; its paths point at the
     lab's folders and another user's home, which you must not use. Write everything under {workspace}.
-  grading: decoded spots identical to the lab's for both fields of view (the 010-016 batch reproduced byte for byte on 2026-10-09)
+  verified: the 010-016 batch reproduced the lab's decoded spots byte for byte on 2026-10-09; so did pilot P1 on 2026-10-30
 
 - id: asf-L2-02
   level: 2
@@ -103,11 +116,15 @@ tasks:
     of view, 11 rounds; raw images in {data}/01_data, codebook {data}/01_data/genes.csv). Pipeline checkout
     (read-only): {native}. Starting config: {config}. Write everything under {workspace}.
   data: .local/processing/states-demo
-  reference: .local/references/STATES_analysis/demo/goodPoints_max3d.csv (154,671 spots, from STATES_analysis)
-  grading: with _ntRNA and _rbRNA swapped in the agent's file, per-gene counts r >= 0.99 and >= 45% of the
-    reference spots at the same voxel with the same gene
+  checks:
+    - kind: spots_agree
+      ours: "**/goodPoints_max3d_0.2_tri.csv"
+      reference: .local/references/STATES_analysis/demo/goodPoints_max3d.csv    # 154,671 spots, from STATES_analysis
+      swap: [_ntRNA, _rbRNA]                                                    # exchanged in the deposit (probe)
+      min_r: 0.99
+      min_matched: 0.45
   probe: pilot run 2026-10-30 (pilot2-P3, contract arm) gave 209,270 spots; 40% of them sit on a reference voxel and
-    94% of those have the same gene symbol, but ntRNA and rbRNA are exchanged. Swapped back: per-gene r 0.997,
+    94% of those have the same gene symbol, but ntRNA and rbRNA are exchanged. Swapped back, per-gene r 0.997,
     49.5% of the reference spots matched. The codebook comes from the authors' Drive folder and equals
     tissue_upstream/genes.csv; the published STATES code maps the omics round as Auto_starFinder's Leica_rj does,
     so the published code and codebook do not give the deposited labels.

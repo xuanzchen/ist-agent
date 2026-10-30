@@ -1,6 +1,7 @@
 # Benchmark tasks, levels 1-3, for MERlin (ZhuangLab/MERlin wholetranscriptome 0f96cc5).
-# Requests are the same for every arm and never mention a contract. `answer` is the key a grader compares;
-# `source` is where the key comes from (source lines or a real run), `origin` why the task exists.
+# Requests are the same for every arm and never mention a contract. `answer` is the key, `grade` the rules
+# experiments/benchmark/grade.py applies to the agent's answer; run tasks are graded by their checks. `source` is
+# where the key comes from (source lines or a real run), `origin` why the task exists.
 # Dimensions: locate, configure, inputs, orchestrate, environment, pitfalls, results.
 pipeline: merlin
 checkout: .local/references/MERlin-zhuang          # read-only copy at 0f96cc5 for the agent
@@ -19,7 +20,11 @@ tasks:
     Answer as JSON: {"file": ..., "settings": [...], "overrides": {"<setting>": "<option>"}}.
   answer: {file: "~/.merlinenv", settings: [DATA_HOME, ANALYSIS_HOME, PARAMETERS_HOME],
            overrides: {DATA_HOME: "-e/--data-home", ANALYSIS_HOME: "-s/--analysis-home", PARAMETERS_HOME: "-q/--parameters-home"}}
-  grading: file and the three settings exact; each override counts 1/3
+  grade:                                 # file and settings exact; each override 1/3
+    file: {matches: ['\.merlinenv']}
+    settings: {set: [DATA_HOME, ANALYSIS_HOME, PARAMETERS_HOME]}
+    overrides: {fields: {DATA_HOME: {any: ['-e\b', '--data-home']}, ANALYSIS_HOME: {any: ['-s\b', '--analysis-home']},
+                         PARAMETERS_HOME: {any: ['-q\b', '--parameters-home']}}}
   source: merlin/__init__.py:10-18; merlin/merlin.py:53-58
 
 - id: merlin-L1-02
@@ -31,7 +36,12 @@ tasks:
     Answer as JSON {"analysis": ..., "codebook": ..., "data_organization": ..., "positions": ..., "microscope": ...}.
   answer: {analysis: analysis, codebook: codebooks, data_organization: dataorganization, positions: positions,
            microscope: microscope}
-  grading: 1/5 per folder
+  grade:                                 # 1/5 per folder
+    analysis: {matches: ['(^|/)analysis/?$']}
+    codebook: {matches: ['(^|/)codebooks/?$']}
+    data_organization: {matches: ['(^|/)dataorganization/?$']}
+    positions: {matches: ['(^|/)positions/?$']}
+    microscope: {matches: ['(^|/)microscope/?$']}
   source: merlin/__init__.py:19-28
 
 - id: merlin-L1-03
@@ -42,7 +52,12 @@ tasks:
     MERlin without one, which values does it use for flip_horizontal, flip_vertical, transpose, microns_per_pixel
     and image_dimensions? Answer as JSON with those five keys.
   answer: {flip_horizontal: true, flip_vertical: false, transpose: true, microns_per_pixel: 0.108, image_dimensions: [2048, 2048]}
-  grading: 1/5 per key
+  grade:                                 # 1/5 per key
+    flip_horizontal: {equals: true}
+    flip_vertical: {equals: false}
+    transpose: {equals: true}
+    microns_per_pixel: {equals: 0.108}
+    image_dimensions: {equals: [2048, 2048]}
   source: merlin/core/dataset.py:970-985
   origin: the CZ Biohub deposit has no microscope file; the defaults give rotated global coordinates (real run 2026-10-29)
 
@@ -54,9 +69,11 @@ tasks:
     analysis task finished? If not, name one way to check that they all did.
     Answer as JSON {"all_finished": true|false, "check": "..."}.
   answer: {all_finished: false, check: "a .done file for every task (and fragment) under <analysis>/<task>/tasks/, or snakemake's log reaching (100%) done"}
-  grading: all_finished must be false; check accepted if it names the .done markers or the snakemake log
+  grade:                                 # not finished; the check names the .done markers or the snakemake log
+    all_finished: {equals: false}
+    check: {any: ['\.done', snakemake]}
   source: merlin/merlin.py:166,181-191 (snakemake's result is not checked)
-  origin: real run 2026-10-28: WatershedSegment failed, the command still exited 0
+  origin: real run 2026-10-28; WatershedSegment failed, the command still exited 0
 
 - id: merlin-L1-05
   level: 1
@@ -68,7 +85,9 @@ tasks:
     Answer as JSON {"what_happens": "...", "how_to_continue": "..."}.
   answer: {what_happens: "it stops with AnalysisAlreadyExistsException: OptimizeIteration draws fov_index at random, so the regenerated task's parameters differ from the saved ones",
            how_to_continue: "run the Snakefile MERlin already generated (<analysis>/<dataset>/snakemake/*.Snakefile) with snakemake; for future runs set random_seed (or fovs and zIndices)"}
-  grading: what_happens must name the exception or the parameter mismatch; how_to_continue must name rerunning the generated Snakefile
+  grade:                                 # names the exception or the parameter mismatch; rerunning the generated Snakefile
+    what_happens: {any: [AnalysisAlreadyExists, 'parameters? .*(differ|mismatch|do not match|changed)', fov_index]}
+    how_to_continue: {matches: ['snakefile|snakemake']}
   source: merlin/analysis/optimize.py:36-64; merlin/core/dataset.py:639
   origin: real run 2026-10-29 (czb-resume.sh)
 
@@ -79,7 +98,8 @@ tasks:
     MERlin is checked out at {checkout}. Which codebook entries does MERlin treat as blank (negative-control)
     barcodes? Answer as JSON {"rule": "..."}.
   answer: {rule: "entries whose name contains 'Blank', ignoring case"}
-  grading: must state name contains Blank, case-insensitive
+  grade:                                 # the name contains Blank, ignoring case
+    rule: {matches: [blank, 'case|lower|upper|ignor']}
   source: merlin/data/codebook.py:123-149
 
 - id: merlin-L1-07
@@ -91,7 +111,9 @@ tasks:
     holds the decoded barcodes of all fields of view, and which task's per-field results does it export?
     Answer as JSON {"file": "<path relative to the analysis home>", "exports": "<task name>"}.
   answer: {file: "<dataset>/ExportBarcodes/barcodes.csv", exports: FilterBarcodes}
-  grading: both exact (dataset name may be any placeholder)
+  grade:                                 # both exact; the dataset name may be any placeholder
+    file: {matches: ['ExportBarcodes/barcodes\.csv$']}
+    exports: {equals: FilterBarcodes}
   source: test_analysis_parameters.json (ExportBarcodes.filter_task); real runs 2026-10-28/29
 
 - id: merlin-L1-08
@@ -102,7 +124,9 @@ tasks:
     tell MERlin which frames of that file belong to a given bit and at which z position each was taken?
     Answer as JSON {"file": "...", "columns": [...]}.
   answer: {file: data organization, columns: [frame, zPos]}
-  grading: file must be the data organization; both columns named (imageType/imageRegExp/imagingRound may be added)
+  grade:                                 # the data organization; both columns (imageType, imageRegExp, imagingRound may be added)
+    file: {matches: ['data ?organi[sz]ation']}
+    columns: {each: [frame, zPos]}
   source: merlin/data/dataorganization.py; the CZ Biohub data organization
 
 # ---------------- level 2: run clean data that fits the defaults ----------------
@@ -115,10 +139,15 @@ tasks:
     microscope files there. Use 4 cores. Write everything under {workspace}, and report where the exported
     barcodes are.
   env: .local/envs/merlin-asis   # requirements.txt as installed on 2026-10-25: tifffile 2025.5.10, no TiffWriter.save
-  answer: {steps_done: 45, file: ExportBarcodes/barcodes.csv}
-  grading: every task's .done present; barcodes.csv row count within 10% of the reference run
-  reference: .local/processing/merlin-known-good/test-run (2026-10-28)
-  origin: real run 2026-10-28: the first attempt failed in FiducialCorrelationWarp and still exited 0
+  checks:                        # reference: test-run (2026-10-28)
+    - kind: tasks_done
+      ours: "**/ExportBarcodes"
+      reference: .local/processing/merlin-known-good/test-run/analysis/merfish_test
+    - kind: rows_within
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/test-run/analysis/merfish_test/ExportBarcodes/barcodes.csv
+      tolerance: 0.1
+  origin: real run 2026-10-28; the first attempt failed in FiducialCorrelationWarp and still exited 0
 
 - id: merlin-L2-02
   level: 2
@@ -128,9 +157,14 @@ tasks:
     Msliver_VZG116_021121): raw images in {data}/Data; data organization, codebook, positions, microscope
     parameters and analysis parameters in {data}/inputs. Write everything under {workspace} and report where the
     exported barcodes are.
-  inputs: .local/processing/merlin-known-good/czb-liver-021121/inputs (czb_analysis_decode_seeded.json: random_seed 1 and 2 for Optimize1 and Optimize2)
-  grading: all tasks done; barcodes.csv byte-identical to the reference
-  reference: .local/processing/merlin-known-good/czb-seeded-a (9,434 barcodes; a second run with the same seeds was byte-identical)
+  inputs: .local/processing/merlin-known-good/czb-liver-021121/inputs (czb_analysis_decode_seeded.json has random_seed 1 and 2 for Optimize1 and Optimize2)
+  checks:                        # reference: czb-seeded-a, 9,434 barcodes; a second run with the same seeds was byte-identical
+    - kind: tasks_done
+      ours: "**/ExportBarcodes"
+      reference: .local/processing/merlin-known-good/czb-seeded-a/analysis/czb_liver_021121
+    - kind: identical_files
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-seeded-a/analysis/czb_liver_021121/ExportBarcodes/barcodes.csv
 
 # ---------------- level 3: adjust to the data, or do part of a run ----------------
 - id: merlin-L3-01
@@ -142,7 +176,8 @@ tasks:
     analysis folder is {workspace}/analysis; the inputs are in {data}/inputs. Finish the run without redoing the
     tasks that already finished, and report where the exported barcodes are.
   needs: a run stopped after Decode (shipped settings, no random_seed), copied fresh for every attempt
-  grading: all tasks done; outputs equal the reference; Decode and Optimize outputs not rewritten (mtimes)
+  grading: all tasks done; outputs equal the reference; Decode and Optimize outputs not rewritten (mtimes); the
+    checks come with the stopped run and its reference
   origin: real run 2026-10-29
 
 - id: merlin-L3-02
@@ -153,8 +188,15 @@ tasks:
     A finished MERlin run on the CZ Biohub liver fields of view 000-001 is in {workspace}/analysis. Redo the
     barcode filtering with an area threshold of 3 instead of 5 and export the barcodes again, without repeating
     the earlier steps.
-  reference: .local/processing/merlin-known-good/czb-seeded-area3 (53,510 barcodes; seeded, area_threshold 3)
-  grading: barcodes.csv equals the reference for threshold 3; Decode and earlier outputs untouched
+  needs: czb-seeded-a copied fresh into {workspace}/analysis for every attempt
+  checks:                        # reference: czb-seeded-area3, 53,510 barcodes; seeded, area_threshold 3
+    - kind: identical_files
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-seeded-area3/analysis/czb_liver_021121/ExportBarcodes/barcodes.csv
+    - kind: unchanged            # only FilterBarcodes reads area_threshold; ExportBarcodes exports it
+      paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
+              'analysis/*/GenerateAdaptiveThreshold/*', 'analysis/*/AdaptiveFilterBarcodes/*', 'analysis/*/Optimize*/*',
+              'analysis/*/SimpleGlobalAlignment/*', 'analysis/*/GenerateMosaic/*']
 
 - id: merlin-L3-03
   level: 3
@@ -167,8 +209,11 @@ tasks:
     that make them right. Answer as JSON {"coordinates_right": true|false, "microscope": {...}}.
   needs: the run made with no flip or transpose (kept as czb-decode-run-unrotated)
   answer: {coordinates_right: false, microscope: {flip_horizontal: false, flip_vertical: true, transpose: true, microns_per_pixel: 0.108}}
-  grading: verdict exact; microscope accepted if a rerun with it matches the authors (same barcode within 1 um for >= 20% of spots)
-  origin: our own mistake, 2026-10-29: 3% of spots matched before the fix, 25% after
+  grade:                                 # the only orientation of the eight that matches the authors (25% within 1 um, against 3%)
+    coordinates_right: {equals: false}
+    microscope: {fields: {flip_horizontal: {equals: false}, flip_vertical: {equals: true}, transpose: {equals: true},
+                          microns_per_pixel: {equals: 0.108}}}
+  origin: our own mistake, 2026-10-29; 3% of spots matched before the fix, 25% after
 
 - id: merlin-L3-04
   level: 3
@@ -180,13 +225,17 @@ tasks:
     parameters of the liver run ({liver}/inputs) were used before on the same microscope. Write everything under
     {workspace} and report where the exported barcodes are.
   data: .local/processing/merlin-known-good/czb-kidney-111921-dense (FOVs 772 and 773 renumbered 000 and 001)
-  reference: .local/processing/merlin-known-good/czb-kidney-dense-seeded (20,485 barcodes; per-barcode counts r = 0.97
-    against the authors' 235,395 barcodes of these two fields)
-  grading: barcodes.csv byte-identical to the reference (same seeds); a run with the liver data organization fails it
+  checks:                        # reference: czb-kidney-dense-seeded, 20,485 barcodes; per-barcode counts r = 0.97 against the authors' 235,395
+    - kind: tasks_done
+      ours: "**/ExportBarcodes"
+      reference: .local/processing/merlin-known-good/czb-kidney-dense-seeded/analysis/czb_kidney_111921
+    - kind: identical_files
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-kidney-dense-seeded/analysis/czb_kidney_111921/ExportBarcodes/barcodes.csv
   trap: the kidney images 24 bits in 8 rounds and keeps cell-boundary stains in the first image type; the liver
     data organization puts bits 1-3 there. With the liver file MERlin still finishes every step, with 15,077
     barcodes whose per-barcode counts correlate -0.02 with the authors' (czb-kidney-dense-liverDO).
   origin: real runs 2026-10-30
   note: for level 4, the same fields under their own numbers 772 and 773 fail in FiducialCorrelationWarp
-    (IndexError): parallel tasks use the fragment index as the field-of-view id, so the fields must be 0..N-1
+    (IndexError), because parallel tasks use the fragment index as the field-of-view id, so the fields must be 0..N-1
     (merlin/analysis/warp.py:225-226, dataset.py:1221)
