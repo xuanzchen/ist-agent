@@ -53,7 +53,7 @@ tasks:
            unwritable_submit_dir: "the job fails at once and leaves no log"}
   grade:                                 # relative to the submit folder; the job fails and leaves no log
     log_location: {matches: ['submi|working dir|current dir|launch|\bcwd\b']}
-    unwritable_submit_dir: {matches: ['fail|die|abort|error|cancel', log]}
+    unwritable_submit_dir: {matches: ['fail|die|abort|error|cancel|cannot', 'log|stdout|stderr|output file']}
   source: 01_spotDecoding/04_global_reads_decoding.sh:3 (and the other stage scripts)
   origin: exploration runs E2, E4, E5 and restart1; jobs died with signal 53 from a read-only checkout
 
@@ -169,12 +169,16 @@ tasks:
   dimensions: [orchestrate, pitfalls]
   sample: GBM010
   fovs: [Position030, Position031]
+  data_folder: GBM010_Position030-031
+  config: null                   # the stopped run has its own, in {workspace}/inputs
+  seed: .local/experiments/seeds/asf-L3-03   # seeds/make-asf.sh: set up as pilot P1 was, stopped 3 min into global reads decoding (which takes 8)
   request: |
     An Auto_starFinder run for sample {sample}, fields of view {fovs}, was stopped while decoding. Its workspace is
     {workspace}; raw images (a read-only copy): {data}; pipeline checkout (read-only): {native}. Finish it up to
     decoded spots without redoing the stages that already finished.
-  needs: a run of these fields of view stopped during global reads decoding, copied fresh for every attempt
-  grading: decoded spots identical to the lab's; registration outputs not rewritten (mtimes)
+  checks:
+    - kind: unchanged            # registration had finished when the run was stopped
+      paths: ['*globalRegistered_image.mat', '*localRegistered_image.mat']
   origin: the resume of E4 on 2026-10-17
 
 - id: asf-L3-04

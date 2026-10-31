@@ -9,7 +9,9 @@ checkout and the iST installation. Earlier runs, evaluation outputs, notes and t
 are hidden, because old session logs hold experience too and reference outputs could be copied.
 The supervisor (scripts/supervise.py) drives the agent; afterwards experiments/benchmark/grade.py
 grades the outputs and the answer, and they and the run's failures, wasted CPU hours and model cost are written to
-<workspace>/results.yaml and a row of .local/experiments/runs/results.tsv. Run inside a Slurm job.
+<workspace>/results.yaml and a row of .local/experiments/runs/results.tsv. A task with a `seed` (a starting
+state, such as a stopped run) runs at runs/seeded-<task id>, the path the state was made at: a copy, times
+kept, is put there first, and after grading the workspace is renamed RUN. Run inside a Slurm job.
 """
 from __future__ import annotations
 
@@ -140,6 +142,25 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
     }
 
 
+def seeded_path(task: dict) -> Path:
+    """Where a task with a `seed` runs: the path its starting state was made at, so the paths inside hold."""
+    return RUNS / f"seeded-{task['id']}"
+
+
+def seed_workspace(task: dict, workspace: Path) -> None:
+    """Copy the task's starting state into the fresh workspace, times kept, and list its files with their
+    modification times in <workspace>.seeded.json beside it, for the grader's `unchanged` checks."""
+    workspace.mkdir(parents=True)
+    subprocess.run(['cp', '-a', f"{ROOT / task['seed']}/.", str(workspace)], check=True)
+    files = {}
+    for folder, _, names in os.walk(workspace):          # links (the data) are listed, not followed
+        for name in names:
+            path = Path(folder) / name
+            if path.is_file() and not path.is_symlink():
+                files[str(path.relative_to(workspace))] = path.stat().st_mtime
+    (workspace.parent / f'{workspace.name}.seeded.json').write_text(json.dumps(files))
+
+
 def egress() -> dict:
     """The proxy model sessions reach the internet through: IST_EGRESS_HOST and IST_EGRESS_PORT,
     else the site settings' agent.egress_host and agent.egress_port."""
@@ -168,7 +189,7 @@ def main():
     memory = args.memory.resolve() if args.memory else None
     if memory:
         memory.mkdir(parents=True, exist_ok=True)
-    workspace = RUNS / args.name
+    workspace = seeded_path(task) if task.get('seed') else RUNS / args.name
     contract = yaml.safe_load((ROOT / 'contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
     native = EXP / f"native-{contract['source']['revision'][:7]}"
     if args.resume:
@@ -181,14 +202,17 @@ def main():
     else:
         if workspace.exists():
             sys.exit(f'{workspace} exists; every run needs a fresh workspace (or pass --resume)')
-        (workspace / 'inputs').mkdir(parents=True)
+        if task.get('seed'):
+            seed_workspace(task, workspace)
+        (workspace / 'inputs').mkdir(parents=True, exist_ok=True)
         (workspace / '.ist').mkdir()
         if args.condition in ('off', 'source'):
             (workspace / '.ist/memory-off').touch()
-        shutil.copy(ROOT / task['config'], workspace / 'inputs' / Path(task['config']).name)
+        config = workspace / 'inputs' / Path(task['config']).name if task.get('config') else None
+        if config:
+            shutil.copy(ROOT / task['config'], config)
         request = task['request'].format(workspace=workspace, data=EXP / 'data' / task.get('data_folder', task['sample']) / '01_data', native=native,
-                                         config=workspace / 'inputs' / Path(task['config']).name,
-                                         fovs=', '.join(task['fovs']), sample=task['sample'])
+                                         config=config, fovs=', '.join(task['fovs']), sample=task['sample'])
         (workspace / 'inputs/request.txt').write_text(request)
         before, started = experience(memory, task['pipeline']), time.time()
         yaml.safe_dump({**vars(args), 'task': str(args.task), 'memory': str(memory), 'started': started,
@@ -210,6 +234,10 @@ def main():
             out.write('\t'.join(COLUMNS) + '\n')
         out.write('\t'.join(str(result[c]) if not isinstance(result[c], list) else ','.join(result[c]) for c in COLUMNS) + '\n')
     print(yaml.safe_dump({c: result[c] for c in COLUMNS}, sort_keys=False))
+    if task.get('seed'):                   # free the seed's path for the next attempt
+        snapshot = workspace.parent / f'{workspace.name}.seeded.json'
+        workspace.rename(RUNS / args.name)
+        snapshot.rename(RUNS / f'{args.name}.seeded.json')
 
 
 if __name__ == '__main__':

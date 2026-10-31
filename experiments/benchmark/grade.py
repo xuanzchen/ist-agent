@@ -237,13 +237,14 @@ def tasks_done(check, task, workspace):
 
 
 def unchanged(check, task, workspace):
-    """{paths}: the files matching these globs when the workspace was seeded, listed with their
-    modification times in <workspace>.seeded.json beside it, are neither rewritten nor removed."""
+    """{paths, ignore?}: the files matching these globs when the workspace was seeded, listed with
+    their modification times in <workspace>.seeded.json beside it, are neither rewritten nor removed;
+    `ignore` globs leave out bookkeeping a pipeline rewrites without redoing the work."""
     snapshot = workspace.parent / f'{workspace.name}.seeded.json'
     if not snapshot.is_file():
         return [result('earlier outputs unchanged', 0.0, note=f'no snapshot {snapshot.name}')]
     before = {k: v for k, v in json.loads(snapshot.read_text()).items()
-              if any(fnmatch(k, p) for p in check['paths'])}
+              if any(fnmatch(k, p) for p in check['paths']) and not any(fnmatch(k, p) for p in check.get('ignore') or [])}
     changed = sorted(k for k, t in before.items() if not (workspace / k).exists() or (workspace / k).stat().st_mtime != t)
     return [result('earlier outputs unchanged', float(bool(before) and not changed), files=len(before), changed=changed[:5])]
 

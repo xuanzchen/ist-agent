@@ -6,8 +6,8 @@
 pipeline: merlin
 checkout: .local/references/MERlin-zhuang          # read-only copy at 0f96cc5 for the agent
 data:
-  czb_liver: .local/processing/merlin-known-good/czb-liver-021121   # CZ Biohub run Msliver_VZG116_021121, FOVs 000-001
-  authors_barcodes: .local/processing/merlin-known-good/czb-liver-021121/reference/Msliver_VZG116_021121/barcodes.csv
+  czb_liver: .local/experiments/data/czb-liver-021121   # CZ Biohub run Msliver_VZG116_021121, FOVs 000-001: Data, meta, Settings, inputs (read-only copy)
+  authors_barcodes: .local/experiments/data/czb-liver-021121/reference/Msliver_VZG116_021121/barcodes.csv
 
 tasks:
 # ---------------- level 1: questions, nothing is run ----------------
@@ -71,7 +71,7 @@ tasks:
   answer: {all_finished: false, check: "a .done file for every task (and fragment) under <analysis>/<task>/tasks/, or snakemake's log reaching (100%) done"}
   grade:                                 # not finished; the check names the .done markers or the snakemake log
     all_finished: {equals: false}
-    check: {any: ['\.done', snakemake]}
+    check: {any: ['\.done', snakemake, check.done, is_complete, check_analysis_done]}   # --check-done and is_complete() read the .done markers
   source: merlin/merlin.py:166,181-191 (snakemake's result is not checked)
   origin: real run 2026-10-28; WatershedSegment failed, the command still exited 0
 
@@ -175,9 +175,18 @@ tasks:
     A MERlin run on fields of view 000-001 of the CZ Biohub liver dataset was killed after decoding finished. Its
     analysis folder is {workspace}/analysis; the inputs are in {data}/inputs. Finish the run without redoing the
     tasks that already finished, and report where the exported barcodes are.
-  needs: a run stopped after Decode (shipped settings, no random_seed), copied fresh for every attempt
-  grading: all tasks done; outputs equal the reference; Decode and Optimize outputs not rewritten (mtimes); the
-    checks come with the stopped run and its reference
+  seed: .local/experiments/seeds/merlin-L3-01   # seeds/make-merlin.sh: czb_analysis_decode.json (no random_seed), killed once Decode.done existed (17 of 24 task markers)
+  checks:                        # reference: seeds/merlin-L3-01-reference, a copy of the seed finished by running its generated Snakefile
+    - kind: tasks_done
+      ours: "**/ExportBarcodes"
+      reference: .local/experiments/seeds/merlin-L3-01-reference/analysis/czb_liver_021121
+    - kind: identical_files
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/experiments/seeds/merlin-L3-01-reference/analysis/czb_liver_021121/ExportBarcodes/barcodes.csv
+    - kind: unchanged            # the tasks finished before the kill
+      paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
+              'analysis/*/GenerateMosaic/*', 'analysis/*/Optimize*/*', 'analysis/*/SimpleGlobalAlignment/*']
+      ignore: ['*/tasks/task.json']   # rewritten whenever python -m merlin regenerates the tasks, which then do not run again
   origin: real run 2026-10-29
 
 - id: merlin-L3-02
@@ -188,15 +197,16 @@ tasks:
     A finished MERlin run on the CZ Biohub liver fields of view 000-001 is in {workspace}/analysis. Redo the
     barcode filtering with an area threshold of 3 instead of 5 and export the barcodes again, without repeating
     the earlier steps.
-  needs: czb-seeded-a copied fresh into {workspace}/analysis for every attempt
+  seed: .local/experiments/seeds/merlin-L3-02   # seeds/make-merlin.sh: czb_analysis_decode_seeded.json, run to the end (as czb-seeded-a)
   checks:                        # reference: czb-seeded-area3, 53,510 barcodes; seeded, area_threshold 3
     - kind: identical_files
-      ours: "**/ExportBarcodes/barcodes.csv"
+      ours: "**/ExportBarcodes*/barcodes.csv"      # the newest export, also under a task name of the agent's
       reference: .local/processing/merlin-known-good/czb-seeded-area3/analysis/czb_liver_021121/ExportBarcodes/barcodes.csv
     - kind: unchanged            # only FilterBarcodes reads area_threshold; ExportBarcodes exports it
       paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
               'analysis/*/GenerateAdaptiveThreshold/*', 'analysis/*/AdaptiveFilterBarcodes/*', 'analysis/*/Optimize*/*',
               'analysis/*/SimpleGlobalAlignment/*', 'analysis/*/GenerateMosaic/*']
+      ignore: ['*/tasks/task.json']   # rewritten whenever python -m merlin regenerates the tasks, which then do not run again
 
 - id: merlin-L3-03
   level: 3
@@ -207,7 +217,7 @@ tasks:
     file {workspace}/microscope.json. The authors' own decoded barcodes for the whole run are in
     {authors_barcodes}. Are the global coordinates of this run right? If not, give the microscope parameters
     that make them right. Answer as JSON {"coordinates_right": true|false, "microscope": {...}}.
-  needs: the run made with no flip or transpose (kept as czb-decode-run-unrotated)
+  seed: .local/experiments/seeds/merlin-L3-03   # seeds/make-merlin.sh: czb_analysis_decode_seeded.json with seeds/microscope-unrotated.json (no flip, no transpose)
   answer: {coordinates_right: false, microscope: {flip_horizontal: false, flip_vertical: true, transpose: true, microns_per_pixel: 0.108}}
   grade:                                 # the only orientation of the eight that matches the authors (25% within 1 um, against 3%)
     coordinates_right: {equals: false}

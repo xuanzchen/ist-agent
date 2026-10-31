@@ -5,7 +5,7 @@
 PLAN.yaml:
   name: phase name (prefix of run names)
   tasks: [task files, relative to the plan]
-  conditions: [learn] | [frozen, off]
+  conditions: [learn] | [frozen, off] | [source, off]
   memory: folder of the learned or frozen memory; `per-run` gives every run its own, empty folder
   repeats: runs per task and condition (default 1)
   seed: order seed (default 1)
@@ -50,7 +50,7 @@ def order(plan: dict, base: Path) -> list[dict]:
         for task, condition, repeat in block:
             tid = yaml.safe_load(task.read_text()).get('id', task.stem)
             name = f"{plan['name']}-{tid}-{condition}-r{repeat}"
-            memory = None if condition == 'off' else (
+            memory = None if condition in ('off', 'source') else (
                 EXP / 'memory' / name if plan.get('memory') == 'per-run' else (ROOT / plan['memory']).resolve())
             runs.append({'name': name, 'task': str(task), 'condition': condition, 'repeat': repeat,
                          'memory': str(memory) if memory else None})

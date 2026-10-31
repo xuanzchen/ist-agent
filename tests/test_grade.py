@@ -86,6 +86,7 @@ class Grade(unittest.TestCase):
         time.sleep(0.01)
         (ws / 'analysis/ds/Decode/out.h5').write_text('rewritten')
         self.assertEqual(grade.grade({'checks': [keep]}, ws)['checks'][0]['changed'], ['analysis/ds/Decode/out.h5'])
+        self.assertTrue(grade.grade({'checks': [{**keep, 'ignore': ['*/out.h5']}]}, ws)['checks'][0]['ok'])
 
 
 if __name__ == '__main__':

@@ -1,4 +1,5 @@
 """Scripts of the memory experiment: run order, statistics and frozen memory (no cluster, no model)."""
+import json
 import os
 import subprocess
 import sys
@@ -100,6 +101,19 @@ class MemoryExperiment(unittest.TestCase):
         conda = str(home / 'anaconda3')
         self.assertLess(triples.index(['--tmpfs', str(home), '--tmpfs']), triples.index(['--ro-bind', conda, conda]))
         self.assertFalse([a for a in args if a.startswith(str(home / '01_project')) or a.startswith(str(home / '.codex'))])
+
+    def test_seed_is_copied_with_its_times_and_listed(self):
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / 'seed/analysis/Decode').mkdir(parents=True)
+        (tmp / 'seed/analysis/Decode/out.h5').write_text('x')
+        os.utime(tmp / 'seed/analysis/Decode/out.h5', (1000, 1000))
+        (tmp / 'data').mkdir()
+        (tmp / 'data/raw.dax').write_text('raw')
+        (tmp / 'seed/data').symlink_to(tmp / 'data')
+        run_task.seed_workspace({'seed': str(tmp / 'seed')}, tmp / 'runs/seeded-t')
+        self.assertEqual(json.loads((tmp / 'runs/seeded-t.seeded.json').read_text()), {'analysis/Decode/out.h5': 1000})
+        self.assertTrue((tmp / 'runs/seeded-t/data').is_symlink())
 
     def test_source_only_arm_does_not_see_the_contracts(self):
         import run_task
