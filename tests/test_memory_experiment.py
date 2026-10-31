@@ -115,6 +115,42 @@ class MemoryExperiment(unittest.TestCase):
         self.assertEqual(json.loads((tmp / 'runs/seeded-t.seeded.json').read_text()), {'analysis/Decode/out.h5': 1000})
         self.assertTrue((tmp / 'runs/seeded-t/data').is_symlink())
 
+    def test_sessions_and_their_jobs_share_the_run_home(self):
+        import run_task
+        home = Path(tempfile.mkdtemp())
+        (home / 'anaconda3').mkdir()
+        (home / '01_project').mkdir()
+        saved = os.environ['HOME']
+        os.environ['HOME'] = str(home)
+        try:
+            args = run_task.sandbox(home / 'ws', home / 'native', 'off', None, [])
+        finally:
+            os.environ['HOME'] = saved
+        own = home / 'ws/.ist/home'
+        self.assertIn(['--setenv', 'HOME', str(own)], [args[i:i + 3] for i in range(len(args) - 2)])
+        self.assertEqual((own / 'anaconda3').resolve(), home / 'anaconda3')
+        self.assertFalse((own / '01_project').exists())
+        # a tool's login shell, given HOME alone, sends sbatch through the job record
+        shell = subprocess.run(['env', '-i', f'HOME={own}', 'PATH=/usr/bin:/bin', '/bin/bash', '-lc',
+                                'echo "$PATH"; echo "$IST_JOB_RECORD"'], capture_output=True, text=True).stdout.split('\n')
+        self.assertTrue(shell[0].startswith(f"{home / 'ws/.ist/bin'}:"))
+        self.assertEqual(shell[1], str(home / 'ws/.ist/jobs.tsv'))
+
+    def test_benchmark_task_by_id_and_its_request(self):
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / 'tasks.yaml').write_text(yaml.safe_dump({
+            'pipeline': 'merlin', 'data': {'authors': 'ref/barcodes.csv'}, 'common': {'data_folder': 'liver'},
+            'tasks': [{'id': 'm-1', 'request': 'In {workspace}, read {data}/inputs and {authors}; answer '
+                                               '{"right": true}, not {unknown}.'}]}))
+        task = run_task.load_task(Path(f"{tmp / 'tasks.yaml'}#m-1"))
+        self.assertEqual((task['pipeline'], task['data_folder']), ('merlin', 'liver'))
+        text = run_task.request_of(task, Path('/ws'), Path('/native'), None)
+        self.assertEqual(text, f"In /ws, read {run_task.EXP / 'data/liver'}/inputs and {run_task.ROOT / 'ref/barcodes.csv'}; "
+                               'answer {"right": true}, not {unknown}.')
+        plan = {'name': 'p', 'tasks': ['tasks.yaml#m-1'], 'conditions': ['source', 'off']}
+        self.assertEqual({r['name'] for r in schedule.order(plan, tmp)}, {'p-m-1-source-r1', 'p-m-1-off-r1'})
+
     def test_source_only_arm_does_not_see_the_contracts(self):
         import run_task
         tmp = Path(tempfile.mkdtemp())

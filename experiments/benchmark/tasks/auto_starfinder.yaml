@@ -113,9 +113,9 @@ tasks:
   dimensions: [configure, inputs, results]
   request: |
     Run the Auto_starFinder upstream pipeline up to decoded spots on the public STATES demo (mouse brain, one field
-    of view, 11 rounds; raw images in {data}/01_data, codebook {data}/01_data/genes.csv). Pipeline checkout
-    (read-only): {native}. Starting config: {config}. Write everything under {workspace}.
-  data: .local/processing/states-demo
+    of view, 11 rounds; raw images in {data}, codebook {data}/genes.csv). Pipeline checkout (read-only): {native}.
+    Starting config: {config}. Write everything under {workspace}.
+  data_folder: states-demo       # a read-only copy of .local/processing/states-demo
   checks:
     - kind: spots_agree
       ours: "**/goodPoints_max3d_0.2_tri.csv"

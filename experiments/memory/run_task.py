@@ -19,6 +19,7 @@ import argparse
 import getpass
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -30,8 +31,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'experiments/benchmark'))
-from grade import grade                # noqa: E402
-from supervise import submissions      # noqa: E402
+from grade import grade, load_tasks    # noqa: E402
+from supervise import JOBS, submissions    # noqa: E402
 
 EXP = ROOT / '.local/experiments'
 RUNS = EXP / 'runs'
@@ -47,7 +48,12 @@ COLUMNS = ['run', 'task', 'condition', 'success', 'fovs_matching', 'failed_submi
 
 
 def load_task(path: Path) -> dict:
-    """A task file, merged over the file its `base` key names (paths relative to the task)."""
+    """A task file, merged over the file its `base` key names (paths relative to the task); or
+    FILE#ID, task ID of a benchmark task file, whose `data` paths are then named in the request."""
+    if '#' in str(path):
+        file, tid = str(path).split('#', 1)
+        named = yaml.safe_load(Path(file).read_text()).get('data') or {}
+        return {**load_tasks(Path(file))[tid], 'named': {k: str(ROOT / v) for k, v in named.items()}}
     task = yaml.safe_load(Path(path).read_text())
     if task.get('base'):
         base = load_task(Path(path).parent / task.pop('base'))
@@ -55,13 +61,47 @@ def load_task(path: Path) -> dict:
     return task
 
 
+def request_of(task: dict, workspace: Path, native: Path, config: Path | None) -> str:
+    """The request with its placeholders filled; other braces (JSON examples) are kept. {data} is the
+    task's copy in .local/experiments/data (its 01_data, where there is one)."""
+    data = EXP / 'data' / str(task.get('data_folder') or task.get('sample'))
+    values = {**task.get('named', {}), 'workspace': workspace, 'native': native, 'checkout': native, 'config': config,
+              'data': data / '01_data' if (data / '01_data').is_dir() else data,
+              'fovs': ', '.join(task.get('fovs') or []), 'sample': task.get('sample'),
+              'env': ROOT / task['env'] if task.get('env') else None}
+    return re.sub(r'\{(\w+)\}', lambda m: str(values[m[1]]) if values.get(m[1]) is not None else m[0], task['request'])
+
+
+def session_home(workspace: Path) -> Path:
+    """HOME of a run's sessions and of the jobs they submit (sbatch passes it on): <workspace>/.ist/home,
+    with links to HOME_SHOWN. What the agent puts in its home, such as MERlin's ~/.merlinenv, lasts
+    from session to session and reaches its jobs, as on a real cluster, and never the real home. Its
+    .bash_profile runs the real one and then puts the job record on PATH, because Magenta passes its
+    tools HOME but not PATH, and they run commands in a login shell."""
+    home = workspace / '.ist/home'
+    home.mkdir(parents=True, exist_ok=True)
+    profile = home / '.bash_profile'
+    if not profile.exists():
+        real = Path.home() / '.bash_profile'
+        profile.write_text(f'[ -f {real} ] && . {real}\n'
+                           f'export PATH="{workspace / ".ist/bin"}:$PATH" IST_JOB_RECORD="{workspace / JOBS}"\n')
+    for name in HOME_SHOWN:
+        real, link = Path.home() / name, home / name
+        if real.exists() and not link.exists() and not link.is_symlink():
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(real)
+    return home
+
+
 def sandbox(workspace: Path, native: Path, condition: str, memory: Path | None, hidden: list[str]) -> list[str]:
-    """The session's view: the home folder holds only HOME_SHOWN, read-only; the repository is
-    read-only, without its history (the tasks and answers are committed), experiments/, docs/ (which
-    tell what earlier runs met) and every part of .local but LOCAL_SHOWN and Magenta's checkout;
-    the task's `hidden` paths are empty. Condition source hides the contracts too."""
+    """The session's view: the home folder holds only HOME_SHOWN, read-only, and HOME is the run's own
+    (session_home); the repository is read-only, without its history (the tasks and answers are
+    committed), experiments/, docs/ (which tell what earlier runs met) and every part of .local but
+    LOCAL_SHOWN and Magenta's checkout; the task's `hidden` paths are empty. Condition source hides
+    the contracts too."""
     home, local = Path.home(), ROOT / '.local'
-    args = [BWRAP, '--dev-bind', '/', '/', '--tmpfs', str(home), '--tmpfs', '/tmp']
+    args = [BWRAP, '--dev-bind', '/', '/', '--tmpfs', str(home), '--tmpfs', '/tmp',
+            '--setenv', 'HOME', str(session_home(workspace))]
     for name in HOME_SHOWN:                # start-up files, software, the model's login; conda can be used, not changed
         if (home / name).exists():
             args += ['--ro-bind', str(home / name), str(home / name)]
@@ -211,9 +251,7 @@ def main():
         config = workspace / 'inputs' / Path(task['config']).name if task.get('config') else None
         if config:
             shutil.copy(ROOT / task['config'], config)
-        request = task['request'].format(workspace=workspace, data=EXP / 'data' / task.get('data_folder', task['sample']) / '01_data', native=native,
-                                         config=config, fovs=', '.join(task['fovs']), sample=task['sample'])
-        (workspace / 'inputs/request.txt').write_text(request)
+        (workspace / 'inputs/request.txt').write_text(request_of(task, workspace, native, config))
         before, started = experience(memory, task['pipeline']), time.time()
         yaml.safe_dump({**vars(args), 'task': str(args.task), 'memory': str(memory), 'started': started,
                         'experience_before': before}, (workspace / 'inputs/run.yaml').open('w'), default_flow_style=False)

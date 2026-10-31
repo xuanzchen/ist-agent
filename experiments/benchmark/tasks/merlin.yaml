@@ -4,7 +4,9 @@
 # where the key comes from (source lines or a real run), `origin` why the task exists.
 # Dimensions: locate, configure, inputs, orchestrate, environment, pitfalls, results.
 pipeline: merlin
-checkout: .local/references/MERlin-zhuang          # read-only copy at 0f96cc5 for the agent
+checkout: .local/experiments/native-0f96cc5          # read-only copy at 0f96cc5 for the agent
+common:
+  data_folder: czb-liver-021121    # {data}: the liver copy in .local/experiments/data
 data:
   czb_liver: .local/experiments/data/czb-liver-021121   # CZ Biohub run Msliver_VZG116_021121, FOVs 000-001: Data, meta, Settings, inputs (read-only copy)
   authors_barcodes: .local/experiments/data/czb-liver-021121/reference/Msliver_VZG116_021121/barcodes.csv

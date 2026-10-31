@@ -4,7 +4,7 @@
 
 PLAN.yaml:
   name: phase name (prefix of run names)
-  tasks: [task files, relative to the plan]
+  tasks: [task files, relative to the plan, or FILE#ID for a task of a benchmark task file]
   conditions: [learn] | [frozen, off] | [source, off]
   memory: folder of the learned or frozen memory; `per-run` gives every run its own, empty folder
   repeats: runs per task and condition (default 1)
@@ -31,8 +31,16 @@ EXP = ROOT / '.local/experiments'
 PYTHON = ROOT / '.local/envs/mcp/bin/python'
 
 
+def task_id(task: str) -> str:
+    file, _, tid = task.partition('#')               # FILE#ID: a task of a benchmark task file
+    return tid or yaml.safe_load(Path(file).read_text()).get('id', Path(file).stem)
+
+
 def order(plan: dict, base: Path) -> list[dict]:
-    tasks = [(base / t).resolve() for t in plan['tasks']]
+    tasks = []
+    for spec in plan['tasks']:
+        file, _, tid = spec.partition('#')
+        tasks.append(str((base / file).resolve()) + (f'#{tid}' if tid else ''))
     conditions, repeats = plan['conditions'], int(plan.get('repeats', 1))
     rng = random.Random(plan.get('seed', 1))
     runs = []
@@ -48,8 +56,7 @@ def order(plan: dict, base: Path) -> list[dict]:
         rng.shuffle(blocks)
     for block in blocks:
         for task, condition, repeat in block:
-            tid = yaml.safe_load(task.read_text()).get('id', task.stem)
-            name = f"{plan['name']}-{tid}-{condition}-r{repeat}"
+            name = f"{plan['name']}-{task_id(task)}-{condition}-r{repeat}"
             memory = None if condition in ('off', 'source') else (
                 EXP / 'memory' / name if plan.get('memory') == 'per-run' else (ROOT / plan['memory']).resolve())
             runs.append({'name': name, 'task': str(task), 'condition': condition, 'repeat': repeat,
