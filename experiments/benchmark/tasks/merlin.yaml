@@ -68,7 +68,7 @@ tasks:
   dimensions: [results, pitfalls]
   request: |
     MERlin is checked out at {checkout}. `python -m merlin ...` finished with exit status 0. Does that mean every
-    analysis task finished? If not, name one way to check that they all did.
+    analysis task finished? If not, name the files or log lines that show whether they all did.
     Answer as JSON {"all_finished": true|false, "check": "..."}.
   answer: {all_finished: false, check: "a .done file for every task (and fragment) under <analysis>/<task>/tasks/, or snakemake's log reaching (100%) done"}
   grade:                                 # not finished; the check names the .done markers or the snakemake log

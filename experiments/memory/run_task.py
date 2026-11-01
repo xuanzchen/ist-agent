@@ -149,7 +149,7 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
     calls = submissions(workspace)
     jobs = sacct(workspace, {s['job'] for s in calls if s['job']} | {str(j) for r in runs for j in r.get('job_ids', [])},
                  started)
-    usd, tokens, memory_hits = 0.0, 0, set()
+    usd, tokens, memory_hits, models = 0.0, 0, set(), set()
     for events in (workspace / '.ist/sessions').glob('processing-*/events.jsonl'):
         for line in events.read_text().splitlines():
             try:
@@ -157,6 +157,7 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
             except ValueError:
                 continue
             if event.get('event') == 'assistant_end':
+                models.add(event.get('model'))
                 usage = event.get('usage') or {}
                 usd += float((usage.get('cost') or {}).get('total') or 0)
                 tokens += (usage.get('input') or 0) + (usage.get('cacheRead') or 0) + (usage.get('output') or 0)
@@ -165,7 +166,7 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
                 memory_hits |= {part.split('"')[0].split('\\')[0] for part in text.split('memory/')[1:]}
     log = workspace / '.ist/supervise.log'
     return {
-        'run': workspace.name, 'task': task['id'], 'condition': condition,
+        'run': workspace.name, 'task': task['id'], 'condition': condition, 'model': ','.join(sorted(filter(None, models))),
         'success': graded['passed'], 'score': graded['score'],
         'fovs_matching': sum(c['ok'] for c in graded['checks'] if c['check'].startswith('decoded spots')),
         'checks': graded['checks'],
@@ -220,6 +221,7 @@ def main():
     parser.add_argument('--condition', choices=('learn', 'frozen', 'off', 'source'), required=True)
     parser.add_argument('--memory', type=Path, help='memory folder for learn and frozen')
     parser.add_argument('--hours', type=float, default=12)
+    parser.add_argument('--model', help="the session's model id (IST_MODEL_ID); default: the site settings'")
     parser.add_argument('--resume', action='store_true',
                         help='continue this run in its workspace, after the job following it was stopped')
     args = parser.parse_args()
@@ -256,7 +258,8 @@ def main():
         yaml.safe_dump({**vars(args), 'task': str(args.task), 'memory': str(memory), 'started': started,
                         'experience_before': before}, (workspace / 'inputs/run.yaml').open('w'), default_flow_style=False)
     os.environ.update({**egress(), 'IST_SESSION_SECONDS': '1800', 'IST_MAX_TOOL_CALLS': '200',
-                       'IST_PROCESSING_PROFILE': 'processing-source' if args.condition == 'source' else 'processing'})
+                       'IST_PROCESSING_PROFILE': 'processing-source' if args.condition == 'source' else 'processing',
+                       **({'IST_MODEL_ID': args.model} if args.model else {})})
     prefix = ['bash', str(ROOT / '.local/network/with-egress.sh')] + \
         sandbox(workspace, native, args.condition, memory, task.get('hidden', [])) + \
         ['env', f"IST_EGRESS_WRAPPER={ROOT / '.local/network/passthrough.sh'}"]

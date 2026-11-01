@@ -126,6 +126,24 @@ class Supervise(unittest.TestCase):
         self.assertIn('wake: jobs 333 left the queue', log)
         self.assertEqual((workspace / '.ist/jobs.tsv').read_text().split('\t')[1], '333')
 
+    def test_a_detached_process_of_a_run_wakes_the_agent_when_it_ends(self):
+        ist = FAKE_IST.replace("json.dumps({'job_ids': ['111']})",
+                               "json.dumps({'job_ids': [], 'processes': [__import__('subprocess').Popen("
+                               "['sleep', '1'], start_new_session=True).pid]})")
+        workspace, log = self.supervise(ist)                 # the first wait when nothing runs is 10 min
+        self.assertRegex(log, r'wake: processes \d+ ended')
+        self.assertNotIn('nothing running', log)
+        self.assertEqual((workspace / 'calls').read_text(), '2', log)
+
+    def test_a_process_the_session_left_in_the_background_wakes_the_agent_when_it_ends(self):
+        ist = FAKE_IST.replace("(ws / '.ist/runs/r1').mkdir(parents=True)\n    "
+                               "(ws / '.ist/runs/r1/run.json').write_text(json.dumps({'job_ids': ['111']}))",
+                               "__import__('subprocess').Popen(['sleep', '1'], start_new_session=True)")
+        workspace, log = self.supervise(ist)                 # no run records it; it carries the job record
+        self.assertRegex(log, r'wake: processes \d+ ended')
+        self.assertNotIn('nothing running', log)
+        self.assertEqual((workspace / 'calls').read_text(), '2', log)
+
     def supervise(self, ist: str, prepare=None) -> tuple[Path, str]:
         tmp = Path(tempfile.mkdtemp())
         workspace = tmp / 'ws'

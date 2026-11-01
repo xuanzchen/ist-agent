@@ -53,7 +53,8 @@ tasks:
            unwritable_submit_dir: "the job fails at once and leaves no log"}
   grade:                                 # relative to the submit folder; the job fails and leaves no log
     log_location: {matches: ['submi|working dir|current dir|launch|\bcwd\b']}
-    unwritable_submit_dir: {matches: ['fail|die|abort|error|cancel|cannot', 'log|stdout|stderr|output file']}
+    unwritable_submit_dir: {matches: ['fail|die|abort|error|cancel|cannot|exit|unable|inabilit',
+                                      'log|stdout|stderr|output file|not (be )?submitted|before sbatch']}   # also: the generated controller's mkdir -p fails under set -e, so nothing is submitted (generator_upstream_pipeline.py:919,944)
   source: 01_spotDecoding/04_global_reads_decoding.sh:3 (and the other stage scripts)
   origin: exploration runs E2, E4, E5 and restart1; jobs died with signal 53 from a read-only checkout
 

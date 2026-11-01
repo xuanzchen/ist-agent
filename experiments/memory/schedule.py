@@ -10,6 +10,7 @@ PLAN.yaml:
   repeats: runs per task and condition (default 1)
   seed: order seed (default 1)
   hours: limit per run (default 12)
+  model: the sessions' model id (default: the site settings')
 
 With one condition the tasks run in the given order (accumulation keeps its sequence). With
 several, every (task, repeat) is a block whose conditions run back to back in random order and
@@ -68,6 +69,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('plan', type=Path)
     parser.add_argument('--submit', action='store_true')
+    parser.add_argument('--after', metavar='JOB', help='start the first run after this job ends (another chain)')
     args = parser.parse_args()
     plan = yaml.safe_load(args.plan.read_text())
     runs = order(plan, args.plan.parent)
@@ -75,12 +77,14 @@ def main():
     if taken:
         sys.exit(f'run folders exist already: {taken[:5]}; rename the phase')
     (EXP / 'plans').mkdir(parents=True, exist_ok=True)
-    previous = None
+    previous = args.after
     for run in runs:
         command = [str(PYTHON), str(ROOT / 'experiments/memory/run_task.py'), run['task'], '--name', run['name'],
                    '--condition', run['condition'], '--hours', str(plan.get('hours', 12))]
         if run['memory']:
             command += ['--memory', run['memory']]
+        if plan.get('model'):
+            command += ['--model', plan['model']]
         run['command'] = ' '.join(command)
         if args.submit:
             sbatch = ['sbatch', '--parsable', '-J', run['name'][:60], '-p', 'C64M256G', '-c', '2', '--mem=7G',

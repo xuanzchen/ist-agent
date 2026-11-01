@@ -54,6 +54,18 @@ class Grade(unittest.TestCase):
         task = grade.load_tasks(ROOT / 'experiments/benchmark/tasks/merlin.yaml')['merlin-L1-04']
         self.assertTrue(grade.grade(task, ws)['passed'])
 
+    def test_an_answer_followed_by_a_report_without_it_still_counts(self):
+        ws = Path(tempfile.mkdtemp())
+        task = grade.load_tasks(ROOT / 'experiments/benchmark/tasks/merlin.yaml')['merlin-L3-03']
+        replies = [json.dumps(task['answer']), 'DONE Nothing was rerun. Corrected microscope: ' +
+                   json.dumps(task['answer']['microscope'])]
+        for n, text in enumerate(replies):
+            (ws / f'.ist/sessions/processing-{n}').mkdir(parents=True)
+            (ws / f'.ist/sessions/processing-{n}/answer.md').write_text(text)
+            os.utime(ws / f'.ist/sessions/processing-{n}/answer.md', (n, n))
+        check = grade.grade(task, ws)['checks'][0]
+        self.assertEqual((check['ok'], check['in_last_reply']), (True, False))
+
     def test_spots_agree_with_labels_swapped(self):
         ws = Path(tempfile.mkdtemp())
         ref = ws.parent / f'{ws.name}-ref.csv'

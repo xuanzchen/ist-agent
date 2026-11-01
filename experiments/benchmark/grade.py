@@ -3,7 +3,8 @@
     python experiments/benchmark/grade.py TASKS.yaml TASK_ID WORKSPACE
 
 TASKS.yaml is a benchmark task file; its `common` is the base of every task. A task is graded by
-- `grade`: a rule per field of the JSON answer in the workspace's last answer.md. A rule holds one
+- `grade`: a rule per field of the JSON answer in the newest answer.md that gives every graded field
+  (else the newest; `in_last_reply` tells whether the run's last reply gave it). A rule holds one
   or more of: equals V; set [..] (the same items, in any order); each [..] (the share of the items
   the answer lists); matches [regex, ..] (all found, ignoring case, in the value or its JSON);
   any [regex, ..] (one found); fields {key: rule} (the mean over the keys of a JSON object).
@@ -53,10 +54,15 @@ def result(label: str, score: float, **details) -> dict:
 
 
 # ---------------- answers ----------------
-def answer_of(workspace: Path) -> dict | None:
-    """The first JSON object in the reply of the workspace's last session."""
+def answer_of(workspace: Path, keys) -> tuple[dict | None, bool]:
+    """The answer: the first JSON object of the newest session reply whose object holds every graded
+    key, else of the newest reply; and whether that reply is the last one (a run that gave its answer
+    and then ended on a report without it, such as a later DONE turn, keeps the answer)."""
     replies = sorted(workspace.glob('.ist/sessions/processing-*/answer.md'), key=lambda p: p.stat().st_mtime)
-    return parse_answer(replies[-1].read_text()) if replies else None
+    answers = [parse_answer(p.read_text()) for p in replies]
+    full = [i for i, a in enumerate(answers) if a is not None and set(keys) <= set(a)]
+    chosen = full[-1] if full else len(answers) - 1
+    return (answers[chosen], chosen == len(answers) - 1) if answers else (None, False)
 
 
 def parse_answer(text: str) -> dict | None:
@@ -261,7 +267,8 @@ def grade(task: dict, workspace: Path) -> dict:
     for check in task.get('checks') or []:
         checks += CHECKS[check['kind']](check, task, workspace)
     if task.get('grade'):
-        checks.append(grade_answer(task['grade'], answer_of(workspace)))
+        answer, last = answer_of(workspace, task['grade'])
+        checks.append({**grade_answer(task['grade'], answer), 'in_last_reply': last})
     score = sum(c['score'] for c in checks) / len(checks) if checks else 0.0
     return {'task': task.get('id'), 'score': round(score, 3), 'passed': bool(checks) and all(c['ok'] for c in checks),
             'checks': checks}

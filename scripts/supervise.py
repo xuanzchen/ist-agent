@@ -5,9 +5,10 @@
 The first call gives the agent the request, or, when the workspace already has a session (the
 supervisor was stopped and started again), tells it to check its existing runs before starting
 anything. Later calls resume the same session with a short prompt, when one of the jobs its runs
-recorded leaves the queue, when nothing is running (after 10 min, then 20, ... up to 2 h while
-the agent chooses to wait), and every 2 h while jobs run. A call that brings no reply (the model
-could not be reached) is tried again after 1, 5 and 15 min. Polling the queue costs no model
+recorded leaves the queue or a process its runs or sessions left running on this node ends, when
+nothing is running (after 10 min, then 20, ... up to 2 h while the agent chooses to wait), and
+every 2 h while jobs run. A call that brings no reply (the model could not be reached) is tried
+again after 1, 5 and 15 min. Polling the queue costs no model
 tokens. Stops when the agent's reply begins with DONE.
 Every sbatch call in the session, and in the jobs it submits, goes through scripts/sbatch-record,
 which lists it in .ist/jobs.tsv; those jobs count as the workspace's whatever tool submitted them.
@@ -55,6 +56,36 @@ def submissions(workspace: Path) -> list[dict]:
     return rows
 
 
+def running(pid) -> bool:
+    """A process of this user on this node that has not ended (a zombie has)."""
+    try:
+        proc = Path(f'/proc/{int(pid)}')
+        return proc.stat().st_uid == os.getuid() and (proc / 'stat').read_text().rsplit(')', 1)[1].split()[0] != 'Z'
+    except (OSError, ValueError, IndexError):
+        return False
+
+
+def left_running(workspace: Path, sandboxed: bool) -> set[str]:
+    """Processes of this user on this node that a session of the workspace left running, such as a
+    command its shell started in the background: they carry the workspace's job record (recording)
+    in their environment. Behind a sandbox prefix only those inside a sandbox (another mount
+    namespace) count, so that the prefix's own helpers, such as a network tunnel, do not."""
+    marker = f'IST_JOB_RECORD={workspace / JOBS}'.encode()
+    own, found = os.readlink('/proc/self/ns/mnt'), set()
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit() or int(proc.name) in (os.getpid(), os.getppid()):
+            continue
+        try:
+            if (proc.stat().st_uid != os.getuid() or marker not in (proc / 'environ').read_bytes().split(b'\0')
+                    or sandboxed and os.readlink(proc / 'ns/mnt') == own):
+                continue
+        except OSError:
+            continue
+        if running(proc.name):
+            found.add(f'pid {proc.name}')
+    return found
+
+
 def recording(workspace: Path) -> dict:
     """The environment that sends every sbatch call through scripts/sbatch-record."""
     folder = workspace / '.ist/bin'
@@ -78,16 +109,20 @@ class Supervisor:
 
     def active(self) -> set[str]:
         """Jobs of this workspace still queued or running: the ids its runs and its sbatch calls
-        recorded, and jobs submitted from inside it (one the record missed)."""
+        recorded, and jobs submitted from inside it (one the record missed); and, as 'pid N', the
+        processes its runs started detached (a run tool starts a command that is not a submission so)
+        and those its sessions left running."""
         recorded = {s['job'] for s in submissions(self.workspace) if s['job']}
+        jobs = left_running(self.workspace, bool(os.environ.get('IST_SUPERVISE_PREFIX')))
         for path in (self.workspace / '.ist/runs').glob('*/run.json'):
             try:
-                recorded |= {str(j) for j in json.loads(path.read_text()).get('job_ids') or []}
+                record = json.loads(path.read_text())
             except (OSError, ValueError):
                 continue
+            recorded |= {str(j) for j in record.get('job_ids') or []}
+            jobs |= {f'pid {p}' for p in record.get('processes') or [] if running(p)}
         queue = subprocess.run([SQUEUE, '-u', getpass.getuser(), '-h', '-o', '%F|%Z'], capture_output=True, text=True)
         inside = str(self.workspace)
-        jobs = set()
         for line in queue.stdout.splitlines():
             job, _, workdir = line.strip().partition('|')
             if job in recorded or workdir == inside or workdir.startswith(inside + '/'):
@@ -140,7 +175,10 @@ class Supervisor:
             now, current = time.time(), self.active()
             ended = before - current
             if ended:
-                why = f"jobs {','.join(sorted(ended))} left the queue"
+                pids = sorted(e[4:] for e in ended if e.startswith('pid '))
+                jobs = sorted(e for e in ended if not e.startswith('pid '))
+                why = '; '.join(([f"jobs {','.join(jobs)} left the queue"] if jobs else []) +
+                                ([f"processes {','.join(pids)} ended"] if pids else []))
             elif not current and now - last >= backoff:
                 why = 'nothing running'
             elif current and now - last >= self.heartbeat:
