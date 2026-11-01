@@ -270,7 +270,8 @@ def build(contracts: list[Path] | Path, memory: Path | None, tools: str = 'read'
             prevent: a pre-run check written with native keys, e.g. {"kind": "allowed_values",
             "key": "<config key>", "allowed": [...]}, {"kind": "at_least", "key": ..., "min": n},
             {"kind": "formula", "holds": "<config key> >= <other config key>"}; it may add
-            "when": "<config key> == value". run_id: the run where it happened (evidence).
+            "when": "<config key> == value". run_id: the run where it happened (evidence): a run id
+            of start_run or run_command, or the id of a Slurm job submitted from this workspace.
             workspace: the run's working directory (absolute path). The same id again counts one
             more sighting. Refused when memory is off.
             """

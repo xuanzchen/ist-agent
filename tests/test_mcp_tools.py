@@ -274,6 +274,20 @@ class Tools(unittest.TestCase):
         bad = check_run(self.c, 'all', self.settings(mode=['fast', 'odd']), given={'tag': 't'})
         self.assertIn('params/mode', self.wheres(bad))
 
+    def test_a_slurm_job_of_the_workspace_is_evidence_too(self):
+        from memory import record_experience
+        from runs import runs_root
+        record = runs_root().parent / 'jobs.tsv'                  # written by scripts/sbatch-record
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(f'1793520027\t4936191\t0\t-\t{record.parent.parent}\n1793520028\t-\t1\t-\t{record.parent.parent}\n')
+        item = {'id': 'extra-is-slow', 'when': [{'key': 'with_extra', 'equals': True}], 'what': 'the extra step took hours',
+                'cause': 'extra.txt is rewritten for every item', 'source': 'make.sh:2', 'fix': 'set with_extra: false',
+                'run_id': '4936191', 'severity': 'operational'}
+        self.assertTrue(record_experience(self.c, self.memory, item, str(self.native))['recorded'])
+        self.assertTrue(record_experience(self.c, self.memory, {**item, 'run_id': '4936191_2'}, str(self.native))['updated'])
+        other = record_experience(self.c, self.memory, {**item, 'run_id': '4936192'}, str(self.native))
+        self.assertIn('no run or Slurm job of this workspace', other['problems'][0])
+
     def test_record_experience_needs_a_run_and_native_keys(self):
         from memory import record_experience
         run = start_run(self.c, 'all', self.settings(), str(self.native), submit=True, values={'tag': 't'})

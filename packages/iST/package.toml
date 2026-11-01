@@ -18,12 +18,36 @@ name = "processing-source"
 description = "The benchmark's source-only arm: the same work from the pipeline's own source, without contract or memory"
 extends = []
 
+[[profiles]]
+name = "processing-contract"
+description = "The benchmark's contract arm, as in Bio-Babel: the source arm plus the read-only contract tools and how to use them"
+extends = []
+
+[[profiles]]
+name = "processing-contract-learn"
+description = "The benchmark's memory arm: the contract arm plus recording what a run taught"
+extends = []
+
 [[components]]
 kind = "system-prompt"
 name = "system-prompt-source"
 source = "iST"
 path = "system-prompt-source/iST"
-profiles = ["processing-source"]
+profiles = ["processing-source", "processing-contract", "processing-contract-learn"]
+
+[[components]]
+kind = "system-prompt"
+name = "system-prompt-contract-tools"
+source = "iST"
+path = "system-prompt-contract-tools/iST"
+profiles = ["processing-contract", "processing-contract-learn"]
+
+[[components]]
+kind = "system-prompt"
+name = "system-prompt-record-experience"
+source = "iST"
+path = "system-prompt-record-experience/iST"
+profiles = ["processing-contract-learn"]
 
 [[components]]
 kind = "skill"
@@ -32,7 +56,7 @@ source = "iST"
 path = "skills/process-dataset-source/iST"
 description = "The processing workflow from the pipeline's own source: read it, prepare copies, check, start, follow, deliver."
 include_in_context = true
-profiles = ["processing-source"]
+profiles = ["processing-source", "processing-contract", "processing-contract-learn"]
 
 [[components]]
 kind = "system-prompt"
@@ -55,11 +79,11 @@ kind = "tool"
 name = "ist_processor"
 source = "iST"
 path = "tools/ist-processor/iST"
-profiles = ["processing"]
+profiles = ["processing", "processing-contract", "processing-contract-learn"]
 
 [[components]]
 kind = "tool"
 name = "ist_processor_run"
 source = "iST"
 path = "tools/ist-processor-run/iST"
-profiles = ["processing"]
+profiles = ["processing", "processing-contract-learn"]

@@ -164,11 +164,14 @@ class Supervisor:
         self.note('reply: ' + ' '.join(answer.split())[:300] if answer else 'no reply')
         return answer or None
 
-    def run(self, hours: float) -> bool:
+    def run(self, hours: float, once: bool = False) -> bool:
         deadline = time.time() + hours * 3600
         if self.turn('start', None):
             self.note('agent reported DONE')
             return True
+        if once:
+            self.note('stopped: one turn only')
+            return False
         last, backoff, before = time.time(), self.first_backoff, self.active()
         while time.time() < deadline:
             time.sleep(self.poll)
@@ -204,10 +207,12 @@ def main():
     parser.add_argument('--heartbeat', type=float, default=7200, help='wake at least this often while jobs run')
     parser.add_argument('--retry', default='60,300,900', help='pauses, in seconds, before trying a call that '
                                                               'brought no reply again')
+    parser.add_argument('--once', action='store_true', help='stop after the first turn (a session that cannot '
+                                                            'start anything, such as a no-exec run)')
     args = parser.parse_args()
     retries = tuple(float(s) for s in args.retry.split(',') if s.strip())
     supervisor = Supervisor(args.workspace, args.request.read_text(), args.poll, args.backoff, args.heartbeat, retries)
-    sys.exit(0 if supervisor.run(args.hours) else 1)
+    sys.exit(0 if supervisor.run(args.hours, args.once) else 1)
 
 
 if __name__ == '__main__':

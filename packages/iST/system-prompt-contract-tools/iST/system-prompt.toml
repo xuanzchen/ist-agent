@@ -1,0 +1,5 @@
+kind = "append-system-prompt"
+name = "contract-tools"
+description = "iST processing agent: the read-only contract tools, appended to the source-arm instructions."
+source = "iST"
+content_path = "SYSTEM.md"

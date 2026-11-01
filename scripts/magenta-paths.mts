@@ -15,13 +15,18 @@ export async function agentProfile() {
   // The processor works through the contract tools; building and optimizing wait for their redesign;
   // generating (the orchestrator's writer, auditor and verifier sessions) gets its tools per session.
   // IST_PROCESSING_PROFILE=processing-source: the benchmark's source-only arm, the same instructions
-  // without the contract and its tools.
+  // without the contract and its tools; processing-contract: the benchmark's contract arm, as in
+  // Bio-Babel the source arm plus only the read-only contract tools (and a note on using them);
+  // processing-contract-learn: the memory arm, the contract arm plus recording run experience.
   const processing = process.env.IST_PROCESSING_PROFILE ?? "processing";
-  if (!["processing", "processing-source"].includes(processing)) throw new Error("Unknown processing profile: " + processing);
-  const allTools = role === "processing" && processing === "processing"
-    ? ["read", "write", "edit", "bash", "todo", "ist_read_contract", "ist_check_run", "ist_run_progress",
-       "ist_start_run", "ist_run_command", "ist_record_experience"]
-    : ["read", "write", "edit", "bash", "todo"];
+  if (!["processing", "processing-source", "processing-contract", "processing-contract-learn"].includes(processing))
+    throw new Error("Unknown processing profile: " + processing);
+  const basic = ["read", "write", "edit", "bash", "todo"];
+  const contract = [...basic, "ist_read_contract", "ist_check_run"];
+  const allTools = role !== "processing" || processing === "processing-source" ? basic
+    : processing === "processing-contract" ? contract
+    : processing === "processing-contract-learn" ? [...contract, "ist_record_experience"]
+    : [...contract, "ist_run_progress", "ist_start_run", "ist_run_command", "ist_record_experience"];
   // A host orchestrator can narrow one session's tools, e.g. a read-only reviewer.
   const tools = process.env.IST_AGENT_TOOLS ? process.env.IST_AGENT_TOOLS.split(",").map(t => t.trim()).filter(Boolean) : allTools;
   const orchestration = join(hostRoot, "HarnessComponentProtocol/skills/research-orchestration/pi");

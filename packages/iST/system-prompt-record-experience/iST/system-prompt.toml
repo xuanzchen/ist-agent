@@ -1,0 +1,5 @@
+kind = "append-system-prompt"
+name = "record-experience"
+description = "iST processing agent: recording run experience, appended to the contract-arm instructions."
+source = "iST"
+content_path = "SYSTEM.md"

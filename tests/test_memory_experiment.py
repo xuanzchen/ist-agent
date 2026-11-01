@@ -94,7 +94,7 @@ class MemoryExperiment(unittest.TestCase):
         saved = os.environ['HOME']
         os.environ['HOME'] = str(home)
         try:
-            args = run_task.sandbox(home / 'ws', home / 'native', 'off', None, [])
+            args = run_task.sandbox(home / 'ws', home / 'native', [])
         finally:
             os.environ['HOME'] = saved
         triples = [args[i:i + 3] for i in range(len(args) - 2)]
@@ -123,7 +123,7 @@ class MemoryExperiment(unittest.TestCase):
         saved = os.environ['HOME']
         os.environ['HOME'] = str(home)
         try:
-            args = run_task.sandbox(home / 'ws', home / 'native', 'off', None, [])
+            args = run_task.sandbox(home / 'ws', home / 'native', [])
         finally:
             os.environ['HOME'] = saved
         own = home / 'ws/.ist/home'
@@ -151,15 +151,33 @@ class MemoryExperiment(unittest.TestCase):
         plan = {'name': 'p', 'tasks': ['tasks.yaml#m-1'], 'conditions': ['source', 'off']}
         self.assertEqual({r['name'] for r in schedule.order(plan, tmp)}, {'p-m-1-source-r1', 'p-m-1-off-r1'})
 
-    def test_source_only_arm_does_not_see_the_contracts(self):
+    def test_no_session_sees_the_contracts_or_memory_as_files(self):
         import run_task
         tmp = Path(tempfile.mkdtemp())
-        tmpfs = {arm: {args[i + 1] for i, a in enumerate(args) if a == '--tmpfs'}
-                 for arm in ('off', 'source') for args in [run_task.sandbox(tmp / 'ws', tmp / 'native', arm, None, [])]}
-        contracts, memory = str(run_task.ROOT / 'contracts'), str(run_task.MEMORY)
-        self.assertTrue({contracts, memory} <= tmpfs['source'])
-        self.assertIn(memory, tmpfs['off'])
-        self.assertNotIn(contracts, tmpfs['off'])
+        args = run_task.sandbox(tmp / 'ws', tmp / 'native', [], tmp / 'servers')   # the contract arm's view
+        tmpfs = {args[i + 1] for i, a in enumerate(args) if a == '--tmpfs'}
+        self.assertTrue({str(run_task.ROOT / 'contracts'), str(run_task.MEMORY)} <= tmpfs)
+        self.assertIn(['--bind', str(tmp / 'servers'), '/tmp/ist-mcp'], [args[i:i + 3] for i in range(len(args) - 2)])
+
+    def test_a_no_exec_session_has_no_pipeline_software_and_no_scheduler(self):
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        args = run_task.sandbox(tmp / 'ws', tmp / 'native', [], no_exec=True)
+        tmpfs = {args[i + 1] for i, a in enumerate(args) if a == '--tmpfs'}
+        envs = run_task.ROOT / '.local/envs'
+        self.assertIn(str(envs / 'merlin'), tmpfs)
+        self.assertNotIn(str(envs / 'magenta'), tmpfs)                 # it runs the agent
+        binds = {args[i + 2]: args[i + 1] for i in range(len(args) - 2) if args[i] == '--ro-bind'}   # target: source
+        self.assertEqual(binds['/usr/bin/sbatch'], str(run_task.ROOT / 'scripts/no-jobs-here'))
+        self.assertNotIn(str(Path.home() / 'anaconda3'), binds)
+
+    def test_the_contract_tools_relay_to_servers_outside_the_sandbox(self):
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / 'ws/.ist').mkdir(parents=True)
+        with run_task.contract_servers(tmp / 'ws', None) as servers:
+            self.assertTrue((servers / 'read.sock').is_socket() and (servers / 'run.sock').is_socket())
+        self.assertFalse(servers.exists())
 
     def test_proxy_address_comes_from_the_site_settings(self):
         import run_task

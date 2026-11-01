@@ -2,7 +2,8 @@
 
 One file per pipeline, `<memory dir>/<pipeline id>.yaml`, holding `experience:` entries. An
 entry names native things only (config keys, script paths, error text), so it survives
-regenerating the contract. It is accepted only with evidence from a run in this workspace,
+regenerating the contract. It is accepted only with evidence from a run in this workspace (a
+run of the run tools, or a Slurm job submitted from it),
 and its `prevent` check must translate into a pre-run check of the current contract.
 """
 from __future__ import annotations
@@ -31,6 +32,13 @@ HEADER = """# Run experience for {pipeline}: problems seen while running it, the
 
 def memory_file(memory: Path, c: dict) -> Path:
     return memory / f'{memory_key(c)}.yaml'
+
+
+def submitted_jobs(record: Path) -> set[str]:
+    """The Slurm jobs submitted from a workspace, from its .ist/jobs.tsv (scripts/sbatch-record:
+    time, job id or -, exit status, submitting job, folder)."""
+    rows = record.read_text().splitlines() if record.is_file() else []
+    return {fields[1] for fields in (row.split('\t') for row in rows) if len(fields) == 5 and fields[1] != '-'}
 
 
 def problems(c: dict, item: dict, pipeline_dir: str | None) -> list[str]:
@@ -80,7 +88,8 @@ def problems(c: dict, item: dict, pipeline_dir: str | None) -> list[str]:
     try:
         folder = run_folder(str(item.get('run_id') or ''))
         if not (folder / 'run.json').is_file():
-            out.append(f"run_id {item.get('run_id')!r}: no run of this workspace has that id")
+            if str(item.get('run_id')).split('_')[0] not in submitted_jobs(folder.parent.parent / 'jobs.tsv'):
+                out.append(f"run_id {item.get('run_id')!r}: no run or Slurm job of this workspace has that id")
         else:
             run = json.loads((folder / 'run.json').read_text())
             if run.get('pipeline') != c['folder']:

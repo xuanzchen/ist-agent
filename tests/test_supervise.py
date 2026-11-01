@@ -168,6 +168,21 @@ class Supervise(unittest.TestCase):
         self.assertIn('agent reported DONE', log)
         self.assertEqual((workspace / 'calls').read_text(), '3', log)
 
+    def test_once_stops_after_the_first_turn(self):
+        tmp = Path(tempfile.mkdtemp())
+        workspace = tmp / 'ws'
+        (workspace / '.ist').mkdir(parents=True)
+        (tmp / 'ist').write_text(f'#!{sys.executable}\n' + FAKE_IST)            # first reply: no DONE
+        (tmp / 'ist').chmod(0o755)
+        (tmp / 'request.txt').write_text('Prepare the thing.')
+        env = {**os.environ, 'IST_SUPERVISE_IST': str(tmp / 'ist'), 'IST_SQUEUE': '/bin/true'}
+        result = subprocess.run([sys.executable, str(ROOT / 'scripts/supervise.py'), str(workspace), '--request',
+                                 str(tmp / 'request.txt'), '--poll', '0.05', '--hours', '0.01', '--once'],
+                                env=env, timeout=60)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual((workspace / 'calls').read_text(), '1')
+        self.assertIn('stopped: one turn only', (workspace / '.ist/supervise.log').read_text())
+
     def test_a_restart_resumes_instead_of_giving_the_request_again(self):
         ist = FAKE_IST.replace("if n == 1:", "if n == 0:")       # every call answers DONE with its prompt
         workspace, log = self.supervise(ist, lambda ws: (ws / '.ist/session-processing.json').write_text('{}'))
