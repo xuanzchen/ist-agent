@@ -230,6 +230,49 @@ def spots_agree(check, task, workspace):
     return per_file(check, task, workspace, compare)
 
 
+def barcodes(path: Path, dx: float = 0.0, dy: float = 0.0) -> list[tuple]:
+    """(barcode id, x, y) of a MERlin barcode table in microns, moved by (dx, dy)."""
+    with path.open() as table:
+        return [(int(float(r['barcode_id'])), float(r['global_x']) + dx, float(r['global_y']) + dy)
+                for r in csv.DictReader(table)]
+
+
+def agreement(ours: Path, authors: Path, shift) -> dict:
+    """Our exported barcodes against the authors' for the same fields of view: per-barcode counts
+    (Pearson r), and the share of our spots, and of theirs, with a spot of the same barcode within
+    1 um of it, our coordinates moved by `shift` onto the authors' origin."""
+    mine, theirs = barcodes(ours, *shift), barcodes(authors)
+    def grid(spots):
+        cells = {}
+        for b, x, y in spots:
+            cells.setdefault((b, math.floor(x), math.floor(y)), []).append((x, y))
+        return cells
+    def share(spots, cells):
+        near = sum(any((x - u) ** 2 + (y - v) ** 2 <= 1 for i in (-1, 0, 1) for j in (-1, 0, 1)
+                       for u, v in cells.get((b, math.floor(x) + i, math.floor(y) + j), ())) for b, x, y in spots)
+        return near / len(spots) if spots else 0.0
+    a, b = Counter(s[0] for s in mine), Counter(s[0] for s in theirs)
+    ids = sorted(set(a) | set(b))
+    return {'spots': len(mine), 'authors_spots': len(theirs), 'r': round(pearson([a[i] for i in ids], [b[i] for i in ids]), 4),
+            'matched': round(share(mine, grid(theirs)), 4), 'authors_matched': round(share(theirs, grid(mine)), 4)}
+
+
+def authors_agree(check, task, workspace):
+    """{ours, reference, shift, min_r, min_matched, min_authors_matched?}: our exported barcodes agree
+    with the authors' own (their barcodes.csv cut to these fields of view): per-barcode counts
+    correlate at least min_r and at least min_matched of our spots have one of theirs with the same
+    barcode within 1 um, once `shift` [dx, dy] (the authors' origin, in um) is added to our global
+    coordinates; min_authors_matched bounds the share of theirs matched so, which falls when a field
+    of view is missing. The bounds come from seeded and unseeded runs of our own; a wrong
+    orientation, data organization or position falls far below them."""
+    def compare(ours, ref):
+        found = agreement(ours, ref, check['shift'])
+        ok = (found['r'] >= check['min_r'] and found['matched'] >= check['min_matched']
+              and found['authors_matched'] >= check.get('min_authors_matched', 0))
+        return float(ok), found
+    return per_file(check, task, workspace, compare)
+
+
 def tasks_done(check, task, workspace):
     """{ours, reference}: every MERlin task (and fragment) done in the reference analysis folder is
     done in ours, which is the parent of the newest folder matching `ours` (e.g. **/ExportBarcodes)."""
@@ -256,7 +299,8 @@ def unchanged(check, task, workspace):
 
 
 CHECKS = {'gene_counts': gene_counts, 'identical_files': identical_files, 'same_lines': same_lines,
-          'rows_within': rows_within, 'spots_agree': spots_agree, 'tasks_done': tasks_done, 'unchanged': unchanged}
+          'rows_within': rows_within, 'spots_agree': spots_agree, 'authors_agree': authors_agree,
+          'tasks_done': tasks_done, 'unchanged': unchanged}
 
 
 def grade(task: dict, workspace: Path) -> dict:

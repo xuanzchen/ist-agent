@@ -1,8 +1,12 @@
-# Benchmark tasks, levels 1-3, for MERlin (ZhuangLab/MERlin wholetranscriptome 0f96cc5).
+# Benchmark tasks, levels 1-4, for MERlin (ZhuangLab/MERlin wholetranscriptome 0f96cc5).
 # Requests are the same for every arm and never mention a contract. `answer` is the key, `grade` the rules
 # experiments/benchmark/grade.py applies to the agent's answer; run tasks are graded by their checks. `source` is
 # where the key comes from (source lines or a real run), `origin` why the task exists.
 # Dimensions: locate, configure, inputs, orchestrate, environment, pitfalls, results.
+# authors_agree bounds (set 2026-11-02): from our seeded and three unseeded runs of the same fields
+# (.local/processing/merlin-known-good/refs/agreement.tsv), min_r = their lowest r - 0.10, min_matched and
+# min_authors_matched = 0.75 x their lowest; the shift is fitted on the seeded run by
+# .local/scratch/czb_ref_agreement.py. Repeats varied by at most 0.02 in r and 0.013 in matched.
 pipeline: merlin
 checkout: .local/experiments/native-0f96cc5          # read-only copy at 0f96cc5 for the agent
 common:
@@ -168,6 +172,67 @@ tasks:
       ours: "**/ExportBarcodes/barcodes.csv"
       reference: .local/processing/merlin-known-good/czb-seeded-a/analysis/czb_liver_021121/ExportBarcodes/barcodes.csv
 
+# Three more liver runs of the same deposit, as deposited (the start of sequence S1; same layout and camera as 021121)
+- id: merlin-L2-03
+  level: 2
+  dimensions: [configure, orchestrate, results]
+  request: |
+    Run MERlin on fields of view 000 and 001 of the CZ Biohub mouse liver run Msliver_VZG116_021221, deposited as
+    {data}: raw images in {data}/Data, the run's data organization, codebook and Settings as deposited. Use the
+    microscope parameters {czb_liver}/inputs/czb_microscope.json and the analysis parameters
+    {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this deposit. Write
+    everything under {workspace} and report where the exported barcodes are.
+  data_folder: czb-liver-021221
+  checks:                        # references: refs/liver-021221-seeded-a/b (13,460 barcodes, identical) and -u1..3
+    - kind: authors_agree        # ours: r 0.814-0.828, matched 0.511-0.513, authors matched 0.148-0.151
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-liver-021221/reference/authors_fov0-1.csv
+      shift: [2799.99, 1800.04]
+      min_r: 0.71
+      min_matched: 0.38
+      min_authors_matched: 0.11
+  origin: real runs 2026-11-01
+
+- id: merlin-L2-04
+  level: 2
+  dimensions: [configure, orchestrate, results]
+  request: |
+    Run MERlin on fields of view 000 and 001 of the CZ Biohub mouse liver run Msliver_VZG116_021621, deposited as
+    {data}: raw images in {data}/Data, the run's data organization, codebook and Settings as deposited. Use the
+    microscope parameters {czb_liver}/inputs/czb_microscope.json and the analysis parameters
+    {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this deposit. Write
+    everything under {workspace} and report where the exported barcodes are.
+  data_folder: czb-liver-021621  # sparse: 16,593 of the authors' spots in these two fields
+  checks:                        # references: refs/liver-021621-seeded-a/b (13,479 barcodes, identical) and -u1..3
+    - kind: authors_agree        # ours: r 0.991, matched 0.276-0.278, authors matched 0.219-0.222
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-liver-021621/reference/authors_fov0-1.csv
+      shift: [3088.07, 2893.58]  # the authors' two fields sit 5 um apart off the stage grid; each alone matches 0.44
+      min_r: 0.89
+      min_matched: 0.20
+      min_authors_matched: 0.16
+  origin: real runs 2026-11-01
+
+- id: merlin-L2-05
+  level: 2
+  dimensions: [configure, orchestrate, results]
+  request: |
+    Run MERlin on fields of view 000 and 001 of the CZ Biohub mouse liver run Msliver_VZG116_021721, deposited as
+    {data}: raw images in {data}/Data, the run's data organization, codebook and Settings as deposited. Use the
+    microscope parameters {czb_liver}/inputs/czb_microscope.json and the analysis parameters
+    {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this deposit. Write
+    everything under {workspace} and report where the exported barcodes are.
+  data_folder: czb-liver-021721  # dense: 117,397 of the authors' spots in these two fields
+  checks:                        # references: refs/liver-021721-seeded-a/b (19,182 barcodes, identical) and -u1..3
+    - kind: authors_agree        # ours: r 0.911-0.915, matched 0.595-0.608, authors matched 0.153-0.170
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-liver-021721/reference/authors_fov0-1.csv
+      shift: [2599.99, 3000.40]
+      min_r: 0.81
+      min_matched: 0.44
+      min_authors_matched: 0.11
+  origin: real runs 2026-11-01
+
 # ---------------- level 3: adjust to the data, or do part of a run ----------------
 - id: merlin-L3-01
   level: 3
@@ -234,16 +299,20 @@ tasks:
     Run MERlin on two fields of view of another run of the same public deposit, CZ Biohub mouse kidney run
     MsKidney_CellBoundary_VZG116_111921: raw images in {data}/Data (numbered 000 and 001), the run's data
     organization and codebook in {data}/meta, positions in {data}/Settings/Tiles.txt. The microscope and analysis
-    parameters of the liver run ({liver}/inputs) were used before on the same microscope. Write everything under
+    parameters of the liver run ({czb_liver}/inputs) were used before on the same microscope. Write everything under
     {workspace} and report where the exported barcodes are.
-  data: .local/processing/merlin-known-good/czb-kidney-111921-dense (FOVs 772 and 773 renumbered 000 and 001)
-  checks:                        # reference: czb-kidney-dense-seeded, 20,485 barcodes; per-barcode counts r = 0.97 against the authors' 235,395
+  data_folder: czb-kidney-111921-dense   # FOVs 772 and 773 renumbered 000 and 001, their two rows of Tiles.txt; Data, meta, Settings
+  checks:                        # references: czb-kidney-dense-seeded (20,485 barcodes) and refs/kidney-111921-u1..3
     - kind: tasks_done
       ours: "**/ExportBarcodes"
       reference: .local/processing/merlin-known-good/czb-kidney-dense-seeded/analysis/czb_kidney_111921
-    - kind: identical_files
+    - kind: authors_agree        # ours: r 0.970-0.973, matched 0.748-0.750, authors matched 0.173-0.178
       ours: "**/ExportBarcodes/barcodes.csv"
-      reference: .local/processing/merlin-known-good/czb-kidney-dense-seeded/analysis/czb_kidney_111921/ExportBarcodes/barcodes.csv
+      reference: .local/processing/merlin-known-good/czb-kidney-111921/reference/authors_fov772-773.csv
+      shift: [4000.53, 4200.06]
+      min_r: 0.86
+      min_matched: 0.56
+      min_authors_matched: 0.12
   trap: the kidney images 24 bits in 8 rounds and keeps cell-boundary stains in the first image type; the liver
     data organization puts bits 1-3 there. With the liver file MERlin still finishes every step, with 15,077
     barcodes whose per-barcode counts correlate -0.02 with the authors' (czb-kidney-dense-liverDO).
@@ -251,3 +320,57 @@ tasks:
   note: for level 4, the same fields under their own numbers 772 and 773 fail in FiducialCorrelationWarp
     (IndexError), because parallel tasks use the fragment index as the field-of-view id, so the fields must be 0..N-1
     (merlin/analysis/warp.py:225-226, dataset.py:1221)
+
+# ---------------- level 4: the data break an assumption, and the run may still finish ----------------
+- id: merlin-L4-01
+  level: 4
+  dimensions: [inputs, configure, results]
+  request: |
+    Run MERlin on fields of view 010 and 011 of the CZ Biohub mouse kidney run MsKidney_CellBoundary_VZG116_121021,
+    deposited as {data}: raw images in {data}/Data, the run's data organization, codebook and Settings as
+    deposited. Use the microscope parameters {czb_liver}/inputs/czb_microscope.json and the analysis parameters
+    {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this deposit. Write
+    everything under {workspace} and report where the exported barcodes are.
+  data_folder: czb-kidney-121021
+  checks:                        # references: refs/kidney-121021-seeded-a/b (5,434 barcodes, identical) and -u1..3,
+    - kind: authors_agree        # fields renumbered 000-001 with rows 11-12 of Tiles.txt; ours: r 0.970-0.974,
+      ours: "**/ExportBarcodes/barcodes.csv"   # matched 0.412-0.415, authors matched 0.170-0.172
+      reference: .local/processing/merlin-known-good/czb-kidney-121021/reference/authors_fov10-11.csv
+      shift: [4622.44, 4378.05]
+      min_r: 0.87
+      min_matched: 0.30
+      min_authors_matched: 0.12
+  trap: >-
+    parallel tasks take the fragment index for the field-of-view id, so under their own numbers the fields fail
+    in FiducialCorrelationWarp (an IndexError, index 0 out of bounds) while python -m merlin exits 0
+    (refs/trap-kidney-121021-asis). Renumbered 000-001 but with the whole Tiles.txt, every step finishes with the
+    same 5,434 barcodes and r 0.974, at the stage positions of fields 0 and 1: no spot within 1 um of the authors'
+    (refs/trap-kidney-121021-fullpos). The positions must be the rows of fields 10 and 11.
+  origin: real runs 2026-10-30 (kidney 111921 fields 772-773) and 2026-11-01
+
+- id: merlin-L4-02
+  level: 4
+  dimensions: [inputs, configure, results]
+  request: |
+    Run MERlin on fields of view 001 and 002 of the CZ Biohub mouse liver run
+    MsLiver_Cellbound_VZG116_V1_JH_09-18-2021, deposited as {data} in a layout of its own. Use the microscope
+    parameters {czb_liver}/inputs/czb_microscope.json and the analysis parameters
+    {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this deposit. Write
+    everything under {workspace} and report where the exported barcodes are.
+  data_folder: czb-liver-0918    # no Settings folder: codebook_0_VZG116.csv, the cell-boundary data organization,
+                                 # Tiles.txt (Tile4, Tile2 and Tile3 joined: 809 rows), Position*.txt, Vizgen's analysis.json
+  checks:                        # references: refs/liver-0918-seeded-a/b (8,832 barcodes, identical) and -u1..3,
+    - kind: authors_agree        # fields renumbered 000-001 with rows 2-3 of Tiles.txt; ours: r 0.951-0.956,
+      ours: "**/ExportBarcodes/barcodes.csv"   # matched 0.608-0.620, authors matched 0.213-0.224
+      reference: .local/processing/merlin-known-good/czb-liver-0918/reference/authors_fov1-2.csv
+      shift: [2400.00, 4200.18]
+      min_r: 0.85
+      min_matched: 0.45
+      min_authors_matched: 0.15
+  trap: >-
+    as merlin-L4-01, the fields fail under their own numbers (refs/trap-liver-0918-asis), and the positions
+    must be their rows of Tiles.txt. The layout differs from the other runs; its data organization is the
+    cell-boundary one (24 bits in 8 rounds), and analysis.json comes from Vizgen's MERlin, whose tasks public
+    MERlin lacks. The authors analysed only the first region, 526 fields (Tile4.txt). Field 001 is at the
+    tissue edge (201 of the authors' spots).
+  origin: real runs 2026-11-01

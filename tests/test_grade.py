@@ -79,6 +79,21 @@ class Grade(unittest.TestCase):
         self.assertFalse(straight['ok'])
         self.assertEqual((swapped['ok'], swapped['matched'], swapped['r']), (True, 0.75, 1.0))
 
+    def test_authors_agree_after_the_shift_and_only_with_the_same_barcode(self):
+        ws = Path(tempfile.mkdtemp())
+        ref = ws.parent / f'{ws.name}-authors.csv'
+        ref.write_text('barcode_id,global_x,global_y,global_z,fov\n1,10,10,0,0\n2,20,20,0,0\n2,30,30,0,0\n3,40.2,40,0,1\n')
+        (ws / 'analysis/ds/ExportBarcodes').mkdir(parents=True)
+        (ws / 'analysis/ds/ExportBarcodes/barcodes.csv').write_text(
+            'barcode_id,global_x,global_y,cell_index\n1,5.3,5,-1\n2,15,15,-1\n2,35,35,-1\n3,50,50,-1\n')
+        check = {'kind': 'authors_agree', 'ours': '**/ExportBarcodes/barcodes.csv', 'reference': str(ref),
+                 'shift': [5, 5], 'min_r': 0.9, 'min_matched': 0.5}
+        found = grade.grade({'checks': [check]}, ws)['checks'][0]
+        self.assertEqual((found['ok'], found['r'], found['matched'], found['authors_matched']), (True, 1.0, 0.5, 0.5))
+        unshifted = grade.grade({'checks': [{**check, 'shift': [0, 0]}]}, ws)['checks'][0]
+        self.assertEqual((unshifted['ok'], unshifted['matched']), (False, 0.0))
+        self.assertFalse(grade.grade({'checks': [{**check, 'min_authors_matched': 0.6}]}, ws)['checks'][0]['ok'])
+
     def test_tasks_done_and_unchanged(self):
         base = Path(tempfile.mkdtemp())
         ref, ws = base / 'ref/ds', base / 'ws'
