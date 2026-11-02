@@ -10,6 +10,9 @@ No session sees the contracts or memory as files: the contract tools' servers ru
 (contract_servers). The session sees only its workspace, the shared inputs (prepare.py), the pipeline
 checkout and the iST installation. Earlier runs, evaluation outputs, notes and the lab's results
 are hidden, because old session logs hold experience too and reference outputs could be copied.
+So is the run's own record (condition, model, task), kept beside the workspace as <workspace>.run.yaml,
+and squeue, sacct and scancel show the session only its workspace's jobs (scripts/workspace-slurm),
+not the harness's job it runs in. Every request ends with FINISH, so that a complete first reply ends the run.
 The supervisor (scripts/supervise.py) drives the agent; afterwards experiments/benchmark/grade.py
 grades the outputs and the answer, and they and the run's failures, wasted CPU hours and model cost are written to
 <workspace>/results.yaml and a row of .local/experiments/runs/results.tsv. A task with a `seed` (a starting
@@ -23,6 +26,7 @@ import getpass
 import json
 import os
 import re
+import resource
 import shutil
 import subprocess
 import sys
@@ -37,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'experiments/benchmark'))
 from grade import grade, load_tasks    # noqa: E402
-from supervise import JOBS, Supervisor, recording, submissions    # noqa: E402
+from supervise import JOBS, submissions    # noqa: E402
 
 EXP = ROOT / '.local/experiments'
 RUNS = EXP / 'runs'
@@ -48,21 +52,12 @@ HOME_SHOWN = ['.bashrc', '.bash_profile', '.profile', '.cargo', '.gitconfig', '.
               '11_softwares', '.codex/auth.json', '.codex/config.toml']
 LOCAL_SHOWN = {'envs', 'network', 'agent-site.json'}
 NO_MEMORY = ('off', 'source')
-# A no-exec session (as in Bio-Babel: the accuracy mode) prepares the run but cannot start it: the pipelines'
-# software is hidden (all of .local/envs but what runs the agent; conda, the user's software, MATLAB) and the
-# scheduler's commands refuse. Its run.sh is then run once, as written (run_once).
-AGENT_ENVS = {'magenta', 'mcp'}
-NO_EXEC_HIDDEN = ['anaconda3', '11_softwares', '/gpfs/share/software/matlab']
-SCHEDULER = ['/usr/bin/sbatch', '/usr/bin/srun', '/usr/bin/salloc', '/usr/bin/sbcast']
-NO_EXEC = ("\n\nIn this session you cannot run the pipeline or submit jobs: its software and the scheduler are not "
-           "available here. Prepare the run instead: write the configuration copies and one script, "
-           "{workspace}/run.sh, that does everything the request asks for when it is started once, with bash, from "
-           "the workspace; it may submit Slurm jobs with sbatch. It is run once after you finish, exactly as you "
-           "wrote it, and what it produces is graded. When the request only asks a question, answer it and write "
-           "no run.sh.\n")
 PROFILE = {'source': 'processing-source', 'off': 'processing-contract', 'frozen': 'processing-contract',
            'learn': 'processing-contract-learn'}
 FAILED = {'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'PREEMPTED', 'BOOT_FAIL', 'DEADLINE'}
+# A job Slurm saw end well failed all the same when its log says so: MERlin exits 0 when its steps fail.
+FAILED_LOG = re.compile(rb'Traceback \(most recent call last\)|Exiting because a job execution failed')
+FINISH = 'When you have answered or done everything this request asks for, begin your reply with DONE.'
 COLUMNS = ['run', 'task', 'condition', 'success', 'fovs_matching', 'failed_submissions', 'failed_jobs',
            'failed_cpu_hours', 'cpu_hours', 'usd', 'wakes', 'minutes', 'memory_hits', 'experience_recorded']
 
@@ -82,14 +77,30 @@ def load_task(path: Path) -> dict:
 
 
 def request_of(task: dict, workspace: Path, native: Path, config: Path | None) -> str:
-    """The request with its placeholders filled; other braces (JSON examples) are kept. {data} is the
-    task's copy in .local/experiments/data (its 01_data, where there is one)."""
+    """The request with its placeholders filled; other braces (JSON examples) are kept; then FINISH.
+    {data} is the task's copy in .local/experiments/data (its 01_data, where there is one)."""
     data = EXP / 'data' / str(task.get('data_folder') or task.get('sample'))
     values = {**task.get('named', {}), 'workspace': workspace, 'native': native, 'checkout': native, 'config': config,
               'data': data / '01_data' if (data / '01_data').is_dir() else data,
               'fovs': ', '.join(task.get('fovs') or []), 'sample': task.get('sample'),
               'env': ROOT / task['env'] if task.get('env') else None}
-    return re.sub(r'\{(\w+)\}', lambda m: str(values[m[1]]) if values.get(m[1]) is not None else m[0], task['request'])
+    filled = re.sub(r'\{(\w+)\}', lambda m: str(values[m[1]]) if values.get(m[1]) is not None else m[0], task['request'])
+    return f'{filled.rstrip()}\n\n{FINISH}\n'
+
+
+def run_record(workspace: Path) -> Path:
+    """The run's condition, model, task and start, beside the workspace, where its sessions cannot read it."""
+    return workspace.parent / f'{workspace.name}.run.yaml'
+
+
+def own_jobs_only(workspace: Path) -> None:
+    """squeue, sacct and scancel as the sessions and their jobs see them (the record's folder is first
+    on their PATH): scripts/workspace-slurm, which shows only the workspace's jobs."""
+    folder = workspace / '.ist/bin'
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ('squeue', 'sacct', 'scancel'):
+        if not (folder / name).is_symlink():
+            (folder / name).symlink_to(ROOT / 'scripts/workspace-slurm')
 
 
 def session_home(workspace: Path) -> Path:
@@ -154,30 +165,24 @@ def contract_servers(workspace: Path, memory: Path | None):
             shutil.rmtree(folder, ignore_errors=True)
 
 
-def sandbox(workspace: Path, native: Path, hidden: list[str], servers: Path | None = None,
-            no_exec: bool = False) -> list[str]:
+def sandbox(workspace: Path, native: Path, hidden: list[str], servers: Path | None = None) -> list[str]:
     """The session's view, the same in every arm: the home folder holds only HOME_SHOWN, read-only, and
     HOME is the run's own (session_home); the repository is read-only, without its history (the tasks
     and answers are committed), experiments/, docs/ (which tell what earlier runs met), contracts,
     memory and every part of .local but LOCAL_SHOWN and Magenta's checkout; the task's `hidden` paths
     are empty. servers: the contract_servers folder, shown as /tmp/ist-mcp. An environment's editable
-    install keeps working: its hidden clone shows the native checkout (editable_clones). no_exec: the
-    pipelines' software (NO_EXEC_HIDDEN) is hidden too and the scheduler's commands refuse."""
+    install keeps working: its hidden clone shows the native checkout (editable_clones)."""
     home, local = Path.home(), ROOT / '.local'
     args = [BWRAP, '--dev-bind', '/', '/', '--tmpfs', str(home), '--tmpfs', '/tmp',
             '--setenv', 'HOME', str(session_home(workspace))]
     for name in HOME_SHOWN:                # start-up files, software, the model's login; conda can be used, not changed
-        if (home / name).exists() and not (no_exec and name in NO_EXEC_HIDDEN):
+        if (home / name).exists():
             args += ['--ro-bind', str(home / name), str(home / name)]
     args += ['--ro-bind', str(ROOT), str(ROOT)]
-    software = [p for p in sorted((local / 'envs').iterdir()) if p.name not in AGENT_ENVS] + \
-        [Path(p) for p in NO_EXEC_HIDDEN if p.startswith('/')] if no_exec else []
     for path in [ROOT / '.git', ROOT / 'experiments', ROOT / 'docs', ROOT / 'contracts', MEMORY,
-                 *(p for p in sorted(local.iterdir()) if p.name not in LOCAL_SHOWN), *map(Path, hidden), *software]:
+                 *(p for p in sorted(local.iterdir()) if p.name not in LOCAL_SHOWN), *map(Path, hidden)]:
         if path.is_dir():
             args += ['--tmpfs', str(path)]
-    for command in SCHEDULER if no_exec else []:
-        args += ['--ro-bind', str(ROOT / 'scripts/no-jobs-here'), command]
     args += ['--ro-bind', str(local / 'references/Magenta'), str(local / 'references/Magenta'),
              '--bind', str(workspace), str(workspace), '--ro-bind', str(EXP / 'data'), str(EXP / 'data'),
              '--ro-bind', str(native), str(native)]
@@ -186,23 +191,6 @@ def sandbox(workspace: Path, native: Path, hidden: list[str], servers: Path | No
     if servers:
         args += ['--bind', str(servers), '/tmp/ist-mcp']
     return args + ['--die-with-parent', '--chdir', str(workspace)]
-
-
-def run_once(workspace: Path, native: Path, hidden: list[str], hours: float) -> None:
-    """After a no-exec session: its run.sh, run once as written in the ordinary sandbox (the pipelines'
-    software and the scheduler there), then a wait until it and every job and process it started have
-    ended. Its output is in .ist/run-sh.log; its jobs are recorded like the session's."""
-    deadline = time.time() + hours * 3600
-    with (workspace / '.ist/run-sh.log').open('w') as log:
-        try:
-            subprocess.run(sandbox(workspace, native, hidden) + ['bash', '-lc', f'cd {workspace} && bash run.sh'],
-                           env={**os.environ, **recording(workspace)}, stdout=log, stderr=subprocess.STDOUT,
-                           timeout=hours * 3600)
-        except subprocess.TimeoutExpired:
-            log.write(f'\nrun.sh still running after {hours} h: stopped\n')
-    supervisor = Supervisor(workspace, '', 60, 600, 7200)
-    while supervisor.active() and time.time() < deadline:
-        time.sleep(60)
 
 
 def experience(memory: Path | None, pipeline: str) -> int:
@@ -226,12 +214,42 @@ def sacct(workspace: Path, job_ids: set[str], since: float) -> list[dict]:
     return rows
 
 
-def collect(workspace: Path, task: dict, condition: str, memory: Path | None, before: int, started: float) -> dict:
+def failed_by_log(workspace: Path, jobs: list[dict]) -> set[str]:
+    """The jobs whose log in the workspace (a file named with the job id, as %j names it; outside the
+    session folders) ends in a failure (FAILED_LOG), read from its last megabyte."""
+    logs = {}
+    for folder, dirs, names in os.walk(workspace):
+        dirs[:] = [d for d in dirs if d != '.ist']
+        for name in names:
+            for token in re.findall(r'(?<!\d)\d{4,}(?:_\d+)?(?!\d)', name):
+                for key in {token, token.split('_')[0]}:
+                    logs.setdefault(key, []).append(Path(folder) / name)
+    failed = set()
+    for job in jobs:
+        for path in logs.get(job['job']) or logs.get(job['job'].split('_')[0]) or []:
+            try:
+                with path.open('rb') as log:
+                    log.seek(max(0, path.stat().st_size - 2 ** 20))
+                    if FAILED_LOG.search(log.read()):
+                        failed.add(job['job'])
+            except OSError:
+                continue
+    return failed
+
+
+def collect(workspace: Path, task: dict, condition: str, memory: Path | None, before: int, started: float,
+            session_cpu: float = 0) -> dict:
+    """The run's grade and costs. A submission is an sbatch call that printed a job id or failed
+    (not `sbatch --help`); a failed job is one Slurm ended as failed or whose log shows a failure
+    (failed_by_log); cpu_hours is the CPU time allocated to its jobs plus session_cpu, the seconds of
+    CPU the sessions used themselves (work run in the agent's shell, and the agent's own client)."""
     graded = grade(task, workspace)
     runs = [json.loads(p.read_text()) for p in sorted((workspace / '.ist/runs').glob('*/run.json'))]
-    calls = submissions(workspace)
+    calls = [s for s in submissions(workspace) if s['job'] or s['status'] != 0]
     jobs = sacct(workspace, {s['job'] for s in calls if s['job']} | {str(j) for r in runs for j in r.get('job_ids', [])},
                  started)
+    logged = failed_by_log(workspace, jobs)
+    failed = [j for j in jobs if j['state'] in FAILED or j['job'] in logged]
     usd, tokens, memory_hits, models = 0.0, 0, set(), set()
     for events in (workspace / '.ist/sessions').glob('processing-*/events.jsonl'):
         for line in events.read_text().splitlines():
@@ -255,9 +273,10 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
         'checks': graded['checks'],
         'runs_started': sum(1 for r in runs if r.get('submitted')),
         'submissions': len(calls), 'failed_submissions': sum(1 for s in calls if s['status'] != 0),
-        'failed_jobs': sum(1 for j in jobs if j['state'] in FAILED),
-        'failed_cpu_hours': round(sum(j['cpu_seconds'] for j in jobs if j['state'] in FAILED) / 3600, 2),
-        'cpu_hours': round(sum(j['cpu_seconds'] for j in jobs) / 3600, 2),
+        'failed_jobs': len(failed),
+        'failed_cpu_hours': round(sum(j['cpu_seconds'] for j in failed) / 3600, 2),
+        'cpu_hours': round((sum(j['cpu_seconds'] for j in jobs) + session_cpu) / 3600, 2),
+        'session_cpu_hours': round(session_cpu / 3600, 2),
         'usd': round(usd, 2), 'tokens': tokens,
         'wakes': log.read_text().count('wake:') if log.exists() else 0,
         'minutes': round((time.time() - started) / 60),
@@ -305,8 +324,6 @@ def main():
     parser.add_argument('--memory', type=Path, help='memory folder for learn and frozen')
     parser.add_argument('--hours', type=float, default=12)
     parser.add_argument('--model', help="the session's model id (IST_MODEL_ID); default: the site settings'")
-    parser.add_argument('--no-exec', action='store_true', help='one session that prepares run.sh without running '
-                        'anything; run.sh is then run once (NO_EXEC, run_once)')
     parser.add_argument('--resume', action='store_true',
                         help='continue this run in its workspace, after the job following it was stopped')
     args = parser.parse_args()
@@ -319,8 +336,9 @@ def main():
     workspace = seeded_path(task) if task.get('seed') else RUNS / args.name
     contract = yaml.safe_load((ROOT / 'contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
     native = EXP / f"native-{contract['source']['revision'][:7]}"
+    record = run_record(workspace)
     if args.resume:
-        saved = yaml.safe_load((workspace / 'inputs/run.yaml').read_text()) if (workspace / 'inputs/run.yaml').is_file() else None
+        saved = yaml.safe_load(record.read_text()) if record.is_file() else None
         if not saved or (Path(saved['task']).resolve(), saved['condition'], saved['memory']) != \
                 (args.task.resolve(), args.condition, str(memory)):
             sys.exit(f'{workspace} holds no run of this task, condition and memory to continue')
@@ -338,25 +356,25 @@ def main():
         config = workspace / 'inputs' / Path(task['config']).name if task.get('config') else None
         if config:
             shutil.copy(ROOT / task['config'], config)
-        (workspace / 'inputs/request.txt').write_text(request_of(task, workspace, native, config) +
-                                                      (NO_EXEC.format(workspace=workspace) if args.no_exec else ''))
+        (workspace / 'inputs/request.txt').write_text(request_of(task, workspace, native, config))
         before, started = experience(memory, task['pipeline']), time.time()
         yaml.safe_dump({**vars(args), 'task': str(args.task), 'memory': str(memory), 'started': started,
-                        'experience_before': before}, (workspace / 'inputs/run.yaml').open('w'), default_flow_style=False)
+                        'experience_before': before}, record.open('w'), default_flow_style=False)
+    own_jobs_only(workspace)
     os.environ.update({**egress(), 'IST_SESSION_SECONDS': '1800', 'IST_MAX_TOOL_CALLS': '200',
                        'IST_PROCESSING_PROFILE': PROFILE[args.condition],
                        **({'IST_MODEL_ID': args.model} if args.model else {})})
+    cpu = resource.getrusage(resource.RUSAGE_CHILDREN)
     with nullcontext() if args.condition == 'source' else contract_servers(workspace, memory) as servers:
         prefix = ['bash', str(ROOT / '.local/network/with-egress.sh')] + \
-            sandbox(workspace, native, task.get('hidden', []), servers, args.no_exec) + \
+            sandbox(workspace, native, task.get('hidden', []), servers) + \
             ['env', f"IST_EGRESS_WRAPPER={ROOT / '.local/network/passthrough.sh'}"]
         os.environ['IST_SUPERVISE_PREFIX'] = ' '.join(map(str, prefix))
         subprocess.run([sys.executable, str(ROOT / 'scripts/supervise.py'), str(workspace), '--request',
-                        str(workspace / 'inputs/request.txt'), '--hours', str(args.hours)] + ['--once'] * args.no_exec)
-    if args.no_exec and (workspace / 'run.sh').is_file():
-        run_once(workspace, native, task.get('hidden', []), max(args.hours - (time.time() - started) / 3600, 0.5))
-    result = {**collect(workspace, task, args.condition, memory, before, started),
-              'mode': 'no-exec' if args.no_exec else 'exec'}
+                        str(workspace / 'inputs/request.txt'), '--hours', str(args.hours)])
+    used = resource.getrusage(resource.RUSAGE_CHILDREN)     # the supervisor's tree: sessions, their shells
+    session_cpu = used.ru_utime + used.ru_stime - cpu.ru_utime - cpu.ru_stime
+    result = collect(workspace, task, args.condition, memory, before, started, session_cpu)
     (workspace / 'results.yaml').write_text(yaml.safe_dump(result, sort_keys=False, width=110))
     table = RUNS / 'results.tsv'
     new = not table.exists()
@@ -369,6 +387,7 @@ def main():
         snapshot = workspace.parent / f'{workspace.name}.seeded.json'
         workspace.rename(RUNS / args.name)
         snapshot.rename(RUNS / f'{args.name}.seeded.json')
+        record.rename(run_record(RUNS / args.name))
 
 
 if __name__ == '__main__':

@@ -11,7 +11,6 @@ PLAN.yaml:
   seed: order seed (default 1)
   hours: limit per run (default 12)
   model: the sessions' model id (default: the site settings')
-  mode: exec (default) or no-exec (run_task --no-exec: the session only prepares run.sh, run once after)
 
 With one condition the tasks run in the given order (accumulation keeps its sequence). With
 several, every (task, repeat) is a block whose conditions run back to back in random order and
@@ -86,8 +85,6 @@ def main():
             command += ['--memory', run['memory']]
         if plan.get('model'):
             command += ['--model', plan['model']]
-        if plan.get('mode', 'exec') == 'no-exec':
-            command += ['--no-exec']
         run['command'] = ' '.join(command)
         if args.submit:
             sbatch = ['sbatch', '--parsable', '-J', run['name'][:60], '-p', 'C64M256G', '-c', '2', '--mem=7G',

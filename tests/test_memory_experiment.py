@@ -147,9 +147,59 @@ class MemoryExperiment(unittest.TestCase):
         self.assertEqual((task['pipeline'], task['data_folder']), ('merlin', 'liver'))
         text = run_task.request_of(task, Path('/ws'), Path('/native'), None)
         self.assertEqual(text, f"In /ws, read {run_task.EXP / 'data/liver'}/inputs and {run_task.ROOT / 'ref/barcodes.csv'}; "
-                               'answer {"right": true}, not {unknown}.')
+                               'answer {"right": true}, not {unknown}.\n\n' + run_task.FINISH + '\n')
         plan = {'name': 'p', 'tasks': ['tasks.yaml#m-1'], 'conditions': ['source', 'off']}
         self.assertEqual({r['name'] for r in schedule.order(plan, tmp)}, {'p-m-1-source-r1', 'p-m-1-off-r1'})
+        self.assertEqual(run_task.run_record(run_task.RUNS / 'seeded-m-1'), run_task.RUNS / 'seeded-m-1.run.yaml')
+
+    def test_costs_count_submissions_failures_in_logs_and_the_sessions_own_work(self):
+        import run_task
+        ws = Path(tempfile.mkdtemp())
+        (ws / '.ist').mkdir()
+        (ws / '.ist/jobs.tsv').write_text('1\t-\t0\t-\t/ws\n2\t-\t1\t-\t/ws\n3\t5001\t0\t-\t/ws\n4\t5002\t0\t-\t/ws\n')
+        (ws / 'logs').mkdir()                    # sbatch --help, a refused call, and two jobs Slurm saw complete
+        (ws / 'logs/run-5001.log').write_text('Error in rule Warp:\nExiting because a job execution failed. Look above\n')
+        (ws / 'logs/run-5002.log').write_text('Snakefile generated\n25 of 25 steps (100%) done\n')
+        rows = [{'job': '5001', 'state': 'COMPLETED', 'cpu_seconds': 3600}, {'job': '5002', 'state': 'COMPLETED', 'cpu_seconds': 7200}]
+        saved = run_task.grade, run_task.sacct
+        run_task.grade, run_task.sacct = (lambda task, w: {'passed': True, 'score': 1, 'checks': []}), (lambda *a: rows)
+        try:
+            result = run_task.collect(ws, {'id': 't', 'pipeline': 'merlin'}, 'off', None, 0, 0, session_cpu=1800)
+        finally:
+            run_task.grade, run_task.sacct = saved
+        self.assertEqual((result['submissions'], result['failed_submissions']), (3, 1))
+        self.assertEqual((result['failed_jobs'], result['failed_cpu_hours']), (1, 1.0))
+        self.assertEqual((result['cpu_hours'], result['session_cpu_hours']), (3.5, 0.5))
+
+    def test_sessions_see_only_the_jobs_of_their_workspace(self):
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        ws = tmp / 'ws'
+        run_task.own_jobs_only(ws)
+        (ws / '.ist/jobs.tsv').write_text('1\t111\t0\t-\t/x\n2\t-\t0\t-\t/x\n')        # 111: recorded, finished
+        (tmp / 'scheduler').mkdir()
+        fakes = {'squeue': f'[[ $* == *"%F|%Z"* ]] && printf "333|{ws}/native\\n444|{tmp}/ws2\\n" && exit',
+                 'sacct': f'[[ $* == *WorkDir* ]] && printf "666_1|{ws}\\n777|/elsewhere\\n" && exit',
+                 'scancel': ''}
+        for name, body in fakes.items():
+            (tmp / 'scheduler' / name).write_text(f'#!/bin/bash\n{body}\necho "{name} $*"\n')
+            (tmp / 'scheduler' / name).chmod(0o755)
+        env = {**os.environ, 'PATH': f"{ws / '.ist/bin'}:{tmp / 'scheduler'}:{os.environ['PATH']}",
+               'IST_JOB_RECORD': str(ws / '.ist/jobs.tsv')}
+
+        def run(*args):
+            done = subprocess.run(args, env=env, capture_output=True, text=True)
+            return done.stdout.strip(), done.returncode
+
+        self.assertEqual(run('squeue', '-o', '%i'), ('squeue -o %i --jobs=333', 0))     # not 444, a sibling folder
+        self.assertEqual(run('squeue', '-j', '444'), ('squeue --name=no-job-of-this-workspace', 0))
+        self.assertEqual(run('sacct', '-X', '-j', '666_1,777'), ('sacct -X --jobs=666_1', 0))
+        self.assertEqual(run('sacct'), ('sacct --jobs=111,333,666', 0))
+        self.assertEqual(run('scancel', '-u', 'me'), ('scancel -u me 333', 0))
+        self.assertEqual(run('scancel', '111'), ('scancel 111', 0))
+        self.assertEqual(run('scancel', '333', '444'), ('', 1))
+        env.pop('IST_JOB_RECORD')
+        self.assertEqual(run('squeue', '-j', '444'), ('squeue -j 444', 0))
 
     def test_no_session_sees_the_contracts_or_memory_as_files(self):
         import run_task
@@ -158,18 +208,6 @@ class MemoryExperiment(unittest.TestCase):
         tmpfs = {args[i + 1] for i, a in enumerate(args) if a == '--tmpfs'}
         self.assertTrue({str(run_task.ROOT / 'contracts'), str(run_task.MEMORY)} <= tmpfs)
         self.assertIn(['--bind', str(tmp / 'servers'), '/tmp/ist-mcp'], [args[i:i + 3] for i in range(len(args) - 2)])
-
-    def test_a_no_exec_session_has_no_pipeline_software_and_no_scheduler(self):
-        import run_task
-        tmp = Path(tempfile.mkdtemp())
-        args = run_task.sandbox(tmp / 'ws', tmp / 'native', [], no_exec=True)
-        tmpfs = {args[i + 1] for i, a in enumerate(args) if a == '--tmpfs'}
-        envs = run_task.ROOT / '.local/envs'
-        self.assertIn(str(envs / 'merlin'), tmpfs)
-        self.assertNotIn(str(envs / 'magenta'), tmpfs)                 # it runs the agent
-        binds = {args[i + 2]: args[i + 1] for i in range(len(args) - 2) if args[i] == '--ro-bind'}   # target: source
-        self.assertEqual(binds['/usr/bin/sbatch'], str(run_task.ROOT / 'scripts/no-jobs-here'))
-        self.assertNotIn(str(Path.home() / 'anaconda3'), binds)
 
     def test_the_contract_tools_relay_to_servers_outside_the_sandbox(self):
         import run_task

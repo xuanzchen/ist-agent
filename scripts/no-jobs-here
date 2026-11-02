@@ -1,4 +1,0 @@
-#!/bin/bash
-# Stands in for sbatch, srun, salloc and sbcast in a no-exec benchmark session (experiments/memory/run_task.py).
-echo "$(basename "$0"): no jobs can be started in this session; write them into run.sh instead" >&2
-exit 1

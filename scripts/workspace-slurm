@@ -1,0 +1,74 @@
+#!/bin/bash
+# squeue, sacct and scancel for a benchmark workspace: only the workspace's own jobs. A session runs
+# inside the harness's Slurm job, beside the harness's other jobs and the user's; seeing them, an
+# agent once took its own job for a pipeline job and waited hours. experiments/memory/run_task.py
+# links this as <workspace>/.ist/bin/squeue, sacct and scancel. The workspace's jobs: those
+# $IST_JOB_RECORD lists (scripts/sbatch-record) and this user's jobs whose working folder is inside
+# the workspace. squeue and sacct list only them; scancel cancels only them and refuses other ids.
+self=$(readlink -f "${BASH_SOURCE[0]}")
+scheduler() {      # the scheduler's own command of this name: the first on PATH that is not this script
+  local candidate
+  while IFS= read -r candidate; do
+    [[ $(readlink -f "$candidate") == "$self" ]] || { printf '%s\n' "$candidate"; return; }
+  done < <(type -ap "$1")
+}
+name=$(basename "$0")
+real=$(scheduler "$name")
+[[ -n $real ]] || { printf '%s: no scheduler %s on PATH\n' "$name" "$name" >&2; exit 127; }
+[[ -n ${IST_JOB_RECORD:-} ]] || exec "$real" "$@"
+workspace=$(dirname "$(dirname "$IST_JOB_RECORD")")
+
+inside() {         # job|folder lines -> the jobs (array: its id) whose folder is in the workspace
+  awk -F'|' -v ws="$workspace" '$2 == ws || index($2, ws "/") == 1 { sub(/_.*/, "", $1); print $1 }'
+}
+recorded() { cut -f2 "$IST_JOB_RECORD" 2>/dev/null; }
+queue=$("$(scheduler squeue)" --me -h -o '%F|%Z' 2>/dev/null)
+queued=$( { recorded | grep -Fxf <(cut -d'|' -f1 <<< "$queue"); inside <<< "$queue"; } | grep -E '^[0-9]+$' | sort -u)
+ours() { { recorded; inside <<< "$queue"; "$(scheduler sacct)" -n -P -X -S now-3days -o JobID,WorkDir 2>/dev/null | inside
+         } | grep -E '^[0-9]+$' | sort -u; }
+master() { local id=${1%%[._]*}; printf '%s\n' "$id"; }
+
+if [[ $name == scancel ]]; then
+  ids=() options=()
+  while (($#)); do
+    case $1 in
+      -A|-M|-n|-p|-q|-R|-s|-t|-u|-w|--account|--clusters|--name|--partition|--qos|--reservation|--signal|--state|\
+      --user|--nodelist|--wckey) options+=("$1" "$2"); shift; shift ;;
+      -*) options+=("$1"); shift ;;
+      *) ids+=("$1"); shift ;;
+    esac
+  done
+  if ((${#ids[@]})); then
+    mine=$(ours)
+    for id in "${ids[@]}"; do
+      grep -Fxq "$(master "$id")" <<< "$mine" ||
+        { printf 'scancel: job %s is not a job of this workspace; nothing was cancelled\n' "$id" >&2; exit 1; }
+    done
+  else
+    mapfile -t ids < <(grep . <<< "$queued")
+    ((${#ids[@]})) || exit 0
+  fi
+  exec "$real" "${options[@]}" "${ids[@]}"
+fi
+
+asked=() rest=()   # squeue and sacct: the jobs asked for, by -j/--jobs, and the other arguments
+ask() { local parts; IFS=, read -ra parts <<< "$1"; asked+=("${parts[@]}"); }
+while (($#)); do
+  case $1 in
+    -j|--jobs) ask "$2"; shift; shift ;;
+    --jobs=*) ask "${1#--jobs=}"; shift ;;
+    -j*) ask "${1#-j}"; shift ;;
+    *) rest+=("$1"); shift ;;
+  esac
+done
+[[ $name == squeue ]] && allowed=$queued || allowed=$(ours)
+if ((${#asked[@]})); then
+  list=()
+  for id in "${asked[@]}"; do
+    grep -Fxq "$(master "$id")" <<< "$allowed" && list+=("$id")
+  done
+else
+  mapfile -t list < <(grep . <<< "$allowed")
+fi
+((${#list[@]})) || exec "$real" "${rest[@]}" --name=no-job-of-this-workspace
+exec "$real" "${rest[@]}" --jobs="$(IFS=,; printf '%s' "${list[*]}")"

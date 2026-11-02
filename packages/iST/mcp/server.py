@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -127,6 +128,21 @@ def lookup(c: dict, ident: str) -> tuple[str, dict]:
 
 
 
+def checkout_of(path: str, known: dict) -> str | None:
+    """The one contract whose source revision the git checkout holding `path` is at."""
+    where = Path(path).expanduser()
+    if '/' not in path or not where.exists():
+        return None
+    head = subprocess.run(['git', '-C', str(where if where.is_dir() else where.parent), 'rev-parse', 'HEAD'],
+                          capture_output=True, text=True)
+    if head.returncode:
+        return None
+    hits = [name for name, folder in known.items()
+            if ((yaml.safe_load((folder / name / 'pipeline.yaml').read_text()) or {}).get('source') or {}).get('revision')
+            == head.stdout.strip()]
+    return hits[0] if len(hits) == 1 else None
+
+
 class Session:
     """Where one tool call works. A host that knows the session sets IST_WORKSPACE (scripts/ist
     does); otherwise the agent passes `workspace`, its working directory, with the call. Runs may
@@ -139,12 +155,18 @@ class Session:
         self.site_roots = os.environ.get('IST_WRITE_ROOTS')
 
     def contract(self, pipeline: str) -> dict:
-        """The first contract folder on the search path that has this pipeline."""
+        """The first contract folder on the search path that has this pipeline, named as its folder
+        (case ignored) or by the path of a checkout, or a folder in it, at its source revision."""
+        known = {}
         for folder in self.contracts:
-            if (folder / str(pipeline) / 'pipeline.yaml').is_file():
-                return load(folder, pipeline)
-        known = sorted({p.parent.name for folder in self.contracts for p in folder.glob('*/pipeline.yaml')})
-        raise ContractError(f'no contract for pipeline {pipeline!r}; known: {known}')
+            for path in sorted(folder.glob('*/pipeline.yaml')):
+                known.setdefault(path.parent.name, folder)
+        name = str(pipeline)
+        if name not in known:
+            name = next((n for n in known if n.lower() == name.lower()), None) or checkout_of(name, known)
+        if name:
+            return load(known[name], name)
+        raise ContractError(f'no contract for pipeline {pipeline!r}; known: {sorted(known)}')
 
     def workspace(self, given: str | None, required: bool = True) -> Path | None:
         chosen = given or self.host_workspace
@@ -177,7 +199,8 @@ def build(contracts: list[Path] | Path, memory: Path | None, tools: str = 'read'
         def read_contract(pipeline: str, id: str | None = None, workspace: str | None = None) -> str:
             """Read a pipeline contract.
 
-            Without `id`: the overview (workflows, entries, parameter files, values given at run,
+            pipeline: the contract's name, e.g. "merlin" (case does not matter), or the path of the
+            pipeline's checkout. Without `id`: the overview (workflows, entries, parameter files, values given at run,
             inputs, final outputs, known issues, record counts). With `id` ("entries/gr" or a bare
             id): that record, which records refer to it, its known issues and, when memory is on,
             the run experience that names it. workspace: your working directory (absolute path).

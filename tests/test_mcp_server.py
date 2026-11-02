@@ -1,6 +1,7 @@
 """The MCP server's per-call session: workspace, write roots, memory off and the contract search path."""
 import asyncio
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -61,6 +62,18 @@ class Server(unittest.TestCase):
         with self.assertRaises(Exception) as caught:
             self.call('read', 'read_contract', pipeline='nope')
         self.assertIn("known: ['other', 'toy']", str(caught.exception))
+
+    def test_a_contract_is_found_by_name_in_any_case_or_by_its_checkout(self):
+        self.assertIn('second', self.call('read', 'read_contract', pipeline='Other'))
+        subprocess.run(['git', 'init', '-q', str(self.native)], check=True)
+        subprocess.run(['git', '-C', str(self.native), '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q',
+                        '--allow-empty', '-m', 'x'], check=True)
+        head = subprocess.run(['git', '-C', str(self.native), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout
+        with self.assertRaises(Exception):                              # no contract at this revision yet
+            self.call('read', 'read_contract', pipeline=str(self.native))
+        pipeline = self.second / 'other/pipeline.yaml'
+        pipeline.write_text(yaml.safe_dump({**yaml.safe_load(pipeline.read_text()), 'source': {'revision': head.strip()}}))
+        self.assertIn('second', self.call('read', 'read_contract', pipeline=str(self.native / 'make.sh')))
 
     def test_runs_need_a_workspace_and_stay_inside_it(self):
         start = dict(pipeline='toy', target='all', pipeline_dir=str(self.native), values={'tag': 't'})
