@@ -55,6 +55,31 @@ class Supervise(unittest.TestCase):
         self.assertIn('wake: jobs 111 left the queue', log)
         self.assertIn('agent reported DONE', log)
 
+    def test_the_next_wake_names_commands_the_session_deadline_stopped(self):
+        tmp = Path(tempfile.mkdtemp())
+        workspace = tmp / 'ws'
+        workspace.mkdir()
+        ist = FAKE_IST.replace(
+            "(session / 'answer.md').write_text('Submitted job 111.')",
+            "(session / 'answer.md').write_text('DONE, it is still running.'); "
+            "(session / 'receipt.json').write_text(json.dumps({'background_stopped': ['python -m merlin x']}))"
+        ).replace("else:\n", "else:\n    (ws / 'prompt2').write_text(sys.argv[2])\n")
+        for name, body in (('ist', ist), ('squeue', FAKE_SQUEUE)):
+            (tmp / name).write_text(f'#!{sys.executable}\n' + body)
+            (tmp / name).chmod(0o755)
+        (tmp / 'request.txt').write_text('Run the thing.')
+        env = {**os.environ, 'IST_SUPERVISE_IST': str(tmp / 'ist'), 'IST_SQUEUE': str(tmp / 'squeue')}
+        subprocess.run([sys.executable, str(ROOT / 'scripts/supervise.py'), str(workspace), '--request',
+                        str(tmp / 'request.txt'), '--poll', '0.05', '--hours', '0.01'], env=env, timeout=60)
+        log = (workspace / '.ist/supervise.log').read_text()
+        self.assertIn('stopped at the session deadline: python -m merlin x', log)
+        self.assertIn('wake: commands stopped at the session deadline', log)   # the first DONE did not end it
+        self.assertEqual((workspace / 'calls').read_text(), '2', log)
+        prompt = (workspace / 'prompt2').read_text()
+        self.assertTrue(prompt.startswith('Your last session reached its time limit'), prompt)
+        self.assertIn('python -m merlin x', prompt)
+        self.assertIn('Continue the task.', prompt)
+
     def test_stage_jobs_submitted_from_the_workspace_count_as_running(self):
         tmp = Path(tempfile.mkdtemp())
         workspace = tmp / 'ws'

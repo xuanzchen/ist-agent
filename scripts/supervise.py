@@ -9,7 +9,9 @@ recorded leaves the queue or a process its runs or sessions left running on this
 nothing is running (after 10 min, then 20, ... up to 2 h while the agent chooses to wait), and
 every 2 h while jobs run. A call that brings no reply (the model could not be reached) is tried
 again after 1, 5 and 15 min. Polling the queue costs no model
-tokens. Stops when the agent's reply begins with DONE.
+tokens. Stops when the agent's reply begins with DONE. A session waits for the commands its shell
+moved to the background until its time limit; if the limit stopped any, the agent is woken at once
+and told which, even after a DONE.
 Every sbatch call in the session, and in the jobs it submits, goes through scripts/sbatch-record,
 which lists it in .ist/jobs.tsv; those jobs count as the workspace's whatever tool submitted them.
 IST_SUPERVISE_PREFIX wraps every call (a sandbox or network wrapper), e.g. "bwrap --ro-bind ...".
@@ -38,6 +40,8 @@ RESUME = ("You were interrupted: the process that follows your runs stopped and 
           "have passed. Your request, as given at the start:\n\n{request}\n\nBefore starting anything, check every "
           "run and job you started in this workspace: they may have finished, failed or still be running. Go on from what exists; do not start again what is done or still "
           "running. " + CONTINUE.removeprefix('Continue the task. '))
+STOPPED = ("Your last session reached its time limit while these commands in your shell were still running; "
+           "they were stopped and did not finish: {commands}.\n\n")
 SESSION = '.ist/session-processing.json'          # written by scripts/ist once the role has a session
 JOBS = '.ist/jobs.tsv'                            # written by scripts/sbatch-record
 
@@ -102,6 +106,8 @@ class Supervisor:
         self.poll, self.first_backoff, self.heartbeat, self.retries = poll, backoff, heartbeat, retries
         self.log = self.workspace / '.ist/supervise.log'
         self.log.parent.mkdir(parents=True, exist_ok=True)
+        self.stopped: list[str] = []       # background commands the last session left running at its deadline
+        self.receipts_read: set[Path] = set()
 
     def note(self, text: str):
         with self.log.open('a') as out:
@@ -136,8 +142,9 @@ class Supervisor:
 
     def turn(self, why: str, prompt: str | None) -> bool:
         """One wake, tried again after short pauses while no reply comes; True when the reply
-        begins with DONE. prompt None: the opening prompt, decided again on every try (a failed
-        start may already have created the session)."""
+        begins with DONE and the session's deadline stopped none of its shell's commands (a DONE
+        given while they ran was given before they ended). prompt None: the opening prompt, decided
+        again on every try (a failed start may already have created the session)."""
         for attempt, pause in enumerate([0, *self.retries]):
             if pause:
                 self.note(f'no reply; trying again in {pause:g} s')
@@ -145,7 +152,7 @@ class Supervisor:
             label, text = self.opening() if prompt is None else (why, prompt)
             answer = self.wake(label + (f' (retry {attempt})' if attempt else ''), text)
             if answer is not None:
-                return answer.lstrip().startswith('DONE')
+                return answer.lstrip().startswith('DONE') and not self.stopped
         return False
 
     def wake(self, why: str, prompt: str) -> str | None:
@@ -162,7 +169,23 @@ class Supervisor:
                    if p.stat().st_mtime >= started - 5]
         answer = max(answers, key=lambda p: p.stat().st_mtime).read_text() if answers else ''
         self.note('reply: ' + ' '.join(answer.split())[:300] if answer else 'no reply')
+        receipts = [p for p in (self.workspace / '.ist/sessions').glob('processing-*/receipt.json')
+                    if p.stat().st_mtime >= started - 5 and p not in self.receipts_read]
+        self.receipts_read |= set(receipts)
+        try:
+            receipt = json.loads(max(receipts, key=lambda p: p.stat().st_mtime).read_text()) if receipts else {}
+        except (OSError, ValueError):
+            receipt = {}
+        self.stopped = [str(c) for c in receipt.get('background_stopped') or []]
+        if self.stopped:
+            self.note('stopped at the session deadline: ' + '; '.join(self.stopped)[:300])
         return answer or None
+
+    def continuation(self) -> str:
+        """The prompt of a later wake, telling first what the last session's deadline stopped."""
+        if not self.stopped:
+            return CONTINUE
+        return STOPPED.format(commands='; '.join(self.stopped)) + CONTINUE
 
     def run(self, hours: float) -> bool:
         deadline = time.time() + hours * 3600
@@ -174,7 +197,9 @@ class Supervisor:
             time.sleep(self.poll)
             now, current = time.time(), self.active()
             ended = before - current
-            if ended:
+            if self.stopped:
+                why = 'commands stopped at the session deadline'
+            elif ended:
                 pids = sorted(e[4:] for e in ended if e.startswith('pid '))
                 jobs = sorted(e for e in ended if not e.startswith('pid '))
                 why = '; '.join(([f"jobs {','.join(jobs)} left the queue"] if jobs else []) +
@@ -185,7 +210,7 @@ class Supervisor:
                 why = 'heartbeat'
             else:
                 continue
-            if self.turn(why, CONTINUE):
+            if self.turn(why, self.continuation()):
                 self.note('agent reported DONE')
                 return True
             last, before = time.time(), self.active()

@@ -13,8 +13,9 @@ Your working directory is the workspace. Runs, their logs and outputs stay insid
 3. **Check before starting.** Read each setting you rely on against the code that reads it.
    Fix what would fail in your copies. Never start a run you expect to fail to see what happens.
    A step that needs a person is the user's to do: ask, then go on.
-4. **Start.** Submit with sbatch or the pipeline's launcher, from the workspace. Note the
-   commands and the job ids in the workspace.
+4. **Start.** Run the pipeline's work as Slurm jobs, from the workspace: submit it with sbatch,
+   or with the pipeline's launcher where that submits the jobs itself. Note the commands and the
+   job ids in the workspace.
 5. **Follow.** Check jobs with squeue and sacct and the files each step writes. Do not wait
    inside a turn: once your jobs are submitted or running, end the turn; you are called back when
    one of them leaves the queue (or after a while if nothing runs). When a step stalls or fails,

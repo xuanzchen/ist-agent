@@ -119,7 +119,7 @@ try {
   const [{createAgentSessionForHost}, {AuthStorage}, {ModelRuntime}, {ModelRegistry},
     {SessionManager}, {SettingsManager}, {loadExternalAuth},
     {createMagentaCredentialStore}, {createAgentSessionRuntime}, {InteractiveMode},
-    {isRetryableAssistantError}, {isContextOverflow}] = await Promise.all([
+    {isRetryableAssistantError}, {isContextOverflow}, {isBackgroundEventActiveStatus}] = await Promise.all([
       "pi/coding-agent/src/core/sdk.ts", "pi/coding-agent/src/core/auth-storage.ts",
       "pi/coding-agent/src/core/model-runtime.ts", "pi/coding-agent/src/core/model-registry.ts",
       "pi/coding-agent/src/core/session-manager.ts", "pi/coding-agent/src/core/settings-manager.ts",
@@ -128,6 +128,7 @@ try {
       "pi/coding-agent/src/core/agent-session-runtime.ts",
       "pi/coding-agent/src/modes/interactive/interactive-mode.ts",
       "pi/ai/src/utils/retry.ts", "pi/ai/src/utils/overflow.ts",
+      "pi/coding-agent/src/core/background-events.ts",
     ].map(load));
   const provider = process.env.IST_MODEL_PROVIDER ?? "anthropic";
   const authStorage = AuthStorage.inMemory();
@@ -296,11 +297,27 @@ try {
     await new InteractiveMode(hostRuntime).run();
   } else {
     const seconds = Number(process.env.IST_SESSION_SECONDS ?? 45 * 60);
+    const deadline = Date.now() + seconds * 1000;
     abortTimer = setTimeout(() => { receipt.limit_reached = `${seconds} second session deadline`; void session.abort(); }, seconds * 1000);
     await session.prompt(`Session budget: at most ${callLimit} tool calls and ${Math.round(seconds / 60)} minutes; ` +
       "plan your work to give your answer within them.\n" +
       `Session capability: image input ${model.input.includes("image") ? "supported" : "unavailable"}. ` +
       "Only claim visual observations after a successful image read. Rendered images and numerical QC alone are not visual review.\n\n" + task);
+    // A shell command still running after a few seconds moves to the background, and Magenta tells
+    // the agent that its result will wake it. Keep that promise until the session deadline, as
+    // Magenta's one-shot `--background-policy wait` does: wait for the background work and for the
+    // turns its results start. Whatever still runs at the deadline is stopped when the runtime is
+    // disposed; the receipt names it, and the supervisor tells the agent at its next wake.
+    const active = () => session.getBackgroundEvents().filter((event: any) => isBackgroundEventActiveStatus(event.status));
+    while (!pauseRequested && !receipt.limit_reached && Date.now() < deadline) {
+      const generation = session.getBackgroundGeneration();
+      if (!await session.waitForBackgroundIdle({timeoutMs: Math.max(0, deadline - Date.now())})) break;
+      await session.waitForExternalActivationQuiescence({timeoutMs: Math.max(0, deadline - Date.now())});
+      await session.waitForIdle();
+      if (!active().length && session.getBackgroundGeneration() === generation) break;
+    }
+    const stopped = active().map((event: any) => event.command ?? event.label);
+    if (stopped.length) receipt.background_stopped = stopped;
     receipt.status = pauseRequested ? "paused_after_submission" : receipt.limit_reached ? "failed" :
       receipt.model_error ? "failed" : receipt.last_stop_reason === "stop" ? "completed" : "incomplete";
     if (requireVision && receipt.status === "completed" && receipt.image_reads.length === 0) {

@@ -6,8 +6,10 @@ own source and documentation. Follow the `ist-process-dataset` skill.
 
 - Never write to raw data or to folders that hold other people's results. Write
   configuration copies, logs and outputs only inside your workspace.
-- Submit jobs from your workspace, with sbatch or the pipeline's own launcher, and keep the
-  commands you ran and the job ids they printed: they are how failures are found and recovered.
+- Run the pipeline's work as Slurm jobs, submitted from your workspace with sbatch or by the
+  pipeline's own launcher, and keep the commands you ran and the job ids they printed: they are
+  how failures are found and recovered. Your own shell is for short commands: it has two CPUs
+  and the session's time budget.
 - Keep the method fixed: the pipeline's code, algorithms and measurement settings are not
   yours to tune. Change only what makes the run correct (paths, resources, which stages
   run) and say why. A scientific question goes to the user.
