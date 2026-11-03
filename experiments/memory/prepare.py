@@ -1,6 +1,6 @@
 """Shared, read-only inputs for memory-experiment runs (docs/DESIGN.md, "Memory experiment").
 
-    python experiments/memory/prepare.py TASK.yaml [TASK.yaml ...]
+    python experiments/memory/prepare.py FILE#ID [FILE#ID ...]        (tasks of a benchmark task file)
 
 Copies the raw images of each task's sample and fields of view from the lab share into
 .local/experiments/data/<sample>/01_data (once; later tasks reuse them) and checks out the
@@ -18,15 +18,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 EXP = ROOT / '.local/experiments'
-
-
-def load_task(path: Path) -> dict:
-    """A task file, merged over the file its `base` key names (paths relative to the task)."""
-    task = yaml.safe_load(Path(path).read_text())
-    if task.get('base'):
-        base = load_task(Path(path).parent / task.pop('base'))
-        task = {**base, **task}
-    return task
+sys.path.insert(0, str(ROOT / 'experiments/memory'))
+from run_task import load_task    # noqa: E402
 
 
 def lock(path: Path):
@@ -67,8 +60,10 @@ def main():
     for path in sys.argv[1:]:
         task = load_task(Path(path))
         contract = yaml.safe_load((ROOT / 'contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
-        print(native(contract['source']['revision'], ROOT / task['clone']))
-        print(data(task['sample'], task['fovs'], Path(task['raw_root']), task.get('data_folder')))
+        if task.get('clone'):
+            print(native(contract['source']['revision'], ROOT / task['clone']))
+        if task.get('sample') and task.get('raw_root'):          # the lab's raw images; public data are copied by hand
+            print(data(task['sample'], task['fovs'], Path(task['raw_root']), task.get('data_folder')))
 
 
 if __name__ == '__main__':

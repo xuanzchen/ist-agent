@@ -19,7 +19,7 @@ have: write it in words.
    must agree, a stage that is off by default and fails silently) go in `issues/`, each
    pointing at the records it concerns.
 2. **Describe the pipeline by its entries**: whatever a user runs (a script, a command, a
-   notebook, a workflow file, a function) and the steps of the workflow or command that does
+   workflow file) and the steps of the workflow or command that does
    the work, one level deep: every script or job a launcher submits, every process, rule or
    nested workflow the top workflow calls, every stage a command runs in turn. A wrapper that
    only sets up a run and calls one workflow (an nf-core `main.nf`) is the launcher; the
@@ -27,8 +27,7 @@ have: write it in words.
    entry and nothing inside it is an entry: its processes and its plumbing (reading a schema,
    staging inputs, starting and stopping a compute cluster, making a temp name, splitting
    work into chunks) are its `steps`. A step started by something else has kind `stage` and
-   no `run`; a step that needs a person (a visual check, a manual annotation) has kind
-   `manual`. Two entries rarely share a `file`; the check reports it. An entry's `file` is
+   no `run`. Two entries rarely share a `file`; the check reports it. An entry's `file` is
    the file that runs; a file another entry generates is written `generated:<data id>`.
 3. **One fact once.** Every record has an `id`: its file name without `.yaml`, lowercase or
    the native name, unique across all kinds. Records refer to each other only by id.
@@ -72,13 +71,10 @@ each citing the source lines it rests on as `(file:line)`:
 - `environment`: interpreters, modules, environments (by name), containers, network access.
 - `repeats`: units the work repeats over (a field of view, a tile, a round). Each has
   `meaning` and `listed_by`: `{range: [first, last]}`; a place in a parameter file
-  `{file: <data id>, at: <JSONPath>}` (e.g. the ids of a samplesheet, `$[*].id`); a file
-  pattern `{files: "<pattern with {params}>", names: basename | stem | path}`; a command
-  `{command: "<shell command printing one name per line>", names: basename}`; or a sentence
-  when none of these lists them (the agent then lists them).
+  `{file: <data id>, at: <JSONPath>}` (e.g. the ids of a samplesheet, `$[*].id`); or a
+  sentence when neither lists them (the agent then lists them).
 
-**entries/**: `file`*, `kind`* (script | command | notebook | workflow | function | stage |
-manual), `run` (the command line that runs this entry on its own, exactly as a user would,
+**entries/**: `file`*, `kind`* (script | command | workflow | stage), `run` (the command line that runs this entry on its own, exactly as a user would,
 with `{param}`, `{data}` and `{repeat}` placeholders and one flag per parameter; leave `run`
 out when only a launcher or engine starts the entry), `reads`, `writes` (data ids),
 `reads_when` (`{data_id: condition}` for reads that depend on a parameter), `params`
@@ -91,8 +87,7 @@ holding its quality numbers), `log` (path pattern(s) of its logs; `*` for job nu
 **data/**: every file or object passed between entries or delivered: `meaning`*,
 `location`* with exactly one of `file` (path pattern or list of patterns; a URL for remote
 data), `object` (name in memory), `workflow_input` (input name of a workflow engine),
-`managed` (an engine's output), plus `published` (pattern where an engine copies managed
-data, if it does); `format` (name the format: JSON, YAML, TOML, INI, CSV, TSV and dotenv are
+`managed` (an engine's output); `format` (name the format: JSON, YAML, TOML, INI, CSV, TSV and dotenv are
 the ones the tools read; say what any other is, e.g. "Nextflow config", "MATLAB script"),
 `layout` (columns, axes, coordinate convention, index base), `per` (repeat ids),
 `written_when` (condition), `note`. A file whose location is chosen by whoever runs it uses
@@ -121,9 +116,9 @@ all):
   file in any other format (an engine config, a script with the value as a variable) write
   the place anyway, `at` naming the key or variable (`$.params.max_cpus`, `$.minIntensity`):
   the tools do not read it and the agent gives the value.
-- `{given: flag | argument | variable | cell | input, name: <native name>}`: supplied by
+- `{given: flag | argument | variable | input, name: <native name>}`: supplied by
   whoever runs the entry (a command-line flag, a function argument, an environment variable,
-  a notebook parameter cell, an engine input given on the command line);
+  an engine input given on the command line);
 - `{computed_by: entries/<id>}`: computed by that entry while it runs and passed on (array
   sizes, offsets, generated names). Runtime state such as "a cache file exists" or "the
   tile had cells" is not a parameter: write it in an algorithm, a note or an issue.
@@ -147,12 +142,11 @@ produce wrong or partial results, or mislead: `about`* (list of `<kind>/<id>`), 
 - `check`, when a parameter value can be checked before running, one of:
   `{kind: allowed_values, param, allowed}`, `{kind: at_least, param, min}`,
   `{kind: at_most, param, max}`, `{kind: pattern, param, pattern}` (a regular expression the
-  value must match), `{kind: at_most_one_set, params}`, `{kind: equals_template, param,
-  template}`, `{kind: formula, holds: "<formula>"}` for a relation between parameters (`end >=
+  value must match), `{kind: formula, holds: "<formula>"}` for a relation between parameters (`end >=
   start`, `y_col == x_col + 1`, `anchor in channels`, `len(order) == rounds`, `x != None`, `not
   flag or a <= b`); any check may add `when: <condition>` to apply only then. A formula uses
   parameter ids, numbers, strings, None/True/False, lists, `x[i]`, `+ - * / // %`, comparisons,
-  `in`, `and`/`or`/`not`, `len()` and `lower()`. A parameter set to null, left empty or set
+  `in`, `and`/`or`/`not` and `len()`. A parameter set to null, left empty or set
   to the text none or null (any case) is None (test it with `x != None`, never against `""`
   or `"none"`); the
   formula does not apply when it compares, adds, measures or looks inside None, or names a

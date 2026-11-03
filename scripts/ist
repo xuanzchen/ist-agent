@@ -4,17 +4,17 @@ set -euo pipefail
 ist_entry=$(readlink -f "${BASH_SOURCE[0]}")
 ist_install=$(dirname "$(dirname "$ist_entry")")
 if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
-  printf '%s\n' 'Usage: ist [building | optimizing | processing | generating] ["request"]' \
+  printf '%s\n' 'Usage: ist [processing | generating] ["request"]' \
     'Run in a workspace. Each role has its own resumable Magenta session; without a request it opens' \
-    'the session interactively. The default role is building. Long runs: scripts/supervise.py.'
+    'the session interactively. The default role is processing. Long runs: scripts/supervise.py.'
   exit 0
 fi
 case "${1:-}" in
-  building|optimizing|processing|generating) export IST_AGENT_ROLE="$1"; shift ;;
+  processing|generating) export IST_AGENT_ROLE="$1"; shift ;;
 esac
-export IST_AGENT_ROLE="${IST_AGENT_ROLE:-building}"
+export IST_AGENT_ROLE="${IST_AGENT_ROLE:-processing}"
 case "$IST_AGENT_ROLE" in
-  building|optimizing|processing|generating) ;;
+  processing|generating) ;;
   *) printf '%s\n' 'Unknown iST agent role.' >&2; exit 1 ;;
 esac
 export IST_WORKSPACE="$(pwd -P)"
@@ -72,7 +72,7 @@ elif [[ $# == 1 && "$1" != -* ]]; then
   printf '%s\n' "$1" > "$ist_task"
   ist_command+=("$ist_task" "$ist_output")
 else
-  printf '%s\n' 'Usage: ist [building | optimizing | processing | generating] ["request"]' >&2; exit 1
+  printf '%s\n' 'Usage: ist [processing | generating] ["request"]' >&2; exit 1
 fi
 export IST_MODEL_PROVIDER="${IST_MODEL_PROVIDER:-${ist_settings[1]}}"
 export IST_MODEL_ID="${IST_MODEL_ID:-${ist_settings[2]}}"

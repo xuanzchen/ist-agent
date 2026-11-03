@@ -29,7 +29,6 @@ dist/
 *~
 
 # Local data and generated artifacts
-/data/
 /runs/
 /artifacts/
 /scratch/

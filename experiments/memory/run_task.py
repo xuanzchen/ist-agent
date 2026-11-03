@@ -1,8 +1,8 @@
 """Run one memory-experiment task in a fresh, isolated workspace and record what happened.
 
-    python experiments/memory/run_task.py TASK.yaml --name RUN --condition learn|frozen|off|source [--memory DIR]
+    python experiments/memory/run_task.py FILE#ID --name RUN --condition learn|frozen|off|source [--memory DIR]
 
-As in Bio-Babel the two arms differ only in the read-only contract tools: source has the basic tools
+As in Bio-Babel the conditions differ only in tools: source has the basic tools
 (processing-source profile); off and frozen add ist_read_contract and ist_check_run and a note on
 using them (processing-contract), without memory (off) or with DIR as read-only memory (frozen);
 learn adds ist_record_experience, into DIR, and a note on recording (processing-contract-learn).
@@ -63,17 +63,13 @@ COLUMNS = ['run', 'task', 'condition', 'success', 'fovs_matching', 'failed_submi
 
 
 def load_task(path: Path) -> dict:
-    """A task file, merged over the file its `base` key names (paths relative to the task); or
-    FILE#ID, task ID of a benchmark task file, whose `data` paths are then named in the request."""
+    """FILE#ID, task ID of a benchmark task file, whose `data` paths are then named in the request;
+    or a file holding one task."""
     if '#' in str(path):
         file, tid = str(path).split('#', 1)
         named = yaml.safe_load(Path(file).read_text()).get('data') or {}
         return {**load_tasks(Path(file))[tid], 'named': {k: str(ROOT / v) for k, v in named.items()}}
-    task = yaml.safe_load(Path(path).read_text())
-    if task.get('base'):
-        base = load_task(Path(path).parent / task.pop('base'))
-        task = {**base, **task}
-    return task
+    return yaml.safe_load(Path(path).read_text())
 
 
 def request_of(task: dict, workspace: Path, native: Path, config: Path | None) -> str:
@@ -168,8 +164,8 @@ def contract_servers(workspace: Path, memory: Path | None):
 def sandbox(workspace: Path, native: Path, hidden: list[str], servers: Path | None = None) -> list[str]:
     """The session's view, the same in every arm: the home folder holds only HOME_SHOWN, read-only, and
     HOME is the run's own (session_home); the repository is read-only, without its history (the tasks
-    and answers are committed), experiments/, docs/ (which tell what earlier runs met), contracts,
-    memory and every part of .local but LOCAL_SHOWN and Magenta's checkout; the task's `hidden` paths
+    and answers are committed), experiments/, docs/ (which tell what earlier runs met), tests/ (which
+    quote answers), contracts, memory and every part of .local but LOCAL_SHOWN and Magenta's checkout; the task's `hidden` paths
     are empty. servers: the contract_servers folder, shown as /tmp/ist-mcp. An environment's editable
     install keeps working: its hidden clone shows the native checkout (editable_clones)."""
     home, local = Path.home(), ROOT / '.local'
@@ -179,7 +175,7 @@ def sandbox(workspace: Path, native: Path, hidden: list[str], servers: Path | No
         if (home / name).exists():
             args += ['--ro-bind', str(home / name), str(home / name)]
     args += ['--ro-bind', str(ROOT), str(ROOT)]
-    for path in [ROOT / '.git', ROOT / 'experiments', ROOT / 'docs', ROOT / 'contracts', MEMORY,
+    for path in [ROOT / '.git', ROOT / 'experiments', ROOT / 'docs', ROOT / 'tests', ROOT / 'contracts', MEMORY,
                  *(p for p in sorted(local.iterdir()) if p.name not in LOCAL_SHOWN), *map(Path, hidden)]:
         if path.is_dir():
             args += ['--tmpfs', str(path)]
@@ -193,11 +189,15 @@ def sandbox(workspace: Path, native: Path, hidden: list[str], servers: Path | No
     return args + ['--die-with-parent', '--chdir', str(workspace)]
 
 
-def experience(memory: Path | None, pipeline: str) -> int:
+def experience_ids(memory: Path | None, pipeline: str) -> list[str]:
     path = memory / f'{pipeline}.yaml' if memory else None
     if not path or not path.is_file():
-        return 0
-    return len((yaml.safe_load(path.read_text()) or {}).get('experience') or [])
+        return []
+    return [str(e.get('id')) for e in (yaml.safe_load(path.read_text()) or {}).get('experience') or [] if isinstance(e, dict)]
+
+
+def experience(memory: Path | None, pipeline: str) -> int:
+    return len(experience_ids(memory, pipeline))
 
 
 def sacct(workspace: Path, job_ids: set[str], since: float) -> list[dict]:
@@ -242,7 +242,11 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
     """The run's grade and costs. A submission is an sbatch call that printed a job id or failed
     (not `sbatch --help`); a failed job is one Slurm ended as failed or whose log shows a failure
     (failed_by_log); cpu_hours is the CPU time allocated to its jobs plus session_cpu, the seconds of
-    CPU the sessions used themselves (work run in the agent's shell, and the agent's own client)."""
+    CPU the sessions used themselves (work run in the agent's shell, and the agent's own client).
+    memory_shown: the memory entries a contract tool returned, the overview's index included;
+    memory_hits: those returned on a record the session read or in a pre-run check. Both count only
+    the `before` entries the memory had when the run started (record_experience appends new ones).
+    Whether the session then acted on one is read in its trace."""
     graded = grade(task, workspace)
     runs = [json.loads(p.read_text()) for p in sorted((workspace / '.ist/runs').glob('*/run.json'))]
     calls = [s for s in submissions(workspace) if s['job'] or s['status'] != 0]
@@ -250,7 +254,9 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
                  started)
     logged = failed_by_log(workspace, jobs)
     failed = [j for j in jobs if j['state'] in FAILED or j['job'] in logged]
-    usd, tokens, memory_hits, models = 0.0, 0, set(), set()
+    usd, tokens, models = 0.0, 0, set()
+    shown, memory_hits, args = set(), set(), {}
+    entries = experience_ids(memory, task['pipeline'])[:before]
     for events in (workspace / '.ist/sessions').glob('processing-*/events.jsonl'):
         for line in events.read_text().splitlines():
             try:
@@ -262,9 +268,15 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
                 usage = event.get('usage') or {}
                 usd += float((usage.get('cost') or {}).get('total') or 0)
                 tokens += (usage.get('input') or 0) + (usage.get('cacheRead') or 0) + (usage.get('output') or 0)
-            if event.get('type') == 'tool_execution_end' and str(event.get('toolName', '')).startswith('ist_'):
+            if event.get('type') == 'tool_execution_start':
+                args[event.get('toolCallId')] = event.get('args') or {}
+            name = str(event.get('toolName', ''))
+            if event.get('type') == 'tool_execution_end' and name.startswith('ist_') and name != 'ist_record_experience':
                 text = json.dumps(event.get('result'))
-                memory_hits |= {part.split('"')[0].split('\\')[0] for part in text.split('memory/')[1:]}
+                seen = {e for e in entries if re.search(rf'(?<![\w-]){re.escape(e)}(?![\w-])', text)}
+                shown |= seen
+                if name != 'ist_read_contract' or args.get(event.get('toolCallId'), {}).get('id'):
+                    memory_hits |= seen          # on a record the session read, or in a pre-run check
     log = workspace / '.ist/supervise.log'
     return {
         'run': workspace.name, 'task': task['id'], 'condition': condition, 'model': ','.join(sorted(filter(None, models))),
@@ -280,7 +292,8 @@ def collect(workspace: Path, task: dict, condition: str, memory: Path | None, be
         'usd': round(usd, 2), 'tokens': tokens,
         'wakes': log.read_text().count('wake:') if log.exists() else 0,
         'minutes': round((time.time() - started) / 60),
-        'memory_hits': sorted(memory_hits), 'experience_recorded': experience(memory, task['pipeline']) - before,
+        'memory_shown': sorted(shown), 'memory_hits': sorted(memory_hits),
+        'experience_recorded': experience(memory, task['pipeline']) - before,
         'done': 'agent reported DONE' in (log.read_text() if log.exists() else ''),
     }
 

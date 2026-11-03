@@ -1,6 +1,6 @@
 # Design
 
-Agreed with the user on 2026-10-01; revised after the design review of 2026-10-08.
+Agreed with the user on 2026-10-01; revised after the design reviews of 2026-10-08 and 2026-11-02.
 This is the only design document; change it only with the user's agreement.
 
 ## Goal
@@ -63,7 +63,7 @@ What belongs in the format:
    source. The pre-run check blocks what it can see would fail (a value nothing sets, a wrong
    type or choice, a missing input, a blocking known issue), and the agent may start anyway
    with a reason; the tools refuse outright only a run that would write outside the allowed
-   folders and an entry that needs a person.
+   folders.
 4. **Generality is tested on pipelines the format was not designed from.** It was designed from
    Auto_starFinder, PIPEFISH, coppafisher, easifish and MERlin, which differ in how they start
    (a generated Slurm controller, CWL, a Python command, Nextflow, Snakemake behind a command)
@@ -77,8 +77,8 @@ One folder per pipeline revision, one subfolder per kind, one file per record, e
 | Kind | Each record states |
 |---|---|
 | `pipeline.yaml` | `format: 2.0`, `id` (stable across revisions), name, purpose, assay, source repository and revision, `requires`, `start` (a workflow or entry); optional `repeats`; notes for the agent, each citing the source: `configuration` (which files, flags and defaults make up one run, how one run is chosen, which source overrides which, how stages are switched), `restart` (what a rerun skips, reuses or overwrites, and how to continue) and `environment` (interpreters, modules, environments, containers, network) |
-| `entries/` | `file`, `kind` (`script`, `command`, `notebook`, `workflow`, `function`, `stage` for a step that an engine or another entry starts, `manual` for a step that needs a person), optional `run` (the command that starts it on its own), `env` (setup lines before `run`), `reads` / `writes`, `reads_when`, `params`, `per`, `steps` (title and algorithm), `qc`, `log`, `resources`, `note` |
-| `data/` | `meaning`, `location` (a `file` template; `managed` by an engine, optionally `published` to a path; an `object` in memory; a `workflow_input`), `format`, `layout`, `per`, `written_when`, `note` |
+| `entries/` | `file`, `kind` (`script`, `command`, `workflow`, `stage` for a step that an engine or another entry starts), optional `run` (the command that starts it on its own), `env` (setup lines before `run`), `reads` / `writes`, `reads_when`, `params`, `per`, `steps` (title and algorithm), `qc`, `log`, `resources`, `note` |
+| `data/` | `meaning`, `location` (a `file` template; `managed` by an engine; an `object` in memory; a `workflow_input`), `format`, `layout`, `per`, `written_when`, `note` |
 | `params/` | `meaning`, `type`, `default`, `choices`, `unit`, `set_in` (places, in the native precedence), `note` |
 | `workflows/` | `goal`, `launch` (entries that start it), `steps` (entries in run order, each with an optional `when`), `note` |
 | `rules/` | a constraint the source declares across records: `statement`, `applies_to` |
@@ -91,9 +91,9 @@ One folder per pipeline revision, one subfolder per kind, one file per record, e
   `$['{job_section}'].run_stitch`; `for: [entries/<id>, ...]` limits a place to the entries
   that read it (one setting that each stage reads under its own key is one parameter with one
   place per stage).
-- `{given: flag | argument | variable | cell | input, name}`: given when starting the run
-  (command-line flags and arguments, environment variables, notebook parameter cells, engine
-  inputs); the agent supplies it as `values`.
+- `{given: flag | argument | variable | input, name}`: given when starting the run
+  (command-line flags and arguments, environment variables, engine inputs); the agent supplies
+  it as `values`.
 - `{computed_by: entries/<id>}`: computed while the pipeline runs (array sizes, offsets,
   generated names); unknown before.
 - A value written in code (a variable in a MATLAB or Python script) is a place in that file;
@@ -113,14 +113,12 @@ a warning. A parameter nothing sets is reported with its places, so the agent ca
 and dotenv files, which have no null. An empty string in JSON, YAML or TOML is a value.
 
 **Repeats** (`pipeline.repeats`, used by `per`): `listed_by` is a `range`, a place in a
-parameter file (`{file, at}`), a file pattern (`files`), a `command`, or a sentence, in which
-case the agent lists them.
+parameter file (`{file, at}`), or a sentence, in which case the agent lists them.
 
 **Checks** (in `issues/` with contract ids; in memory with native names): `allowed_values`,
-`at_least`, `at_most`, `pattern` (a regular expression the value must match),
-`at_most_one_set`, `equals_template`, and `formula` for relations between parameters
-(`holds: "base_end >= base_start"`: names, numbers, strings, lists, `x[i]`, arithmetic,
-comparisons, `in`, and/or/not, `len()`, `lower()`; a formula that needs a value nothing gives
+`at_least`, `at_most`, `pattern` (a regular expression the value must match), and `formula`
+for relations between parameters (`holds: "base_end >= base_start"`: names, numbers, strings,
+lists, `x[i]`, arithmetic, comparisons, `in`, and/or/not, `len()`; a formula that needs a value nothing gives
 does not apply; at most 200 characters besides spaces, one condition the source tests: a problem that only a formula
 redoing the pipeline's own logic could state stays in words); any check may carry `when`. Conditions are `param` (true for a bool, "has a value"
 otherwise), `param == value`, `param != value`, joined by `and`. An issue's check applies when
@@ -136,6 +134,11 @@ absent; problems are issues, not edits to the records they concern; every step a
 starts separately is its own entry; each fact once, records referring to each other by id;
 short prose.
 
+Pruned on 2026-11-02 to what the seven contracts use (`format_usage.py`, rule 1): the entry
+kinds notebook, function and manual, the given kind cell, `published` locations, repeats listed
+by a file pattern or a command, the checks `at_most_one_set` and `equals_template`, and
+`lower()` in formulas were removed. No contract used them; all seven validate unchanged.
+
 Instances: `contracts/<pipeline id>/` for Auto_starFinder, MERlin, pipefish, coppafisher,
 EASI-FISH, Baysor and in situ sequencing, each generated from scratch under the method frozen
 at 813af53; the commit that installed each names the revision it describes. Memory:
@@ -144,18 +147,20 @@ at 813af53; the commit that installed each names the revision it describes. Memo
 ## Using a contract (processor workflow)
 
 Overview → pre-run check (fix settings until it passes) → run → progress (diagnose
-failures from logs, adjust and rerun) → results → record experience. Tools know only the
+failures from logs, adjust and rerun) → record experience. Tools know only the
 seven kinds above; everything pipeline-specific comes from the contract's records and notes,
 from the source, and from memory.
 
 | Tool | Does |
 |---|---|
-| read contract | No id: overview (workflows, entries, parameter files, inputs and outputs, the configuration, restart and environment notes, issue list, record counts). With an id: that record, its known issues and, with memory on, run experience naming its native keys or file |
-| pre-run check | For a planned run (workflow or entry, parameter files, given `values`): refuses unreadable parameter files; reads every value it can from its place, compares it with a given one and reports parameters nothing sets; types and choices for every entry that would run, launchers included; inputs present (workflow inputs read from the job file); outputs that would be overwritten; outputs that an earlier run of the workspace, its jobs still queued or running, writes too (a warning, also shown with the commands); outputs and logs outside the folders a run may write (`IST_WRITE_ROOTS`, by default the workspace), which block and cannot be forced; entries that need a person; issue checks; then, with memory on, memory checks. Identical problems are reported once |
-| run | Executes the declared `env` and `run` lines from the pipeline checkout, with every filled value quoted; scheduler submissions are recorded with their job ids, other commands start detached with logs in the run folder. Builds every command before creating the run folder; `submit=false` only shows them; a blocked check refuses unless a reason is given; a `manual` entry is refused (a person does it). An **ad hoc command** the contract does not describe runs the same way when the agent names the files it writes (they must lie in the allowed folders) and why it is needed; it gets a run record and is not checked against the contract |
+| read contract | No id: overview (workflows, entries, parameter files, inputs and outputs, the configuration, restart and environment notes, issue list, record counts and, with memory on, one line per memory entry). With an id: that record, its known issues and, with memory on, run experience naming its native keys or file |
+| pre-run check | For a planned run (workflow or entry, parameter files, given `values`): refuses unreadable parameter files; reads every value it can from its place, compares it with a given one and reports parameters nothing sets; types and choices for every entry that would run, launchers included; inputs present (workflow inputs read from the job file); outputs that would be overwritten; outputs that an earlier run of the workspace, its jobs still queued or running, writes too (a warning, also shown with the commands); outputs and logs outside the folders a run may write (`IST_WRITE_ROOTS`, by default the workspace), which block and cannot be forced; issue checks; then, with memory on, memory checks. Identical problems are reported once |
+| run | Executes the declared `env` and `run` lines from the pipeline checkout, with every filled value quoted; scheduler submissions are recorded with their job ids, other commands start detached with logs in the run folder. Builds every command before creating the run folder; `submit=false` only shows them; a blocked check refuses unless a reason is given. An **ad hoc command** the contract does not describe runs the same way when the agent names the files it writes (they must lie in the allowed folders) and why it is needed; it gets a run record and is not checked against the contract |
 | progress | Per entry: files it should write (expanded over `per`) present, missing or older than the run; for an ad hoc command, the files it named; job states of this run; log locations of entries with problems |
-| results | Checks outputs against their declared format and layout; reads declared `qc` outputs (not yet built) |
-| record experience | After resolving a run problem: one memory entry in native names (`when` keys, scripts or log text; cause with source lines; fix; optional `prevent` check). Refused without a started run of this workspace as evidence, with keys the contract does not know, with a `prevent` that does not translate into a pre-run check, or with memory off. The same id again counts one more sighting |
+| record experience | After resolving a problem a run met (also one the contract mentions): one memory entry in native names (`when` keys, scripts or log text; cause with source lines; fix; optional `prevent` check). Refused without a started run or Slurm job of this workspace as evidence, with keys the contract does not know, with a `prevent` that does not translate into a pre-run check, or with memory off. The same id again counts one more sighting |
+
+The evaluation's groups use only read contract, pre-run check and record experience; run and
+progress serve everyday use (`ist processing`) and are not part of the evaluation.
 
 Every tool takes `workspace`, the agent's working directory: Magenta passes tool processes
 neither the session's directory nor most variables, so the agent names it (a host that knows the
@@ -170,7 +175,11 @@ Long runs are followed by code, not by a waiting agent: `scripts/supervise.py` g
 the request, then resumes its session only when one of the jobs its runs recorded leaves the
 queue, when nothing runs (after 10 min, then 20, ... up to 2 h while the agent waits), and every
 2 h while jobs run; it stops when the reply begins with DONE. Polling the queue costs no model
-tokens. (A single session ends when the model ends its turn; a 15-minute wake-up was rejected as
+tokens. A shell command still running after a few seconds moves to the background, and Magenta
+tells the agent its result will wake it; so a session waits for such commands, and for the turns
+their results start, up to its time limit; if the limit stopped any, the agent is woken at once
+and told which, even after a DONE (pilot 7 lost two runs of 4 h each when these were stopped at the
+end of the turn; a check on 2026-11-03 saw luna answer DONE while its command still ran). (A single session ends when the model ends its turn; a 15-minute wake-up was rejected as
 wasteful.) A call that brings no reply is tried again after 1, 5 and 15 min. Started again on a
 workspace that already has a session, the supervisor does not give the request as new: it tells
 the agent it was interrupted and to check its existing runs first (tested on 2026-10-17: stopped
@@ -232,6 +241,8 @@ clean installs only with a stated reason. Pushing stays with the user.
 ## Updating a contract
 
 Pipelines change; a contract follows its pipeline from revision to revision (agreed 2026-10-09).
+Built and tested, not yet used on an installed contract; the evaluation keeps every contract at
+its revision.
 
 1. **Find** (code, every 30 days, no model): `packages/iST/generation/check_updates.py` fetches each
    pipeline's clone and compares the contract's revision with the upstream head. When they
@@ -257,90 +268,154 @@ that must be refused (values given at run time that a case leaves out get placeh
 recall of known issues by cited source lines; then one real run
 (`packages/iST/generation/evaluate_contract.py`).
 
-## Memory experiment (agreed 2026-10-09)
+## Evaluation (draft for pre-registration, 2026-11-03)
 
-Question: does run memory, the experience the processor recorded while running a pipeline,
-make later runs of that pipeline more reliable and cheaper without making them less correct?
+Replaces the memory experiment agreed on 2026-10-09 (Auto_starFinder on GBM010–016, phases
+0/A/B), after the pilots of 2026-10-30 to 11-03, the review of 2026-11-02 and the user's decisions
+of 2026-11-03 (three groups; level 5 is the memory test, and all three groups take its test). It
+is frozen, with the numbers below, only with the user's agreement.
 
-- **Pipeline and data**: Auto_starFinder on GBM010–016. The lab's earlier outputs are the
-  reference: one decoded table per FOV, all from one batch config. PIPEFISH and
-  STATES_analysis come later, to test generality.
-- **Phase 0, exploration** (memory on): 4–6 ordinary tasks (other samples, FOVs and stage
-  sets) to see what actually goes wrong. Test problems come only from what happened here,
-  not from invented traps.
-- **Phase A, accumulation** (memory on, from empty): a sequence of tasks; the agent records
-  experience. The memory is then frozen.
-- **Phase B, test**: 6 tasks not seen in phase A (other samples or FOVs), fixed before the
-  phase starts. Each runs with the frozen memory and without memory, 3 times per condition;
-  model, contract, tools and prompts are the same in both. A learning curve (one sequence
-  run with accumulating memory and without) is secondary.
-- **Measures per run**: success (the outputs match the lab's: decoded spots byte for byte; a task's
-  further checks for gene counts, taken from the lab's per-spot normalization report, and for
-  aligned nuclei images and their shifts); failed submissions
-  and failed jobs; CPU hours of failed jobs (from Slurm); model cost, tokens, wake-ups and
-  wall time; memory side effects (a memory check that refuses a working setting, or
-  misleading advice).
-- **Isolation**: a fresh workspace per run. Without memory, the memory tools are off, and the
-  memory folder and every other run's workspace are hidden from the session, because old
-  session logs hold experience too. With frozen memory, the folder is read-only.
-- **Memory scope**: per pipeline. Cluster and environment experience is recorded under the
-  pipeline too, for now.
-- **Scale**: about 36 test runs and 150–200 dollars of model cost in all.
-- **One run at a time**: concurrent runs see each other's jobs in the queue. Each (task,
-  repeat) is a block whose two conditions run back to back in random order, and the blocks are
-  shuffled, so both conditions meet the same cluster load.
-- **The shared pipeline checkout is read-only**, as in a lab's shared installation. The
-  pipeline writes Slurm logs into it, so the agent must work around that (all five agents of
-  the first exploration copied it into their workspace). This stays a real problem of the setup.
-- **The user's conda installation is read-only** inside the sandbox. Gene counting (and other
-  Python stages) activates `data_analysis_env`, which this installation lacks; that also stays a
-  real problem, to be solved inside the workspace.
-- **Code**: `experiments/memory/` holds `prepare.py` (shared read-only inputs and checkout),
-  `run_task.py` (one isolated run and its measures; `--resume` continues a run whose job was
-  stopped), `schedule.py` (a phase as a chain of Slurm jobs), `freeze.py` (read-only memory
-  with a manifest), `analyze.py` (per-task means, paired sign and permutation tests), `tasks/`
-  and `plans/`.
-- **State**: the exploration of 2026-10-10 to 10-12 (E1–E5, two fields of view each): E1, E3 and
-  E4 reproduced the lab's decoded spots byte for byte (E4 was confirmed by a resumed session on
-  10-17); E2 (gene counts) and E5 (nuclei registration) never reached the model because the
-  proxy was down. Phases A and B have not run.
+Question: does run memory, the experience the processor records while running a pipeline and
+backs with a real run, make later runs of that pipeline more reliable and cheaper without making
+them less correct? Secondary: does the contract help on top of the pipeline's source?
+
+**Groups**, three, as the user set them on 2026-10-28. As in Bio-Babel they differ only in tools
+(`packages/iST/package.toml`, `scripts/magenta-paths.mts`); the pipeline's source is visible to all.
+1. Source (condition `source`): basic tools (read, write, edit, bash, todo).
+2. Contract (`off`): group 1 plus read contract and pre-run check, and a prompt paragraph on them.
+3. Contract and memory: group 2 plus memory, run in two ways.
+   - Learning (`learn`): it also has record experience and a paragraph on recording: a problem a
+     run met and resolved, also one the contract mentions, in native names, with a Slurm job as
+     evidence.
+   - Tested (`frozen`): its memory is read-only and shown by the contract tools (one line per
+     entry in the overview, the entries that name a record when it is read, prevent checks in the
+     pre-run check). It then shares group 2's profile, so the two differ only in the memory's
+     content, and the memory does not change during the test.
+
+No session sees contracts or memory as files; their servers run outside the sandbox.
+
+**Levels** (`experiments/benchmark/tasks/`). 1: questions answered from the source; 2: an ordinary
+run; 3: resume, rerun or check a run from a seeded state; 4: one dataset with real quirks; 5: a
+sequence of requests on different batches of one pipeline's data, each in a fresh session and
+workspace, on which problems recur; only group 3 carries anything from one request to the next,
+its memory. Each task names its origin (a real run, or our own mistake), never names a contract,
+and is graded by rules: answer rules, or output checks against reference runs, byte identity where
+the run is seeded and otherwise agreement with the authors' or the lab's spots, with bounds from
+our own repeats (lowest r − 0.10, matched shares 0.75 × the lowest). Publishable results use
+public data only: MERlin on CZ Biohub's Vizgen MERFISH runs and Auto_starFinder on the public
+STATES data; tasks on the group's GBM data go to an internal report. Levels 1–4 compare groups 1
+and 2; every task used in pilots 1–7 is a development task, which may serve that comparison or
+phase L, never phase T.
+
+**Level 5, the memory test** (primary), per pipeline and model, each replicate with its own memory
+(`schedule.py`, memory `...-r{repeat}`). The batches:
+- MERlin (publication): the seven runs of the CZ Biohub deposit. They differ in tissue, data
+  organization (liver's, or Cellbound's 24 bits over 8 rounds), codebook file, tiling (09-18 joins
+  three regions), density, the two position files of Settings (only Tiles.txt is the authors'), and
+  in which fields are asked for (numbers not from 0 must be renumbered). They share the cluster's
+  problems: MERlin's `~/.merlinenv` for its jobs, exit 0 when steps fail, a read-only checkout.
+  The Zhuang lab's raw sets are on the Brain Image Library, whose download server has been down
+  since late October 2026 (still down on 2026-11-03); if it returns before the freeze, one of its
+  sets may join as a batch from another lab.
+- Auto_starFinder (group report): GBM samples of plate04 (GBM010–016) and plate05 (GBM017–021),
+  which differ in z depth, the best reference round, empty or moved fields and a configuration
+  copied from the other plate; the lab's earlier outputs are the reference (their code revision
+  is checked when each reference is built).
+
+1. Learning (phase L): a sequence of 6 requests on some batches (MERlin: liver 021221 and 021621,
+   kidney 121021 and liver 09-18: merlin-L2-03, L2-04, L4-01 and L4-02, the resume L3-05 and the
+   area-3 rerun L3-06; Auto_starFinder: plate04 samples). Group 3 learns, in two orders, as planned and
+   reversed, to show order effects (as Evo-Memory reports them). Groups 1 and 2 run the same
+   requests once per repeat: they carry nothing between requests, so order does not matter, and
+   they give the learning curves something to stand against. Each replicate's memory is then frozen
+   (`freeze.py`) and published verbatim.
+2. Test (phase T): at least 8 requests per pipeline on batches phase L did not use (MERlin: liver
+   021721 and kidney 111921, on fields no pilot used, merlin-L5-01 to L5-08: an ordinary run on
+   two pairs of fields of each, and a resume and an area-3 rerun on the first pair; Auto_starFinder:
+   plate05 samples), of the
+   kinds phase L had (an ordinary run, fields not numbered from 0, a resume, a rerun with a changed
+   setting), fixed before phase L runs and never piloted. All three groups, group 3 with the
+   memory of the same replicate; the three conditions of a task and repeat run back to back in
+   random order, blocks shuffled. This is the held-out design of ExpeL, of AWM's offline setting
+   and of STATE-Bench's learning track.
+
+A learn pilot per model checks that memory is recorded, shown and used: pilot 7 (2026-11-02/03,
+on an earlier sequence that included 021721 and 111921) did so for MERlin.
+
+**Measures** per run (`run_task.py`, `grade.py`): success (every check passed) and score; failed
+submissions and failed jobs (Slurm's state, or a job log that ends in a traceback or a failed
+Snakemake run, since MERlin exits 0 when its steps fail); CPU hours of failed jobs; CPU hours (its
+jobs plus the sessions' own CPU); model cost and tokens; wake-ups; wall time; memory shown (an
+entry a contract tool returned) and hit (returned on a record read or in a pre-run check); entries
+recorded. Whether a session acted on an entry is read in its trace.
+
+**Analysis** (`analyze.py`), per pipeline and model; tasks are the unit, each task's repeats
+averaged. MERlin's is the publishable result; Auto_starFinder's goes to the group report.
+- Primary: success, group 3 (frozen) minus group 2, the mean paired difference over the phase-T
+  tasks with a 95% bootstrap interval (tasks resampled) and an exact sign-flip permutation p,
+  Holm-adjusted across the two models; α 0.05.
+- Secondary, read only if success is not worse by more than 10 points: CPU hours of failed jobs
+  (difference) and model cost (ratio of geometric means), each with its interval.
+- Contract (secondary study): group 2 minus group 1, analysed the same way on the phase-T tasks
+  and, separately, on levels 1–4.
+- Reported, not tested: pass^k (tasks passed in every repeat); harm (tasks group 3 failed and
+  group 2 passed in most repeats, and memory checks that blocked a working setting); failures no
+  run could reveal (a wrong result with no error, such as the wrong position file), counted apart;
+  memory shown and hit; tokens, wall time and wake-ups; the learning curves of phase L.
+
+**Fixed before the formal runs:** the commit of tools, prompts and harness; task files,
+references and bounds with their hashes; the models (`gpt-5.6-sol`, `gpt-5.6-luna`; the id each
+run used is recorded); limits (1800 s per session, 200 tool calls, the hours per run); repeats
+(luna 5, sol 3 per cell; phase L has as many replicates as phase T has repeats); the order seed;
+the budget. A run that got no model reply or met a cluster fault is rerun up to twice, every
+attempt kept; failures the agent causes count. No repeats are added after results are seen; a
+harness bug found during the runs means rerunning every group on the tasks it touched.
+
+Estimate for MERlin, at pilot 7's model cost per run (sol $3.0, luna $0.2): phase L 72 sol and 120
+luna runs (group 3: 6 requests × 2 orders × replicates; groups 1 and 2: 6 × repeats each), phase T
+72 and 120 (8 requests × 3 groups × repeats): about $480, $580 with a fifth more for reruns.
+Auto_starFinder is priced after its learn pilot.
+
+**Isolation.** A fresh workspace per run. The sandbox shows the workspace, the shared read-only
+inputs, the pipeline checkout and the iST installation; it hides the repository's history,
+`experiments/`, `docs/`, `tests/`, contracts, memory, other runs and the lab's results. `squeue`,
+`sacct` and `scancel` show a session only its workspace's jobs (`scripts/workspace-slurm`), and
+the run's own record lies beside the workspace. Every request ends by asking for a reply that
+begins with DONE once everything is done. Runs of a chain run one at a time.
+
+**Threats to validity**, reported with the results: the models may have seen MERlin's public
+code; the harness was tuned on the development tasks, and pilot 7 saw two of phase T's MERlin runs
+(on other fields, with a memory that was discarded); the publishable memory evidence rests on one
+deposit, the batches of one lab; our MERlin runs match 28–75% of the authors' spots (they used
+Vizgen's MERlin), so success there is agreement within bounds, not identity. Out of scope: a
+fourth group that runs a whole sequence in one long session (D), and a plain-notes memory (the
+contribution is memory backed by runs and turned into checks, not a memory store).
 
 ## Order of work
 
 1. Clean the repository. Done 2026-10-01 (tag `archive/before-cleanup-20261001`).
-2. Contract format. v1.0 2026-10-07, v1.1 2026-10-08, v2.0 2026-10-26 (general across five
-   pipelines; see the format section).
-3. MCP tools: read contract, pre-run check, run, progress (done; revised after the
-   2026-10-08 review); record experience (done 2026-10-08); results to do. Magenta loads two
-   declarations, `tools/ist-processor/` (read only) and `tools/ist-processor-run/` (workspace
-   and memory write).
-4. Automatic generation with the orchestrator (revised after the 2026-10-08 review).
-5. Evaluation protocol and repeated experiments.
-6. One real run with a generated contract on 1–2 GBM FOVs (`module load matlab/2023a`). Done
-   2026-10-09: the processor ran spot decoding on GBM010 Position001–002 with the o3 contract;
-   the decoded spots match the lab's earlier outputs byte for byte (model cost $2.89).
-7. More pipelines, to make the format general (decided 2026-10-26): coppafisher (ISS),
-   easifish (EASI-FISH, Nextflow) and MERlin (MERFISH) beside Auto_starFinder and PIPEFISH;
-   format 2.0 from all five; hold-outs Baysor and `in_situ_seq` to test it. Contracts and a
-   benchmark across pipelines come before the memory experiment.
+2. Contract format: v1.0 2026-10-07, v1.1 2026-10-08, v2.0 2026-10-26 (general across five
+   pipelines), pruned 2026-11-02.
+3. MCP tools: read contract, pre-run check, run, progress, record experience. Magenta loads two
+   declarations, `tools/ist-processor/` (read only) and `tools/ist-processor-run/` (workspace and
+   memory write).
+4. Automatic generation with the orchestrator; seven contracts generated from scratch under the
+   method frozen at 813af53 (2026-10-29/30). Phase one closed on 2026-10-28.
+5. One real run with a generated contract (2026-10-09): spot decoding on GBM010
+   Position001–002 matched the lab's outputs byte for byte ($2.89).
+6. Benchmark harness and pilots 1–6 (2026-10-30 to 11-01); review and fixes 2026-11-02; learn
+   pilot 7 (2026-11-02/03).
+7. Next: the harness fixes from pilot 7; the level-5 requests (MERlin's two new phase-L requests
+   and its phase-T requests with their references, then GBM plate04/plate05); the STATES task; the
+   freeze; the formal runs.
 
-Builder and optimizer wait; they will reuse the same contract and tools.
+Builder and optimizer are future work; they will reuse the same contracts and tools.
 
 ## Known state
 
-- The earlier runtime and example tools (`ist_inspect`, `ist_submit`, `ist_status`,
-  `ist_collect`, `ist_compare`), the earlier contract format (`ist-analysis` skill) and their
-  tests were removed on 2026-10-10; they are in Git tag `archive/before-restructure-20261010`.
-  The building and optimizing agents are placeholders until they are redesigned on the
-  contracts and tools.
-- Format 2.0 contracts (2026-10-26): auto_starfinder, pipefish and coppafisher converted from
-  1.1; easifish generated; Baysor and `in_situ_seq` generated as hold-outs, which the format
-  was not designed on. Each passes the pre-run check on its known-good inputs, or blocks only
-  for what those inputs really lack. MERlin waits for its data (Brain Image Library offline
-  while it moves). The hold-outs showed that checks could not relate two parameters (`end >=
-  start`); the `formula` kind was added for them on 2026-10-26, so the two are no longer
-  untouched hold-outs.
-- Memory off: a workspace holding `.ist/memory-off` starts the MCP server without memory.
-  Magenta passes only a few variables to tool processes, so an experiment gives a run its own
-  memory by mounting that folder over `memory/` in the run's sandbox (experiments/memory),
-  which also hides it from the agent's own file tools when memory is off.
+- `memory/` holds no entries; pilot 7's memories are in `.local/experiments/memory/p7-learn-*`.
+- Removed, kept in Git tags: the earlier runtime, example tools and contract format
+  (`archive/before-restructure-20261010`); the format-1.1 converter, the building and optimizing
+  placeholders and the GBM exploration tasks of 2026-10-10 (`archive/before-review-cleanup-20261102`).
+- Memory off: a workspace holding `.ist/memory-off` starts the MCP server without memory; the
+  sandbox hides `memory/` in every group, and a frozen memory is a read-only copy (`freeze.py`).

@@ -43,21 +43,29 @@ def native_names(c: dict, kind: str, record: dict) -> set:
     return {str(n).lower() for n in names if n}
 
 
-def memory_for(memory: Path | None, c: dict, kind: str, record: dict) -> list:
-    """Run experience whose `when` or `prevent` names one of this record's native names."""
+def experience(memory: Path | None, c: dict) -> list:
+    """The pipeline's run experience entries in the memory folder."""
     path = memory / f'{memory_key(c)}.yaml' if memory else None
     if not path or not path.is_file():
         return []
-    doc = yaml.safe_load(path.read_text()) or {}
+    return [item for item in as_list((yaml.safe_load(path.read_text()) or {}).get('experience')) if isinstance(item, dict)]
+
+
+def experience_index(memory: Path | None, c: dict) -> dict:
+    """One line per entry for the overview, so a session sees what earlier runs met before it reads a record."""
+    return {str(item.get('id')): f"{str(item.get('what', ''))[:120]} Fix: {str(item.get('fix', ''))[:120]}"
+            for item in experience(memory, c)}
+
+
+def memory_for(memory: Path | None, c: dict, kind: str, record: dict) -> list:
+    """Run experience whose `when` or `prevent` names one of this record's native names."""
     names = native_names(c, kind, record)
     hits = []
-    for item in as_list(doc.get('experience')):
-        if not isinstance(item, dict):
-            continue
+    for item in experience(memory, c):
         mentioned = set()
         for part in as_list(item.get('when')) + [item.get('prevent') or {}]:
             if isinstance(part, dict):
-                for field in ('key', 'keys', 'script'):
+                for field in ('key', 'script'):
                     mentioned |= {str(v).lower() for v in as_list(part.get(field))}
                 try:
                     mentioned |= {n.lower() for n in formula_names(part['holds'])} if part.get('holds') else set()
@@ -201,14 +209,18 @@ def build(contracts: list[Path] | Path, memory: Path | None, tools: str = 'read'
 
             pipeline: the contract's name, e.g. "merlin" (case does not matter), or the path of the
             pipeline's checkout. Without `id`: the overview (workflows, entries, parameter files, values given at run,
-            inputs, final outputs, known issues, record counts). With `id` ("entries/gr" or a bare
-            id): that record, which records refer to it, its known issues and, when memory is on,
-            the run experience that names it. workspace: your working directory (absolute path).
+            inputs, final outputs, known issues, record counts and, when memory is on, one line per
+            entry of run experience). With `id` ("entries/gr" or a bare id): that record, which
+            records refer to it, its known issues and, when memory is on, the run experience that
+            names it. workspace: your working directory (absolute path).
             """
             memory_now = session.memory_for(session.workspace(workspace, required=False))
             c = session.contract(pipeline)
             if id is None:
-                return dump(overview(c))
+                result = overview(c)
+                if (index := experience_index(memory_now, c)):
+                    result['run_experience'] = index
+                return dump(result)
             kind, record = lookup(c, id)
             ref = f'{kind}/{record.get("id", id.split("/")[-1])}'
             result = {'record': ref, **record}
@@ -258,10 +270,9 @@ def build(contracts: list[Path] | Path, memory: Path | None, tools: str = 'read'
             """Start a workflow (through its declared launch entries) or an entry that can run alone,
             exactly as the contract's env and run lines say, from pipeline_dir. With submit=false
             (default) nothing is executed: the commands are only shown. With submit=true they run;
-            a blocked pre-run check refuses unless allow_blocked=true and a reason is given; an entry
-            that needs a person is refused. values: as for check_run. workspace: your working
-            directory (absolute path); runs, their logs and outputs stay inside it. Returns the
-            run_id for run_progress."""
+            a blocked pre-run check refuses unless allow_blocked=true and a reason is given. values:
+            as for check_run. workspace: your working directory (absolute path); runs, their logs
+            and outputs stay inside it. Returns the run_id for run_progress."""
             ws = session.workspace(workspace)
             return dump(_start_run(session.contract(pipeline), target, parameter_files, pipeline_dir,
                                    session.memory_for(ws), submit, allow_blocked, reason, values))

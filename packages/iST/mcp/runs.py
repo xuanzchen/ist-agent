@@ -186,9 +186,6 @@ def start_run(c, target, files, pipeline_dir, memory=None, submit=False, allow_b
     pipeline_dir = Path(pipeline_dir).resolve()
     if not pipeline_dir.is_dir():
         raise ContractError(f'pipeline_dir {pipeline_dir} does not exist')
-    if target in c['entries'] and c['entries'][target].get('kind') == 'manual':
-        return {'status': 'refused', 'reason': f'entries/{target} needs a person; ask the user to do it (its steps say '
-                                                'what), then go on'}
     given = dict(values or {})
     report = check_run(c, target, files, str(pipeline_dir), memory, given)
     if submit and any(OUTSIDE in p['problem'] for p in report['problems']):
@@ -217,7 +214,7 @@ def start_run(c, target, files, pipeline_dir, memory=None, submit=False, allow_b
     reps = {}
     for name in (c['pipeline'].get('repeats') or {}):
         try:
-            reps[name] = list_repeat(c, name, values0, pipeline_dir)
+            reps[name] = list_repeat(c, name, values0)
         except Exception:                             # recorded as not listed
             pass
     frozen = {'entries': plan(c, target, values0)[1], 'repeats': reps}

@@ -38,7 +38,7 @@ tasks:
   answer: {allowed: false, what_happens: "the controller generator raises ValueError and writes no controller"}
   grade:                                 # not allowed; names the generator failing
     allowed: {equals: false}
-    what_happens: {matches: [generat, 'error|fail|rais|abort|refus|reject']}
+    what_happens: {matches: [generat, 'ValueError|raises? (a |an )?[a-z]*error|fails\b|failure|abort|refus|reject|no controller']}   # not "raises no error"
   source: generator_upstream_pipeline.py:900-908
   note: the regenerated contract (7b9f1fd) states this issue, but its check never fires in the pre-run check
 

@@ -6,16 +6,20 @@ PLAN.yaml:
   name: phase name (prefix of run names)
   tasks: [task files, relative to the plan, or FILE#ID for a task of a benchmark task file]
   conditions: [learn] | [frozen, off] | [source, off]
-  memory: folder of the learned or frozen memory; `per-run` gives every run its own, empty folder
+  memory: folder of the learned or frozen memory, where {repeat} stands for the repeat's number (each
+          repeat learns its own, or is tested with the memory its own repeat learned); `per-run`
+          gives every run its own, empty folder
+  sequence: true keeps the tasks in the given order within each repeat, also with several conditions
   repeats: runs per task and condition (default 1)
   seed: order seed (default 1)
   hours: limit per run (default 12)
   model: the sessions' model id (default: the site settings')
 
-With one condition the tasks run in the given order (accumulation keeps its sequence). With
-several, every (task, repeat) is a block whose conditions run back to back in random order and
-the blocks are shuffled, so the conditions meet the same cluster load. Each job starts after the
-previous one ends, whatever its outcome. The order is written to .local/experiments/plans/.
+With one condition, or with `sequence`, the tasks run in the given order, repeat after repeat
+(accumulation keeps its sequence). Every (task, repeat) is a block whose conditions run back to back
+in random order, so the conditions meet the same cluster load; without `sequence` the blocks are
+shuffled too. Each job starts after the previous one ends, whatever its outcome. The order is written
+to .local/experiments/plans/.
 """
 from __future__ import annotations
 
@@ -45,8 +49,9 @@ def order(plan: dict, base: Path) -> list[dict]:
     conditions, repeats = plan['conditions'], int(plan.get('repeats', 1))
     rng = random.Random(plan.get('seed', 1))
     runs = []
-    if len(conditions) == 1:
-        blocks = [[(t, conditions[0], r)] for r in range(1, repeats + 1) for t in tasks]
+    if len(conditions) == 1 or plan.get('sequence'):
+        blocks = [rng.sample([(t, c, r) for c in conditions], len(conditions))
+                  for r in range(1, repeats + 1) for t in tasks]
     else:
         blocks = []
         for t in tasks:
@@ -59,7 +64,8 @@ def order(plan: dict, base: Path) -> list[dict]:
         for task, condition, repeat in block:
             name = f"{plan['name']}-{task_id(task)}-{condition}-r{repeat}"
             memory = None if condition in ('off', 'source') else (
-                EXP / 'memory' / name if plan.get('memory') == 'per-run' else (ROOT / plan['memory']).resolve())
+                EXP / 'memory' / name if plan.get('memory') == 'per-run'
+                else (ROOT / str(plan['memory']).replace('{repeat}', str(repeat))).resolve())
             runs.append({'name': name, 'task': str(task), 'condition': condition, 'repeat': repeat,
                          'memory': str(memory) if memory else None})
     return runs

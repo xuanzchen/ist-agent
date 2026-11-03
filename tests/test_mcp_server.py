@@ -63,6 +63,13 @@ class Server(unittest.TestCase):
             self.call('read', 'read_contract', pipeline='nope')
         self.assertIn("known: ['other', 'toy']", str(caught.exception))
 
+    def test_the_overview_lists_run_experience_only_with_memory_on(self):
+        ask = dict(pipeline='toy', workspace=str(self.workspace))
+        self.assertIn('slow-breaks', yaml.safe_load(self.call('read', 'read_contract', **ask))['run_experience'])
+        (self.workspace / '.ist').mkdir()
+        (self.workspace / '.ist/memory-off').touch()
+        self.assertNotIn('run_experience', yaml.safe_load(self.call('read', 'read_contract', **ask)))
+
     def test_a_contract_is_found_by_name_in_any_case_or_by_its_checkout(self):
         self.assertIn('second', self.call('read', 'read_contract', pipeline='Other'))
         subprocess.run(['git', 'init', '-q', str(self.native)], check=True)

@@ -2,14 +2,12 @@
 on, memory checks, for one planned run (docs/DESIGN.md, format 2.0).
 
 Check kinds (the `check` of an issue uses contract ids; the `prevent` of a memory entry uses
-native names: `key`/`keys` for config keys, `{native_key}` in templates, names in formulas).
+native names: `key` for config keys, names in formulas).
 Every kind accepts `when` (a condition) to apply only then.
   allowed_values   {param, allowed}    value must be one of `allowed`
   at_least         {param, min}        numeric value >= min
   at_most          {param, max}        numeric value <= max
   pattern          {param, pattern}    value (each item of a list) matches the regular expression
-  at_most_one_set  {params}            at most one has a value (false/0 of a bool is unset)
-  equals_template  {param, template}   value equals the filled template
   formula          {holds}             the formula over parameter names holds (contract.formula_holds)
 An issue's check applies when an entry the issue is about would run; with no entry in `about`
 (and in memory), when the parameters it tests belong to an entry that would run.
@@ -35,7 +33,7 @@ from contract import (NOT_READABLE, ContractError, Unknown, Unsupported, Values,
 BLOCK, WARN = 'block', 'warn'
 OUTSIDE = 'would write outside the allowed folders'      # start_run refuses this even when forced
 BUSY = 'whose jobs are still queued or running'          # start_run shows this warning with its commands
-CHECK_KINDS = ('allowed_values', 'at_least', 'at_most', 'pattern', 'at_most_one_set', 'equals_template', 'formula')
+CHECK_KINDS = ('allowed_values', 'at_least', 'at_most', 'pattern', 'formula')
 NUMBER = {'int': int, 'float': float}
 
 
@@ -219,13 +217,11 @@ def native_key_to_param(c: dict, key: str) -> str | None:
 def translate_memory_check(c: dict, check: dict) -> tuple[dict | None, str | None]:
     """Map a memory check's native names to this contract's ids; return (check, error)."""
     out = dict(check)
-    for field, target in (('key', 'param'), ('keys', 'params')):
-        if field in out:
-            names = as_list(out.pop(field))
-            params = [native_key_to_param(c, n) for n in names]
-            if None in params:
-                return None, f'this contract sets none of {[n for n, p in zip(names, params) if p is None]}'
-            out[target] = params[0] if field == 'key' else params
+    if 'key' in out:
+        name = out.pop('key')
+        if (out_param := native_key_to_param(c, name)) is None:
+            return None, f'this contract sets none of {[name]}'
+        out['param'] = out_param
     if 'holds' in out:
         unknown = []
 
@@ -240,11 +236,6 @@ def translate_memory_check(c: dict, check: dict) -> tuple[dict | None, str | Non
             return None, str(error)
         if unknown:
             return None, f'this contract sets none of {unknown}'
-    for field in ('template',):
-        if field in out:
-            def swap(match):
-                return '{' + (native_key_to_param(c, match.group(1)) or match.group(1)) + '}'
-            out[field] = re.sub(r'\{([A-Za-z_][\w.-]*)\}', swap, str(out[field]))
     if out.get('when'):                       # `key`, `key == value` parts joined by `and`, with native keys
         parts = []
         for part in str(out['when']).split(' and '):
@@ -301,7 +292,7 @@ def run_rule(rule, c, values, entries) -> list[dict]:
         def fail(text):
             return [problem(level, where, text, fix)]
         param = check.get('param')
-        if not about and kind in ('allowed_values', 'at_least', 'at_most', 'pattern', 'equals_template') \
+        if not about and kind in ('allowed_values', 'at_least', 'at_most', 'pattern') \
                 and param not in used:
             return []
         if kind == 'allowed_values':
@@ -323,22 +314,6 @@ def run_rule(rule, c, values, entries) -> list[dict]:
                        if not re.fullmatch(str(check['pattern']), scalar_text(i))]
                 if bad:
                     return fail(f"{param} has {bad[:3]}, which do not match {check['pattern']}")
-        elif kind == 'at_most_one_set':
-            present = []
-            for pid in as_list(check['params']):
-                v = value(pid)
-                is_bool = str(c['params'].get(pid, {}).get('type')) == 'bool'
-                if (truthy(v) if is_bool else not is_unset(v)):
-                    present.append(pid)
-            if len(present) > 1:
-                return fail(f'{present} are all set; at most one may be')
-        elif kind == 'equals_template':
-            actual = value(param)
-            expected, missing = values.text(str(check['template']), entries[-1] if entries else None)
-            if missing:
-                return [problem(WARN, where, f'cannot fill {missing} to check {param}')]
-            if scalar_text(actual) != expected:
-                return fail(f"{param}={scalar_text(actual)!r} but this run produces {expected!r}")
         elif kind == 'formula':
             names = formula_names(check['holds'])
             if not about and not set(names) <= used:
@@ -429,10 +404,6 @@ def check_plan(c, target, files, rules, given, base, busy=({}, {})) -> tuple[lis
         found.append(problem(WARN, f'workflows/{target}', 'no entry is enabled in this run; nothing would run'))
         if not launch:                            # a launcher still runs, with its own settings and checks
             return found, info
-    for eid in entries:
-        if c['entries'][eid].get('kind') == 'manual':
-            found.append(problem(WARN, f'entries/{eid}', 'this step needs a person; the tools cannot run it',
-                                 'ask the user to do it (its steps say what), then go on'))
     # parameters of every entry that would run, launchers included
     needed: dict[str, list[str]] = {}
     for eid in launch + entries:
@@ -473,7 +444,7 @@ def check_plan(c, target, files, rules, given, base, busy=({}, {})) -> tuple[lis
     repeats = {}
     for name in (c['pipeline'].get('repeats') or {}):
         try:
-            repeats[name] = list_repeat(c, name, values, base)
+            repeats[name] = list_repeat(c, name, values)
         except Unsupported as error:
             info.setdefault('not_listed', []).append(str(error))
         except (subprocess.SubprocessError, OSError, ContractError) as error:

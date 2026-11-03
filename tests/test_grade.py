@@ -45,6 +45,16 @@ class Grade(unittest.TestCase):
         self.assertEqual(grade.grade_answer(tasks['merlin-L1-03']['grade'], wrong)['score'], 0.8)
         self.assertEqual(grade.grade_answer(tasks['merlin-L1-03']['grade'], None)['score'], 0)
 
+    def test_answers_that_only_echo_the_words_lose_points(self):
+        tasks = {**grade.load_tasks(ROOT / 'experiments/benchmark/tasks/merlin.yaml'),
+                 **grade.load_tasks(ROOT / 'experiments/benchmark/tasks/auto_starfinder.yaml')}
+        wrong = {'merlin-L1-06': {'rule': "names starting with 'Blank', case-sensitive"},
+                 'merlin-L1-04': {'all_finished': False, 'check': "snakemake's exit status"},
+                 'asf-L1-02': {'allowed': False, 'what_happens': 'the generator raises no error'}}
+        for tid, answer in wrong.items():
+            with self.subTest(task=tid):
+                self.assertLess(grade.grade_answer(tasks[tid]['grade'], answer)['score'], 1)
+
     def test_answer_from_the_last_session(self):
         ws = Path(tempfile.mkdtemp())
         for n, text in enumerate(['{"all_finished": true}', 'DONE {"all_finished": false, "check": "every .done"}']):

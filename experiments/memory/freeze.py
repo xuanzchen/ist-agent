@@ -4,7 +4,7 @@
 
 Writes .local/experiments/memory/frozen-NAME/ (the memory files, read-only) and its
 manifest.yaml (sha256 of every file, the entry ids of each pipeline, the date). The test phase
-reads only the frozen copy; analyze.py records the manifest's hash with the results.
+reads only the frozen copy; the manifest is published with the results (docs/DESIGN.md, Evaluation).
 """
 from __future__ import annotations
 

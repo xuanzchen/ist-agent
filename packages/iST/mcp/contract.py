@@ -13,13 +13,11 @@ from __future__ import annotations
 import ast
 import configparser
 import csv
-import glob
 import itertools
 import json
 import operator
 import re
 import shlex
-import subprocess
 import tomllib
 from pathlib import Path
 
@@ -93,9 +91,9 @@ def location(record: dict) -> dict:
 
 
 def file_patterns(record: dict) -> list[str]:
-    """Path patterns where a data record can be found on disk (its file or published copy)."""
+    """Path patterns where a data record can be found on disk."""
     loc = location(record)
-    return [str(p) for p in as_list(loc.get('file')) + as_list(loc.get('published'))]
+    return [str(p) for p in as_list(loc.get('file'))]
 
 
 def parameter_files(c: dict) -> list[str]:
@@ -211,7 +209,7 @@ def scalar_text(value) -> str:
 
 # ---------------------------------------------------------------- formulas (check kind `formula`)
 
-FUNCTIONS = {'len': len, 'lower': lambda text: str(text).lower()}
+FUNCTIONS = {'len': len}
 ARITHMETIC = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
               ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod}
 COMPARE = {ast.Eq: operator.eq, ast.NotEq: operator.ne, ast.Lt: operator.lt, ast.LtE: operator.le,
@@ -236,7 +234,7 @@ def dotted(node) -> str | None:
 def formula_nodes(node, text: str) -> list[tuple[ast.expr, str]]:
     """The names in a formula as (node, name). ContractError on anything a formula may not use:
     it holds names, numbers, strings, None/True/False, lists, x[i], + - * / // %, comparisons,
-    in, and/or/not, len() and lower()."""
+    in, and/or/not and len()."""
     if (name := dotted(node)) is not None:
         return [(node, name)]
     if isinstance(node, ast.Constant) and (node.value is None or isinstance(node.value, (bool, int, float, str))):
@@ -287,7 +285,7 @@ def rename_formula(expr, rename) -> str:
 def formula_holds(expr, value_of) -> bool | None:
     """Whether the formula holds; None when a value it needs is unknown. value_of(name) returns
     the value (None when the parameter has none) or raises Unknown. Ordering, arithmetic, `in` a
-    list, len() and lower() of a parameter with no value are unknown, so the check does not apply."""
+    list, len() of a parameter with no value are unknown, so the check does not apply."""
     def need(value):
         if value is None:
             raise Unknown
@@ -512,9 +510,9 @@ class Values:
         return all(results)
 
 
-def list_repeat(c: dict, name: str, values: Values, cwd: Path | None = None) -> list[str]:
-    """The items of a repeat: given in values, else by its `listed_by` (a range, a place in a
-    parameter file, a file pattern or a command); a sentence means the agent lists them."""
+def list_repeat(c: dict, name: str, values: Values) -> list[str]:
+    """The items of a repeat: given in values, else by its `listed_by` (a range or a place in a
+    parameter file); a sentence means the agent lists them."""
     if name in values.given:
         return [scalar_text(v) for v in as_list(values.given[name])]
     spec = ((c['pipeline'].get('repeats') or {}).get(name) or {}).get('listed_by')
@@ -528,24 +526,6 @@ def list_repeat(c: dict, name: str, values: Values, cwd: Path | None = None) -> 
             raise Unsupported(f'cannot list {name}: {spec["file"]} is not given or not readable, or {spec.get("at")} '
                               'is not filled; give the list in values')
         return list(dict.fromkeys(scalar_text(v) for v in find(tree, at)))
-    if isinstance(spec, dict) and 'files' in spec:
-        pattern, missing = values.text(str(spec['files']))
-        if missing:
-            raise Unsupported(f'cannot list {name}: unresolved {missing}')
-        if cwd is not None and not Path(pattern).is_absolute():
-            pattern = str(cwd / pattern)
-        paths = sorted(glob.glob(pattern, recursive=True))
-        how = spec.get('names', 'basename')
-        return [p if how == 'path' else Path(p).stem if how == 'stem' else Path(p).name for p in paths]
-    if isinstance(spec, dict) and 'command' in spec:
-        command, missing = values.text(str(spec['command']), shell=True)
-        if missing:
-            raise Unsupported(f'cannot list {name}: unresolved {missing}')
-        result = subprocess.run(['bash', '-c', command], capture_output=True, text=True, timeout=60, cwd=cwd)
-        names = [line for line in result.stdout.splitlines() if line.strip()]
-        if spec.get('names') == 'basename':
-            names = [Path(n).name for n in names]
-        return names
     raise Unsupported(f'repeat {name!r} is listed by a sentence; give its items in values as {name}: [...]')
 
 
@@ -583,7 +563,7 @@ def expected_files(c: dict, entry: str, values: Values, repeats: dict[str, list[
         record = c['data'][did]
         patterns = file_patterns(record)
         if not patterns:
-            yield did, None, 'not on disk (object or engine-managed without a published location)'
+            yield did, None, 'not on disk (an object, or managed by an engine)'
             continue
         per = as_list(record.get('per'))
         lists = [repeats.get(r) for r in per]

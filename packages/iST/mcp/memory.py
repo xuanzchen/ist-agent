@@ -24,9 +24,10 @@ from runs import run_folder
 SEVERITIES = ('blocking', 'correctness', 'operational', 'minor')
 LIMITS = {'what': 400, 'cause': 400, 'fix': 300}
 HEADER = """# Run experience for {pipeline}: problems seen while running it, their cause, the fix and a
-# check that prevents them next time. Problems found by reading source are known issues in the
-# contract, not here. Entries name native things (config keys, script paths, error text), never
-# contract record ids, so they survive regenerating the contract. Written by record_experience.
+# check that prevents them next time. Problems only found by reading source are known issues in the
+# contract; a problem a run met belongs here even when the contract mentions it. Entries name native
+# things (config keys, script paths, error text), never contract record ids, so they survive
+# regenerating the contract. Written by record_experience.
 """
 
 

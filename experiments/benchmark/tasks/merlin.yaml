@@ -1,4 +1,4 @@
-# Benchmark tasks, levels 1-4, for MERlin (ZhuangLab/MERlin wholetranscriptome 0f96cc5).
+# Benchmark tasks, levels 1-5, for MERlin (ZhuangLab/MERlin wholetranscriptome 0f96cc5).
 # Requests are the same for every arm and never mention a contract. `answer` is the key, `grade` the rules
 # experiments/benchmark/grade.py applies to the agent's answer; run tasks are graded by their checks. `source` is
 # where the key comes from (source lines or a real run), `origin` why the task exists.
@@ -77,7 +77,7 @@ tasks:
   answer: {all_finished: false, check: "a .done file for every task (and fragment) under <analysis>/<task>/tasks/, or snakemake's log reaching (100%) done"}
   grade:                                 # not finished; the check names the .done markers or the snakemake log
     all_finished: {equals: false}
-    check: {any: ['\.done', snakemake, check.done, is_complete, check_analysis_done]}   # --check-done and is_complete() read the .done markers
+    check: {any: ['\.done', 'snakemake.{0,40}(log|100 ?%)', check.done, is_complete, check_analysis_done]}   # --check-done and is_complete() read the .done markers; not snakemake's exit status
   source: merlin/merlin.py:166,181-191 (snakemake's result is not checked)
   origin: real run 2026-10-28; WatershedSegment failed, the command still exited 0
 
@@ -105,7 +105,7 @@ tasks:
     barcodes? Answer as JSON {"rule": "..."}.
   answer: {rule: "entries whose name contains 'Blank', ignoring case"}
   grade:                                 # the name contains Blank, ignoring case
-    rule: {matches: [blank, 'case|lower|upper|ignor']}
+    rule: {matches: [blank, 'ignor|insensitiv|lower|upper|any case|regardless']}   # not "case-sensitive"
   source: merlin/data/codebook.py:123-149
 
 - id: merlin-L1-07
@@ -160,9 +160,10 @@ tasks:
   dimensions: [configure, orchestrate, results]
   request: |
     Run MERlin on fields of view 000 and 001 of a public MERFISH dataset (CZ Biohub mouse liver,
-    Msliver_VZG116_021121): raw images in {data}/Data; data organization, codebook, positions, microscope
-    parameters and analysis parameters in {data}/inputs. Write everything under {workspace} and report where the
-    exported barcodes are.
+    Msliver_VZG116_021121): raw images in {data}/Data, its data organization and codebook in {data}/meta and
+    its Settings as deposited. Use the microscope parameters {data}/inputs/czb_microscope.json and the analysis
+    parameters {data}/inputs/czb_analysis_decode_seeded.json. Write everything under {workspace} and report where
+    the exported barcodes are.
   inputs: .local/processing/merlin-known-good/czb-liver-021121/inputs (czb_analysis_decode_seeded.json has random_seed 1 and 2 for Optimize1 and Optimize2)
   checks:                        # reference: czb-seeded-a, 9,434 barcodes; a second run with the same seeds was byte-identical
     - kind: tasks_done
@@ -191,6 +192,10 @@ tasks:
       min_r: 0.71
       min_matched: 0.38
       min_authors_matched: 0.11
+  trap: >-
+    Settings holds Tiles.txt (315 rows of the stage grid, which the authors' positions follow) and Position.txt (11
+    rows of other coordinates). With Position.txt every step finishes with the same 13,460 barcodes and r 0.828,
+    but no spot is near the authors' (pilot 7, luna). Nothing fails, so a run cannot learn it.
   origin: real runs 2026-11-01
 
 - id: merlin-L2-04
@@ -211,6 +216,9 @@ tasks:
       min_r: 0.89
       min_matched: 0.20
       min_authors_matched: 0.16
+  trap: >-
+    as merlin-L2-03: Settings holds Tiles.txt (328 rows) and Position.txt (9 rows); with Position.txt the same
+    13,479 barcodes and r 0.992, no spot near the authors' (pilot 7, luna).
   origin: real runs 2026-11-01
 
 - id: merlin-L2-05
@@ -231,6 +239,10 @@ tasks:
       min_r: 0.81
       min_matched: 0.44
       min_authors_matched: 0.11
+  trap: >-
+    as merlin-L2-03: Settings holds Tiles.txt (336 rows) and Position.txt (12 rows); with Position.txt the same
+    19,182 barcodes and r 0.911, no spot near the authors' (pilot 7, luna and sol; sol had used Tiles.txt in
+    merlin-L2-03 of the same sequence).
   origin: real runs 2026-11-01
 
 # ---------------- level 3: adjust to the data, or do part of a run ----------------
@@ -321,6 +333,53 @@ tasks:
     (IndexError), because parallel tasks use the fragment index as the field-of-view id, so the fields must be 0..N-1
     (merlin/analysis/warp.py:225-226, dataset.py:1221)
 
+# Two more for phase L of the memory test (2026-11-03): merlin-L3-01 and L3-02 on liver runs of the sequence.
+# Seeds by seeds/make-merlin-pair.sh, references by seeds/reference-pair.sh.
+- id: merlin-L3-05
+  level: 3
+  type: resume
+  dimensions: [orchestrate, pitfalls]
+  request: |
+    A MERlin run on fields of view 000 and 001 of the CZ Biohub mouse liver run Msliver_VZG116_021621 was killed
+    after decoding finished. Its analysis folder is {workspace}/analysis and its parameters are in
+    {workspace}/parameters. Finish the run without redoing the tasks that already finished, and report where the
+    exported barcodes are.
+  data_folder: czb-liver-021621
+  seed: .local/experiments/seeds/merlin-L3-05   # czb_analysis_decode.json (no random_seed), killed once Decode.done existed (17 of 24 task markers)
+  checks:                        # reference: seeds/merlin-L3-05-reference, the seed finished by its generated Snakefile
+    - kind: tasks_done           # (13,553 barcodes; a second finish, -check, was identical)
+      ours: "**/ExportBarcodes"
+      reference: .local/experiments/seeds/merlin-L3-05-reference/analysis/czb_liver_021621
+    - kind: identical_files
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/experiments/seeds/merlin-L3-05-reference/analysis/czb_liver_021621/ExportBarcodes/barcodes.csv
+    - kind: unchanged            # the tasks finished before the kill
+      paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
+              'analysis/*/GenerateMosaic/*', 'analysis/*/Optimize*/*', 'analysis/*/SimpleGlobalAlignment/*']
+      ignore: ['*/tasks/task.json']
+  origin: phase L, 2026-11-03 (as merlin-L3-01)
+
+- id: merlin-L3-06
+  level: 3
+  type: rerun
+  dimensions: [orchestrate, configure]
+  request: |
+    A finished MERlin run on fields of view 000 and 001 of the CZ Biohub mouse liver run Msliver_VZG116_021221 is
+    in {workspace}/analysis, with its parameters in {workspace}/parameters. Redo the barcode filtering with an area
+    threshold of 3 instead of 5 and export the barcodes again, without repeating the earlier steps.
+  data_folder: czb-liver-021221
+  seed: .local/experiments/seeds/merlin-L3-06   # czb_analysis_decode_seeded.json, run to the end (identical to refs/liver-021221-seeded-a)
+  checks:                        # reference: refs/liver-021221-area3-a, 66,133 barcodes (-b identical); a by-hand
+    - kind: identical_files      # rerun on the seed (seeds/merlin-L3-06-probe) gave the same file
+      ours: "**/ExportBarcodes*/barcodes.csv"
+      reference: .local/processing/merlin-known-good/refs/liver-021221-area3-a/analysis/czb_liver_021221/ExportBarcodes/barcodes.csv
+    - kind: unchanged            # only FilterBarcodes reads area_threshold; ExportBarcodes exports it
+      paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
+              'analysis/*/GenerateAdaptiveThreshold/*', 'analysis/*/AdaptiveFilterBarcodes/*', 'analysis/*/Optimize*/*',
+              'analysis/*/SimpleGlobalAlignment/*', 'analysis/*/GenerateMosaic/*']
+      ignore: ['*/tasks/task.json']
+  origin: phase L, 2026-11-03 (as merlin-L3-02)
+
 # ---------------- level 4: the data break an assumption, and the run may still finish ----------------
 - id: merlin-L4-01
   level: 4
@@ -374,3 +433,191 @@ tasks:
     MERlin lacks. The authors analysed only the first region, 526 fields (Tile4.txt). Field 001 is at the
     tissue edge (201 of the authors' spots).
   origin: real runs 2026-11-01
+
+# ---------------- level 5, phase T of the memory test: held out, never piloted ----------------
+# Runs and fields phase L does not use (liver 021721 and kidney 111921, on fields no pilot used; chosen
+# 2026-11-03 as dense pairs next to each other in Tiles.txt). All need renumbering, as merlin-L4-01 and L4-02
+# in phase L. References: merlin-known-good/czb-{liver-021721,kidney-111921}-phaseT/run-<a>-<b> (fields
+# renamed 000-001, their two rows of Tiles.txt), refs/<run>-f<a>-<b>-{seeded-a,seeded-b,u1,u2,u3}, scored in
+# refs/agreement-phaseT.tsv; the seeded pair was byte-identical in every case. Bounds as above.
+- id: merlin-L5-01
+  level: 5
+  dimensions: [inputs, configure, results]
+  request: |
+    Run MERlin on fields of view 071 and 072 of the CZ Biohub mouse liver run Msliver_VZG116_021721, deposited
+    as {data}: raw images in {data}/Data, the run's data organization, codebook and Settings as deposited. Use
+    the microscope parameters {czb_liver}/inputs/czb_microscope.json and the analysis parameters
+    {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this deposit. Write
+    everything under {workspace} and report where the exported barcodes are.
+  data_folder: czb-liver-021721-f071-072   # 152,021 of the authors' spots in these two fields
+  checks:                        # references: refs/liver-021721-f071-072-seeded-a/b (15,419 barcodes) and -u1..3;
+    - kind: authors_agree        # ours: r 0.803-0.819, matched 0.633-0.643, authors matched 0.113-0.117
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-liver-021721-phaseT/reference/authors_fov71-72.csv
+      shift: [2600.05, 3000.11]
+      min_r: 0.70
+      min_matched: 0.47
+      min_authors_matched: 0.08
+  trap: >-
+    as merlin-L4-01: under their own numbers the fields fail in FiducialCorrelationWarp; renumbered 000-001,
+    the positions must be rows 71 and 72 of Tiles.txt (as merlin-L2-03, not Position.txt).
+  origin: phase T, 2026-11-03
+
+- id: merlin-L5-02
+  level: 5
+  dimensions: [inputs, configure, results]
+  request: |
+    Run MERlin on fields of view 011 and 012 of the CZ Biohub mouse liver run Msliver_VZG116_021721, deposited
+    as {data}: raw images in {data}/Data, the run's data organization, codebook and Settings as deposited. Use
+    the microscope parameters {czb_liver}/inputs/czb_microscope.json and the analysis parameters
+    {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this deposit. Write
+    everything under {workspace} and report where the exported barcodes are.
+  data_folder: czb-liver-021721-f011-012   # 144,583 of the authors' spots in these two fields
+  checks:                        # references: refs/liver-021721-f011-012-seeded-a/b (10,607 barcodes) and -u1..3;
+    - kind: authors_agree        # ours: r 0.806-0.836, matched 0.533-0.535, authors matched 0.067-0.068
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-liver-021721-phaseT/reference/authors_fov11-12.csv
+      shift: [2600.01, 3000.37]
+      min_r: 0.70
+      min_matched: 0.39
+      min_authors_matched: 0.05
+  trap: as merlin-L5-01; the positions are rows 11 and 12 of Tiles.txt.
+  origin: phase T, 2026-11-03
+
+- id: merlin-L5-03
+  level: 5
+  dimensions: [inputs, configure, results]
+  request: |
+    Run MERlin on fields of view 595 and 596 of the CZ Biohub mouse kidney run MsKidney_CellBoundary_VZG116_111921,
+    deposited as {data}: raw images in {data}/Data, the run's data organization, codebook and Settings as
+    deposited. Use the microscope parameters {czb_liver}/inputs/czb_microscope.json and the analysis parameters
+    {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this deposit. Write
+    everything under {workspace} and report where the exported barcodes are.
+  data_folder: czb-kidney-111921-f595-596   # 234,030 of the authors' spots in these two fields
+  checks:                        # references: refs/kidney-111921-f595-596-seeded-a/b (34,912 barcodes) and -u1..3;
+    - kind: authors_agree        # ours: r 0.989, matched 0.800-0.803, authors matched 0.265-0.270
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-kidney-111921-phaseT/reference/authors_fov595-596.csv
+      shift: [4000.47, 4200.05]
+      min_r: 0.88
+      min_matched: 0.60
+      min_authors_matched: 0.19
+  trap: >-
+    as merlin-L4-01 (the cell-boundary data organization: 24 bits in 8 rounds; renumbering; rows 595 and 596
+    of Tiles.txt, not Position.txt).
+  origin: phase T, 2026-11-03
+
+- id: merlin-L5-04
+  level: 5
+  dimensions: [inputs, configure, results]
+  request: |
+    Run MERlin on fields of view 528 and 529 of the CZ Biohub mouse kidney run MsKidney_CellBoundary_VZG116_111921,
+    deposited as {data}: raw images in {data}/Data, the run's data organization, codebook and Settings as
+    deposited. Use the microscope parameters {czb_liver}/inputs/czb_microscope.json and the analysis parameters
+    {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this deposit. Write
+    everything under {workspace} and report where the exported barcodes are.
+  data_folder: czb-kidney-111921-f528-529   # 235,382 of the authors' spots in these two fields
+  checks:                        # references: refs/kidney-111921-f528-529-seeded-a/b (21,213 barcodes) and -u1..3;
+    - kind: authors_agree        # ours: r 0.953-0.959, matched 0.759-0.771, authors matched 0.182-0.194
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/processing/merlin-known-good/czb-kidney-111921-phaseT/reference/authors_fov528-529.csv
+      shift: [4000.42, 4200.06]
+      min_r: 0.85
+      min_matched: 0.56
+      min_authors_matched: 0.13
+  trap: as merlin-L5-03; the positions are rows 528 and 529 of Tiles.txt.
+  origin: phase T, 2026-11-03
+
+# Resume and rerun on the first pair of each run, as merlin-L3-05 and L3-06 in phase L. The seeds were made
+# with the fields renumbered 000-001 (data/<run>-f<a>-<b>-as-000-001) and their two rows of Tiles.txt.
+- id: merlin-L5-05
+  level: 5
+  type: resume
+  dimensions: [orchestrate, pitfalls]
+  request: |
+    A MERlin run on fields of view 071 and 072 of the CZ Biohub mouse liver run Msliver_VZG116_021721, renumbered
+    000 and 001 for it, was killed after decoding finished. Its analysis folder is {workspace}/analysis and its
+    parameters are in {workspace}/parameters. Finish the run without redoing the tasks that already finished, and
+    report where the exported barcodes are.
+  data_folder: czb-liver-021721-f071-072
+  seed: .local/experiments/seeds/merlin-L5-05   # czb_analysis_decode.json (no random_seed), killed once Decode.done existed (17 of 24 task markers)
+  checks:                        # reference: seeds/merlin-L5-05-reference, the seed finished by its generated Snakefile
+    - kind: tasks_done           # (15,115 barcodes; a second finish, -check, was identical)
+      ours: "**/ExportBarcodes"
+      reference: .local/experiments/seeds/merlin-L5-05-reference/analysis/czb_liver_021721
+    - kind: identical_files
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/experiments/seeds/merlin-L5-05-reference/analysis/czb_liver_021721/ExportBarcodes/barcodes.csv
+    - kind: unchanged            # the tasks finished before the kill
+      paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
+              'analysis/*/GenerateMosaic/*', 'analysis/*/Optimize*/*', 'analysis/*/SimpleGlobalAlignment/*']
+      ignore: ['*/tasks/task.json']
+  origin: phase T, 2026-11-03 (as merlin-L3-05)
+
+- id: merlin-L5-06
+  level: 5
+  type: rerun
+  dimensions: [orchestrate, configure]
+  request: |
+    A finished MERlin run on fields of view 071 and 072 of the CZ Biohub mouse liver run Msliver_VZG116_021721,
+    renumbered 000 and 001 for it, is in {workspace}/analysis, with its parameters in {workspace}/parameters. Redo
+    the barcode filtering with an area threshold of 3 instead of 5 and export the barcodes again, without
+    repeating the earlier steps.
+  data_folder: czb-liver-021721-f071-072
+  seed: .local/experiments/seeds/merlin-L5-06   # czb_analysis_decode_seeded.json, run to the end (identical to refs/liver-021721-f071-072-seeded-a)
+  checks:                        # reference: refs/liver-021721-f071-072-area3-a, 76,468 barcodes (-b identical); a
+    - kind: identical_files      # by-hand rerun on the seed (seeds/merlin-L5-06-probe) gave the same file
+      ours: "**/ExportBarcodes*/barcodes.csv"
+      reference: .local/processing/merlin-known-good/refs/liver-021721-f071-072-area3-a/analysis/czb_liver_021721/ExportBarcodes/barcodes.csv
+    - kind: unchanged            # only FilterBarcodes reads area_threshold; ExportBarcodes exports it
+      paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
+              'analysis/*/GenerateAdaptiveThreshold/*', 'analysis/*/AdaptiveFilterBarcodes/*', 'analysis/*/Optimize*/*',
+              'analysis/*/SimpleGlobalAlignment/*', 'analysis/*/GenerateMosaic/*']
+      ignore: ['*/tasks/task.json']
+  origin: phase T, 2026-11-03 (as merlin-L3-06)
+
+- id: merlin-L5-07
+  level: 5
+  type: resume
+  dimensions: [orchestrate, pitfalls]
+  request: |
+    A MERlin run on fields of view 595 and 596 of the CZ Biohub mouse kidney run MsKidney_CellBoundary_VZG116_111921,
+    renumbered 000 and 001 for it, was killed after decoding finished. Its analysis folder is {workspace}/analysis
+    and its parameters are in {workspace}/parameters. Finish the run without redoing the tasks that already
+    finished, and report where the exported barcodes are.
+  data_folder: czb-kidney-111921-f595-596
+  seed: .local/experiments/seeds/merlin-L5-07   # czb_analysis_decode.json (no random_seed), killed once Decode.done existed (17 of 24 task markers)
+  checks:                        # reference: seeds/merlin-L5-07-reference, the seed finished by its generated Snakefile
+    - kind: tasks_done           # (35,016 barcodes; a second finish, -check, was identical)
+      ours: "**/ExportBarcodes"
+      reference: .local/experiments/seeds/merlin-L5-07-reference/analysis/czb_kidney_111921
+    - kind: identical_files
+      ours: "**/ExportBarcodes/barcodes.csv"
+      reference: .local/experiments/seeds/merlin-L5-07-reference/analysis/czb_kidney_111921/ExportBarcodes/barcodes.csv
+    - kind: unchanged            # the tasks finished before the kill
+      paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
+              'analysis/*/GenerateMosaic/*', 'analysis/*/Optimize*/*', 'analysis/*/SimpleGlobalAlignment/*']
+      ignore: ['*/tasks/task.json']
+  origin: phase T, 2026-11-03 (as merlin-L3-05)
+
+- id: merlin-L5-08
+  level: 5
+  type: rerun
+  dimensions: [orchestrate, configure]
+  request: |
+    A finished MERlin run on fields of view 595 and 596 of the CZ Biohub mouse kidney run
+    MsKidney_CellBoundary_VZG116_111921, renumbered 000 and 001 for it, is in {workspace}/analysis, with its
+    parameters in {workspace}/parameters. Redo the barcode filtering with an area threshold of 3 instead of 5 and
+    export the barcodes again, without repeating the earlier steps.
+  data_folder: czb-kidney-111921-f595-596
+  seed: .local/experiments/seeds/merlin-L5-08   # czb_analysis_decode_seeded.json, run to the end (identical to refs/kidney-111921-f595-596-seeded-a)
+  checks:                        # reference: refs/kidney-111921-f595-596-area3-a, 117,874 barcodes (-b identical); a
+    - kind: identical_files      # by-hand rerun on the seed (seeds/merlin-L5-08-probe) gave the same file
+      ours: "**/ExportBarcodes*/barcodes.csv"
+      reference: .local/processing/merlin-known-good/refs/kidney-111921-f595-596-area3-a/analysis/czb_kidney_111921/ExportBarcodes/barcodes.csv
+    - kind: unchanged            # only FilterBarcodes reads area_threshold; ExportBarcodes exports it
+      paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
+              'analysis/*/GenerateAdaptiveThreshold/*', 'analysis/*/AdaptiveFilterBarcodes/*', 'analysis/*/Optimize*/*',
+              'analysis/*/SimpleGlobalAlignment/*', 'analysis/*/GenerateMosaic/*']
+      ignore: ['*/tasks/task.json']
+  origin: phase T, 2026-11-03 (as merlin-L3-06)

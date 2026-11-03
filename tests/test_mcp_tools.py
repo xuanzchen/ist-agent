@@ -163,12 +163,8 @@ class Tools(unittest.TestCase):
         report = check_run(self.c, 'all', self.settings(mode='slow'), given={'tag': 't', 'mode': 'fast'})
         self.assertIn('params/mode', self.wheres(report, 'warn'))
 
-    def test_manual_steps_and_ad_hoc_commands(self):
+    def test_ad_hoc_commands(self):
         from runs import run_command
-        self.c['entries']['use']['kind'] = 'manual'
-        report = check_run(self.c, 'all', self.settings(), given={'tag': 't'})
-        self.assertIn('entries/use', self.wheres(report, 'warn'))
-        self.assertEqual(start_run(self.c, 'use', self.settings(), str(self.native))['status'], 'refused')
         with self.assertRaises(ContractError):
             run_command('echo x', [], 'no writes named', str(self.native), 'toy')
         os.environ['IST_WRITE_ROOTS'] = str(self.out)
@@ -425,10 +421,7 @@ class Tools(unittest.TestCase):
         self.assertIs(holds('not flag or a >= 1'), True)
         self.assertIs(holds('b in chans and cols[1] == cols[0] + 1'), True)
         self.assertIs(holds('3 in chans'), False)
-        values.update(mode='Boundary')
-        self.assertIs(holds('lower(mode) != "boundary" or b > 5'), False)
-        self.assertIsNone(holds('lower(a) == "none"'))                       # no value: does not apply
-        for bad in ('open(b)', 'b if a else 1', '[x for x in chans]', 'chans[0:1]', 'b >=', 'len(x=b)'):
+        for bad in ('open(b)', 'lower(b)', 'b if a else 1', '[x for x in chans]', 'chans[0:1]', 'b >=', 'len(x=b)'):
             with self.assertRaises(ContractError, msg=bad):
                 formula_names(bad)
         self.range_contract('high >= low')
@@ -449,7 +442,7 @@ class Tools(unittest.TestCase):
         (self.contracts / 'toy/issues/empty_range.yaml').write_text(yaml.safe_dump(self.c['issues']['empty_range']))
         errors, _, _ = structure(self.contracts / 'toy', self.native)
         self.assertTrue(any(e.startswith('issues/empty_range') and 'holds has 297 characters besides spaces; limit 200' in e for e in errors), errors)
-        for unset in ('high != ""', 'lower(high) == "none"'):
+        for unset in ('high != ""', 'high == "none"'):
             self.c['issues']['empty_range']['check']['holds'] = unset
             (self.contracts / 'toy/issues/empty_range.yaml').write_text(yaml.safe_dump(self.c['issues']['empty_range']))
             errors, _, _ = structure(self.contracts / 'toy', self.native)

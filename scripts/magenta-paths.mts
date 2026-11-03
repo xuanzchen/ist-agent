@@ -9,10 +9,10 @@ export const hostRoot = resolve(process.env.MAGENTA_REPO_ROOT ?? join(installati
 
 /** One Magenta runtime, with explicit role instructions, skills and tool access. */
 export async function agentProfile() {
-  const role = process.env.IST_AGENT_ROLE ?? "building";
-  if (!["building", "optimizing", "processing", "generating"].includes(role)) throw new Error("Unknown iST agent: " + role);
+  const role = process.env.IST_AGENT_ROLE ?? "processing";
+  if (!["processing", "generating"].includes(role)) throw new Error("Unknown iST agent: " + role);
   const root = join(packagesRoot, "iST/agents", role);
-  // The processor works through the contract tools; building and optimizing wait for their redesign;
+  // The processor works through the contract tools (the building and optimizing roles wait for their redesign);
   // generating (the orchestrator's writer, auditor and verifier sessions) gets its tools per session.
   // IST_PROCESSING_PROFILE=processing-source: the benchmark's source-only arm, the same instructions
   // without the contract and its tools; processing-contract: the benchmark's contract arm, as in

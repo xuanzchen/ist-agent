@@ -32,10 +32,9 @@ outputs ({folder, instance, describes}), known_good (the parameter files come fr
 completed, so an issue check that refuses them is wrong), budget_usd, budget_minutes, auditors,
 audit_records_per_session, entries_per_write_group, max_attempts; for an update, update_from (the
 contract of an earlier revision; `source` is checked out at the new one) and update_checks (its
-checks.yaml); for a contract converted from format 1.1 (convert_1_1.py), convert_from (its
-folder) and update_checks: a writer adds the notes, the checks run, and only what then changes
-is audited; for an installed contract after the guide changed, revise_from (its folder),
-revise_note (what changed) and update_checks, handled the same way.
+checks.yaml); for an installed contract after the guide changed, revise_from (its folder),
+revise_note (what changed) and update_checks: a writer applies the change, the checks run, and
+only what then changes is audited.
 
 Update: code compares the revisions (contract_diff.py), moves citations whose lines did not change
 and sets the new revision; writer sessions update only the records the change touches; the checks
@@ -126,8 +125,6 @@ class Run:
         self.lock = threading.RLock()          # parallel auditor sessions update the state
         if self.task.get('update_from') and 'update' not in self.state:
             self.prepare_update()
-        if self.task.get('convert_from') and 'convert' not in self.state:
-            self.prepare_convert()
         if self.task.get('revise_from') and 'revise' not in self.state:
             self.prepare_revise()
 
@@ -151,37 +148,6 @@ class Run:
                         f"above. The guide changed: {self.task['revise_note']}\nThis round: apply that change to the "
                         "records it concerns, reading the source they cite. Run the check and fix its ERROR lines. Do not "
                         "change other records.", 'revise', 40, 250)
-        self.state['phase'] = 'check'
-        self.save()
-
-    # ------------------------------------------------------------ conversion from 1.1
-    def prepare_convert(self):
-        """Take over a contract converted from 1.1 (convert_1_1.py): its records count as audited;
-        a writer adds the notes 2.0 asks for, the checks run on the real files, and only what then
-        changes is audited."""
-        old = Path(self.task['convert_from']).resolve()
-        if not any(self.contract.iterdir()):
-            shutil.copytree(old, self.contract, dirs_exist_ok=True)
-        if self.task.get('update_checks') and not (self.work / 'checks.yaml').exists():
-            shutil.copy(self.task['update_checks'], self.work / 'checks.yaml')
-        self.state['phase'] = 'notes'
-        self.state['audited'] = self.hashes()
-        self.state['convert'] = {'from': str(old)}
-        self.save()
-
-    def notes_prompt(self) -> str:
-        return (self.common() + "\nThis contract was converted mechanically from format 1.1 to 2.0 (the guide above "
-                "describes 2.0): parameter places now use JSONPath; a parameter file whose INI sections are separate runs "
-                "is read through a given parameter naming the section; checks of kinds 2.0 dropped were removed from their "
-                "issues. This round: write the configuration, restart and environment notes of pipeline.yaml from the "
-                "source, each citing the lines it rests on: which files, flags and defaults make up one run and how one "
-                "run is chosen, what overrides what, how stages are switched and what is off by default; what a rerun "
-                "skips, reuses or overwrites and how to continue a stopped run; interpreters, modules, environments, "
-                "containers and network the pipeline needs. Then run the check and fix its ERROR lines. Do not change "
-                "other records unless an ERROR line or a check_run problem on the real files concerns them.")
-
-    def notes_phase(self):
-        self.write_once(self.notes_prompt(), 'write-notes', 30, 200)
         self.state['phase'] = 'check'
         self.save()
 
@@ -771,8 +737,6 @@ class Run:
             self.write_phase()
         elif self.state['phase'] == 'update':
             self.update_phase()
-        elif self.state['phase'] == 'notes':
-            self.notes_phase()
         elif self.state['phase'] == 'revise':
             self.revise_phase()
         round_no = 0

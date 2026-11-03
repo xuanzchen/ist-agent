@@ -6,7 +6,8 @@ reviews) is kept in Git tag `archive/before-cleanup-20261001`.
 
 ## Available inputs
 
-Local inputs are ignored under `data/raw-tests/` and `data/examples/`; their collection
+Local inputs are under `.local/data/raw-tests/` and `.local/data/examples/` (moved from `data/`
+on 2026-11-02, out of the sessions' view); their collection
 recipes (`config/data`, `scripts/collect-*.py`) are in Git tag `archive/before-restructure-20261010`:
 
 - Vendor OIR/OIB/VSI/LIF/CZI/ND2 fixtures and author-provided OME-TIFF companions.

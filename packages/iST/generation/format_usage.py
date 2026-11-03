@@ -65,7 +65,7 @@ def main():
         for feature in features(folder):
             used[feature].add(name)
     offered = ({f'pipeline.{k}' for k in FIELDS['pipeline']} | {f'{k}.{f}' for k in KINDS for f in FIELDS[k]}
-               | {f'entries.kind.{k}' for k in ENTRY_KINDS} | {f'data.location.{k}' for k in LOCATION_KINDS | {'published'}}
+               | {f'entries.kind.{k}' for k in ENTRY_KINDS} | {f'data.location.{k}' for k in LOCATION_KINDS}
                | {f'set_in.given.{k}' for k in GIVEN_KINDS} | {'set_in.file', 'set_in.for', 'set_in.computed_by'}
                | {f'issues.check.{k}' for k in CHECK_FIELDS} | {f'repeats.listed_by.{k}' for k in LISTED_BY | {'sentence'}})
     rows = sorted(offered | set(used), key=lambda f: (-len(used[f]), f))

@@ -66,7 +66,7 @@ try {
   receipt.tool_selection_locked = true;
   receipt.session_pointer = profile.sessionPointer;
   receipt.skills = loader.getSkills().skills.map((s: any) => ({name: s.name, filePath: s.filePath}));
-  // The processor has its own skill; building and optimizing have none until their redesign.
+  // The processor has its own skill; the generating role has none.
   const expected = profile.role === "processing" ? ["ist-process-dataset", "research-orchestration"] : ["research-orchestration"];
   if (JSON.stringify(receipt.skills.map((s: any) => s.name).sort()) !== JSON.stringify(expected.sort()))
     throw new Error("Incorrect specialist skill selection");

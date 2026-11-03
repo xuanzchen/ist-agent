@@ -41,17 +41,17 @@ REQUIRED = {
     'workflows': {'goal', 'steps'}, 'rules': {'statement', 'applies_to'},
     'issues': {'about', 'severity', 'source', 'what'},
 }
-ENTRY_KINDS = {'script', 'command', 'notebook', 'workflow', 'function', 'stage', 'manual'}
+ENTRY_KINDS = {'script', 'command', 'workflow', 'stage'}
 LOCATION_KINDS = {'file', 'object', 'workflow_input', 'managed'}
-GIVEN_KINDS = {'flag', 'argument', 'variable', 'cell', 'input'}
+GIVEN_KINDS = {'flag', 'argument', 'variable', 'input'}
 RESOURCES = {'time', 'cpus', 'memory', 'gpus', 'partition'}
 SEVERITIES = {'blocking', 'correctness', 'operational', 'minor'}
 CHECK_FIELDS = {
     'allowed_values': {'param', 'allowed'}, 'at_least': {'param', 'min'}, 'at_most': {'param', 'max'},
-    'pattern': {'param', 'pattern'}, 'at_most_one_set': {'params'}, 'equals_template': {'param', 'template'},
+    'pattern': {'param', 'pattern'},
     'formula': {'holds'},
 }
-LISTED_BY = {'range', 'file', 'files', 'command'}
+LISTED_BY = {'range', 'file'}
 LIMITS = {'algorithm': 600, 'meaning': 120, 'note': 300, 'statement': 400, 'goal': 120, 'title': 80,
           'what': 400, 'consequence': 300, 'remedy': 300, 'configuration': 1200, 'restart': 600, 'environment': 600,
           'holds': 200}
@@ -159,10 +159,6 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
         if isinstance(spec, dict):
             if len(set(spec) & LISTED_BY) != 1:
                 errors.append(f'pipeline.repeats.{k}: listed_by needs exactly one of {sorted(LISTED_BY)} (or a sentence)')
-            if 'command' in spec:
-                refs_ok(f'pipeline.repeats.{k}', spec['command'])
-            if 'files' in spec:
-                refs_ok(f'pipeline.repeats.{k}', spec['files'])
             if 'file' in spec:
                 if spec['file'] not in data:
                     errors.append(f'pipeline.repeats.{k}: listed_by file {spec["file"]!r} is not in data/')
@@ -226,7 +222,7 @@ def structure(folder: Path, source: Path | None) -> tuple[list, list, dict]:
         kinds = LOCATION_KINDS & set(loc)
         if len(kinds) != 1:
             errors.append(f'{where}: location needs exactly one of {sorted(LOCATION_KINDS)}')
-        if extra := set(loc) - LOCATION_KINDS - {'published'}:
+        if extra := set(loc) - LOCATION_KINDS:
             errors.append(f'{where}: location has unknown keys {sorted(extra)}')
         refs_ok(where, yaml.safe_dump(loc))
         for r in as_list(d.get('per')):
@@ -451,7 +447,7 @@ def compare_outputs(c: dict, values: Values, instance: dict, entries=None, base:
             repeats[name] = [instance[name]]
         else:
             try:
-                repeats[name] = list_repeat(c, name, values, base)
+                repeats[name] = list_repeat(c, name, values)
             except Exception:                         # an unlisted repeat stays a wildcard
                 pass
     for eid in (entries if entries is not None else list(c['entries'])):

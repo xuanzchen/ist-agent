@@ -34,10 +34,24 @@ class MemoryExperiment(unittest.TestCase):
         self.assertNotEqual(learn[0]['memory'], learn[1]['memory'])
 
     def test_tests(self):
-        self.assertAlmostEqual(analyze.sign_test([1, 1, 1, 1, 1, 1]), 2 / 64)
-        self.assertAlmostEqual(analyze.permutation_test([1, 1, 1, 1, 1, 1]), 2 / 64)
-        self.assertEqual(analyze.sign_test([1, -1]), 1.0)
-        self.assertIsNone(analyze.permutation_test([0, 0]))
+        self.assertAlmostEqual(analyze.permutation([1, 1, 1, 1, 1, 1]), 2 / 64)
+        self.assertEqual(analyze.permutation([1, -1]), 1.0)
+        self.assertIsNone(analyze.permutation([0, 0]))
+        low, high = analyze.bootstrap([0.0, 0.5, 1.0, 1.0])
+        self.assertTrue(0 <= low < 0.625 < high <= 1)
+        self.assertEqual(analyze.holm({'x': 0.01, 'y': 0.04, 'z': None}), {'x': 0.02, 'y': 0.04})
+
+    def test_analysis_per_model_with_harm_and_pass_k(self):
+        def run(task, condition, success, usd=1.0):
+            return {'task': task, 'condition': condition, 'success': success, 'usd': usd, 'model': 'm',
+                    'failed_cpu_hours': 0 if success else 2, 'memory_shown': ['e'] if condition == 'frozen' else []}
+        rows = [run('t1', 'frozen', True, 0.5), run('t1', 'off', False), run('t2', 'frozen', False), run('t2', 'off', True),
+                run('t3', 'frozen', True), run('t3', 'off', True)]
+        text = '\n'.join(analyze.analyse(rows, 'frozen', 'off')[0])
+        self.assertIn('over 3 tasks: mean 0.000', text)
+        self.assertIn("Harm (frozen failed, off passed in most runs): ['t2']", text)
+        self.assertIn('pass^k, frozen: 2 of 3 tasks', text)
+        self.assertIn('shown in 3 of 3 runs', text)
 
     def test_frozen_memory_is_read_only_with_a_manifest(self):
         tmp = Path(tempfile.mkdtemp())
@@ -170,6 +184,39 @@ class MemoryExperiment(unittest.TestCase):
         self.assertEqual((result['submissions'], result['failed_submissions']), (3, 1))
         self.assertEqual((result['failed_jobs'], result['failed_cpu_hours']), (1, 1.0))
         self.assertEqual((result['cpu_hours'], result['session_cpu_hours']), (3.5, 0.5))
+
+    def test_memory_shown_in_the_overview_and_hit_on_a_record_or_a_check(self):
+        import run_task
+        ws, memory = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
+        (memory / 'merlin.yaml').write_text(yaml.safe_dump(
+            {'experience': [{'id': 'merlinenv-home'}, {'id': 'env'}, {'id': 'recorded-in-this-run'}]}))
+        events = [('ist_read_contract', {'pipeline': 'merlin'}, 'run_experience: merlinenv-home: ...'),
+                  ('ist_check_run', {}, 'problems: none, environment ok'),
+                  ('ist_read_contract', {'pipeline': 'merlin', 'id': 'params/x'}, 'run_experience: [{id: env}]'),
+                  ('ist_check_run', {}, 'run_experience: [{id: recorded-in-this-run}]')]
+        (ws / '.ist/sessions/processing-1').mkdir(parents=True)
+        (ws / '.ist/sessions/processing-1/events.jsonl').write_text('\n'.join(
+            json.dumps(e) for n, (tool, args, text) in enumerate(events) for e in (
+                {'type': 'tool_execution_start', 'toolCallId': n, 'toolName': tool, 'args': args},
+                {'type': 'tool_execution_end', 'toolCallId': n, 'toolName': tool, 'result': {'content': [{'text': text}]}})))
+        saved = run_task.grade, run_task.sacct
+        run_task.grade, run_task.sacct = (lambda task, w: {'passed': True, 'score': 1, 'checks': []}), (lambda *a: [])
+        try:
+            result = run_task.collect(ws, {'id': 't', 'pipeline': 'merlin'}, 'frozen', memory, 2, 0)
+        finally:
+            run_task.grade, run_task.sacct = saved
+        self.assertEqual((result['memory_shown'], result['memory_hits']), (['env', 'merlinenv-home'], ['env']))
+
+    def test_a_sequence_keeps_its_order_and_each_repeat_its_own_memory(self):
+        tmp = Path(tempfile.mkdtemp())
+        plan = {'name': 's', 'tasks': ['t.yaml#a', 't.yaml#b', 't.yaml#c'], 'conditions': ['learn', 'off'], 'repeats': 2,
+                'sequence': True, 'memory': '.local/experiments/memory/s-r{repeat}'}
+        runs = schedule.order(plan, tmp)
+        learn = [r for r in runs if r['condition'] == 'learn']
+        self.assertEqual([r['name'] for r in learn], [f's-{t}-learn-r{n}' for n in (1, 2) for t in 'abc'])
+        self.assertEqual({r['memory'] for r in learn if r['repeat'] == 2}, {str(schedule.ROOT / '.local/experiments/memory/s-r2')})
+        self.assertEqual({r['memory'] for r in runs if r['condition'] == 'off'}, {None})
+        self.assertEqual([r['task'][-1] for r in runs], [t for _ in (1, 2) for t in 'abc' for _ in (0, 1)])
 
     def test_sessions_see_only_the_jobs_of_their_workspace(self):
         import run_task
