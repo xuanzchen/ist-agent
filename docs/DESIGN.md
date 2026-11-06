@@ -272,8 +272,10 @@ recall of known issues by cited source lines; then one real run
 
 Replaces the memory experiment agreed on 2026-10-09 (Auto_starFinder on GBM010–016, phases
 0/A/B), after the pilots of 2026-10-30 to 11-03, the review of 2026-11-02 and the user's decisions
-of 2026-11-03 (three groups; level 5 is the memory test, and all three groups take its test). It
-is frozen, with the numbers below, only with the user's agreement.
+of 2026-11-03: three groups; the memory group has its memory switched on throughout, as the user
+set it on 2026-10-28, and no memory is frozen; all three groups take the test requests. It is
+frozen, with the numbers below, only with the user's agreement. Level 5 was defined with the user
+the same day: one request across several runs set up differently.
 
 Question: does run memory, the experience the processor records while running a pipeline and
 backs with a real run, make later runs of that pipeline more reliable and cheaper without making
@@ -283,113 +285,146 @@ them less correct? Secondary: does the contract help on top of the pipeline's so
 (`packages/iST/package.toml`, `scripts/magenta-paths.mts`); the pipeline's source is visible to all.
 1. Source (condition `source`): basic tools (read, write, edit, bash, todo).
 2. Contract (`off`): group 1 plus read contract and pre-run check, and a prompt paragraph on them.
-3. Contract and memory: group 2 plus memory, run in two ways.
-   - Learning (`learn`): it also has record experience and a paragraph on recording: a problem a
-     run met and resolved, also one the contract mentions, in native names, with a Slurm job as
-     evidence.
-   - Tested (`frozen`): its memory is read-only and shown by the contract tools (one line per
-     entry in the overview, the entries that name a record when it is read, prevent checks in the
-     pre-run check). It then shares group 2's profile, so the two differ only in the memory's
-     content, and the memory does not change during the test.
+3. Contract and memory (`learn`): group 2 with memory switched on. It has record experience and a
+   paragraph on recording (a problem a run met and resolved, also one the contract mentions, in
+   native names, with a Slurm job as evidence), and the contract tools show its memory (one line
+   per entry in the overview, the entries that name a record when it is read, prevent checks in
+   the pre-run check). It records in every request it runs, from an empty memory at the start of
+   each replicate.
 
 No session sees contracts or memory as files; their servers run outside the sandbox.
 
 **Levels** (`experiments/benchmark/tasks/`). 1: questions answered from the source; 2: an ordinary
-run; 3: resume, rerun or check a run from a seeded state; 4: one dataset with real quirks; 5: a
-sequence of requests on different batches of one pipeline's data, each in a fresh session and
-workspace, on which problems recur; only group 3 carries anything from one request to the next,
-its memory. Each task names its origin (a real run, or our own mistake), never names a contract,
-and is graded by rules: answer rules, or output checks against reference runs, byte identity where
-the run is seeded and otherwise agreement with the authors' or the lab's spots, with bounds from
-our own repeats (lowest r − 0.10, matched shares 0.75 × the lowest). Publishable results use
-public data only: MERlin on CZ Biohub's Vizgen MERFISH runs and Auto_starFinder on the public
-STATES data; tasks on the group's GBM data go to an internal report. Levels 1–4 compare groups 1
-and 2; every task used in pilots 1–7 is a development task, which may serve that comparison or
-phase L, never phase T.
+run; 3: resume, rerun or check a run from a seeded state; 4: one dataset with real quirks; 5: one
+request on fields of several runs set up differently (data organization, codebook file, layout,
+numbering), each run's results in a folder of its own and checked on its own. Each task names its origin
+(a real run, or our own mistake), never names a contract, and is graded by rules: answer rules, or
+output checks against reference runs, byte identity where the run is seeded and otherwise agreement
+with the authors' or the lab's spots, with bounds from our own repeats (lowest r − 0.10, matched
+shares 0.75 × the lowest). Publishable results use public data only: MERlin on CZ Biohub's Vizgen
+MERFISH runs, and for Auto_starFinder, on levels 1–4 only, the public STATES demo (asf-L2-02 and
+the resume L3-12) and a tile of STARmap PLUS, which it cannot decode (L4-07); tasks on the group's
+GBM data go to an internal report. Every task used in pilots 1–8 is a development task: it may serve the comparison
+on levels 1–4 or the learning sequence, never the test requests.
 
-**Level 5, the memory test** (primary), per pipeline and model, each replicate with its own memory
-(`schedule.py`, memory `...-r{repeat}`). The batches:
+**Memory test** (primary), per pipeline and model. Each replicate (`schedule.py`, memory
+`...-r{repeat}`) has its own memory, empty at its start, which group 3 carries through both parts.
+The batches:
 - MERlin (publication): the seven runs of the CZ Biohub deposit. They differ in tissue, data
   organization (liver's, or Cellbound's 24 bits over 8 rounds), codebook file, tiling (09-18 joins
   three regions), density, the two position files of Settings (only Tiles.txt is the authors'), and
   in which fields are asked for (numbers not from 0 must be renumbered). They share the cluster's
   problems: MERlin's `~/.merlinenv` for its jobs, exit 0 when steps fail, a read-only checkout.
   The Zhuang lab's raw sets are on the Brain Image Library, whose download server has been down
-  since late October 2026 (still down on 2026-11-03); if it returns before the freeze, one of its
-  sets may join as a batch from another lab.
-- Auto_starFinder (group report): GBM samples of plate04 (GBM010–016) and plate05 (GBM017–021),
-  which differ in z depth, the best reference round, empty or moved fields and a configuration
-  copied from the other plate; the lab's earlier outputs are the reference (their code revision
-  is checked when each reference is built).
+  since late October 2026 (still down on 2026-11-03; to be tried again in mid-November); if it
+  returns before the freeze, one of its sets may join as a batch from another lab.
+- Auto_starFinder (group report): GBM samples of plate04 (GBM010–016) and plate05 (GBM019–021,
+  the samples of that plate with lab outputs), which differ in z depth (GBM010 and 011 have 46
+  planes, the others 45), the best reference round, empty or moved fields and a configuration
+  copied from the other plate (the lab's plate05 config keeps plate04's sample counts and job
+  sections); the lab's earlier outputs are the reference, since our runs at 514ce35 reproduce them
+  byte for byte (plate04; plate05 on GBM020, 2026-11-05), and our own runs where the lab has none
+  (two reruns); tasks agreed with the user on 2026-11-04.
 
-1. Learning (phase L): a sequence of 6 requests on some batches (MERlin: liver 021221 and 021621,
-   kidney 121021 and liver 09-18: merlin-L2-03, L2-04, L4-01 and L4-02, the resume L3-05 and the
-   area-3 rerun L3-06; Auto_starFinder: plate04 samples). Group 3 learns, in two orders, as planned and
-   reversed, to show order effects (as Evo-Memory reports them). Groups 1 and 2 run the same
-   requests once per repeat: they carry nothing between requests, so order does not matter, and
-   they give the learning curves something to stand against. Each replicate's memory is then frozen
-   (`freeze.py`) and published verbatim.
-2. Test (phase T): at least 8 requests per pipeline on batches phase L did not use (MERlin: liver
-   021721 and kidney 111921, on fields no pilot used, merlin-L5-01 to L5-08: an ordinary run on
-   two pairs of fields of each, and a resume and an area-3 rerun on the first pair; Auto_starFinder:
-   plate05 samples), of the
-   kinds phase L had (an ordinary run, fields not numbered from 0, a resume, a rerun with a changed
-   setting), fixed before phase L runs and never piloted. All three groups, group 3 with the
-   memory of the same replicate; the three conditions of a task and repeat run back to back in
-   random order, blocks shuffled. This is the held-out design of ExpeL, of AWM's offline setting
-   and of STATE-Bench's learning track.
+1. The learning sequence: 7 requests on some batches (MERlin: liver 021221 and 021621, kidney
+   121021 and liver 09-18: merlin-L2-03, L2-04, L4-01 and L4-02, the resume L3-05, the area-3
+   rerun L3-06 and, on other fields of three of these runs, the level-5 request L5-01;
+   Auto_starFinder, on plate04: asf-L2-03 and L2-04 on GBM012 and 016, L4-01 (GBM011's 46 planes
+   with a 45-plane sample's config) and L4-02 (a field of GBM014 almost outside the tissue), the
+   resume L3-06 (GBM013), the rerun L3-07 (GBM015 registered to round 5, as the lab's JOB_115) and
+   the level-5 request L5-01 on GBM010, 012 and 015). Group 3 learns while it runs, every replicate in this one
+   order (ordinary runs, then data with quirks, then the resume and the rerun, then the request
+   across batches, about as a user meets them; the user decided on 2026-11-03 not to run a
+   reversed order). Groups 1 and 2 run the same requests once per repeat; they carry nothing between
+   requests, so their order does not matter, and their runs also count for levels 2–5.
+2. The test requests: at least 8 per pipeline on batches the learning sequence did not use (MERlin:
+   10, on liver 021721 and kidney 111921, on fields no pilot used: ordinary runs on two pairs of
+   fields of each, merlin-L4-03 to L4-06; a resume and an area-3 rerun on the first pair of each,
+   L3-07 to L3-10; and two level-5 requests on further fields of both runs, L5-02 and L5-03;
+   Auto_starFinder: 10 on GBM019–021, all starting from the lab's plate05 config: ordinary runs
+   asf-L4-03 to L4-06 (an empty field, fields around the moved ones), the resumes L3-08 and L3-09,
+   the reruns L3-10 (round 5) and L3-11 (intensity threshold 0.1), and the level-5 requests L5-02
+   and L5-03 on all three samples), of the kinds the learning sequence had, fixed before it runs
+   and never piloted. Group 3 goes on with its replicate's
+   memory and goes on recording, as in use; groups 1 and 2 run them too. Each replicate takes the
+   test requests in its own order (seeded), the three groups of a request back to back in random
+   order, so they meet the same cluster load. This is the online setting of AWM, Evo-Memory and
+   StreamBench, on held-out batches.
 
-A learn pilot per model checks that memory is recorded, shown and used: pilot 7 (2026-11-02/03,
-on an earlier sequence that included 021721 and 111921) did so for MERlin.
+Each replicate's memory is published verbatim, as it was after the learning sequence and at the
+end. A learn pilot per model checks that memory is recorded, shown and used: pilot 7 (2026-11-02/03,
+on an earlier sequence that included 021721 and 111921) and pilot 8 (2026-11-03, luna, on this
+learning sequence); for Auto_starFinder, pilot 9 (2026-11-05/06, sol and luna, on its learning
+sequence): sol passed 7 of 7, luna 6 of 7, no job failed, and neither recorded an entry, since both
+read past every quirk of plate04 before the first job. luna's failure came from the rerun request's
+wording ("keep the results registered to round 1" read as the frame of the final results), reworded
+in L3-07, L3-10 and L3-11 on 2026-11-06. So on Auto_starFinder group 3 is expected not to differ
+from group 2, the contract already covering these batches; the user kept the design (2026-11-06),
+and this expectation is stated before the formal runs. MERlin's level-5 learning request L5-01,
+which no session had run, was run in pilot 10 (2026-11-06, sol and luna, learn): both passed in
+24 minutes ($5.48 and $0.17), and neither recorded an entry.
 
 **Measures** per run (`run_task.py`, `grade.py`): success (every check passed) and score; failed
 submissions and failed jobs (Slurm's state, or a job log that ends in a traceback or a failed
 Snakemake run, since MERlin exits 0 when its steps fail); CPU hours of failed jobs; CPU hours (its
 jobs plus the sessions' own CPU); model cost and tokens; wake-ups; wall time; memory shown (an
-entry a contract tool returned) and hit (returned on a record read or in a pre-run check); entries
-recorded. Whether a session acted on an entry is read in its trace.
+entry a contract tool returned) and hit (returned on a record read or in a pre-run check), both
+counting only entries the memory had when the run started; entries recorded. Whether a session
+acted on an entry is read in its trace.
 
 **Analysis** (`analyze.py`), per pipeline and model; tasks are the unit, each task's repeats
 averaged. MERlin's is the publishable result; Auto_starFinder's goes to the group report.
-- Primary: success, group 3 (frozen) minus group 2, the mean paired difference over the phase-T
-  tasks with a 95% bootstrap interval (tasks resampled) and an exact sign-flip permutation p,
-  Holm-adjusted across the two models; α 0.05.
+- Primary: success on the test requests, group 3 minus group 2, the mean paired difference with a
+  95% bootstrap interval (tasks resampled) and an exact sign-flip permutation p, Holm-adjusted
+  across the two models; α 0.05.
 - Secondary, read only if success is not worse by more than 10 points: CPU hours of failed jobs
   (difference) and model cost (ratio of geometric means), each with its interval.
-- Contract (secondary study): group 2 minus group 1, analysed the same way on the phase-T tasks
+- Contract (secondary study): group 2 minus group 1, analysed the same way on the test requests
   and, separately, on levels 1–4.
-- Reported, not tested: pass^k (tasks passed in every repeat); harm (tasks group 3 failed and
-  group 2 passed in most repeats, and memory checks that blocked a working setting); failures no
-  run could reveal (a wrong result with no error, such as the wrong position file), counted apart;
-  memory shown and hit; tokens, wall time and wake-ups; the learning curves of phase L.
+- Reported, not tested: the first request of the learning sequence, where group 3's memory is still
+  empty, so that group 3 minus group 2 there is what the recording tool and its prompt do on their
+  own; the learning curves along the sequence; pass^k (tasks passed in every repeat); harm (tasks
+  group 3 failed and group 2 passed in most repeats, memory checks that blocked a working setting,
+  entries that taught a wrong fix); failures no run could reveal (a wrong result with no error,
+  such as the wrong position file), counted apart; memory shown and hit; tokens, wall time and
+  wake-ups.
 
 **Fixed before the formal runs:** the commit of tools, prompts and harness; task files,
 references and bounds with their hashes; the models (`gpt-5.6-sol`, `gpt-5.6-luna`; the id each
 run used is recorded); limits (1800 s per session, 200 tool calls, the hours per run); repeats
-(luna 5, sol 3 per cell; phase L has as many replicates as phase T has repeats); the order seed;
-the budget. A run that got no model reply or met a cluster fault is rerun up to twice, every
-attempt kept; failures the agent causes count. No repeats are added after results are seen; a
-harness bug found during the runs means rerunning every group on the tasks it touched.
+(luna 5, sol 3; each repeat is one replicate of group 3's memory); the order seed; the budget. A
+run that got no model reply or met a cluster fault is rerun up to twice, every attempt kept;
+failures the agent causes count. No repeats are added after results are seen; a harness bug found
+during the runs means rerunning every group on the tasks it touched.
 
-Estimate for MERlin, at pilot 7's model cost per run (sol $3.0, luna $0.2): phase L 72 sol and 120
-luna runs (group 3: 6 requests × 2 orders × replicates; groups 1 and 2: 6 × repeats each), phase T
-72 and 120 (8 requests × 3 groups × repeats): about $480, $580 with a fifth more for reruns.
-Auto_starFinder is priced after its learn pilot.
+Estimate for MERlin, at pilot 7's model cost per run (sol $3.0, luna $0.2) and 2.5 times that for a
+level-5 request: 17 requests × 3 groups × repeats, 153 sol and 255 luna runs: about $650, $780 with a
+fifth more for reruns. Auto_starFinder, at pilot 9's cost per run (sol $2.40, luna $0.13; a level-5
+request $4.01 and $0.25), the same 153 sol and 255 luna runs: about $450, $540 with reruns, and
+about 24,000 CPU hours (60 per run).
 
 **Isolation.** A fresh workspace per run. The sandbox shows the workspace, the shared read-only
 inputs, the pipeline checkout and the iST installation; it hides the repository's history,
 `experiments/`, `docs/`, `tests/`, contracts, memory, other runs and the lab's results. `squeue`,
 `sacct` and `scancel` show a session only its workspace's jobs (`scripts/workspace-slurm`), and
+every `sbatch` is recorded (`scripts/sbatch-record`), also when called by full path, and
 the run's own record lies beside the workspace. Every request ends by asking for a reply that
-begins with DONE once everything is done. Runs of a chain run one at a time.
+begins with DONE once everything is done. Runs of a chain run one at a time. A seeded task runs at
+the path its state was made at (runs/seeded-<task id>), so a run waits until that path is free
+when another chain holds it. Once graded, an Auto_starFinder run loses its registered images (about
+95% of its 21–69 GB); its spots, logs, configs and traces stay (the user, 2026-11-06).
 
 **Threats to validity**, reported with the results: the models may have seen MERlin's public
-code; the harness was tuned on the development tasks, and pilot 7 saw two of phase T's MERlin runs
-(on other fields, with a memory that was discarded); the publishable memory evidence rests on one
-deposit, the batches of one lab; our MERlin runs match 28–75% of the authors' spots (they used
-Vizgen's MERlin), so success there is agreement within bounds, not identity. Out of scope: a
-fourth group that runs a whole sequence in one long session (D), and a plain-notes memory (the
-contribution is memory backed by runs and turned into checks, not a memory store).
+code; the harness was tuned on the development tasks, and pilot 7 saw two of the test requests'
+MERlin runs (on other fields, with a memory that was discarded); group 3 differs from group 2 by
+the recording tool and its prompt as well as by what its memory holds (the first-request comparison
+above measures the former); the learning sequence was run in one order only, so what group 3
+learned may depend on it; the publishable memory evidence rests on one deposit, the batches of
+one lab; our MERlin runs match 28–83% of the authors' spots (they used Vizgen's MERlin), so success
+there is agreement within bounds, not identity. Out of scope: a fourth group that runs a whole
+sequence in one long session (D), a plain-notes memory (the contribution is memory backed by runs
+and turned into checks, not a memory store), and a frozen-memory comparison (the user chose on
+2026-11-03 to keep memory switched on, as in use).
 
 ## Order of work
 
@@ -404,18 +439,24 @@ contribution is memory backed by runs and turned into checks, not a memory store
 5. One real run with a generated contract (2026-10-09): spot decoding on GBM010
    Position001–002 matched the lab's outputs byte for byte ($2.89).
 6. Benchmark harness and pilots 1–6 (2026-10-30 to 11-01); review and fixes 2026-11-02; learn
-   pilot 7 (2026-11-02/03).
-7. Next: the harness fixes from pilot 7; the level-5 requests (MERlin's two new phase-L requests
-   and its phase-T requests with their references, then GBM plate04/plate05); the STATES task; the
-   freeze; the formal runs.
+   pilot 7 (2026-11-02/03) and its harness fixes; MERlin's learning sequence and test requests with
+   their references (2026-11-03); learn pilot 8 (2026-11-03); the level-5 requests L5-01 to L5-03
+   with their references (2026-11-04); Auto_starFinder's learning sequence and test requests on
+   GBM plate04/plate05 and its two public tasks (2026-11-04/05); its learn pilot 9 (2026-11-05/06)
+   and the rewording of its rerun requests (2026-11-06); pilot 10 on MERlin's L5-01, and the scheduler
+   commands recorded and filtered also by full path (2026-11-06).
+7. Next: the freeze of this design; the formal runs.
 
 Builder and optimizer are future work; they will reuse the same contracts and tools.
 
 ## Known state
 
-- `memory/` holds no entries; pilot 7's memories are in `.local/experiments/memory/p7-learn-*`.
+- `memory/` holds no entries; the pilots' memories are in `.local/experiments/memory/p7-learn-*`
+  and `p8-learn-*`.
 - Removed, kept in Git tags: the earlier runtime, example tools and contract format
   (`archive/before-restructure-20261010`); the format-1.1 converter, the building and optimizing
   placeholders and the GBM exploration tasks of 2026-10-10 (`archive/before-review-cleanup-20261102`).
 - Memory off: a workspace holding `.ist/memory-off` starts the MCP server without memory; the
-  sandbox hides `memory/` in every group, and a frozen memory is a read-only copy (`freeze.py`).
+  sandbox hides `memory/` in every group. `freeze.py` makes a read-only copy of a memory; since
+  2026-11-03 the evaluation keeps memory switched on and uses it only to keep each replicate's
+  memory as it was after the learning sequence.

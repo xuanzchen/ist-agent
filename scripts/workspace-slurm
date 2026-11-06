@@ -6,10 +6,13 @@
 # $IST_JOB_RECORD lists (scripts/sbatch-record) and this user's jobs whose working folder is inside
 # the workspace. squeue and sacct list only them; scancel cancels only them and refuses other ids.
 self=$(readlink -f "${BASH_SOURCE[0]}")
-scheduler() {      # the scheduler's own command of this name: the first on PATH that is not this script
+# The scheduler's own command of this name: the first on PATH that is not this script (by link or content);
+# in the benchmark's sandbox, which lays these wrappers over the scheduler's paths, its copy in $IST_SLURM_BIN.
+scheduler() {
   local candidate
+  [[ -n ${IST_SLURM_BIN:-} && -x $IST_SLURM_BIN/$1 ]] && { printf '%s\n' "$IST_SLURM_BIN/$1"; return; }
   while IFS= read -r candidate; do
-    [[ $(readlink -f "$candidate") == "$self" ]] || { printf '%s\n' "$candidate"; return; }
+    [[ $(readlink -f "$candidate") == "$self" ]] || cmp -s "$candidate" "$self" || { printf '%s\n' "$candidate"; return; }
   done < <(type -ap "$1")
 }
 name=$(basename "$0")

@@ -4,10 +4,16 @@
 # submitting job or -, folder). The supervisor puts it first on PATH as <workspace>/.ist/bin/sbatch;
 # submitted jobs inherit PATH, so the jobs they submit in turn (a controller's stages) are recorded too.
 self=$(readlink -f "${BASH_SOURCE[0]}")
+# The scheduler's sbatch: the first on PATH that is not this script (by link or content); in the benchmark's
+# sandbox, which lays this script over the scheduler's sbatch, its copy in $IST_SLURM_BIN.
 real=
-while IFS= read -r candidate; do
-  [[ $(readlink -f "$candidate") == "$self" ]] || { real=$candidate; break; }
-done < <(type -ap sbatch)
+if [[ -n ${IST_SLURM_BIN:-} && -x $IST_SLURM_BIN/sbatch ]]; then
+  real=$IST_SLURM_BIN/sbatch
+else
+  while IFS= read -r candidate; do
+    [[ $(readlink -f "$candidate") == "$self" ]] || cmp -s "$candidate" "$self" || { real=$candidate; break; }
+  done < <(type -ap sbatch)
+fi
 [[ -n $real ]] || { printf '%s\n' 'sbatch: no scheduler sbatch on PATH' >&2; exit 127; }
 [[ -n ${IST_JOB_RECORD:-} ]] || exec "$real" "$@"
 out=$("$real" "$@")

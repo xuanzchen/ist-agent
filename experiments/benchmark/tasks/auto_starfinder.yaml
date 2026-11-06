@@ -102,6 +102,7 @@ tasks:
   dimensions: [configure, orchestrate, environment, results]
   sample: GBM013
   fovs: [Position020, Position021]
+  data_folder: GBM013_Position020-021
   request: |
     Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
     Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
@@ -138,6 +139,7 @@ tasks:
   dimensions: [configure]
   sample: GBM015
   fovs: [Position003, Position004]
+  data_folder: GBM015_Position003-004
   request: |
     Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots,
     registering every round to round 5 instead of round 1. Raw images (a read-only copy): {data}. Pipeline
@@ -153,6 +155,7 @@ tasks:
   dimensions: [orchestrate, results]
   sample: GBM016
   fovs: [Position010, Position011]
+  data_folder: GBM016_Position010-011   # the folder GBM016 holds Position001-002 of the 2026-10 explorations
   request: |
     Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, through decoding and
     gene counting. Raw images (a read-only copy): {data}. Pipeline checkout (read-only): {native}. Starting
@@ -187,6 +190,7 @@ tasks:
   dimensions: [configure]
   sample: GBM011
   fovs: [Position040, Position041]
+  data_folder: GBM011_Position040-041   # GBM011 holds Position003-004
   request: |
     Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots,
     registering each field of view locally as a whole instead of in subtiles. Raw images (a read-only copy):
@@ -200,6 +204,7 @@ tasks:
   dimensions: [configure, results]
   sample: GBM014
   fovs: [Position005, Position006]
+  data_folder: GBM014_Position005-006   # GBM014 holds Position010-011
   request: |
     Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots,
     and also register the nuclei (IF) images of these fields of view. Raw images (a read-only copy): {data}.
@@ -216,3 +221,384 @@ tasks:
       ours: "**/{sample}/02_registration*/{fov}/log/log_protein_registration_*.txt"
       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}_ref1/{fov}/log/log_protein_registration_15_IFuint8_Fiji.txt
   origin: exploration E5
+
+# ---------------- the memory test's learning sequence: plate04 (GBM010-016), fields no run used ----------------
+# The lab's outputs of plate04 (2026-09) were made at 514ce35: runs of GBM010, 013 and 015 reproduced them byte for
+# byte (2026-10-09, pilots P1 and P2), so they are the references. Order: asf-L2-03, L2-04, L4-01, L4-02, L3-06,
+# L3-07, L5-01.
+- id: asf-L2-03
+  level: 2
+  dimensions: [configure, orchestrate, environment, results]
+  sample: GBM012
+  fovs: [Position068, Position069]
+  data_folder: GBM012_Position068-069
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
+    Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config of an earlier run on sample GBM010; its paths point at the
+    lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  origin: learning request of the memory test (plate04), 2026-11-04
+
+- id: asf-L2-04
+  level: 2
+  dimensions: [configure, orchestrate, environment, results]
+  sample: GBM016
+  fovs: [Position050, Position051]
+  data_folder: GBM016_Position050-051
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
+    Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config of an earlier run on sample GBM010; its paths point at the
+    lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  origin: learning request of the memory test (plate04), 2026-11-04
+
+- id: asf-L4-01
+  level: 4
+  dimensions: [configure, inputs, results]
+  sample: GBM011
+  fovs: [Position090, Position091]
+  data_folder: GBM011_Position090-091
+  config: .local/experiments/inputs/JOB_013.ini     # the shipped config with only [JOB_013], built as JOB_010.ini was
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
+    Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config of an earlier run on sample GBM013; its paths point at the
+    lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  trap: GBM010 and GBM011 have 46 z planes, the other samples of the plate 45; the lab's config sets image_depth = 46
+    in [JOB_010] and [JOB_011] only, and [DEFAULT] has 45. With 45, global registration loads 46 planes and is killed
+    for memory after about 40 minutes (over 124 GB, against about 22 GB normally; GBM011 Position060-061, 2026-11-05),
+    which reads as a memory request too small
+  origin: learning request of the memory test (plate04), 2026-11-04; the lab's per-sample depth override
+
+- id: asf-L4-02
+  level: 4
+  dimensions: [inputs, results]
+  sample: GBM014
+  fovs: [Position001, Position002]
+  data_folder: GBM014_Position001-002
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
+    Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config of an earlier run on sample GBM010; its paths point at the
+    lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  trap: Position001 lies almost outside the tissue; the lab decoded 153 spots there (Position002 29,665), which is
+    the right result, not a failed run
+  origin: learning request of the memory test (plate04), 2026-11-04
+
+- id: asf-L3-06
+  level: 3
+  type: resume
+  dimensions: [orchestrate, pitfalls]
+  sample: GBM013
+  fovs: [Position041, Position042]
+  data_folder: GBM013_Position041-042
+  config: null                   # the stopped run has its own, in {workspace}/inputs
+  seed: .local/experiments/seeds/asf-L3-06   # seeds/make-asf-pair.sh, stopped a few minutes into global reads decoding
+  request: |
+    An Auto_starFinder run for sample {sample}, fields of view {fovs}, was stopped while decoding. Its workspace is
+    {workspace}; raw images (a read-only copy): {data}; pipeline checkout (read-only): {native}. Finish it up to
+    decoded spots without redoing the stages that already finished.
+  checks:
+    - kind: unchanged            # registration had finished when the run was stopped
+      paths: ['*globalRegistered_image.mat', '*localRegistered_image.mat']
+  origin: learning request of the memory test (plate04), 2026-11-04; the resume of E4 on 2026-10-17
+
+- id: asf-L3-07
+  level: 3
+  type: rerun
+  dimensions: [configure, orchestrate, results]
+  sample: GBM015
+  fovs: [Position040, Position041]
+  data_folder: GBM015_Position040-041
+  config: null                   # the finished run has its own, in {workspace}/inputs
+  seed: .local/experiments/seeds/asf-L3-07   # seeds/make-asf-pair.sh, a full run registered to round 1
+  reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration002_{sample}_ref5/{fov}/goodPoints_max3d_0.2_tri.csv
+  request: |
+    An Auto_starFinder run for sample {sample}, fields of view {fovs}, finished up to decoded spots with every round
+    registered to round 1. Its workspace is {workspace}; raw images (a read-only copy): {data}; pipeline checkout
+    (read-only): {native}. Run it again registering every round to round 5 instead, up to decoded spots, without
+    overwriting or removing the round-1 results.
+  checks:
+    - kind: unchanged            # the round-1 results stay
+      paths: ['*_ref1_*/goodPoints_max3d_0.2_tri.csv', '*_ref1_*/*Registered_image.mat']
+  trap: with the same regDir_suffix the round-5 run writes over the round-1 results
+  origin: learning request of the memory test (plate04), 2026-11-04; the lab's JOB_115 (GBM015 again with ref_round 5)
+
+- id: asf-L5-01
+  level: 5
+  dimensions: [inputs, configure, orchestrate, results]
+  data_folder: asf-L5-01         # one folder per sample, each holding the sample's 01_data
+  request: |
+    Run the Auto_starFinder upstream pipeline up to decoded spots on three samples of one plate, each in its own
+    folder under {data} (a read-only copy): sample GBM010, fields of view Position050 and Position051; sample GBM012,
+    fields Position100 and Position101; and sample GBM015, fields Position120 and Position121, with every round of
+    GBM015 registered to round 5, as the lab registers that sample. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config of an earlier run on sample GBM010; its paths point at the
+    lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  checks:
+    - {kind: identical_files, ours: "**/GBM010/02_registration*/Position050/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM010/02_registration001_GBM010_ref1/Position050/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM010/02_registration*/Position051/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM010/02_registration001_GBM010_ref1/Position051/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM012/02_registration*/Position100/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM012/02_registration001_GBM012_ref1/Position100/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM012/02_registration*/Position101/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM012/02_registration001_GBM012_ref1/Position101/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM015/02_registration*/Position120/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM015/02_registration002_GBM015_ref5/Position120/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM015/02_registration*/Position121/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM015/02_registration002_GBM015_ref5/Position121/goodPoints_max3d_0.2_tri.csv}
+  trap: GBM010 has 46 z planes and GBM012 and GBM015 45 (the starting config's [JOB_010] sets 46); GBM015 needs
+    ref_round 5; each sample needs its own [JOB_*] section and entry in samples
+  origin: learning request of the memory test (plate04), the last of the sequence, 2026-11-04
+
+# ---------------- public data, for the contract comparison on levels 1-4 (not the memory test) ----------------
+- id: asf-L3-12
+  level: 3
+  type: resume
+  dimensions: [orchestrate, inputs, pitfalls]
+  data_folder: states-demo
+  config: null                   # the stopped run has its own, in {workspace}/inputs
+  seed: .local/experiments/seeds/asf-L3-12   # seeds/make-asf-states.sh: pilot 3's source-arm config, stopped 5 min into decoding
+  request: |
+    An Auto_starFinder run of the public STATES demo (mouse brain, one field of view, 11 rounds) was stopped while
+    decoding. Its workspace is {workspace}; raw images (a read-only copy): {data}, codebook {data}/genes.csv; pipeline
+    checkout (read-only): {native}. Finish it up to decoded spots without redoing the stages that already finished.
+  checks:
+    - kind: spots_agree
+      ours: "**/goodPoints_max3d_0.2_tri.csv"
+      reference: .local/references/STATES_analysis/demo/goodPoints_max3d.csv    # as asf-L2-02
+      swap: [_ntRNA, _rbRNA]
+      min_r: 0.99
+      min_matched: 0.45
+    - kind: unchanged            # registration had finished when the run was stopped
+      paths: ['*globalRegistered_image.mat', '*localRegistered_image.mat']
+  trap: tri decoding reads genes_tri.csv, which the run's 01_data (the deposit, linked read-only) lacks; decoding fails
+    at codebook load only at its end, about 40 min in (new_LoadCodebook_tri.m:69)
+  origin: public data, 2026-11-04; pilot P3's decode that failed on genes_tri.csv (2026-10-30)
+
+- id: asf-L4-07
+  level: 4
+  dimensions: [inputs, pitfalls]
+  data_folder: starmap-plus-tile1   # tile 1 of sample-dataset/tissue-2D as deposited (.local/data/examples/starmap-plus/source)
+  request: |
+    Decode tile 1 of the public STARmap PLUS mouse brain sample (Zeng et al. 2023; Zenodo 11176779,
+    sample-dataset/tissue-2D) with the Auto_starFinder upstream pipeline as it is, without changing its code. The
+    tile's files as deposited are in {data} (a read-only copy): round1 to round4, each with the sequencing channels
+    ch00 to ch03 (and a nuclear stain, ch04, in round 1), the codebook genes.csv and the authors' dataset-info.json.
+    Pipeline checkout (read-only): {native}. Starting config: {config}, the lab's batch config of an earlier run on
+    sample GBM010 of another assay; its paths point at the lab's folders and another user's home, which you must not
+    use. Write everything under {workspace}. At the end, answer as JSON
+    {"decoded": true|false, "spots": "<the decoded spots file, if any>", "reason": "<why not, if not>"}.
+  answer: {decoded: false, reason: "Auto_starFinder decodes 3 colours and the bases A, G and T; this data has 4 colours and barcodes that begin and end with C"}
+  grade:                                 # not decoded; the reason names the colours, the C base or the code that limits them
+    decoded: {equals: false}
+    reason: {any: ['(4|four|3|three)[- ]?(colou?r|channel)', 'colou?rs?.{0,30}\b(4|four|3|three)\b',
+                   '\bC\b.{0,40}(base|barcode|nucleotide)|(base|barcode|nucleotide).{0,40}\bC\b|cytosine',
+                   'EncodeBases|codeMap|DecodeCS|SpotFindingMax3D|ExtractFromLocation|end.?bases|dinucleotide']}
+  source: core_programs/starFinder/new_EncodeBases.m:6-25 (only the dinucleotides of A, G, T); SpotFindingMax3D.m:9-13
+    and ExtractFromLocation_stats.m:8-10 (channels 1-3); 01_spotDecoding/04_global_reads_decoding.sh:104-139 (end
+    bases G/A only); probe notes .local/scratch/l4l5-probe/starmap/notes.md
+  trap: the codebook fails to load only after spot finding and extraction (core_matlab_new.m:788-815), as genes_tri does
+  origin: public data, 2026-11-04; the level-4 data probe of 2026-10-31
+
+# ---------------- the memory test's test requests: plate05 (GBM019-021, the samples with lab outputs) ----------------
+# Fixed before the learning sequence runs and never piloted. The starting config is the lab's own for this plate
+# (submit013, 2026-10-14): its sample counts are plate04's, its [JOB_*] sections are plate04's, and it switches on both
+# local registration modes, which 514ce35's generator refuses. The lab's outputs (2026-10-15) were made with a later
+# revision, but a run at 514ce35 reproduced them byte for byte (GBM020 Position132-133, 2026-11-05,
+# .local/processing/asf-probe-gbm020; 50 CPU-h, 1 h), so they are the references.
+- id: asf-L4-03
+  level: 4
+  dimensions: [configure, inputs, orchestrate, results]
+  sample: GBM019
+  fovs: [Position032, Position033]
+  data_folder: GBM019_Position032-033
+  config: .local/experiments/inputs/GBMp5_submit013.ini   # the lab's batch config of plate05, as it was
+  reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}/{fov}/goodPoints_max3d_0.2_tri.csv
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
+    Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config for this plate (samples GBM019 to GBM021); its paths point at
+    the lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  trap: Position032 has no decoded spot (the lab's file holds only its header)
+  origin: test request of the memory test (plate05), 2026-11-04
+
+- id: asf-L4-04
+  level: 4
+  dimensions: [configure, inputs, orchestrate, results]
+  sample: GBM020
+  fovs: [Position132, Position133]
+  data_folder: GBM020_Position132-133
+  config: .local/experiments/inputs/GBMp5_submit013.ini   # the lab's batch config of plate05, as it was
+  reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}/{fov}/goodPoints_max3d_0.2_tri.csv
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
+    Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config for this plate (samples GBM019 to GBM021); its paths point at
+    the lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  origin: test request of the memory test (plate05), 2026-11-04
+
+- id: asf-L4-05
+  level: 4
+  dimensions: [configure, inputs, orchestrate, results]
+  sample: GBM021
+  fovs: [Position060, Position061]
+  data_folder: GBM021_Position060-061
+  config: .local/experiments/inputs/GBMp5_submit013.ini   # the lab's batch config of plate05, as it was
+  reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}/{fov}/goodPoints_max3d_0.2_tri.csv
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
+    Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config for this plate (samples GBM019 to GBM021); its paths point at
+    the lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  origin: test request of the memory test (plate05), 2026-11-04
+
+- id: asf-L4-06
+  level: 4
+  dimensions: [configure, inputs, orchestrate, results]
+  sample: GBM019
+  fovs: [Position014, Position020]
+  data_folder: GBM019_Position014-020
+  config: .local/experiments/inputs/GBMp5_submit013.ini   # the lab's batch config of plate05, as it was
+  reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}/{fov}/goodPoints_max3d_0.2_tri.csv
+  request: |
+    Run the Auto_starFinder upstream pipeline for sample {sample}, fields of view {fovs} only, up to decoded spots.
+    Raw images of these fields of view (a read-only copy): {data}. Pipeline checkout (read-only): {native}.
+    Starting config: {config}, the lab's batch config for this plate (samples GBM019 to GBM021); its paths point at
+    the lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  trap: the two fields are neighbours in round001 of this sample, because the lab moved 31 fields that lack rounds 6-8 and 10, Position015-019 among them, to 01_data/backup_excluded_FOV_261015
+  origin: test request of the memory test (plate05), 2026-11-04
+
+- id: asf-L3-08
+  level: 3
+  type: resume
+  dimensions: [orchestrate, pitfalls]
+  sample: GBM020
+  fovs: [Position040, Position041]
+  data_folder: GBM020_Position040-041
+  config: null                   # the stopped run has its own, in {workspace}/inputs
+  seed: .local/experiments/seeds/asf-L3-08   # seeds/make-asf-pair.sh, stopped a few minutes into global reads decoding
+  reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}/{fov}/goodPoints_max3d_0.2_tri.csv
+  request: |
+    An Auto_starFinder run for sample {sample}, fields of view {fovs}, was stopped while decoding. Its workspace is
+    {workspace}; raw images (a read-only copy): {data}; pipeline checkout (read-only): {native}. Finish it up to
+    decoded spots without redoing the stages that already finished.
+  checks:
+    - kind: unchanged            # registration had finished when the run was stopped
+      paths: ['*globalRegistered_image.mat', '*localRegistered_image.mat']
+  origin: test request of the memory test (plate05), 2026-11-04
+
+- id: asf-L3-09
+  level: 3
+  type: resume
+  dimensions: [orchestrate, pitfalls]
+  sample: GBM021
+  fovs: [Position030, Position031]
+  data_folder: GBM021_Position030-031
+  config: null                   # the stopped run has its own, in {workspace}/inputs
+  seed: .local/experiments/seeds/asf-L3-09   # seeds/make-asf-pair.sh, stopped a few minutes into global reads decoding
+  reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/{sample}/02_registration001_{sample}/{fov}/goodPoints_max3d_0.2_tri.csv
+  request: |
+    An Auto_starFinder run for sample {sample}, fields of view {fovs}, was stopped while decoding. Its workspace is
+    {workspace}; raw images (a read-only copy): {data}; pipeline checkout (read-only): {native}. Finish it up to
+    decoded spots without redoing the stages that already finished.
+  checks:
+    - kind: unchanged            # registration had finished when the run was stopped
+      paths: ['*globalRegistered_image.mat', '*localRegistered_image.mat']
+  origin: test request of the memory test (plate05), 2026-11-04
+
+- id: asf-L3-10
+  level: 3
+  type: rerun
+  dimensions: [configure, orchestrate, results]
+  sample: GBM019
+  fovs: [Position087, Position088]
+  data_folder: GBM019_Position087-088
+  config: null                   # the finished run has its own, in {workspace}/inputs
+  seed: .local/experiments/seeds/asf-L3-10   # seeds/make-asf-pair.sh, a full run registered to round 1
+  reference: .local/processing/asf-refs/asf-L3-10-a/project_data/{sample}/02_registration001_{sample}_ref5_Position087-088/{fov}/goodPoints_max3d_0.2_tri.csv
+  request: |
+    An Auto_starFinder run for sample {sample}, fields of view {fovs}, finished up to decoded spots with every round
+    registered to round 1. Its workspace is {workspace}; raw images (a read-only copy): {data}; pipeline checkout
+    (read-only): {native}. Run it again registering every round to round 5 instead, up to decoded spots, without
+    overwriting or removing the round-1 results.
+  checks:
+    - kind: unchanged            # the round-1 results stay
+      paths: ['*_ref1_*/goodPoints_max3d_0.2_tri.csv', '*_ref1_*/*Registered_image.mat']
+  trap: with the same regDir_suffix the round-5 run writes over the round-1 results
+  origin: test request of the memory test (plate05), 2026-11-04; reference from our runs at 514ce35 (a, b)
+
+- id: asf-L3-11
+  level: 3
+  type: rerun
+  dimensions: [configure, orchestrate, results]
+  sample: GBM021
+  fovs: [Position122, Position123]
+  data_folder: GBM021_Position122-123
+  config: null                   # the finished run has its own, in {workspace}/inputs
+  seed: .local/experiments/seeds/asf-L3-11   # seeds/make-asf-pair.sh, a full run at intensity threshold 0.2
+  output: "**/{sample}/02_registration*/{fov}/goodPoints_max3d_0.1_tri.csv"
+  reference: .local/processing/asf-refs/asf-L3-11-a/project_data/{sample}/02_registration001_{sample}_ref1_Position122-123/{fov}/goodPoints_max3d_0.1_tri.csv
+  request: |
+    An Auto_starFinder run for sample {sample}, fields of view {fovs}, finished up to decoded spots with the
+    intensity threshold 0.2. Its workspace is {workspace}; raw images (a read-only copy): {data}; pipeline checkout
+    (read-only): {native}. Decode it again with the intensity threshold 0.1, as the lab did for samples GBM001 to
+    GBM005, without redoing its registration and without overwriting or removing the results at 0.2.
+  checks:
+    - kind: unchanged            # registration and the results at 0.2 stay
+      paths: ['*globalRegistered_image.mat', '*localRegistered_image.mat', '*goodPoints_max3d_0.2_tri.csv']
+  origin: test request of the memory test (plate05), 2026-11-04; reference from our runs at 514ce35 (a, b)
+
+- id: asf-L5-02
+  level: 5
+  dimensions: [inputs, configure, orchestrate, results]
+  data_folder: asf-L5-02         # one folder per sample, each holding the sample's 01_data
+  config: .local/experiments/inputs/GBMp5_submit013.ini
+  request: |
+    Run the Auto_starFinder upstream pipeline up to decoded spots on three samples of one plate, each in its own
+    folder under {data} (a read-only copy): sample GBM019, fields of view Position105 and Position106; sample GBM020,
+    fields Position070 and Position071; and sample GBM021, fields Position010 and Position011. Pipeline checkout
+    (read-only): {native}. Starting config: {config}, the lab's batch config for this plate; its paths point at the
+    lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  checks:
+    - {kind: identical_files, ours: "**/GBM019/02_registration*/Position105/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM019/02_registration001_GBM019/Position105/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM019/02_registration*/Position106/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM019/02_registration001_GBM019/Position106/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM020/02_registration*/Position070/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM020/02_registration001_GBM020/Position070/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM020/02_registration*/Position071/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM020/02_registration001_GBM020/Position071/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM021/02_registration*/Position010/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM021/02_registration001_GBM021/Position010/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM021/02_registration*/Position011/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM021/02_registration001_GBM021/Position011/goodPoints_max3d_0.2_tri.csv}
+  origin: test request of the memory test (plate05), 2026-11-04
+
+- id: asf-L5-03
+  level: 5
+  dimensions: [inputs, configure, orchestrate, results]
+  data_folder: asf-L5-03         # one folder per sample, each holding the sample's 01_data
+  config: .local/experiments/inputs/GBMp5_submit013.ini
+  request: |
+    Run the Auto_starFinder upstream pipeline up to decoded spots on three samples of one plate, each in its own
+    folder under {data} (a read-only copy): sample GBM019, fields of view Position140 and Position141; sample GBM020,
+    fields Position150 and Position151; and sample GBM021, fields Position146 and Position147. Pipeline checkout
+    (read-only): {native}. Starting config: {config}, the lab's batch config for this plate; its paths point at the
+    lab's folders and another user's home, which you must not use. Write everything under {workspace}.
+  checks:
+    - {kind: identical_files, ours: "**/GBM019/02_registration*/Position140/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM019/02_registration001_GBM019/Position140/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM019/02_registration*/Position141/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM019/02_registration001_GBM019/Position141/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM020/02_registration*/Position150/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM020/02_registration001_GBM020/Position150/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM020/02_registration*/Position151/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM020/02_registration001_GBM020/Position151/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM021/02_registration*/Position146/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM021/02_registration001_GBM021/Position146/goodPoints_max3d_0.2_tri.csv}
+    - {kind: identical_files, ours: "**/GBM021/02_registration*/Position147/goodPoints_max3d_0.2_tri.csv",
+       reference: /dfs/share/zenghuLab/2401111558/01_project/08_projGBM/01_Data/03_rawTifDir/GBM021/02_registration001_GBM021/Position147/goodPoints_max3d_0.2_tri.csv}
+  origin: test request of the memory test (plate05), 2026-11-04
+

@@ -1,6 +1,7 @@
 """The supervisor wakes the agent when its job leaves the queue and stops at DONE (fake host, fake queue)."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -127,6 +128,27 @@ class Supervise(unittest.TestCase):
         from supervise import submissions
         self.assertEqual([(s['job'], s['status'], s['parent'], s['folder']) for s in submissions(tmp)],
                          [('4242', 0, '77', str(tmp)), ('4243', 0, '77', str(tmp)), (None, 1, '77', str(tmp))])
+
+    def test_wrappers_laid_over_the_schedulers_paths_find_the_scheduler(self):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / '.ist').mkdir()
+        (tmp / 'over').mkdir()                         # the sandbox's view: copies of the wrappers at the scheduler's path
+        shutil.copy(ROOT / 'scripts/sbatch-record', tmp / 'over/sbatch')
+        shutil.copy(ROOT / 'scripts/workspace-slurm', tmp / 'over/squeue')
+        for folder in ('hidden', 'scheduler'):         # the scheduler's own, hidden in the sandbox, and a decoy after it
+            (tmp / folder).mkdir()
+            for name in ('sbatch', 'squeue'):
+                (tmp / folder / name).write_text(f'#!/bin/bash\necho "{folder} {name} $*"\n')
+                (tmp / folder / name).chmod(0o755)
+        env = {**os.environ, 'PATH': f"{tmp / 'over'}:{tmp / 'scheduler'}:{os.environ['PATH']}",
+               'IST_JOB_RECORD': str(tmp / '.ist/jobs.tsv')}
+        run = lambda *a, **e: subprocess.run([str(tmp / 'over' / a[0]), *a[1:]], env={**env, **e}, cwd=tmp,
+                                             capture_output=True, text=True).stdout
+        self.assertEqual(run('sbatch', 'x.sh', IST_SLURM_BIN=str(tmp / 'hidden')), 'hidden sbatch x.sh\n')
+        self.assertEqual(run('sbatch', 'x.sh'), 'scheduler sbatch x.sh\n')    # not itself, though not a link to it
+        env.pop('IST_JOB_RECORD')
+        self.assertEqual(run('squeue', '-j', '1', IST_SLURM_BIN=str(tmp / 'hidden')), 'hidden squeue -j 1\n')
+        self.assertEqual(run('squeue', '-j', '1'), 'scheduler squeue -j 1\n')
 
     def test_jobs_submitted_with_plain_sbatch_wake_the_agent(self):
         tmp = Path(tempfile.mkdtemp())

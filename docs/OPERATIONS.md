@@ -16,7 +16,8 @@ Use Slurm for Python, tests, installation and numerical work on this cluster.
   `.local/references/`; restore pins with `bash scripts/restore-references.sh .local references/Magenta`.
 - Compute nodes reach the model through `.local/network/with-egress.sh` (site `agent.egress_*`
   or `IST_EGRESS_HOST/PORT`). `bwrap` is missing on some nodes; sandboxes use
-  `/gpfs/share/home/2300012257/codex/tools/bwrap/bwrap`.
+  `/gpfs/share/home/2300012257/codex/tools/bwrap/bwrap`. So is `socat` (a2n16c1, a3n06c1, a6n18c1
+  on 2026-11-04); the contract tools' relay then uses `.local/tools/socat`, a copy of the system one.
 
 The site template uses `openai-codex`, `gpt-5.6-sol`, thinking `high` and a 272,000-token window;
 `IST_MODEL_PROVIDER/ID`, `IST_THINKING_LEVEL` and `IST_CONTEXT_WINDOW` override them. The Codex

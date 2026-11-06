@@ -217,6 +217,47 @@ class MemoryExperiment(unittest.TestCase):
         self.assertEqual({r['memory'] for r in learn if r['repeat'] == 2}, {str(schedule.ROOT / '.local/experiments/memory/s-r2')})
         self.assertEqual({r['memory'] for r in runs if r['condition'] == 'off'}, {None})
         self.assertEqual([r['task'][-1] for r in runs], [t for _ in (1, 2) for t in 'abc' for _ in (0, 1)])
+        tests = ['t.yaml#' + t for t in 'defghijk']           # the test requests: after the sequence, each repeat its own order
+        runs = schedule.order({**plan, 'then': tests, 'repeats': 3}, tmp)
+        per_repeat = [[r['task'][-1] for r in runs if r['repeat'] == n and r['condition'] == 'learn'] for n in (1, 2, 3)]
+        self.assertTrue(all(p[:3] == list('abc') and sorted(p[3:]) == list('defghijk') for p in per_repeat), per_repeat)
+        self.assertGreater(len({tuple(p[3:]) for p in per_repeat}), 1)
+
+    def test_a_seeded_run_waits_while_another_chain_holds_its_path(self):
+        import threading
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / 'seed').mkdir()
+        (tmp / 'seed/state.txt').write_text('x')
+        held = tmp / 'runs/seeded-t'
+        held.mkdir(parents=True)                               # another chain's run of the same task
+        threading.Timer(0.3, lambda: held.rename(tmp / 'runs/done')).start()
+        saved = run_task.ROOT
+        run_task.ROOT = tmp
+        try:
+            run_task.seed_when_free({'id': 't', 'seed': 'seed'}, held, poll=0.1, limit=5)
+        finally:
+            run_task.ROOT = saved
+        self.assertEqual((held / 'state.txt').read_text(), 'x')
+        held.rename(tmp / 'runs/mine')
+        (tmp / 'runs/seeded-t').mkdir()
+        with self.assertRaises(SystemExit):
+            run_task.seed_when_free({'id': 't', 'seed': str(tmp / 'seed')}, tmp / 'runs/seeded-t', poll=0.1, limit=0.3)
+
+    def test_a_seeded_run_stops_waiting_when_the_holder_died_without_freeing_the_path(self):
+        import run_task
+        from unittest import mock
+        tmp = Path(tempfile.mkdtemp())
+        held = tmp / 'runs/seeded-t'
+        held.mkdir(parents=True)
+        run_task.run_record(held).write_text(yaml.safe_dump({'name': 'other', 'slurm_job': '123'}))
+        with mock.patch.object(run_task, 'job_ended', return_value=True) as ended, self.assertRaises(SystemExit) as stop:
+            run_task.seed_when_free({'id': 't', 'seed': 'seed'}, held, poll=0.1, limit=60)
+        ended.assert_called_once_with('123')
+        self.assertIn('ended without freeing it', str(stop.exception))
+        with mock.patch.object(run_task, 'job_ended', return_value=False), self.assertRaises(SystemExit) as stop:
+            run_task.seed_when_free({'id': 't', 'seed': 'seed'}, held, poll=0.1, limit=0.3)
+        self.assertIn('stayed in use', str(stop.exception))
 
     def test_sessions_see_only_the_jobs_of_their_workspace(self):
         import run_task
@@ -255,6 +296,44 @@ class MemoryExperiment(unittest.TestCase):
         tmpfs = {args[i + 1] for i, a in enumerate(args) if a == '--tmpfs'}
         self.assertTrue({str(run_task.ROOT / 'contracts'), str(run_task.MEMORY)} <= tmpfs)
         self.assertIn(['--bind', str(tmp / 'servers'), '/tmp/ist-mcp'], [args[i:i + 3] for i in range(len(args) - 2)])
+
+    def test_a_graded_auto_starfinder_run_loses_only_its_registered_images(self):
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        ws, fov = tmp / 'ws', tmp / 'ws/project_root/GBM012/02_registration001_GBM012_ref1/Position068'
+        fov.mkdir(parents=True)
+        doomed = ['Position068_local_registered_round_1_channel_2.tif', 'Position068_global_registered_round3channel-merged.tif',
+                  'localRegistered_image.mat', 'globalRegistered_image.mat', 'local_registeredImages_t1_2.mat',
+                  'registeredImages_t1_2.mat']
+        kept = ['goodPoints_max3d_0.2_tri.csv', 'global_rawSpots_Scores_max3d_0.2_tri.csv', 'Position068_round1.tif']
+        for name in doomed + kept:
+            (fov / name).write_text('xx')
+        (tmp / 'outside').mkdir()
+        (tmp / 'outside/globalRegistered_image.mat').write_text('lab')
+        (fov / 'linked').symlink_to(tmp / 'outside', target_is_directory=True)     # links are not followed
+        (ws / '.ist').mkdir()
+        (ws / '.ist/globalRegistered_image.mat').write_text('trace')
+        self.assertEqual(run_task.prune(ws, 'merlin'), 0)
+        self.assertEqual(run_task.prune(ws, 'auto_starfinder'), 2 * len(doomed))
+        self.assertEqual(sorted(p.name for p in fov.iterdir()), sorted(kept + ['linked']))
+        self.assertTrue((tmp / 'outside/globalRegistered_image.mat').exists())
+        self.assertTrue((ws / '.ist/globalRegistered_image.mat').exists())
+
+    def test_the_schedulers_commands_by_full_path_go_through_the_workspace_wrappers(self):
+        import run_task
+        from unittest import mock
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / 'usr').mkdir()
+        for name in run_task.SLURM_WRAPPERS:
+            (tmp / 'usr' / name).write_text('#!/bin/bash\n')
+            (tmp / 'usr' / name).chmod(0o755)
+        with mock.patch.dict(os.environ, {'PATH': f"{tmp / 'usr'}:{os.environ['PATH']}"}):
+            args = run_task.sandbox(tmp / 'ws', tmp / 'native', [])
+        triples = [args[i:i + 3] for i in range(len(args) - 2)]
+        for name, wrapper in run_task.SLURM_WRAPPERS.items():
+            self.assertIn(['--ro-bind', str(tmp / 'usr' / name), f'/tmp/ist-slurm/{name}'], triples)
+            self.assertIn(['--ro-bind', str(run_task.ROOT / wrapper), str(tmp / 'usr' / name)], triples)
+        self.assertIn(['--setenv', 'IST_SLURM_BIN', '/tmp/ist-slurm'], triples)
 
     def test_the_contract_tools_relay_to_servers_outside_the_sandbox(self):
         import run_task

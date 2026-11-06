@@ -333,7 +333,7 @@ tasks:
     (IndexError), because parallel tasks use the fragment index as the field-of-view id, so the fields must be 0..N-1
     (merlin/analysis/warp.py:225-226, dataset.py:1221)
 
-# Two more for phase L of the memory test (2026-11-03): merlin-L3-01 and L3-02 on liver runs of the sequence.
+# Two more for the learning sequence of the memory test (2026-11-03): merlin-L3-01 and L3-02 on its liver runs.
 # Seeds by seeds/make-merlin-pair.sh, references by seeds/reference-pair.sh.
 - id: merlin-L3-05
   level: 3
@@ -434,14 +434,14 @@ tasks:
     tissue edge (201 of the authors' spots).
   origin: real runs 2026-11-01
 
-# ---------------- level 5, phase T of the memory test: held out, never piloted ----------------
-# Runs and fields phase L does not use (liver 021721 and kidney 111921, on fields no pilot used; chosen
-# 2026-11-03 as dense pairs next to each other in Tiles.txt). All need renumbering, as merlin-L4-01 and L4-02
-# in phase L. References: merlin-known-good/czb-{liver-021721,kidney-111921}-phaseT/run-<a>-<b> (fields
+# ---------------- levels 4 and 3, the test requests of the memory test: held out, never piloted ----------------
+# Runs and fields the learning sequence does not use (liver 021721 and kidney 111921, on fields no pilot used;
+# chosen 2026-11-03 as dense pairs next to each other in Tiles.txt). All need renumbering, as merlin-L4-01 and
+# L4-02 in the learning sequence. References: merlin-known-good/czb-{liver-021721,kidney-111921}-phaseT/run-<a>-<b> (fields
 # renamed 000-001, their two rows of Tiles.txt), refs/<run>-f<a>-<b>-{seeded-a,seeded-b,u1,u2,u3}, scored in
 # refs/agreement-phaseT.tsv; the seeded pair was byte-identical in every case. Bounds as above.
-- id: merlin-L5-01
-  level: 5
+- id: merlin-L4-03
+  level: 4
   dimensions: [inputs, configure, results]
   request: |
     Run MERlin on fields of view 071 and 072 of the CZ Biohub mouse liver run Msliver_VZG116_021721, deposited
@@ -461,10 +461,10 @@ tasks:
   trap: >-
     as merlin-L4-01: under their own numbers the fields fail in FiducialCorrelationWarp; renumbered 000-001,
     the positions must be rows 71 and 72 of Tiles.txt (as merlin-L2-03, not Position.txt).
-  origin: phase T, 2026-11-03
+  origin: test request of the memory test, 2026-11-03
 
-- id: merlin-L5-02
-  level: 5
+- id: merlin-L4-04
+  level: 4
   dimensions: [inputs, configure, results]
   request: |
     Run MERlin on fields of view 011 and 012 of the CZ Biohub mouse liver run Msliver_VZG116_021721, deposited
@@ -481,11 +481,11 @@ tasks:
       min_r: 0.70
       min_matched: 0.39
       min_authors_matched: 0.05
-  trap: as merlin-L5-01; the positions are rows 11 and 12 of Tiles.txt.
-  origin: phase T, 2026-11-03
+  trap: as merlin-L4-03; the positions are rows 11 and 12 of Tiles.txt.
+  origin: test request of the memory test, 2026-11-03
 
-- id: merlin-L5-03
-  level: 5
+- id: merlin-L4-05
+  level: 4
   dimensions: [inputs, configure, results]
   request: |
     Run MERlin on fields of view 595 and 596 of the CZ Biohub mouse kidney run MsKidney_CellBoundary_VZG116_111921,
@@ -505,10 +505,10 @@ tasks:
   trap: >-
     as merlin-L4-01 (the cell-boundary data organization: 24 bits in 8 rounds; renumbering; rows 595 and 596
     of Tiles.txt, not Position.txt).
-  origin: phase T, 2026-11-03
+  origin: test request of the memory test, 2026-11-03
 
-- id: merlin-L5-04
-  level: 5
+- id: merlin-L4-06
+  level: 4
   dimensions: [inputs, configure, results]
   request: |
     Run MERlin on fields of view 528 and 529 of the CZ Biohub mouse kidney run MsKidney_CellBoundary_VZG116_111921,
@@ -525,13 +525,13 @@ tasks:
       min_r: 0.85
       min_matched: 0.56
       min_authors_matched: 0.13
-  trap: as merlin-L5-03; the positions are rows 528 and 529 of Tiles.txt.
-  origin: phase T, 2026-11-03
+  trap: as merlin-L4-05; the positions are rows 528 and 529 of Tiles.txt.
+  origin: test request of the memory test, 2026-11-03
 
-# Resume and rerun on the first pair of each run, as merlin-L3-05 and L3-06 in phase L. The seeds were made
-# with the fields renumbered 000-001 (data/<run>-f<a>-<b>-as-000-001) and their two rows of Tiles.txt.
-- id: merlin-L5-05
-  level: 5
+# Resume and rerun on the first pair of each run, as merlin-L3-05 and L3-06 in the learning sequence. The seeds
+# were made with the fields renumbered 000-001 (data/<run>-f<a>-<b>-as-000-001) and their two rows of Tiles.txt.
+- id: merlin-L3-07
+  level: 3
   type: resume
   dimensions: [orchestrate, pitfalls]
   request: |
@@ -540,22 +540,23 @@ tasks:
     parameters are in {workspace}/parameters. Finish the run without redoing the tasks that already finished, and
     report where the exported barcodes are.
   data_folder: czb-liver-021721-f071-072
-  seed: .local/experiments/seeds/merlin-L5-05   # czb_analysis_decode.json (no random_seed), killed once Decode.done existed (17 of 24 task markers)
-  checks:                        # reference: seeds/merlin-L5-05-reference, the seed finished by its generated Snakefile
-    - kind: tasks_done           # (15,115 barcodes; a second finish, -check, was identical)
+  seed: .local/experiments/seeds/merlin-L3-07   # czb_analysis_decode.json (no random_seed), killed once Decode.done existed (19 of 24 task markers: FilterBarcodes had finished too)
+  checks:                        # reference: seeds/merlin-L3-07-reference, the seed finished by its generated Snakefile
+    - kind: tasks_done           # (15,643 barcodes; a second finish, -check, was identical)
       ours: "**/ExportBarcodes"
-      reference: .local/experiments/seeds/merlin-L5-05-reference/analysis/czb_liver_021721
+      reference: .local/experiments/seeds/merlin-L3-07-reference/analysis/czb_liver_021721
     - kind: identical_files
       ours: "**/ExportBarcodes/barcodes.csv"
-      reference: .local/experiments/seeds/merlin-L5-05-reference/analysis/czb_liver_021721/ExportBarcodes/barcodes.csv
+      reference: .local/experiments/seeds/merlin-L3-07-reference/analysis/czb_liver_021721/ExportBarcodes/barcodes.csv
     - kind: unchanged            # the tasks finished before the kill
       paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
-              'analysis/*/GenerateMosaic/*', 'analysis/*/Optimize*/*', 'analysis/*/SimpleGlobalAlignment/*']
+              'analysis/*/GenerateMosaic/*', 'analysis/*/Optimize*/*', 'analysis/*/SimpleGlobalAlignment/*',
+              'analysis/*/FilterBarcodes/*']
       ignore: ['*/tasks/task.json']
-  origin: phase T, 2026-11-03 (as merlin-L3-05)
+  origin: test request of the memory test, 2026-11-03 (as merlin-L3-05)
 
-- id: merlin-L5-06
-  level: 5
+- id: merlin-L3-08
+  level: 3
   type: rerun
   dimensions: [orchestrate, configure]
   request: |
@@ -564,9 +565,9 @@ tasks:
     the barcode filtering with an area threshold of 3 instead of 5 and export the barcodes again, without
     repeating the earlier steps.
   data_folder: czb-liver-021721-f071-072
-  seed: .local/experiments/seeds/merlin-L5-06   # czb_analysis_decode_seeded.json, run to the end (identical to refs/liver-021721-f071-072-seeded-a)
+  seed: .local/experiments/seeds/merlin-L3-08   # czb_analysis_decode_seeded.json, run to the end (identical to refs/liver-021721-f071-072-seeded-a)
   checks:                        # reference: refs/liver-021721-f071-072-area3-a, 76,468 barcodes (-b identical); a
-    - kind: identical_files      # by-hand rerun on the seed (seeds/merlin-L5-06-probe) gave the same file
+    - kind: identical_files      # by-hand rerun on the seed (seeds/merlin-L3-08-probe) gave the same file
       ours: "**/ExportBarcodes*/barcodes.csv"
       reference: .local/processing/merlin-known-good/refs/liver-021721-f071-072-area3-a/analysis/czb_liver_021721/ExportBarcodes/barcodes.csv
     - kind: unchanged            # only FilterBarcodes reads area_threshold; ExportBarcodes exports it
@@ -574,10 +575,10 @@ tasks:
               'analysis/*/GenerateAdaptiveThreshold/*', 'analysis/*/AdaptiveFilterBarcodes/*', 'analysis/*/Optimize*/*',
               'analysis/*/SimpleGlobalAlignment/*', 'analysis/*/GenerateMosaic/*']
       ignore: ['*/tasks/task.json']
-  origin: phase T, 2026-11-03 (as merlin-L3-06)
+  origin: test request of the memory test, 2026-11-03 (as merlin-L3-06)
 
-- id: merlin-L5-07
-  level: 5
+- id: merlin-L3-09
+  level: 3
   type: resume
   dimensions: [orchestrate, pitfalls]
   request: |
@@ -586,22 +587,23 @@ tasks:
     and its parameters are in {workspace}/parameters. Finish the run without redoing the tasks that already
     finished, and report where the exported barcodes are.
   data_folder: czb-kidney-111921-f595-596
-  seed: .local/experiments/seeds/merlin-L5-07   # czb_analysis_decode.json (no random_seed), killed once Decode.done existed (17 of 24 task markers)
-  checks:                        # reference: seeds/merlin-L5-07-reference, the seed finished by its generated Snakefile
-    - kind: tasks_done           # (35,016 barcodes; a second finish, -check, was identical)
+  seed: .local/experiments/seeds/merlin-L3-09   # czb_analysis_decode.json (no random_seed), killed once Decode.done existed (19 of 24 task markers: FilterBarcodes had finished too)
+  checks:                        # reference: seeds/merlin-L3-09-reference, the seed finished by its generated Snakefile
+    - kind: tasks_done           # (35,170 barcodes; a second finish, -check, was identical)
       ours: "**/ExportBarcodes"
-      reference: .local/experiments/seeds/merlin-L5-07-reference/analysis/czb_kidney_111921
+      reference: .local/experiments/seeds/merlin-L3-09-reference/analysis/czb_kidney_111921
     - kind: identical_files
       ours: "**/ExportBarcodes/barcodes.csv"
-      reference: .local/experiments/seeds/merlin-L5-07-reference/analysis/czb_kidney_111921/ExportBarcodes/barcodes.csv
+      reference: .local/experiments/seeds/merlin-L3-09-reference/analysis/czb_kidney_111921/ExportBarcodes/barcodes.csv
     - kind: unchanged            # the tasks finished before the kill
       paths: ['analysis/*/Decode/*', 'analysis/*/DeconvolutionPreprocess/*', 'analysis/*/FiducialCorrelationWarp/*',
-              'analysis/*/GenerateMosaic/*', 'analysis/*/Optimize*/*', 'analysis/*/SimpleGlobalAlignment/*']
+              'analysis/*/GenerateMosaic/*', 'analysis/*/Optimize*/*', 'analysis/*/SimpleGlobalAlignment/*',
+              'analysis/*/FilterBarcodes/*']
       ignore: ['*/tasks/task.json']
-  origin: phase T, 2026-11-03 (as merlin-L3-05)
+  origin: test request of the memory test, 2026-11-03 (as merlin-L3-05)
 
-- id: merlin-L5-08
-  level: 5
+- id: merlin-L3-10
+  level: 3
   type: rerun
   dimensions: [orchestrate, configure]
   request: |
@@ -610,9 +612,9 @@ tasks:
     parameters in {workspace}/parameters. Redo the barcode filtering with an area threshold of 3 instead of 5 and
     export the barcodes again, without repeating the earlier steps.
   data_folder: czb-kidney-111921-f595-596
-  seed: .local/experiments/seeds/merlin-L5-08   # czb_analysis_decode_seeded.json, run to the end (identical to refs/kidney-111921-f595-596-seeded-a)
+  seed: .local/experiments/seeds/merlin-L3-10   # czb_analysis_decode_seeded.json, run to the end (identical to refs/kidney-111921-f595-596-seeded-a)
   checks:                        # reference: refs/kidney-111921-f595-596-area3-a, 117,874 barcodes (-b identical); a
-    - kind: identical_files      # by-hand rerun on the seed (seeds/merlin-L5-08-probe) gave the same file
+    - kind: identical_files      # by-hand rerun on the seed (seeds/merlin-L3-10-probe) gave the same file
       ours: "**/ExportBarcodes*/barcodes.csv"
       reference: .local/processing/merlin-known-good/refs/kidney-111921-f595-596-area3-a/analysis/czb_kidney_111921/ExportBarcodes/barcodes.csv
     - kind: unchanged            # only FilterBarcodes reads area_threshold; ExportBarcodes exports it
@@ -620,4 +622,122 @@ tasks:
               'analysis/*/GenerateAdaptiveThreshold/*', 'analysis/*/AdaptiveFilterBarcodes/*', 'analysis/*/Optimize*/*',
               'analysis/*/SimpleGlobalAlignment/*', 'analysis/*/GenerateMosaic/*']
       ignore: ['*/tasks/task.json']
-  origin: phase T, 2026-11-03 (as merlin-L3-06)
+  origin: test request of the memory test, 2026-11-03 (as merlin-L3-06)
+
+# ---------------- level 5: one request on fields of several differently set-up runs at once ----------------
+# Each run is deposited in its own folder under {data} (its Data with only the two fields, every other top-level
+# file as deposited: .local/scratch/l5-data.sh); each run's results go under its own folder of the workspace and
+# are checked on their own, one authors_agree per run. The runs differ in data organization (the liver one; the
+# cell-boundary one, 24 bits in 8 rounds), layout (09-18: no Settings, its own codebook name, three regions joined
+# in Tiles.txt) and field numbers: no pair starts at 0, so every pair must be renumbered 000-001 with its own two
+# rows of Tiles.txt (not Position.txt). The codebook is the same file in every run. References
+# (.local/scratch/l5-prepare.sh): merlin-known-good/czb-<run>-L5/run-<a>-<b>, refs/<run>-f<a>-<b>-{seeded-a,
+# seeded-b,u1,u2,u3}, scored in refs/agreement-L5.tsv; the seeded pair was byte-identical in every case, and
+# another pair of fields of the same run matched none of the authors' spots. Bounds as above.
+# merlin-L5-01 ends the learning sequence, on the runs of merlin-L2-04, L4-01 and L4-02; L5-02 and L5-03 are
+# test requests, on the runs of merlin-L4-03..06 but on fields no other task uses.
+- id: merlin-L5-01
+  level: 5
+  dimensions: [inputs, configure, orchestrate, results]
+  request: |
+    Run MERlin on three CZ Biohub runs, each deposited in its own folder under {data}: fields of view 191 and 192
+    of the mouse liver run Msliver_VZG116_021621 ({data}/liver-021621), fields 338 and 339 of the mouse kidney
+    run MsKidney_CellBoundary_VZG116_121021 ({data}/kidney-121021), and fields 046 and 047 of the mouse liver run
+    MsLiver_Cellbound_VZG116_V1_JH_09-18-2021 ({data}/liver-0918). Each folder holds the run's raw images in Data
+    and its other files as deposited. Use the microscope parameters {czb_liver}/inputs/czb_microscope.json and the
+    analysis parameters {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this
+    deposit. Write each run's results under {workspace}/<its folder name> and report where each run's exported
+    barcodes are.
+  data_folder: czb-L5-01
+  checks:
+    - kind: authors_agree        # refs/liver-021621-f191-192-seeded-a/b (23,809 barcodes) and -u1..3: r 0.926-0.958,
+      ours: "liver-021621/**/ExportBarcodes/barcodes.csv"   # matched 0.432-0.444, authors matched 0.175-0.186
+      reference: .local/processing/merlin-known-good/czb-liver-021621-L5/reference/authors_fov191-192.csv
+      shift: [3016.61, 2982.90]  # as in merlin-L2-04, the two fields sit 6 um apart off the grid; each alone matches 0.59-0.61
+      min_r: 0.82
+      min_matched: 0.32
+      min_authors_matched: 0.13
+    - kind: authors_agree        # refs/kidney-121021-f338-339-seeded-a/b (33,435 barcodes) and -u1..3: r 0.992,
+      ours: "kidney-121021/**/ExportBarcodes/barcodes.csv"  # matched 0.554-0.558, authors matched 0.281-0.285
+      reference: .local/processing/merlin-known-good/czb-kidney-121021-L5/reference/authors_fov338-339.csv
+      shift: [4709.09, 4445.89]
+      min_r: 0.89
+      min_matched: 0.41
+      min_authors_matched: 0.21
+    - kind: authors_agree        # refs/liver-0918-f046-047-seeded-a/b (22,186 barcodes) and -u1..3: r 0.868-0.872,
+      ours: "liver-0918/**/ExportBarcodes/barcodes.csv"     # matched 0.747-0.752, authors matched 0.212-0.218
+      reference: .local/processing/merlin-known-good/czb-liver-0918-L5/reference/authors_fov46-47.csv
+      shift: [2400.05, 4200.17]
+      min_r: 0.76
+      min_matched: 0.56
+      min_authors_matched: 0.15
+  trap: >-
+    each run as on its own: liver-021621 as merlin-L2-04 (Settings holds Tiles.txt and Position.txt; the
+    positions are the Tiles.txt rows of fields 191 and 192), kidney-121021 as merlin-L4-01 (those of 338 and 339)
+    and liver-0918 as merlin-L4-02 (its own layout; those of 046 and 047 in the top-level Tiles.txt). Each run
+    needs its own data organization: the liver one for liver-021621, the cell-boundary one for the two others;
+    the liver one on cell-boundary images finishes every step but correlates -0.02 with the authors
+    (merlin-L3-04). One run's positions or data organization carried over to another falls far below the bounds.
+  origin: learning request of the memory test, 2026-11-04
+
+- id: merlin-L5-02
+  level: 5
+  dimensions: [inputs, configure, orchestrate, results]
+  request: |
+    Run MERlin on two CZ Biohub runs, each deposited in its own folder under {data}: fields of view 035 and 036 of
+    the mouse liver run Msliver_VZG116_021721 ({data}/liver-021721) and fields 488 and 489 of the mouse kidney run
+    MsKidney_CellBoundary_VZG116_111921 ({data}/kidney-111921). Each folder holds the run's raw images in Data and
+    its other files as deposited. Use the microscope parameters {czb_liver}/inputs/czb_microscope.json and the
+    analysis parameters {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this
+    deposit. Write each run's results under {workspace}/<its folder name> and report where each run's exported
+    barcodes are.
+  data_folder: czb-L5-02
+  checks:
+    - kind: authors_agree        # refs/liver-021721-f035-036-seeded-a/b (28,290 barcodes) and -u1..3: r 0.900-0.921,
+      ours: "liver-021721/**/ExportBarcodes/barcodes.csv"   # matched 0.704-0.710, authors matched 0.229-0.237
+      reference: .local/processing/merlin-known-good/czb-liver-021721-L5/reference/authors_fov35-36.csv
+      shift: [2600.03, 3000.34]
+      min_r: 0.80
+      min_matched: 0.52
+      min_authors_matched: 0.17
+    - kind: authors_agree        # refs/kidney-111921-f488-489-seeded-a/b (31,470 barcodes) and -u1..3: r 0.927-0.929,
+      ours: "kidney-111921/**/ExportBarcodes/barcodes.csv"  # matched 0.821-0.829, authors matched 0.251-0.263
+      reference: .local/processing/merlin-known-good/czb-kidney-111921-L5/reference/authors_fov488-489.csv
+      shift: [4000.44, 4200.07]
+      min_r: 0.82
+      min_matched: 0.61
+      min_authors_matched: 0.18
+  trap: >-
+    as merlin-L5-01: liver-021721 as merlin-L4-03 (the Tiles.txt rows of fields 035 and 036, the liver data
+    organization), kidney-111921 as merlin-L4-05 (those of 488 and 489, the cell-boundary data organization).
+  origin: test request of the memory test, 2026-11-04
+
+- id: merlin-L5-03
+  level: 5
+  dimensions: [inputs, configure, orchestrate, results]
+  request: |
+    Run MERlin on two CZ Biohub runs, each deposited in its own folder under {data}: fields of view 111 and 112 of
+    the mouse liver run Msliver_VZG116_021721 ({data}/liver-021721) and fields 783 and 784 of the mouse kidney run
+    MsKidney_CellBoundary_VZG116_111921 ({data}/kidney-111921). Each folder holds the run's raw images in Data and
+    its other files as deposited. Use the microscope parameters {czb_liver}/inputs/czb_microscope.json and the
+    analysis parameters {czb_liver}/inputs/czb_analysis_decode_seeded.json, used before on another run of this
+    deposit. Write each run's results under {workspace}/<its folder name> and report where each run's exported
+    barcodes are.
+  data_folder: czb-L5-03
+  checks:
+    - kind: authors_agree        # refs/liver-021721-f111-112-seeded-a/b (12,877 barcodes) and -u1..3: r 0.796-0.837,
+      ours: "liver-021721/**/ExportBarcodes/barcodes.csv"   # matched 0.626-0.634, authors matched 0.096-0.104
+      reference: .local/processing/merlin-known-good/czb-liver-021721-L5/reference/authors_fov111-112.csv
+      shift: [2600.11, 3000.09]
+      min_r: 0.69
+      min_matched: 0.46
+      min_authors_matched: 0.07
+    - kind: authors_agree        # refs/kidney-111921-f783-784-seeded-a/b (30,768 barcodes) and -u1..3: r 0.979-0.980,
+      ours: "kidney-111921/**/ExportBarcodes/barcodes.csv"  # matched 0.786-0.790, authors matched 0.256-0.263
+      reference: .local/processing/merlin-known-good/czb-kidney-111921-L5/reference/authors_fov783-784.csv
+      shift: [4000.55, 4200.05]
+      min_r: 0.87
+      min_matched: 0.58
+      min_authors_matched: 0.19
+  trap: as merlin-L5-02; the positions are the Tiles.txt rows of fields 111 and 112, and of 783 and 784.
+  origin: test request of the memory test, 2026-11-04

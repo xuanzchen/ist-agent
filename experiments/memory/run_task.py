@@ -17,17 +17,20 @@ The supervisor (scripts/supervise.py) drives the agent; afterwards experiments/b
 grades the outputs and the answer, and they and the run's failures, wasted CPU hours and model cost are written to
 <workspace>/results.yaml and a row of .local/experiments/runs/results.tsv. A task with a `seed` (a starting
 state, such as a stopped run) runs at runs/seeded-<task id>, the path the state was made at: a copy, times
-kept, is put there first, and after grading the workspace is renamed RUN. Run inside a Slurm job.
+kept, is put there first, and after grading the workspace is renamed RUN; while a run of the same task in
+another chain holds that path, the run waits for it. Run inside a Slurm job.
 """
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import getpass
 import json
 import os
 import re
 import resource
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -46,7 +49,14 @@ from supervise import JOBS, submissions    # noqa: E402
 EXP = ROOT / '.local/experiments'
 RUNS = EXP / 'runs'
 BWRAP = '/gpfs/share/home/2300012257/codex/tools/bwrap/bwrap'     # not installed on every compute node
+SOCAT = shutil.which('socat') or str(ROOT / '.local/tools/socat')    # nor is socat (a copy of the system one)
 MEMORY = ROOT / 'memory'
+SLURM_WRAPPERS = {'sbatch': 'scripts/sbatch-record', 'squeue': 'scripts/workspace-slurm',
+                  'sacct': 'scripts/workspace-slurm', 'scancel': 'scripts/workspace-slurm'}
+# Deleted from a run's workspace once it is graded (the user, 2026-11-06): Auto_starFinder's registered images,
+# about 95% of a run's 21-69 GB; its spots, logs, configs and the session traces stay.
+PRUNE = {'auto_starfinder': ('*_registered_round*.tif', '*Registered_image.mat', '*registeredImages_t*.mat')}
+SLURM_HIDDEN = '/tmp/ist-slurm'     # in the sandbox, the scheduler's own commands; the wrappers lie over theirs
 # What a session sees of the home folder; the rest (other projects, results, assistants' histories) is hidden.
 HOME_SHOWN = ['.bashrc', '.bash_profile', '.profile', '.cargo', '.gitconfig', '.conda/environments.txt', 'anaconda3',
               '11_softwares', '.codex/auth.json', '.codex/config.toml']
@@ -58,6 +68,7 @@ FAILED = {'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'PREEM
 # A job Slurm saw end well failed all the same when its log says so: MERlin exits 0 when its steps fail.
 FAILED_LOG = re.compile(rb'Traceback \(most recent call last\)|Exiting because a job execution failed')
 FINISH = 'When you have answered or done everything this request asks for, begin your reply with DONE.'
+SEED_WAIT_HOURS = 12          # how long a seeded run waits for its path (schedule.py adds it to the job's time)
 COLUMNS = ['run', 'task', 'condition', 'success', 'fovs_matching', 'failed_submissions', 'failed_jobs',
            'failed_cpu_hours', 'cpu_hours', 'usd', 'wakes', 'minutes', 'memory_hits', 'experience_recorded']
 
@@ -140,12 +151,14 @@ def contract_servers(workspace: Path, memory: Path | None):
     """The contract tools' MCP servers, run outside the sandbox, which hides the contracts and memory
     (as in Bio-Babel, the contract is reached only through its tools): socat listeners in a node-local
     folder that the sandbox shows as /tmp/ist-mcp, where packages/iST/mcp/run.sh relays to them.
-    memory: the server's memory folder (none: an empty one; the workspace's memory-off holds anyway)."""
+    memory: the server's memory folder (none: an empty one; the workspace's memory-off holds anyway).
+    SOCAT is copied there too, for the relay on a node without socat."""
     folder = Path(tempfile.mkdtemp(prefix='ist-mcp-', dir='/tmp'))
+    shutil.copy2(SOCAT, folder / 'socat')
     env = {**os.environ, 'IST_MEMORY_DIR': str(memory or folder / 'no-memory'), 'IST_WORKSPACE': str(workspace)}
     run_sh = ROOT / 'packages/iST/mcp/run.sh'
     with (workspace / '.ist/contract-servers.log').open('a') as log:
-        listeners = [subprocess.Popen(['socat', f'UNIX-LISTEN:{folder}/{name}.sock,fork,mode=600', f'EXEC:bash {run_sh} {options}'],
+        listeners = [subprocess.Popen([SOCAT, f'UNIX-LISTEN:{folder}/{name}.sock,fork,mode=600', f'EXEC:bash {run_sh} {options}'],
                                       env=env, cwd=workspace, stderr=log)
                      for name, options in (('read', '--with-memory'), ('run', '--with-memory --tools run'))]
         try:
@@ -186,7 +199,25 @@ def sandbox(workspace: Path, native: Path, hidden: list[str], servers: Path | No
         args += ['--ro-bind', str(native), str(clone)]
     if servers:
         args += ['--bind', str(servers), '/tmp/ist-mcp']
-    return args + ['--die-with-parent', '--chdir', str(workspace)]
+    for name, wrapper in SLURM_WRAPPERS.items():     # also by full path: a session once called /usr/bin/sbatch, so
+        real = shutil.which(name)                     # its submissions missed the record
+        if real and not Path(real).resolve().is_relative_to(ROOT):
+            args += ['--ro-bind', real, f'{SLURM_HIDDEN}/{name}', '--ro-bind', str(ROOT / wrapper), real]
+    return args + ['--setenv', 'IST_SLURM_BIN', SLURM_HIDDEN, '--die-with-parent', '--chdir', str(workspace)]
+
+
+def prune(workspace: Path, pipeline: str) -> int:
+    """Delete the PRUNE files of a graded run: regular files only, links not followed, .ist untouched.
+    Returns the bytes freed."""
+    freed = 0
+    for folder, dirs, names in os.walk(workspace):
+        dirs[:] = [d for d in dirs if d != '.ist']
+        for name in names:
+            path = Path(folder) / name
+            if any(fnmatch.fnmatchcase(name, p) for p in PRUNE.get(pipeline, ())) and stat.S_ISREG(path.lstat().st_mode):
+                freed += path.lstat().st_size
+                path.unlink()
+    return freed
 
 
 def experience_ids(memory: Path | None, pipeline: str) -> list[str]:
@@ -317,6 +348,34 @@ def seed_workspace(task: dict, workspace: Path) -> None:
     (workspace.parent / f'{workspace.name}.seeded.json').write_text(json.dumps(files))
 
 
+def job_ended(job: str) -> bool:
+    """Whether Slurm says this job is no longer queued or running (an unclear answer counts as running)."""
+    out = subprocess.run(['squeue', '-h', '-j', job], capture_output=True, text=True)
+    return (out.returncode == 0 and not out.stdout.strip()) or 'Invalid job id' in out.stderr
+
+
+def seed_when_free(task: dict, workspace: Path, poll: float = 60, limit: float = SEED_WAIT_HOURS * 3600) -> None:
+    """seed_workspace once the seeded path is free: a run of the same task in another chain holds it until it
+    ends. Taking the path is atomic (mkdir), so two chains never share it; after `limit` seconds, give up, and at
+    once if the holder's Slurm job (in its run record) has ended without freeing the path."""
+    waited = 0.0
+    while True:
+        try:
+            return seed_workspace(task, workspace)
+        except FileExistsError:
+            record = run_record(workspace)
+            holder = (yaml.safe_load(record.read_text()) or {}) if record.is_file() else {}
+            if holder.get('slurm_job') and job_ended(str(holder['slurm_job'])):
+                sys.exit(f"{workspace} is held by run {holder.get('name')}, whose job {holder['slurm_job']} "
+                         'ended without freeing it; move that workspace and its record away')
+            if waited >= limit:
+                sys.exit(f'{workspace} stayed in use by another run for {waited / 3600:.1f} h')
+            if not waited:
+                print(f'{workspace} is in use by another run; waiting for it', flush=True)
+            time.sleep(poll)
+            waited += poll
+
+
 def egress() -> dict:
     """The proxy model sessions reach the internet through: IST_EGRESS_HOST and IST_EGRESS_PORT,
     else the site settings' agent.egress_host and agent.egress_port."""
@@ -358,10 +417,10 @@ def main():
         before = saved.get('experience_before', 0)
         started = saved.get('started') or (workspace / 'inputs/request.txt').stat().st_mtime
     else:
-        if workspace.exists():
-            sys.exit(f'{workspace} exists; every run needs a fresh workspace (or pass --resume)')
         if task.get('seed'):
-            seed_workspace(task, workspace)
+            seed_when_free(task, workspace)
+        elif workspace.exists():
+            sys.exit(f'{workspace} exists; every run needs a fresh workspace (or pass --resume)')
         (workspace / 'inputs').mkdir(parents=True, exist_ok=True)
         (workspace / '.ist').mkdir()
         if args.condition in NO_MEMORY:
@@ -372,7 +431,8 @@ def main():
         (workspace / 'inputs/request.txt').write_text(request_of(task, workspace, native, config))
         before, started = experience(memory, task['pipeline']), time.time()
         yaml.safe_dump({**vars(args), 'task': str(args.task), 'memory': str(memory), 'started': started,
-                        'experience_before': before}, record.open('w'), default_flow_style=False)
+                        'experience_before': before, 'slurm_job': os.environ.get('SLURM_JOB_ID')},
+                       record.open('w'), default_flow_style=False)
     own_jobs_only(workspace)
     os.environ.update({**egress(), 'IST_SESSION_SECONDS': '1800', 'IST_MAX_TOOL_CALLS': '200',
                        'IST_PROCESSING_PROFILE': PROFILE[args.condition],
@@ -387,7 +447,8 @@ def main():
                         str(workspace / 'inputs/request.txt'), '--hours', str(args.hours)])
     used = resource.getrusage(resource.RUSAGE_CHILDREN)     # the supervisor's tree: sessions, their shells
     session_cpu = used.ru_utime + used.ru_stime - cpu.ru_utime - cpu.ru_stime
-    result = collect(workspace, task, args.condition, memory, before, started, session_cpu)
+    result = {**collect(workspace, task, args.condition, memory, before, started, session_cpu), 'run': args.name}
+    result['pruned_gb'] = round(prune(workspace, task['pipeline']) / 1e9, 2)
     (workspace / 'results.yaml').write_text(yaml.safe_dump(result, sort_keys=False, width=110))
     table = RUNS / 'results.tsv'
     new = not table.exists()

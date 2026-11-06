@@ -11,11 +11,12 @@
 # Magenta passes tool processes only a few variables (HOME among them), so these defaults matter.
 # Inside a benchmark sandbox, which hides the contracts and memory from the session, the server
 # runs outside it and this script only relays to it, through /tmp/ist-mcp/{read,run}.sock (a socket
-# of this user; experiments/memory/run_task.py contract_servers).
+# of this user; experiments/memory/run_task.py contract_servers, which also puts a socat there for
+# nodes without one).
 set -euo pipefail
 relay=/tmp/ist-mcp/read.sock
 [[ " $* " == *" --tools run "* ]] && relay=/tmp/ist-mcp/run.sock
-if [[ -S $relay && -O $relay ]]; then exec socat STDIO "UNIX-CONNECT:$relay"; fi
+if [[ -S $relay && -O $relay ]]; then exec "$(command -v socat || echo /tmp/ist-mcp/socat)" STDIO "UNIX-CONNECT:$relay"; fi
 pkg=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 repo=$(cd "$pkg/../.." && pwd -P)
 user="$HOME/.magenta/ist"
