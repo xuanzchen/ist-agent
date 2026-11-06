@@ -69,6 +69,7 @@ FAILED = {'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'PREEM
 FAILED_LOG = re.compile(rb'Traceback \(most recent call last\)|Exiting because a job execution failed')
 FINISH = 'When you have answered or done everything this request asks for, begin your reply with DONE.'
 SEED_WAIT_HOURS = 12          # how long a seeded run waits for its path (schedule.py adds it to the job's time)
+EGRESS_WAIT_HOURS = 12        # how long a run waits for the model's proxy before it starts (likewise)
 COLUMNS = ['run', 'task', 'condition', 'success', 'fovs_matching', 'failed_submissions', 'failed_jobs',
            'failed_cpu_hours', 'cpu_hours', 'usd', 'wakes', 'minutes', 'memory_hits', 'experience_recorded']
 
@@ -376,6 +377,26 @@ def seed_when_free(task: dict, workspace: Path, poll: float = 60, limit: float =
             waited += poll
 
 
+def wait_for_egress(probe: list[str] | None = None, poll: float = 300,
+                    limit: float = EGRESS_WAIT_HOURS * 3600) -> float:
+    """Before a run starts, wait until the model's proxy answers: it is an SSH forward that can be down for hours,
+    and runs started meanwhile would end without a model (breaking group 3's sequence). Returns the seconds waited;
+    gives up after `limit`."""
+    probe = probe or ['bash', str(ROOT / '.local/network/with-egress.sh'), 'curl', '-s', '-o', '/dev/null', '-m', '30',
+                      '-w', '%{http_code}', 'https://api.openai.com/v1/models']
+    waited = 0.0
+    while True:
+        code = subprocess.run(probe, capture_output=True, text=True).stdout.strip()
+        if code and code != '000':
+            return waited
+        if waited >= limit:
+            sys.exit(f'the proxy did not answer for {waited / 3600:.1f} h')
+        if not waited:
+            print(f'{time.strftime("%F %T")} the proxy does not answer; waiting for it', flush=True)
+        time.sleep(poll)
+        waited += poll
+
+
 def egress() -> dict:
     """The proxy model sessions reach the internet through: IST_EGRESS_HOST and IST_EGRESS_PORT,
     else the site settings' agent.egress_host and agent.egress_port."""
@@ -405,6 +426,8 @@ def main():
     memory = args.memory.resolve() if args.memory else None
     if memory:
         memory.mkdir(parents=True, exist_ok=True)
+    os.environ.update(egress())
+    egress_wait = wait_for_egress()
     workspace = seeded_path(task) if task.get('seed') else RUNS / args.name
     contract = yaml.safe_load((ROOT / 'contracts' / task['pipeline'] / 'pipeline.yaml').read_text())
     native = EXP / f"native-{contract['source']['revision'][:7]}"
@@ -449,6 +472,7 @@ def main():
     session_cpu = used.ru_utime + used.ru_stime - cpu.ru_utime - cpu.ru_stime
     result = {**collect(workspace, task, args.condition, memory, before, started, session_cpu), 'run': args.name}
     result['pruned_gb'] = round(prune(workspace, task['pipeline']) / 1e9, 2)
+    result['egress_wait_minutes'] = round(egress_wait / 60)
     (workspace / 'results.yaml').write_text(yaml.safe_dump(result, sort_keys=False, width=110))
     table = RUNS / 'results.tsv'
     new = not table.exists()

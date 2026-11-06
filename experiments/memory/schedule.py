@@ -36,7 +36,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 EXP = ROOT / '.local/experiments'
 PYTHON = ROOT / '.local/envs/mcp/bin/python'
-SEED_WAIT_HOURS = 12      # run_task.py's: a seeded run may first wait this long for its path
+WAIT_HOURS = 24           # run_task.py's: a run may first wait 12 h for the proxy and 12 h for its seeded path
 
 
 def task_id(task: str) -> str:
@@ -104,7 +104,7 @@ def main():
         run['command'] = ' '.join(command)
         if args.submit:
             sbatch = ['sbatch', '--parsable', '-J', run['name'][:60], '-p', 'C64M256G', '-c', '2', '--mem=7G',
-                      f"--time={int(plan.get('hours', 12)) + 2 + SEED_WAIT_HOURS}:00:00",
+                      f"--time={int(plan.get('hours', 12)) + 2 + WAIT_HOURS}:00:00",
                       '-o', str(EXP / 'runs' / f"{run['name']}.slurm.log"), '--wrap', run['command']]
             if previous:
                 sbatch.insert(2, f'--dependency=afterany:{previous}')

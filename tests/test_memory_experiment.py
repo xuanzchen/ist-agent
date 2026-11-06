@@ -297,6 +297,19 @@ class MemoryExperiment(unittest.TestCase):
         self.assertTrue({str(run_task.ROOT / 'contracts'), str(run_task.MEMORY)} <= tmpfs)
         self.assertIn(['--bind', str(tmp / 'servers'), '/tmp/ist-mcp'], [args[i:i + 3] for i in range(len(args) - 2)])
 
+    def test_a_run_waits_for_the_proxy_before_it_starts(self):
+        import threading
+        import run_task
+        tmp = Path(tempfile.mkdtemp())
+        state = tmp / 'code'
+        state.write_text('000')                                    # the forward is down
+        probe = ['bash', '-c', f'cat {state}']
+        threading.Timer(0.3, lambda: state.write_text('401')).start()
+        self.assertGreater(run_task.wait_for_egress(probe, poll=0.1, limit=5), 0)
+        self.assertEqual(run_task.wait_for_egress(probe, poll=0.1, limit=5), 0)
+        with self.assertRaises(SystemExit):
+            run_task.wait_for_egress(['bash', '-c', 'exit 1'], poll=0.1, limit=0.3)   # no answer at all
+
     def test_a_graded_auto_starfinder_run_loses_only_its_registered_images(self):
         import run_task
         tmp = Path(tempfile.mkdtemp())

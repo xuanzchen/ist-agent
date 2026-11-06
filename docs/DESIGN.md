@@ -412,7 +412,9 @@ the run's own record lies beside the workspace. Every request ends by asking for
 begins with DONE once everything is done. Runs of a chain run one at a time. A seeded task runs at
 the path its state was made at (runs/seeded-<task id>), so a run waits until that path is free
 when another chain holds it. Once graded, an Auto_starFinder run loses its registered images (about
-95% of its 21–69 GB); its spots, logs, configs and traces stay (the user, 2026-11-06).
+95% of its 21–69 GB); its spots, logs, configs and traces stay (the user, 2026-11-06). A run starts
+only once the model's proxy (an SSH forward) answers, waiting up to 12 h, so that an outage does not
+turn a chain's runs into runs without a model.
 
 **Threats to validity**, reported with the results: the models may have seen MERlin's public
 code; the harness was tuned on the development tasks, and pilot 7 saw two of the test requests'
